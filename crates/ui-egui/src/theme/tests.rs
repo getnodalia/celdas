@@ -489,3 +489,17 @@ fn fedora_package_folders_are_searched_after_the_other_linux_layouts() {
     let noto = mono.iter().position(|p| p == "/usr/share/fonts/google-noto-vf/NotoSansMono[wght].ttf");
     assert!(noto.is_some() && noto.unwrap_or(0) + 1 == mono.len(), "Fedora's default Noto Sans Mono must be the last resort: {mono:?}");
 }
+
+/// The interface typeface is Nodalia's Inter on every desktop: it leads the regular and bold UI
+/// chains, with the system face behind it.
+#[test]
+fn the_interface_chains_lead_with_inter() {
+    let fonts = font_definitions();
+    for (role, key) in [(super::font_setup::UI, "ndl-inter-400"), (super::font_setup::UI_BOLD, "ndl-inter-600")] {
+        let chain = fonts.families.get(&FontFamily::Name(role.into())).expect("role chain");
+        assert_eq!(chain.first().map(String::as_str), Some(key), "{role} should lead with Inter");
+        assert!(fonts.font_data.contains_key(key));
+    }
+    let proportional = fonts.families.get(&FontFamily::Proportional).expect("proportional");
+    assert_eq!(proportional.first().map(String::as_str), Some("ndl-inter-400"));
+}

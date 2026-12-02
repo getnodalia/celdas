@@ -889,6 +889,7 @@ dependencies = [
  "log",
  "nodalia-assistant",
  "nodalia-theme",
+ "nodalia-typography",
  "nodalia-ui",
  "nodalia-update",
  "nodalia-window",
@@ -3325,6 +3326,11 @@ source = "git+https://github.com/getnodalia/nodalia-design?rev=55ef2eccee0ca0fda
 dependencies = [
  "egui",
 ]
+
+[[package]]
+name = "nodalia-typography"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=98ba93fc31f0dfd842a86c08479c7f8e34c5c883#98ba93fc31f0dfd842a86c08479c7f8e34c5c883"
 
 [[package]]
 name = "nodalia-ui"
