@@ -23,6 +23,7 @@ use nodalia_theme::office;
 
 mod options;
 mod print;
+mod thumbs;
 
 use options::{options, platform};
 use print::print;
@@ -267,32 +268,6 @@ fn dim(ui: &mut Ui, text: &str) {
     ui.label(RichText::new(text).font(theme::ui_font(12.5)).color(t.text_dim));
 }
 
-/// A new-workbook thumbnail: a small sheet drawn in code; a sample adds a header band and a few
-/// "values" so each reads differently from a blank book.
-fn draw_sheet(p: &egui::Painter, inner: Rect, t: &Tokens, sample: Option<usize>) {
-    let (rows, cols) = (7, 4);
-    let (rh, cw) = (inner.height() / rows as f32, inner.width() / cols as f32);
-    if let Some(i) = sample {
-        p.rect_filled(Rect::from_min_size(inner.min, vec2(inner.width(), rh)), 0.0, t.accent_soft);
-        for r in 1..rows {
-            let len = ((r * (i + 2) * 7 + i * 3) % 10) as f32 / 10.0;
-            let bar = Rect::from_min_size(
-                pos2(inner.left() + cw + 3.0, inner.top() + r as f32 * rh + 3.0),
-                vec2((cw * 3.0 - 6.0) * (0.25 + 0.75 * len), rh - 6.0),
-            );
-            p.rect_filled(bar, 1.0, t.accent.gamma_multiply(0.75));
-        }
-    }
-    for r in 0..=rows {
-        let y = inner.top() + r as f32 * rh;
-        p.line_segment([pos2(inner.left(), y), pos2(inner.right(), y)], Stroke::new(1.0, t.gridline));
-    }
-    for c in 0..=cols {
-        let x = inner.left() + c as f32 * cw;
-        p.line_segment([pos2(x, inner.top()), pos2(x, inner.bottom())], Stroke::new(1.0, t.gridline));
-    }
-}
-
 /// The language the built-in samples are written in: Spanish in a Spanish interface, else English.
 fn sample_lang(lang: Language) -> celdas_engine::sample::Lang {
     if lang == Language::Es { celdas_engine::sample::Lang::Es } else { celdas_engine::sample::Lang::En }
@@ -304,7 +279,13 @@ fn new_tiles(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
     let t = Tokens::get(ui.ctx());
     let samples = celdas_engine::sample::SAMPLES;
     // Thumbnail 0 is the blank workbook; thumbnail k is sample k - 1.
-    let draws: Vec<_> = (0..=samples.len()).map(|k| move |p: &egui::Painter, r: Rect| draw_sheet(p, r, &t, k.checked_sub(1))).collect();
+    let draws: Vec<_> = (0..=samples.len())
+        .map(|k| {
+            move |p: &egui::Painter, r: Rect| {
+                thumbs::draw(p, r, &t, k.checked_sub(1).and_then(|i| samples.get(i)).map(|(id, _)| *id));
+            }
+        })
+        .collect();
     let sample_lang = sample_lang(lang);
     let sample_titles: Vec<String> = samples.iter().map(|(name, _)| celdas_engine::sample::title_in(name, sample_lang)).collect();
     let names: Vec<&str> = std::iter::once(lang.tr("Blank workbook")).chain(sample_titles.iter().map(String::as_str)).collect();
