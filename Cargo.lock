@@ -707,17 +707,16 @@ dependencies = [
  "image",
  "log",
  "muda",
+ "nodalia-global-menu",
  "nodalia-open",
  "nodalia-print",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
  "pollster 1.0.1",
  "rfd",
- "serde",
  "serde_json",
  "winit",
  "winresource",
- "zbus",
 ]
 
 [[package]]
@@ -3222,6 +3221,15 @@ dependencies = [
 name = "nodalia-fonts-build"
 version = "0.1.0"
 source = "git+https://github.com/getnodalia/foundation?rev=16e018374e1d87587e1ff60319a1ebd63cf947c0#16e018374e1d87587e1ff60319a1ebd63cf947c0"
+
+[[package]]
+name = "nodalia-global-menu"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=fa9f561bd22930a4f75dad023234125e4f8192ae#fa9f561bd22930a4f75dad023234125e4f8192ae"
+dependencies = [
+ "serde",
+ "zbus",
+]
 
 [[package]]
 name = "nodalia-i18n"
