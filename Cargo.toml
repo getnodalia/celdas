@@ -31,6 +31,7 @@ celdas-math = { path = "crates/math" }
 # ui-egui, nodalia-print in the app, nodalia-web-api and nodalia-web-host in the web app) comes from one
 # nodalia-libs revision.
 # In-app updates from this app's GitHub releases, with the update windows for egui.
+nodalia-open = { git = "https://github.com/getnodalia/nodalia-design", rev = "9f6840e101ee411be1e8e2105f797dbe593b37fe" }
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "55ef2eccee0ca0fda67bd1d31bfabb1a82ea098f", features = ["egui"] }
 nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "55ef2eccee0ca0fda67bd1d31bfabb1a82ea098f", features = ["egui"] }
 # Nodalia Design for egui: the palette, Celdas's accent, the icon set and the window controls.

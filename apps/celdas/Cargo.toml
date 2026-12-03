@@ -11,6 +11,7 @@ description = "Celdas desktop app"
 workspace = true
 
 [dependencies]
+nodalia-open = { workspace = true }
 celdas-engine = { workspace = true }
 celdas-ui-egui = { workspace = true }
 celdas-sandbox = { workspace = true }
@@ -57,12 +58,7 @@ pollster = "1"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 muda = { version = "0.21", default-features = false }
-# Finder double-click, Open With, Dock drops and `open -a Celdas file.xlsx` arrive as a
-# kAEOpenDocuments Apple event, which winit 0.30 doesn't handle (#69). This audited crate (also used
-# by Papel and Lienzo) registers the handler (Objective-C interop needs unsafe, which our
-# workspace forbids) behind a safe API. Pinned exactly: review the diff before bumping.
-fmv-macos-events = "=0.1.0"
-# apple_events.rs brings the app forward for a Dock quit's question. Already in Cargo.lock (muda,
+# open_requests.rs brings the app forward for a Dock quit's question. Already in Cargo.lock (muda,
 # winit); pinned exactly to the same versions.
 objc2 = "=0.6.5"
 objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSApplication", "NSResponder", "NSWindow"] }

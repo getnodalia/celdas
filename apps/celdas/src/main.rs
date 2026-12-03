@@ -9,8 +9,6 @@
 #![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
-#[cfg(target_os = "macos")]
-mod apple_events;
 mod control_server;
 #[cfg(any(target_os = "windows", target_os = "macos", test))]
 mod graphics;
@@ -21,6 +19,7 @@ mod logging;
 mod menu_tree;
 #[cfg(target_os = "macos")]
 mod native_menu;
+mod open_requests;
 mod print;
 
 use std::cell::RefCell;
@@ -36,8 +35,9 @@ use serde_json::json;
 struct App(
     SheetApp,
     DocWindows,
+    // Documents the file manager opened with the running app, and quit requests (see `open_requests`).
+    nodalia_open::Inbox,
     #[cfg(target_os = "macos")] Option<native_menu::NativeMenu>,
-    #[cfg(target_os = "macos")] fmv_macos_events::Inbox,
     #[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "dragonfly", target_os = "netbsd", target_os = "openbsd"))]
     Option<linux_menu::GlobalMenu>,
 );
@@ -51,16 +51,16 @@ impl eframe::App for App {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         #[cfg(target_os = "macos")]
         {
-            if self.2.is_none() && std::env::var_os("CELDAS_NO_NATIVE_MENU").is_none() {
-                self.2 = Some(native_menu::NativeMenu::install(ctx, self.0.ui.language));
+            if self.3.is_none() && std::env::var_os("CELDAS_NO_NATIVE_MENU").is_none() {
+                self.3 = Some(native_menu::NativeMenu::install(ctx, self.0.ui.language));
             }
-            if let Some(m) = &mut self.2 {
+            if let Some(m) = &mut self.3 {
                 m.poll(&mut self.0, ctx, self.1.focused_viewport());
             }
-            apple_events::poll(&self.3, &mut self.0, ctx);
         }
+        open_requests::poll(&self.2, &mut self.0, ctx);
         #[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "dragonfly", target_os = "netbsd", target_os = "openbsd"))]
-        if let Some(m) = &self.2 {
+        if let Some(m) = &self.3 {
             m.poll(&mut self.0, ctx, self.1.focused_viewport());
         }
         self.0.logic(ctx);
@@ -405,11 +405,18 @@ fn main() -> eframe::Result<()> {
     #[cfg(target_os = "windows")]
     let retry_options = options.clone();
     // Registered before the event loop starts, so it catches the Finder event that launched us as
-    // well as later ones. Lives until the event loop returns; the app creator only borrows it.
-    #[cfg(target_os = "macos")]
-    let apple_events = apple_events::AppleEvents::install();
-    #[cfg(target_os = "macos")]
-    let apple_events = &apple_events;
+    // well as later ones, and on Linux and Windows hands a launch that only names files to the
+    // Celdas already running. Lives until the event loop returns; the app creator only borrows it.
+    // An automation run (`--control`) keeps a window of its own.
+    let opener = match nodalia_open::Config::new("dev.danielmiguelt.Celdas")
+        .hand_over(control_port.is_none())
+        .handle_quit(true)
+        .start(std::env::args_os().skip(1))
+    {
+        nodalia_open::Launch::Forwarded => return Ok(()),
+        nodalia_open::Launch::Run(opener) => opener,
+    };
+    let opener = &opener;
     // The app waits here until a start gets as far as creating it; a start that fails before
     // (no graphics adapter, device or surface) leaves it here for the next attempt.
     let pending = std::cell::Cell::new(Some(app));
@@ -434,10 +441,13 @@ fn main() -> eframe::Result<()> {
                 Ok(Box::new(App(
                     app,
                     windows,
+                    {
+                        let ctx = cc.egui_ctx.clone();
+                        opener.set_wake(move || ctx.request_repaint());
+                        opener.inbox()
+                    },
                     #[cfg(target_os = "macos")]
                     None,
-                    #[cfg(target_os = "macos")]
-                    apple_events.connect(&cc.egui_ctx),
                     #[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "dragonfly", target_os = "netbsd", target_os = "openbsd"))]
                     linux_menu::install(&cc.egui_ctx, std::env::var_os("WAYLAND_DISPLAY").is_some_and(|d| !d.is_empty()), language),
                 )))
