@@ -4,7 +4,7 @@ members = ["crates/*", "apps/*", "xtask"]
 default-members = ["crates/*", "apps/celdas", "apps/celdas-cli", "xtask"]
 
 [workspace.package]
-version = "0.8.0"
+version = "0.8.1"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
@@ -32,7 +32,7 @@ celdas-math = { path = "crates/math" }
 # nodalia-libs revision.
 # In-app updates from this app's GitHub releases, with the update windows for egui.
 nodalia-open = { git = "https://github.com/getnodalia/nodalia-design", rev = "9f6840e101ee411be1e8e2105f797dbe593b37fe" }
-nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "000d6e51da5cb80b9daeb202532a5fc5e04beb39", features = ["egui"] }
+nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00", features = ["egui"] }
 nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "000d6e51da5cb80b9daeb202532a5fc5e04beb39", features = ["egui"] }
 # Nodalia Design for egui: the palette, Celdas's accent, the icon set and the window controls.
 nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "000d6e51da5cb80b9daeb202532a5fc5e04beb39", features = ["egui", "creator"] }
