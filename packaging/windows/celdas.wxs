@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <?ifndef HasCraftFontLicences ?>
-  <?define HasCraftFontLicences=0 ?>
+  <?ifndef HasNodaliaFontLicences ?>
+  <?define HasNodaliaFontLicences=0 ?>
   <?endif?>
   <Package Name="Celdas" Manufacturer="Nodalia" Version="$(var.Version)" UpgradeCode="8E3C1A47-52D9-4B6F-A0E8-3F7B2C9D1E64" Scope="perUserOrMachine" Compressed="yes" Language="1033">
     <SummaryInformation Description="Celdas spreadsheet" Manufacturer="Nodalia" />
@@ -23,7 +23,7 @@
     <Property Id="DESKTOPSHORTCUT" Secure="yes" />
     <Property Id="SAVEDDESKTOPSHORTCUT" Secure="yes">
       </Property>
-    <SetProperty Id="DESKTOPSHORTCUT" Action="LoadDesktopShortcutPreference" Value="1" After="CraftLoadOption1U" Sequence="first" Condition="NOT DESKTOPSHORTCUT AND SAVEDDESKTOPSHORTCUT = &quot;1&quot;" />
+    <SetProperty Id="DESKTOPSHORTCUT" Action="LoadDesktopShortcutPreference" Value="1" After="NodaliaLoadOption1U" Sequence="first" Condition="NOT DESKTOPSHORTCUT AND SAVEDDESKTOPSHORTCUT = &quot;1&quot;" />
     <SetProperty Id="DESKTOPSHORTCUT" Action="DefaultDesktopShortcut" Value="0" After="LoadDesktopShortcutPreference" Sequence="first" Condition="NOT DESKTOPSHORTCUT" />
     <SetProperty Id="DesktopShortcutChoice" Value="1" After="DefaultDesktopShortcut" Sequence="ui" Condition="DESKTOPSHORTCUT = &quot;1&quot;" />
 
@@ -128,7 +128,7 @@
     </AdminUISequence>
 
     <StandardDirectory Id="ProgramFiles6432Folder">
-      <Directory Id="CraftSuiteFolder" Name="Nodalia">
+      <Directory Id="NodaliaSuiteFolder" Name="Nodalia">
         <Directory Id="INSTALLFOLDER" Name="Celdas" />
       </Directory>
     </StandardDirectory>
@@ -136,18 +136,18 @@
     <StandardDirectory Id="DesktopFolder" />
 
     <Feature Id="Main" Title="Celdas" Level="1">
-      <?if $(var.HasCraftFontLicences) = 1 ?>
-      <ComponentGroupRef Id="CraftFontLicences" />
+      <?if $(var.HasNodaliaFontLicences) = 1 ?>
+      <ComponentGroupRef Id="NodaliaFontLicences" />
       <?endif?>
       <ComponentGroupRef Id="CeldasFiles" />
     </Feature>
-  <Property Id="CRAFT_OPTION_1_M" Secure="yes"><RegistrySearch Id="CRAFT_OPTION_1_MSearch" Root="HKLM" Key="Software\Celdas\Installer" Name="DesktopShortcut" Type="raw" />
-    </Property><SetProperty Id="SAVEDDESKTOPSHORTCUT" Action="CraftLoadOption1M" Value="[CRAFT_OPTION_1_M]" After="LaunchConditions" Sequence="both" Condition="ALLUSERS = 1" /><Property Id="CRAFT_OPTION_1_U" Secure="yes"><RegistrySearch Id="CRAFT_OPTION_1_USearch" Root="HKCU" Key="Software\Celdas\Installer" Name="DesktopShortcut" Type="raw" />
-    </Property><SetProperty Id="SAVEDDESKTOPSHORTCUT" Action="CraftLoadOption1U" Value="[CRAFT_OPTION_1_U]" After="CraftLoadOption1M" Sequence="both" Condition="ALLUSERS &lt;&gt; 1" /></Package>
+  <Property Id="NODALIA_OPTION_1_M" Secure="yes"><RegistrySearch Id="NODALIA_OPTION_1_MSearch" Root="HKLM" Key="Software\Celdas\Installer" Name="DesktopShortcut" Type="raw" />
+    </Property><SetProperty Id="SAVEDDESKTOPSHORTCUT" Action="NodaliaLoadOption1M" Value="[NODALIA_OPTION_1_M]" After="LaunchConditions" Sequence="both" Condition="ALLUSERS = 1" /><Property Id="NODALIA_OPTION_1_U" Secure="yes"><RegistrySearch Id="NODALIA_OPTION_1_USearch" Root="HKCU" Key="Software\Celdas\Installer" Name="DesktopShortcut" Type="raw" />
+    </Property><SetProperty Id="SAVEDDESKTOPSHORTCUT" Action="NodaliaLoadOption1U" Value="[NODALIA_OPTION_1_U]" After="NodaliaLoadOption1M" Sequence="both" Condition="ALLUSERS &lt;&gt; 1" /></Package>
 
   <Fragment>
-    <?if $(var.HasCraftFontLicences) = 1 ?>
-    <ComponentGroup Id="CraftFontLicences" Directory="INSTALLFOLDER">
+    <?if $(var.HasNodaliaFontLicences) = 1 ?>
+    <ComponentGroup Id="NodaliaFontLicences" Directory="INSTALLFOLDER">
       <Files Include="$(var.DocsDir)\**" />
     </ComponentGroup>
     <?endif?>
