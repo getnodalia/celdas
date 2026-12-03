@@ -51,6 +51,7 @@ pub(super) fn insert_pivot_chart(s: &mut Session, p: &Json) -> Result<Json> {
     let n = series.len();
     let chart = Chart {
         legend_hidden: Vec::new(),
+        axes: Default::default(),
         id,
         kind,
         anchor: Anchor {

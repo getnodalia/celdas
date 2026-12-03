@@ -8,6 +8,8 @@ use celdas_engine::model::{ObjKind, ObjRef};
 use crate::SheetApp;
 use crate::theme::{self, Tokens};
 
+mod chart_axes;
+
 pub fn show(app: &mut SheetApp, ui: &mut Ui) {
     // The Comments pane is engine state (`review.showComments`, so agents can drive it); the other
     // panes are UI state. One pane shows at a time: opening another one closes Comments.
@@ -183,7 +185,9 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
     let lang = crate::i18n::current(ui.ctx());
     ui.collapsing(crate::i18n::ui_tr(ui, "Chart Title"), |ui| {
         let field = egui::Id::unique(("celdas.chart_title", id));
-        if let Some(title) = crate::widgets::committed_text(ui, field, chart.title.as_deref().unwrap_or(""), None) {
+        if let Some(title) =
+            crate::widgets::committed_text_named(ui, field, chart.title.as_deref().unwrap_or(""), None, crate::i18n::ui_tr(ui, "Chart Title"))
+        {
             app.run_or_alert("chart.set", json!({"chart": id, "title": title}));
         }
     });
@@ -247,20 +251,23 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
             app.run_or_alert("chart.set", json!({"chart": id, "gridlines": gl}));
         }
         ui.horizontal(|ui| {
-            ui.label(crate::i18n::ui_tr(ui, "Horizontal axis title:"));
+            let name = crate::i18n::ui_tr(ui, "Horizontal axis title:");
+            ui.label(name);
             let field = egui::Id::unique(("celdas.chart_x_title", id));
-            if let Some(xt) = crate::widgets::committed_text(ui, field, chart.x_title.as_deref().unwrap_or(""), None) {
+            if let Some(xt) = crate::widgets::committed_text_named(ui, field, chart.x_title.as_deref().unwrap_or(""), None, name) {
                 app.run_or_alert("chart.set", json!({"chart": id, "xTitle": if xt.is_empty() { Json::Null } else { json!(xt) }}));
             }
         });
         ui.horizontal(|ui| {
-            ui.label(crate::i18n::ui_tr(ui, "Vertical axis title:"));
+            let name = crate::i18n::ui_tr(ui, "Vertical axis title:");
+            ui.label(name);
             let field = egui::Id::unique(("celdas.chart_y_title", id));
-            if let Some(yt) = crate::widgets::committed_text(ui, field, chart.y_title.as_deref().unwrap_or(""), None) {
+            if let Some(yt) = crate::widgets::committed_text_named(ui, field, chart.y_title.as_deref().unwrap_or(""), None, name) {
                 app.run_or_alert("chart.set", json!({"chart": id, "yTitle": if yt.is_empty() { Json::Null } else { json!(yt) }}));
             }
         });
     });
+    chart_axes::show(app, ui, &chart);
     ui.collapsing(crate::i18n::ui_tr(ui, "Data Table"), |ui| {
         let supported = chart.supports_data_table();
         let mut on = chart.data_table.is_some();

@@ -100,6 +100,7 @@ pub fn series_from_range(sh: &Sheet, r: RangeRef, by_rows: bool) -> Vec<Series> 
                 quartiles: Default::default(),
                 smooth: false,
                 trendlines: Vec::new(),
+                error_bars: None,
             });
         }
     } else {
@@ -116,6 +117,7 @@ pub fn series_from_range(sh: &Sheet, r: RangeRef, by_rows: bool) -> Vec<Series> 
                 quartiles: Default::default(),
                 smooth: false,
                 trendlines: Vec::new(),
+                error_bars: None,
             });
         }
     }
@@ -262,6 +264,7 @@ pub fn build_chart(s: &Session, p: &Json) -> Result<(usize, Chart)> {
     });
     let chart = Chart {
         legend_hidden: Vec::new(),
+        axes: Default::default(),
         id,
         kind,
         anchor: Anchor {
@@ -314,6 +317,10 @@ fn find_chart(s: &Session, p: &Json) -> Result<(usize, usize)> {
 pub(super) fn chart_set(s: &mut Session, p: &Json) -> Result<Json> {
     let (si, ci) = find_chart(s, p)?;
     let at = cell_param_on(s, p, "at", si)?;
+    let axes = super::chart_axes::parse(p)?;
+    if let Some(c) = s.doc()?.wb.sheet(si).and_then(|sh| sh.charts.get(ci)) {
+        super::chart_axes::validate(c, &axes)?;
+    }
     let quartiles = p
         .get("quartiles")
         .map(|v| match v.as_str() {
@@ -332,6 +339,7 @@ pub(super) fn chart_set(s: &mut Session, p: &Json) -> Result<Json> {
             }
         }
         update_data_table(c, p, bool_param(p, "dataTable"))?;
+        super::chart_axes::apply(c, &axes)?;
         if let Some(method) = quartiles {
             for series in &mut c.series {
                 series.quartiles = method;

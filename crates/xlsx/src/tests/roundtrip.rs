@@ -412,6 +412,7 @@ fn sample() -> Workbook {
     });
     let base_chart = Chart {
         legend_hidden: Vec::new(),
+        axes: Default::default(),
         id: 20,
         kind: ChartKind::ColumnClustered,
         anchor: Anchor { cell: at("J5"), dx: 0.0, dy: 0.0, width: 480.0, height: 288.0, ..Default::default() },
@@ -427,6 +428,7 @@ fn sample() -> Workbook {
             quartiles: Default::default(),
             smooth: false,
             trendlines: Vec::new(),
+            error_bars: None,
         }],
         legend: LegendPos::Bottom,
         data_labels: true,

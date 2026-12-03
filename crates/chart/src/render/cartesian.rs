@@ -4,7 +4,7 @@ use super::lines::{decimate_area, draw_markers, draw_runs};
 use super::trend::{draw_trend_labels, draw_trendlines, max_backward, max_forward, max_forward_slots, supports_trendline};
 use super::{
     Chart, ChartData, ChartKind, Ctx, Fmt, HAlign, LABEL_SIZE, MAX_CATS, MAX_LABELS, MAX_LINE_PTS, MAX_MARKERS, MIN_BAR_PX, Prim, Rgba, Scale,
-    SeriesData, TEXT, VAlign, WHITE, clean, nice_scale,
+    SeriesData, TEXT, VAlign, WHITE, clean, nice_scale, scale_for,
 };
 
 // ---------------------------------------------------------------- cartesian (column/bar/line/area/combo)
@@ -233,7 +233,7 @@ fn series_spans(data: &ChartData, fams: &[Fam], sec: &[bool], ncat: usize) -> Ve
     spans
 }
 
-fn axis_scales(data: &ChartData, fams: &[Fam], sec: &[bool], spans: &[Vec<Option<(f64, f64)>>]) -> Vec<(Scale, Fmt)> {
+fn axis_scales(chart: &Chart, data: &ChartData, fams: &[Fam], sec: &[bool], spans: &[Vec<Option<(f64, f64)>>]) -> Vec<(Scale, Fmt)> {
     // Axis scales.
     let mut axes: Vec<(Scale, Fmt)> = Vec::new();
     for axis in [false, true] {
@@ -245,15 +245,28 @@ fn axis_scales(data: &ChartData, fams: &[Fam], sec: &[bool], spans: &[Vec<Option
         let all100 = members.iter().all(|i| fams.get(*i).is_some_and(|f| is_100(*f)));
         let range = value_range(members.iter().flat_map(|i| {
             let line = fams.get(*i).is_some_and(|f| is_line(*f));
-            // Lines contribute only their top value, bars both ends (no per-point `Vec`).
-            spans.get(*i).into_iter().flatten().flatten().flat_map(move |(b, t)| [*b, *t].into_iter().skip(usize::from(line)))
+            let err = data.series.get(*i).and_then(|s| s.error_bars.as_ref());
+            // Lines contribute only their top value, bars both ends (no per-point `Vec`); error
+            // bars reach past the top by their amounts.
+            spans.get(*i).into_iter().flatten().enumerate().flat_map(move |(j, sp)| {
+                let (b, t) = sp.unwrap_or((0.0, 0.0));
+                let reach = err.filter(|_| sp.is_some()).into_iter().flat_map(move |e| {
+                    let at = |v: &Vec<Option<f64>>| v.get(j).copied().flatten().unwrap_or(0.0).abs();
+                    [t + at(&e.plus), t - at(&e.minus)]
+                });
+                sp.iter().flat_map(move |_| [b, t].into_iter().skip(usize::from(line))).chain(reach)
+            })
         }));
         let (lo, hi) = range.unwrap_or((0.0, 0.0));
         let (scale, fmt) = if all100 {
-            (Scale { min: if lo < -1e-9 { -1.0 } else { 0.0 }, max: if hi > 1e-9 || lo >= -1e-9 { 1.0 } else { 0.0 }, step: 0.2 }, Fmt::new("0%"))
+            (Scale::linear(if lo < -1e-9 { -1.0 } else { 0.0 }, if hi > 1e-9 || lo >= -1e-9 { 1.0 } else { 0.0 }, 0.2), Fmt::new("0%"))
         } else {
             let code = members.first().and_then(|i| data.series.get(*i)).map(|s| s.number_format.as_str()).unwrap_or("General");
-            (nice_scale(lo, hi, force_zero), Fmt::new(code))
+            // The axis options belong to the primary value axis.
+            match (axis, &chart.axes.value) {
+                (false, ax) => (scale_for(lo, hi, force_zero, ax), Fmt::new(ax.number_format.as_deref().unwrap_or(code))),
+                _ => (nice_scale(lo, hi, force_zero), Fmt::new(code)),
+            }
         };
         axes.push((scale, fmt));
         if !axis && sec.iter().all(|s| !s) {
@@ -299,7 +312,7 @@ pub(super) fn cartesian(ctx: &mut Ctx, chart: &Chart, data: &ChartData, area: Bx
 
     let spans = series_spans(data, &fams, &sec, ncat);
 
-    let axes = axis_scales(data, &fams, &sec, &spans);
+    let axes = axis_scales(chart, data, &fams, &sec, &spans);
     let Some((s1, f1)) = axes.first() else { return };
     let y1 = ValAxis { scale: *s1, fmt: f1 };
     let y2 = axes.get(1).map(|(s, f)| ValAxis { scale: *s, fmt: f });
@@ -441,6 +454,18 @@ pub(super) fn cartesian(ctx: &mut Ctx, chart: &Chart, data: &ChartData, area: Bx
             ctx.text(x, y, &t, LABEL_SIZE, TEXT, (HAlign::Center, VAlign::Bottom));
         }
     }
+    // Error bars over the bars and lines they belong to.
+    let along = |i: usize, j: usize| {
+        let c = center(j);
+        if fams.get(i).is_some_and(|f| is_col(*f)) {
+            let color = data.series.get(i).map_or([0, 0, 0, 255], |s| s.color);
+            BarSink::new(bw, horizontal, color, nslots, slot_of.get(i).copied().unwrap_or(0) as f32).pos(c) + bw / 2.0
+        } else {
+            c
+        }
+    };
+    let at = |i: usize, v: f64| vpos(v, &scale_of(i));
+    draw_error_bars(ctx, data, &spans, &fams, (&along, &at), horizontal, bw.min(cw * 0.5));
     // Trendlines on top: x is the category number 1..n.
     let mut trend_labels = Vec::new();
     for (i, s) in data.series.iter().enumerate() {
@@ -461,6 +486,56 @@ pub(super) fn cartesian(ctx: &mut Ctx, chart: &Chart, data: &ChartData, area: Bx
     }
     draw_trend_labels(ctx, plot, &trend_labels);
     super::table::draw(ctx, chart, data, plot, table.as_ref());
+}
+
+/// One error bar: a line from `at` to the ends in `(lower, upper)` value-axis positions, each
+/// with a cap across it when `cap` is set. `along` is the position on the category axis.
+type Place<'a> = &'a dyn Fn(usize, usize) -> f32;
+type Reach<'a> = &'a dyn Fn(usize, f64) -> f32;
+
+/// Every series' error bars: `along(series, point)` places a point across the category axis and
+/// `at(series, value)` along the value axis. Area series have none.
+fn draw_error_bars(
+    ctx: &mut Ctx,
+    data: &ChartData,
+    spans: &[Vec<Option<(f64, f64)>>],
+    fams: &[Fam],
+    (along, at): (Place<'_>, Reach<'_>),
+    horizontal: bool,
+    width: f32,
+) {
+    for (i, s) in data.series.iter().enumerate() {
+        let (Some(e), Some(row)) = (&s.error_bars, spans.get(i)) else { continue };
+        if matches!(fams.get(i), Some(Fam::Area | Fam::AreaStack | Fam::Area100)) {
+            continue;
+        }
+        for (j, sp) in row.iter().enumerate() {
+            let Some((_, t)) = sp else { continue };
+            let amount = |v: &Vec<Option<f64>>| v.get(j).copied().flatten().map(f64::abs).filter(|a| *a > 0.0);
+            let (hi, lo) = (amount(&e.plus).map(|a| at(i, clean(t + a))), amount(&e.minus).map(|a| at(i, clean(t - a))));
+            draw_error_bar(ctx, along(i, j), at(i, *t), (lo, hi), horizontal, e.cap, width);
+        }
+    }
+}
+
+fn draw_error_bar(ctx: &mut Ctx, along: f32, at: f32, (lo, hi): (Option<f32>, Option<f32>), horizontal: bool, cap: bool, width: f32) {
+    let half = (width * 0.35).clamp(2.0, 6.0);
+    for end in [lo, hi].into_iter().flatten() {
+        if !(end.is_finite() && at.is_finite() && along.is_finite()) {
+            continue;
+        }
+        if horizontal {
+            ctx.line(vec![[at, along], [end, along]], TEXT, 1.25);
+            if cap {
+                ctx.line(vec![[end, along - half], [end, along + half]], TEXT, 1.25);
+            }
+        } else {
+            ctx.line(vec![[along, at], [along, end]], TEXT, 1.25);
+            if cap {
+                ctx.line(vec![[along - half, end], [along + half, end]], TEXT, 1.25);
+            }
+        }
+    }
 }
 
 // ---------------------------------------------------------------- scatter & bubble
@@ -491,11 +566,22 @@ pub(super) fn scatter(ctx: &mut Ctx, chart: &Chart, data: &ChartData, area: Bx) 
             xhi = xhi.max(hi + max_forward(s));
         }
     }
-    let Some((ylo, yhi)) = value_range(all.iter().flatten().flatten().map(|p| p.1)) else { return };
-    let xs = nice_scale(xlo, xhi, false);
-    let ys = nice_scale(ylo, yhi, false);
-    let fx = Fmt::new("General");
-    let fy = Fmt::new(data.series.first().map(|s| s.number_format.as_str()).unwrap_or("General"));
+    let Some((mut ylo, mut yhi)) = value_range(all.iter().flatten().flatten().map(|p| p.1)) else { return };
+    // Error bars reach past the points.
+    for (s, pts) in data.series.iter().zip(&all) {
+        let Some(e) = &s.error_bars else { continue };
+        for (j, p) in pts.iter().enumerate() {
+            let Some((_, y)) = p else { continue };
+            let at = |v: &Vec<Option<f64>>| v.get(j).copied().flatten().unwrap_or(0.0).abs();
+            yhi = yhi.max(clean(y + at(&e.plus)));
+            ylo = ylo.min(clean(y - at(&e.minus)));
+        }
+    }
+    let xs = scale_for(xlo, xhi, false, &chart.axes.x);
+    let ys = scale_for(ylo, yhi, false, &chart.axes.value);
+    let fx = Fmt::new(chart.axes.x.number_format.as_deref().unwrap_or("General"));
+    let fy =
+        Fmt::new(chart.axes.value.number_format.as_deref().unwrap_or(data.series.first().map(|s| s.number_format.as_str()).unwrap_or("General")));
     let plot = frame(ctx, area, CatAxis::Numeric(xs, &fx), &ValAxis { scale: ys, fmt: &fy }, None, false, chart.gridlines);
     if !plot.ok() {
         return;
@@ -535,6 +621,15 @@ pub(super) fn scatter(ctx: &mut Ctx, chart: &Chart, data: &ChartData, area: Bx) 
             if !lines || px.len() <= 500 {
                 draw_markers(ctx, px.iter().flatten().copied(), 3.5, s.color);
             }
+            if let Some(e) = &s.error_bars {
+                for (j, p) in pts.iter().enumerate() {
+                    let Some((x, y)) = p else { continue };
+                    let amount = |v: &Vec<Option<f64>>| v.get(j).copied().flatten().map(f64::abs).filter(|a| *a > 0.0);
+                    let vy = |v: f64| plot.bottom() - ys.frac(v) * plot.h;
+                    let (hi, lo) = (amount(&e.plus).map(|a| vy(clean(y + a))), amount(&e.minus).map(|a| vy(clean(y - a))));
+                    draw_error_bar(ctx, plot.x + xs.frac(*x) * plot.w, vy(*y), (lo, hi), false, e.cap, 12.0);
+                }
+            }
         }
         if chart.data_labels && pts.len() <= MAX_LABELS {
             for (p, raw) in px.iter().zip(pts) {
@@ -550,7 +645,14 @@ pub(super) fn scatter(ctx: &mut Ctx, chart: &Chart, data: &ChartData, area: Bx) 
             continue;
         }
         let pts: Vec<(f64, f64)> = pts.iter().flatten().copied().collect();
-        let frac = |x: f64, y: f64| ((x - xs.min) / (xs.max - xs.min), (y - ys.min) / (ys.max - ys.min));
+        let logarithmic = xs.log.is_some() || ys.log.is_some();
+        let frac = |x: f64, y: f64| {
+            if logarithmic {
+                (f64::from(xs.frac(x)), f64::from(ys.frac(y)))
+            } else {
+                ((x - xs.min) / (xs.max - xs.min), (y - ys.min) / (ys.max - ys.min))
+            }
+        };
         let px = |(fx, fy): (f64, f64)| [plot.x + fx as f32 * plot.w, plot.bottom() - fy as f32 * plot.h];
         draw_trendlines(ctx, s, &pts, &frac, &px, &mut trend_labels, (xs.min, xs.max));
     }

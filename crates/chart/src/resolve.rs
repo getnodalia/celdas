@@ -2,10 +2,10 @@
 
 use celdas_calc::evaluate;
 use celdas_core::{CellRef, MAX_COLS, MAX_ROWS, RangeRef, Value, category_levels, number_to_text};
-use celdas_model::{Chart, ChartKind, Theme, Workbook, style::apply_tint};
+use celdas_model::{Chart, ChartKind, ErrorBarDir, ErrorBarKind, ErrorBars, Theme, Workbook, style::apply_tint};
 use celdas_numfmt::{NumberFormat, format_value};
 
-use crate::{ChartData, Rgba, SeriesData, TrendlineData};
+use crate::{ChartData, ErrorData, Rgba, SeriesData, TrendlineData};
 
 /// Cap on points per series (keeps whole-column references from exploding).
 pub(crate) const MAX_POINTS: usize = 100_000;
@@ -474,6 +474,54 @@ pub fn series_plot_kind(chart: &Chart, i: usize) -> ChartKind {
     plot_kind(chart.kind, chart.series.get(i).and_then(|s| s.kind), i)
 }
 
+/// Error-bar amounts for the points of a series.
+///
+/// Standard deviation is the sample deviation (n − 1) of the plotted values, multiplied by the
+/// bar's factor; standard error divides it by √n. Percent bars use each point's magnitude. A
+/// custom range with a single cell applies to every point, like Excel's constant custom amounts.
+fn error_data(wb: &Workbook, sheet: usize, eb: &ErrorBars, values: &[Option<f64>], limit: usize) -> ErrorData {
+    let known: Vec<f64> = values.iter().flatten().copied().filter(|v| v.is_finite()).collect();
+    let stdev = || {
+        let n = known.len();
+        if n < 2 {
+            return 0.0;
+        }
+        let mean = known.iter().sum::<f64>() / n as f64;
+        (known.iter().map(|v| (v - mean) * (v - mean)).sum::<f64>() / (n - 1) as f64).sqrt()
+    };
+    let amount = |v: f64| v.abs().min(1e300);
+    let per_point =
+        |f: &dyn Fn(f64) -> f64| -> Vec<Option<f64>> { values.iter().map(|v| v.filter(|v| v.is_finite()).map(|v| amount(f(v)))).collect() };
+    let custom = |src: &Option<String>| -> Vec<Option<f64>> {
+        let Some(f) = src.as_deref().filter(|f| !f.trim().is_empty()) else { return vec![None; values.len()] };
+        let got = nums(wb, sheet, f, limit);
+        match got.as_slice() {
+            [one] => vec![one.map(amount); values.len()],
+            _ => (0..values.len()).map(|j| got.get(j).copied().flatten().map(amount)).collect(),
+        }
+    };
+    let (plus, minus) = match &eb.kind {
+        ErrorBarKind::Fixed(a) => (per_point(&|_| *a), per_point(&|_| *a)),
+        ErrorBarKind::Percent(p) => (per_point(&|v| v * p / 100.0), per_point(&|v| v * p / 100.0)),
+        ErrorBarKind::StdDev(k) => {
+            let d = stdev() * k;
+            (per_point(&|_| d), per_point(&|_| d))
+        }
+        ErrorBarKind::StdErr => {
+            let d = stdev() / (known.len().max(1) as f64).sqrt();
+            (per_point(&|_| d), per_point(&|_| d))
+        }
+        ErrorBarKind::Custom { plus, minus } => (custom(plus), custom(minus)),
+    };
+    let none = || vec![None; values.len()];
+    let (plus, minus) = match eb.dir {
+        ErrorBarDir::Both => (plus, minus),
+        ErrorBarDir::Plus => (plus, none()),
+        ErrorBarDir::Minus => (none(), minus),
+    };
+    ErrorData { plus, minus, cap: eb.cap }
+}
+
 /// Evaluates a chart's series formulas: names, values, categories (default "1", "2", …), X
 /// values (scatter/bubble), bubble sizes, number formats and colours (explicit, else the
 /// default palette derived from the workbook theme accents).
@@ -518,6 +566,7 @@ pub fn resolve(wb: &Workbook, sheet: usize, chart: &Chart) -> ChartData {
             })
             .collect::<Vec<_>>();
         trend_left = trend_left.saturating_sub(trendlines.len());
+        let error_bars = s.error_bars.as_ref().map(|e| error_data(wb, sheet, e, &values, limit));
         series.push(SeriesData {
             name,
             values,
@@ -529,6 +578,7 @@ pub fn resolve(wb: &Workbook, sheet: usize, chart: &Chart) -> ChartData {
             smooth: s.smooth,
             trendlines,
             number_format: ref_format(wb, sheet, &s.values),
+            error_bars,
         });
     }
     let n = series.iter().map(|s| s.values.len()).max().unwrap_or(0);

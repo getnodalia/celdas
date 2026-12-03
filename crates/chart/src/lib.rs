@@ -23,7 +23,7 @@ mod tests;
 pub use celdas_model::{Chart, ChartKind, LegendPos, SparklineKind, Trendline, TrendlineKind};
 use serde::{Deserialize, Serialize};
 
-pub use axis::{Scale, format_number, nice_scale};
+pub use axis::{Scale, format_number, nice_scale, scale_for};
 pub use raster::rasterize;
 pub use render::{Swatch, legend_entries, render, supports_trendline};
 pub use resolve::{default_palette, has_volatile_series, resolve, series_color, series_plot_kind};
@@ -153,6 +153,18 @@ pub struct SeriesData {
     pub trendlines: Vec<TrendlineData>,
     /// Number format code of the source values ("General" by default).
     pub number_format: String,
+    /// Vertical error bars to draw over this series.
+    #[serde(default)]
+    pub error_bars: Option<ErrorData>,
+}
+
+/// Resolved error-bar amounts, one per point (`None` where the point has no value): how far the
+/// bar reaches above and below it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ErrorData {
+    pub plus: Vec<Option<f64>>,
+    pub minus: Vec<Option<f64>>,
+    pub cap: bool,
 }
 
 /// A trendline to draw: the model settings with the line colour resolved against the theme.
@@ -175,6 +187,7 @@ impl Default for SeriesData {
             smooth: false,
             trendlines: vec![],
             number_format: "General".into(),
+            error_bars: None,
         }
     }
 }

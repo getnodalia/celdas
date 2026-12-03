@@ -169,6 +169,7 @@ impl ExcelHost<'_> {
                     let anchor = anchor_for(sh, left, top, width, height);
                     sh.charts.push(Chart {
                         legend_hidden: Vec::new(),
+                        axes: Default::default(),
                         id,
                         kind,
                         anchor,
@@ -486,6 +487,7 @@ impl ExcelHost<'_> {
                         quartiles: Default::default(),
                         smooth,
                         trendlines: Vec::new(),
+                        error_bars: None,
                     });
                     Ok(c.series.len() - 1)
                 })?;

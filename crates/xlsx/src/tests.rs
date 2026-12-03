@@ -1,6 +1,7 @@
 //! Integration-style tests: round trips, hand-written fixtures, hostile input and CSV.
 
 mod array_export;
+mod axis_error_bars;
 mod cellmetadata;
 mod chart_book_names;
 mod chart_bool_default;
