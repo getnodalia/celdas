@@ -703,11 +703,11 @@ dependencies = [
  "chrono",
  "eframe",
  "egui",
- "fmv-macos-events",
  "getrandom 0.4.3",
  "image",
  "log",
  "muda",
+ "nodalia-open",
  "nodalia-print",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
@@ -1854,17 +1854,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
-]
-
-[[package]]
-name = "fmv-macos-events"
-version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "90642cf66dde7f205dc8b42dfe57b47d0f3a29f571b832742883ef512e23fe55"
-dependencies = [
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
 ]
 
 [[package]]
@@ -3282,6 +3271,17 @@ dependencies = [
  "nodalia-xml",
  "nodalia-zip",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "nodalia-open"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=9f6840e101ee411be1e8e2105f797dbe593b37fe#9f6840e101ee411be1e8e2105f797dbe593b37fe"
+dependencies = [
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "serde_json",
 ]
 
 [[package]]
