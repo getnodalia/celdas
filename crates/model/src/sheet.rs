@@ -944,6 +944,7 @@ mod tests {
                 pivot: None,
                 name: String::new(),
                 legend_hidden: Vec::new(),
+                axes: Default::default(),
             }),
             ObjKind::Image => s.images.push(Image { id, anchor, data: Arc::new(vec![]), mime: String::new(), alt: String::new(), crop: [0.0; 4] }),
             ObjKind::Shape | ObjKind::Equation => s.shapes.push(Shape {

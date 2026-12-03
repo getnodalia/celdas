@@ -17,6 +17,7 @@ use super::{
 };
 use crate::selection::current_region;
 mod chart;
+mod chart_axes;
 mod cond_format;
 mod links;
 mod objects;
@@ -111,7 +112,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Chart Properties",
             ["Chart Design"],
             None,
-            "{chart?: id, type?, subtype?, title?, legend?: none|bottom|top|left|right, dataLabels?, gridlines?, dataTable?: bool, dataTableKeys?: bool, dataTableHorizontalBorder?: bool, dataTableVerticalBorder?: bool, dataTableOutline?: bool (data tables: column/bar/line/area and compatible combo charts), quartiles?: exclusive|inclusive, style?, holeSize?, firstSliceAngle?, xTitle?, yTitle?, at?, width?, height?, dx?, dy?}",
+            "{chart?: id, type?, subtype?, title?, legend?: none|bottom|top|left|right, dataLabels?, gridlines?, dataTable?: bool, dataTableKeys?: bool, dataTableHorizontalBorder?: bool, dataTableVerticalBorder?: bool, dataTableOutline?: bool (data tables: column/bar/line/area and compatible combo charts), quartiles?: exclusive|inclusive, valueAxis?/xAxis?: {min?, max?, majorUnit?, logBase?: 2..1000, numberFormat?} (null resets a field to automatic; xAxis is the numeric X axis of scatter and bubble charts), errorBars?: {type: fixed|percent|stdDev|stdErr|custom, value?, plus?, minus?, direction?: both|plus|minus, cap?: bool, series?: index} | null to remove, style?, holeSize?, firstSliceAngle?, xTitle?, yTitle?, at?, width?, height?, dx?, dy?}",
             has_doc,
             chart_set
         ),

@@ -31,10 +31,12 @@ fn literal_category_with_separators_survives_save() {
             quartiles: Default::default(),
             smooth: false,
             trendlines: Vec::new(),
+            error_bars: None,
         })
         .collect();
     s.charts.push(Chart {
         legend_hidden: Vec::new(),
+        axes: Default::default(),
         id: 1,
         kind: ChartKind::ColumnClustered,
         anchor: Anchor { cell: celdas_core::CellRef::new(0, 3), width: 480.0, height: 300.0, ..Anchor::default() },

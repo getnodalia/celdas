@@ -211,6 +211,7 @@ fn sales(s: &mut Session, lang: Lang) -> bool {
                 quartiles: Default::default(),
                 smooth: false,
                 trendlines: Vec::new(),
+                error_bars: None,
             }];
         }
     }

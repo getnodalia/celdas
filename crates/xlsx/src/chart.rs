@@ -5,7 +5,10 @@ use std::fmt::Write as _;
 
 use celdas_core::{RangeRef, Value, category_levels};
 use celdas_formula::{Expr, SheetSel};
-use celdas_model::{Chart, ChartKind, Color, DefinedName, LegendPos, LineDash, Series, Trendline, TrendlineKind, Workbook};
+use celdas_model::{
+    Chart, ChartAxes, ChartAxis, ChartKind, Color, DefinedName, ErrorBarDir, ErrorBarKind, ErrorBars, LegendPos, LineDash, Series, Trendline,
+    TrendlineKind, Workbook,
+};
 
 use crate::drawing::{dml_color, srgb};
 use crate::xml::{El, esc, num};
@@ -143,6 +146,49 @@ fn read_series(s: &El) -> Series {
         quartiles: Default::default(),
         smooth: bool_val(s, "smooth"),
         trendlines: s.kids("trendline").filter_map(read_trendline).collect(),
+        error_bars: s.kids("errBars").find_map(read_error_bars),
+    }
+}
+
+/// `<c:errBars>` (ECMA-376 Part 1, 21.2.2.58). Horizontal bars (`errDir` x, scatter and bubble)
+/// and unknown value types are dropped.
+fn read_error_bars(e: &El) -> Option<ErrorBars> {
+    if e.child_val("errDir") == Some("x") {
+        return None;
+    }
+    let amount = |tag: &str| f64_val(e, tag).filter(|v| v.is_finite() && *v >= 0.0);
+    let kind = match e.child_val("errValType")? {
+        "fixedVal" => ErrorBarKind::Fixed(amount("val").unwrap_or(1.0)),
+        "percentage" => ErrorBarKind::Percent(amount("val").unwrap_or(5.0)),
+        "stdDev" => ErrorBarKind::StdDev(amount("val").unwrap_or(1.0)),
+        "stdErr" => ErrorBarKind::StdErr,
+        "cust" => ErrorBarKind::Custom { plus: data_ref(e.child("plus")), minus: data_ref(e.child("minus")) },
+        _ => return None,
+    };
+    let dir = match e.child_val("errBarType") {
+        Some("plus") => ErrorBarDir::Plus,
+        Some("minus") => ErrorBarDir::Minus,
+        _ => ErrorBarDir::Both,
+    };
+    Some(ErrorBars { kind, dir, cap: !e.child("noEndCap").is_some_and(|c| c.flag("val", true)) })
+}
+
+/// `c:scaling`, `c:majorUnit` and `c:numFmt` of an axis. A file may hold any number: invalid
+/// combinations are ignored when the chart is drawn, so this keeps what it reads.
+fn read_axis(a: &El) -> ChartAxis {
+    let sc = a.child("scaling");
+    let at = |tag: &str| sc.and_then(|s| f64_val(s, tag)).filter(|v| v.is_finite());
+    ChartAxis {
+        min: at("min"),
+        max: at("max"),
+        major_unit: f64_val(a, "majorUnit").filter(|v| v.is_finite() && *v > 0.0),
+        log_base: at("logBase").filter(|b| (2.0..=1000.0).contains(b)),
+        number_format: a
+            .child("numFmt")
+            .filter(|n| !n.flag("sourceLinked", false))
+            .and_then(|n| n.attr("formatCode"))
+            .map(str::to_string)
+            .filter(|c| !c.trim().is_empty() && !c.eq_ignore_ascii_case("general")),
     }
 }
 
@@ -275,8 +321,13 @@ pub fn read_chart(root: &El) -> Option<Chart> {
                 .collect()
         })
         .unwrap_or_default();
+    let axes = ChartAxes {
+        value: y_ax.filter(|_| scatter).or(val_axes.first().copied()).map(read_axis).unwrap_or_default(),
+        x: x_ax.filter(|_| scatter).map(read_axis).unwrap_or_default(),
+    };
     Some(Chart {
         legend_hidden,
+        axes,
         id: 0,
         kind,
         anchor: Default::default(),
@@ -590,6 +641,10 @@ fn series_xml(s: &Series, idx: usize, g: G, wb: &Workbook, si: usize) -> String 
             x.push_str(&trendline_xml(t, wb));
         }
     }
+    // CT_ErrBars follows the trendlines and precedes the data in the same series types.
+    if let Some(e) = s.error_bars.as_ref().filter(|_| !matches!(g, G::Pie | G::Doughnut | G::Radar | G::Stock)) {
+        x.push_str(&error_bars_xml(e, g, wb, si));
+    }
     match g {
         G::Scatter { .. } | G::Bubble => {
             if let Some(c) = &s.categories {
@@ -614,6 +669,45 @@ fn series_xml(s: &Series, idx: usize, g: G, wb: &Workbook, si: usize) -> String 
         }
     }
     x.push_str("</c:ser>");
+    x
+}
+
+/// `<c:errBars>` with children in schema order: errDir, errBarType, errValType, noEndCap, plus,
+/// minus, val. Excel leaves `errDir` out of bar and area series.
+fn error_bars_xml(e: &ErrorBars, g: G, wb: &Workbook, si: usize) -> String {
+    let mut x = String::from("<c:errBars>");
+    if matches!(g, G::Line { .. } | G::Scatter { .. } | G::Bubble) {
+        x.push_str("<c:errDir val=\"y\"/>");
+    }
+    let dir = match e.dir {
+        ErrorBarDir::Both => "both",
+        ErrorBarDir::Plus => "plus",
+        ErrorBarDir::Minus => "minus",
+    };
+    let ty = match e.kind {
+        ErrorBarKind::Fixed(_) => "fixedVal",
+        ErrorBarKind::Percent(_) => "percentage",
+        ErrorBarKind::StdDev(_) => "stdDev",
+        ErrorBarKind::StdErr => "stdErr",
+        ErrorBarKind::Custom { .. } => "cust",
+    };
+    let _ = write!(x, "<c:errBarType val=\"{dir}\"/><c:errValType val=\"{ty}\"/><c:noEndCap val=\"{}\"/>", u8::from(!e.cap));
+    match &e.kind {
+        ErrorBarKind::Custom { plus, minus } => {
+            // Both sides are required; a missing one is a single zero.
+            for (tag, f) in [("plus", plus), ("minus", minus)] {
+                match f.as_deref().map(str::trim).filter(|f| !f.is_empty()) {
+                    Some(f) => x.push_str(&num_data(tag, Some(f), wb, si)),
+                    None => x.push_str(&num_data(tag, Some("{0}"), wb, si)),
+                }
+            }
+        }
+        ErrorBarKind::Fixed(v) | ErrorBarKind::Percent(v) | ErrorBarKind::StdDev(v) => {
+            let _ = write!(x, "<c:val val=\"{}\"/>", num(*v));
+        }
+        ErrorBarKind::StdErr => {}
+    }
+    x.push_str("</c:errBars>");
     x
 }
 
@@ -731,11 +825,25 @@ struct Ax<'a> {
     grid: bool,
     title: Option<&'a str>,
     crosses_max: bool,
+    /// Scaling options of a value axis; `None` is automatic.
+    opts: Option<&'a ChartAxis>,
 }
 
 fn axis_xml(a: &Ax<'_>) -> String {
+    let opts = a.opts.filter(|_| !a.cat);
+    // CT_Scaling order: logBase, orientation, max, min.
+    let mut scaling = String::new();
+    if let Some(b) = opts.and_then(|o| o.log_base).filter(|b| (2.0..=1000.0).contains(b)) {
+        let _ = write!(scaling, "<c:logBase val=\"{}\"/>", num(b));
+    }
+    scaling.push_str("<c:orientation val=\"minMax\"/>");
+    for (tag, v) in [("max", opts.and_then(|o| o.max)), ("min", opts.and_then(|o| o.min))] {
+        if let Some(v) = v.filter(|v| v.is_finite()) {
+            let _ = write!(scaling, "<c:{tag} val=\"{}\"/>", num(v));
+        }
+    }
     let mut s = format!(
-        "<c:{0}><c:axId val=\"{1}\"/><c:scaling><c:orientation val=\"minMax\"/></c:scaling><c:delete val=\"{2}\"/><c:axPos val=\"{3}\"/>",
+        "<c:{0}><c:axId val=\"{1}\"/><c:scaling>{scaling}</c:scaling><c:delete val=\"{2}\"/><c:axPos val=\"{3}\"/>",
         if a.cat { "catAx" } else { "valAx" },
         a.id,
         a.delete as u8,
@@ -747,16 +855,26 @@ fn axis_xml(a: &Ax<'_>) -> String {
     if let Some(t) = a.title {
         s.push_str(&title_xml(t));
     }
+    match opts.and_then(|o| o.number_format.as_deref()).filter(|c| !c.trim().is_empty()) {
+        Some(code) => {
+            let _ = write!(s, "<c:numFmt formatCode=\"{}\" sourceLinked=\"0\"/>", esc(code));
+        }
+        None => s.push_str("<c:numFmt formatCode=\"General\" sourceLinked=\"1\"/>"),
+    }
     let _ = write!(
         s,
-        "<c:numFmt formatCode=\"General\" sourceLinked=\"1\"/><c:majorTickMark val=\"out\"/><c:minorTickMark val=\"none\"/><c:tickLblPos val=\"nextTo\"/><c:crossAx val=\"{}\"/><c:crosses val=\"{}\"/>",
+        "<c:majorTickMark val=\"out\"/><c:minorTickMark val=\"none\"/><c:tickLblPos val=\"nextTo\"/><c:crossAx val=\"{}\"/><c:crosses val=\"{}\"/>",
         a.cross,
         if a.crosses_max { "max" } else { "autoZero" }
     );
     if a.cat {
         s.push_str("<c:auto val=\"1\"/><c:lblAlgn val=\"ctr\"/><c:lblOffset val=\"100\"/><c:noMultiLvlLbl val=\"0\"/></c:catAx>");
     } else {
-        s.push_str("<c:crossBetween val=\"between\"/></c:valAx>");
+        s.push_str("<c:crossBetween val=\"between\"/>");
+        if let Some(u) = opts.and_then(|o| o.major_unit).filter(|u| u.is_finite() && *u > 0.0) {
+            let _ = write!(s, "<c:majorUnit val=\"{}\"/>", num(u));
+        }
+        s.push_str("</c:valAx>");
     }
     s
 }
@@ -834,6 +952,7 @@ pub fn write_chart(wb: &Workbook, si: usize, ch: &Chart, book_name: &str) -> Str
                 grid: false,
                 title: ch.x_title.as_deref(),
                 crosses_max: false,
+                opts: Some(&ch.axes.x),
             }));
             s.push_str(&axis_xml(&Ax {
                 cat: false,
@@ -844,6 +963,7 @@ pub fn write_chart(wb: &Workbook, si: usize, ch: &Chart, book_name: &str) -> Str
                 grid: ch.gridlines,
                 title: ch.y_title.as_deref(),
                 crosses_max: false,
+                opts: Some(&ch.axes.value),
             }));
         }
         G::Bar { bar: true, .. } => {
@@ -856,6 +976,7 @@ pub fn write_chart(wb: &Workbook, si: usize, ch: &Chart, book_name: &str) -> Str
                 grid: false,
                 title: ch.x_title.as_deref(),
                 crosses_max: false,
+                opts: None,
             }));
             s.push_str(&axis_xml(&Ax {
                 cat: false,
@@ -866,6 +987,7 @@ pub fn write_chart(wb: &Workbook, si: usize, ch: &Chart, book_name: &str) -> Str
                 grid: ch.gridlines,
                 title: ch.y_title.as_deref(),
                 crosses_max: false,
+                opts: Some(&ch.axes.value),
             }));
         }
         _ => {
@@ -878,6 +1000,7 @@ pub fn write_chart(wb: &Workbook, si: usize, ch: &Chart, book_name: &str) -> Str
                 grid: false,
                 title: ch.x_title.as_deref(),
                 crosses_max: false,
+                opts: None,
             }));
             s.push_str(&axis_xml(&Ax {
                 cat: false,
@@ -888,12 +1011,13 @@ pub fn write_chart(wb: &Workbook, si: usize, ch: &Chart, book_name: &str) -> Str
                 grid: ch.gridlines,
                 title: ch.y_title.as_deref(),
                 crosses_max: false,
+                opts: Some(&ch.axes.value),
             }));
         }
     }
     if secondary.is_some() {
-        s.push_str(&axis_xml(&Ax { cat: true, id: 3, cross: 4, pos: "b", delete: true, grid: false, title: None, crosses_max: false }));
-        s.push_str(&axis_xml(&Ax { cat: false, id: 4, cross: 3, pos: "r", delete: false, grid: false, title: None, crosses_max: true }));
+        s.push_str(&axis_xml(&Ax { cat: true, id: 3, cross: 4, pos: "b", delete: true, grid: false, title: None, crosses_max: false, opts: None }));
+        s.push_str(&axis_xml(&Ax { cat: false, id: 4, cross: 3, pos: "r", delete: false, grid: false, title: None, crosses_max: true, opts: None }));
     }
     if let Some(t) = &ch.data_table {
         let _ = write!(

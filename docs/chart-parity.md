@@ -45,12 +45,12 @@ Sources: `crates/model/src/features.rs` (`ChartKind`, `Chart`, `Series`), `crate
 | Legend | position, overlay, formatting, per-entry delete | position only |
 | Data labels | value, category, series, percentage, from cells, callouts, position | one on/off flag |
 | Gridlines | major/minor per axis, formatting | one on/off flag |
-| Axis options | min/max/units, log scale, reverse order, crossing point, display units, date axis, number format | **missing** (auto only) |
+| Axis options | min/max/units, log scale, reverse order, crossing point, display units, date axis, number format | minimum, maximum, major unit, logarithmic scale (base 2–1000) and number format on the value axis and on the numeric X axis of scatter and bubble charts; `chart.set` `valueAxis`/`xAxis` and the Format Chart pane; read, written and drawn. **Missing:** reverse order, crossing point, display units, minor unit, date axis, secondary-axis options |
 | Multi-level category axis (a category range two or more columns wide beside the values: year beside month) | the outer levels grouped under the labels with separators | read (`multiLvlStrRef`), drawn (rows under the labels; columns beside them in bar charts; up to three outer levels), written back with Excel's level caches |
 | Doughnut hole size, first slice angle | 10–90% hole (Excel default 75%), 0–359° first slice | Format Chart pane sliders; read from and written to `c:holeSize` / `c:firstSliceAng`; documents saved before the setting existed keep their old 50% hole |
 | Secondary axis | any series | line series in combo charts |
 | Trendlines | linear, exponential, logarithmic, polynomial, power, moving average, equation and R² | all six types, several per series, name, forward/backward forecast, set intercept, equation and R² label, line colour/width/dash; read, written and drawn on 2-D column, bar, line, area, scatter and bubble series; `chart.addElement` `trendline` adds/removes them. No Format Trendline pane, label position/number format not kept |
-| Error bars | fixed, %, standard deviation/error, custom | **missing** |
+| Error bars | fixed, %, standard deviation/error, custom | all five kinds, plus/minus/both and end caps, per series; read, written (`c:errBars`, with custom ranges) and drawn on column, bar, line, scatter and bubble series (areas have none); `chart.set` `errorBars` and the Format Chart pane (custom ranges by command only). **Missing:** horizontal error bars on scatter charts, label/format pane for the bar line |
 | Up/down bars, high-low lines, drop lines, series lines | yes | **missing** |
 | Data table under the chart | yes | yes for column, bar, line, area and compatible combo charts: live formatted values, blank cells, grouped category headers, optional legend keys, horizontal/vertical borders and outline; native `c:dTable` XLSX round-trip; shared UI/print/PDF rendering |
 | Per-series / per-point fill, line, marker, effects | Format pane for every element | series colour only; Format Chart pane covers chart-level options |
@@ -82,7 +82,7 @@ Format reference: [Microsoft's DrawingML data table documentation](https://learn
 ## XLSX round-trip
 
 Charts are read from and written to DrawingML chart parts, but only the fields the model holds
-survive: anything else (axis scaling, label options, error bars, per-point formats, chartex
+survive: anything else (label options, per-point formats, reverse axis order, chartex
 extensions) is lost when Celdas saves a workbook it opened. That is the main reason charts are
 **~30% ready**: a user who opens an Excel workbook with charts and saves it gets simpler charts
 back.
@@ -97,8 +97,8 @@ are (#1686). Such series get no `numCache`/`strCache` on save (#1690).
 ## Work (40–60 h)
 
 1. Preserve unmodelled chart XML on round-trip (keep the original part, patch only edited fields): 6–10 h.
-2. Axis options, label options, gridlines per axis, legend formatting: 10–15 h.
-3. Error bars; Format Trendline pane (trendlines landed): 4–6 h.
+2. Label options, gridlines per axis, legend formatting, reverse order and crossing point (axis scaling landed): 6–10 h.
+3. Format Trendline pane (trendlines and error bars landed): 2–4 h.
 4. Per-element Format pane parity, smoothed lines, exploded pie, pie/bar of pie, 100% variants: 8–12 h.
 5. 3-D column/bar/pie/area, surface and contour, Pareto: 8–12 h.
 6. Chart sheets, templates and PivotChart field buttons: 5–8 h. Filled map: owner decision on boundary data.
@@ -107,6 +107,7 @@ are (#1686). Such series get no `numCache`/`strCache` on save (#1690).
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-03 | minor | Axis options (minimum, maximum, major unit, logarithmic scale, number format) on the value axis and the scatter X axis, and error bars (fixed, percent, standard deviation, standard error, custom) on column, bar, line, scatter and bubble series: modelled, drawn, round-tripped through XLSX, `chart.set` `valueAxis`/`xAxis`/`errorBars` and Format Chart pane sections. Readiness estimates unchanged. |
 | 2026-11-07 | minor | Chart-data-table keys use the shared plot-kind helper with their series index after #1150. A focused regression checks the first combo series uses a column key and later series use line keys. No readiness score change. |
 | 2026-11-02 | minor | Charts move and resize from eight handles, each moving only its own edges (#190); resizing leaves the work list (1–2 h, within the 40–60 h rounding) |
 | 2026-11-01 | minor | Chart data tables for column, bar, line, area and compatible combo charts: command/UI controls, formatted source values, blanks, grouped category headers, legend keys, independent borders, shared print/PDF rendering and native c:dTable import/export. Dense tables show a space notice; no readiness score change. |

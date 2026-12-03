@@ -5,6 +5,7 @@ use celdas_model::{Anchor, Chart, ChartKind, Color, LegendPos, Series, Sparkline
 
 use crate::*;
 
+mod axis_options;
 mod budget;
 mod data_table;
 
@@ -40,6 +41,7 @@ const ALL_KINDS: [ChartKind; 26] = [
 fn chart(kind: ChartKind) -> Chart {
     Chart {
         legend_hidden: Vec::new(),
+        axes: Default::default(),
         id: 1,
         kind,
         anchor: Anchor::default(),
@@ -72,6 +74,7 @@ fn series(name: &str, values: &[f64], color: Rgba, kind: ChartKind) -> SeriesDat
         secondary: false,
         smooth: false,
         trendlines: Vec::new(),
+        error_bars: None,
         number_format: "$#,##0".into(),
     }
 }
@@ -551,6 +554,7 @@ fn resolve_from_workbook() {
             quartiles: Default::default(),
             smooth: false,
             trendlines: Vec::new(),
+            error_bars: None,
         },
         Series {
             name: None,
@@ -563,6 +567,7 @@ fn resolve_from_workbook() {
             quartiles: Default::default(),
             smooth: false,
             trendlines: Vec::new(),
+            error_bars: None,
         },
         Series {
             name: Some("Literal".into()),
@@ -575,6 +580,7 @@ fn resolve_from_workbook() {
             quartiles: Default::default(),
             smooth: false,
             trendlines: Vec::new(),
+            error_bars: None,
         },
     ];
     let d = resolve(&wb, 0, &c);
@@ -614,6 +620,7 @@ fn resolve_from_workbook() {
             quartiles: Default::default(),
             smooth: false,
             trendlines: Vec::new(),
+            error_bars: None,
         },
         Series {
             name: None,
@@ -626,6 +633,7 @@ fn resolve_from_workbook() {
             quartiles: Default::default(),
             smooth: false,
             trendlines: Vec::new(),
+            error_bars: None,
         },
     ];
     let d = resolve(&wb, 0, &c);
@@ -643,6 +651,7 @@ fn resolve_from_workbook() {
         quartiles: Default::default(),
         smooth: false,
         trendlines: Vec::new(),
+        error_bars: None,
     }];
     let d = resolve(&wb, 0, &c);
     assert_eq!(d.series[0].x.as_ref().map(|x| x.len()), Some(3));
@@ -661,6 +670,7 @@ fn resolve_from_workbook() {
         quartiles: Default::default(),
         smooth: false,
         trendlines: Vec::new(),
+        error_bars: None,
     }];
     let d = resolve(&wb, 7, &c);
     assert_eq!(d.series.len(), 1);
@@ -952,6 +962,15 @@ fn fuzz_random_data_and_sizes() {
                 kind: ALL_KINDS[(r.next() % ALL_KINDS.len() as u64) as usize],
                 secondary: r.next().is_multiple_of(3),
                 smooth: r.next().is_multiple_of(4),
+                error_bars: if r.next().is_multiple_of(3) {
+                    Some(ErrorData {
+                        plus: (0..npts).map(|_| val(&mut r)).collect(),
+                        minus: (0..npts + 3).map(|_| val(&mut r)).collect(),
+                        cap: r.next().is_multiple_of(2),
+                    })
+                } else {
+                    None
+                },
                 trendlines: (0..r.next() % 3)
                     .map(|_| TrendlineData {
                         spec: Trendline {
@@ -1366,6 +1385,7 @@ fn pie_points_follow_workbook_theme() {
         quartiles: Default::default(),
         smooth: false,
         trendlines: Vec::new(),
+        error_bars: None,
     }];
     let d = resolve(&wb, 0, &c);
     let expected = vec![series_color(&wb.theme, 0), series_color(&wb.theme, 1)];
@@ -1446,10 +1466,10 @@ fn drawing_and_resolving_agree_on_the_combo_plot_kind() {
 
 #[test]
 fn ticks_of_a_scale_off_the_step_grid_start_at_its_min() {
-    let s = Scale { min: 3.0, max: 7.0, step: 4.0 };
+    let s = Scale::linear(3.0, 7.0, 4.0);
     assert_eq!(s.ticks(), vec![3.0, 7.0]);
     // Aligned scales still snap float error away.
-    let s = Scale { min: 0.0, max: 1.0, step: 0.1 };
+    let s = Scale::linear(0.0, 1.0, 0.1);
     assert!((s.ticks()[3] - 0.3).abs() < 1e-12 && s.ticks()[0] == 0.0);
 }
 
@@ -1642,6 +1662,7 @@ fn a_series_named_by_a_name_on_a_sheet_with_an_apostrophe_resolves() {
         quartiles: Default::default(),
         smooth: false,
         trendlines: Vec::new(),
+        error_bars: None,
     }];
     let d = resolve(&wb, 0, &c);
     assert_eq!(d.series.first().map(|s| s.name.as_str()), Some("Takings"));
@@ -1678,6 +1699,7 @@ fn a_series_named_by_a_name_on_a_sheet_with_a_bang_resolves() {
         quartiles: Default::default(),
         smooth: false,
         trendlines: Vec::new(),
+        error_bars: None,
     }];
     let d = resolve(&wb, 0, &c);
     assert_eq!(d.series.first().map(|s| s.name.as_str()), Some("Takings"));
@@ -1699,6 +1721,7 @@ fn volatile_series_formulas_are_detected() {
             smooth: false,
             quartiles: Default::default(),
             trendlines: vec![],
+            error_bars: None,
         });
         c
     };
@@ -1728,6 +1751,7 @@ fn volatile_defined_names_are_followed() {
             smooth: false,
             quartiles: Default::default(),
             trendlines: vec![],
+            error_bars: None,
         });
         c
     };

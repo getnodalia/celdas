@@ -497,6 +497,9 @@ pub struct Series {
     /// Trendlines fitted to this series (Excel allows several per series).
     #[serde(default)]
     pub trendlines: Vec<Trendline>,
+    /// Vertical error bars (`c:errBars`), for column, bar, line and scatter series.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error_bars: Option<ErrorBars>,
 }
 
 /// Regression a trendline fits (`c:trendlineType`).
@@ -589,6 +592,85 @@ impl Default for ChartDataTable {
     }
 }
 
+/// How far an error bar reaches from each point (`c:errValType`).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub enum ErrorBarKind {
+    /// The same amount for every point.
+    Fixed(f64),
+    /// A percentage of each point's value.
+    Percent(f64),
+    /// This many standard deviations of the series.
+    StdDev(f64),
+    /// The standard error of the series.
+    StdErr,
+    /// Amounts read from cells, as ranges (`Sheet1!$C$2:$C$9`) or comma-separated literals.
+    Custom { plus: Option<String>, minus: Option<String> },
+}
+
+/// Which side of the point an error bar extends (`c:errBarType`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ErrorBarDir {
+    #[default]
+    Both,
+    Plus,
+    Minus,
+}
+
+/// A series' vertical error bars.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ErrorBars {
+    pub kind: ErrorBarKind,
+    #[serde(default)]
+    pub dir: ErrorBarDir,
+    /// Draw the end caps (Excel's default); `c:noEndCap` turns them off.
+    #[serde(default = "default_true")]
+    pub cap: bool,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+impl ErrorBars {
+    pub fn new(kind: ErrorBarKind) -> Self {
+        ErrorBars { kind, dir: ErrorBarDir::Both, cap: true }
+    }
+}
+
+/// Scaling of one value axis (`c:scaling`, `c:majorUnit`, `c:numFmt`): every field `None` is
+/// Excel's "Automatic".
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ChartAxis {
+    pub min: Option<f64>,
+    pub max: Option<f64>,
+    /// Distance between labelled gridlines.
+    pub major_unit: Option<f64>,
+    /// Logarithmic scale with this base (2..=1000); linear when `None`.
+    pub log_base: Option<f64>,
+    /// Label number format code; `None` follows the source cells.
+    pub number_format: Option<String>,
+}
+
+impl ChartAxis {
+    pub fn is_auto(&self) -> bool {
+        *self == ChartAxis::default()
+    }
+}
+
+/// The axes of a chart that take options: the value axis, and the numeric X axis of scatter and
+/// bubble charts.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ChartAxes {
+    pub value: ChartAxis,
+    pub x: ChartAxis,
+}
+
+impl ChartAxes {
+    pub fn is_auto(&self) -> bool {
+        self.value.is_auto() && self.x.is_auto()
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Chart {
     pub id: u32,
@@ -625,6 +707,9 @@ pub struct Chart {
     /// series first, then their trendlines.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub legend_hidden: Vec<usize>,
+    /// Axis scaling options (min, max, unit, log scale, label format).
+    #[serde(default, skip_serializing_if = "ChartAxes::is_auto")]
+    pub axes: ChartAxes,
 }
 
 impl Chart {
@@ -1188,6 +1273,7 @@ mod tests {
     fn chart_without_hole_size_keeps_the_legacy_hole() {
         let chart = Chart {
             legend_hidden: Vec::new(),
+            axes: Default::default(),
             id: 1,
             kind: ChartKind::Doughnut,
             anchor: Anchor::default(),

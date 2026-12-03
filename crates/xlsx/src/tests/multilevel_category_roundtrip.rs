@@ -24,6 +24,7 @@ fn workbook(categories: &str, values: &str) -> Workbook {
     }
     s.charts.push(Chart {
         legend_hidden: Vec::new(),
+        axes: Default::default(),
         id: 1,
         kind: ChartKind::Line,
         anchor: Anchor { cell: CellRef::new(0, 4), width: 480.0, height: 300.0, ..Anchor::default() },
@@ -38,6 +39,7 @@ fn workbook(categories: &str, values: &str) -> Workbook {
             kind: None,
             smooth: false,
             trendlines: Vec::new(),
+            error_bars: None,
             quartiles: Default::default(),
         }],
         legend: LegendPos::Bottom,

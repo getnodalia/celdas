@@ -36,6 +36,7 @@ fn all_trendlines() -> Vec<Trendline> {
 fn chart(id: u32, kind: ChartKind, trendlines: Vec<Trendline>) -> Chart {
     Chart {
         legend_hidden: Vec::new(),
+        axes: Default::default(),
         id,
         kind,
         anchor: Anchor { cell: CellRef::new(id * 16, 3), width: 480.0, height: 300.0, ..Anchor::default() },
@@ -51,6 +52,7 @@ fn chart(id: u32, kind: ChartKind, trendlines: Vec<Trendline>) -> Chart {
             quartiles: Default::default(),
             smooth: false,
             trendlines,
+            error_bars: None,
         }],
         legend: LegendPos::Bottom,
         data_labels: false,

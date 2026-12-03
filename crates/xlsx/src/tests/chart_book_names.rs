@@ -46,6 +46,7 @@ fn series(name: &str, values: &str) -> Series {
         kind: None,
         smooth: false,
         trendlines: Vec::new(),
+        error_bars: None,
         quartiles: Default::default(),
     }
 }
@@ -62,6 +63,7 @@ fn chart_names_are_written_qualified() {
     let mut s = Sheet::new("Data");
     s.charts.push(Chart {
         legend_hidden: Vec::new(),
+        axes: Default::default(),
         id: 1,
         kind: ChartKind::BarStacked,
         anchor: Anchor { cell: celdas_core::CellRef::new(0, 3), width: 480.0, height: 300.0, ..Anchor::default() },
@@ -152,6 +154,7 @@ fn chart_names_keep_spaces_around_a_quoted_sheet_name() {
     let mut s = Sheet::new("Sales");
     s.charts.push(Chart {
         legend_hidden: Vec::new(),
+        axes: Default::default(),
         id: 1,
         kind: ChartKind::BarStacked,
         anchor: Anchor { cell: celdas_core::CellRef::new(0, 3), width: 480.0, height: 300.0, ..Anchor::default() },

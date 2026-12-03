@@ -5,10 +5,10 @@ use std::f32::consts::{PI, TAU};
 
 use celdas_model::{Chart, ChartKind, LineDash, QuartileMethod, Theme, TrendlineKind};
 
-use crate::axis::{Fmt, Scale, clean, nice_scale};
+use crate::axis::{Fmt, Scale, clean, nice_scale, scale_for};
 use crate::resolve::{MAX_POINTS, MAX_SERIES, MAX_TRENDLINES, points_per_series, series_color};
 use crate::trend::{auto_name, fit_trendline, moving_average};
-use crate::{ChartData, HAlign, Measure, Prim, Rgba, SeriesData, VAlign};
+use crate::{ChartData, ErrorData, HAlign, Measure, Prim, Rgba, SeriesData, VAlign};
 
 mod cartesian;
 mod frame;
@@ -152,6 +152,7 @@ pub(crate) fn sanitize(d: &ChartData) -> ChartData {
                 smooth: s.smooth,
                 trendlines: s.trendlines.iter().take(MAX_TRENDLINES).cloned().collect(),
                 number_format: s.number_format.clone(),
+                error_bars: s.error_bars.as_ref().map(|e| ErrorData { plus: sanitize_vals(&e.plus), minus: sanitize_vals(&e.minus), cap: e.cap }),
             })
             .collect(),
     }
@@ -179,6 +180,7 @@ fn needs_sanitizing(d: &ChartData) -> bool {
                 || s.x.as_ref().is_some_and(|x| long(x.len()) || !x.iter().all(is_clean))
                 || s.sizes.as_ref().is_some_and(|x| long(x.len()) || !x.iter().all(is_clean))
                 || s.trendlines.len() > MAX_TRENDLINES
+                || s.error_bars.as_ref().is_some_and(|e| long(e.plus.len()) || long(e.minus.len()) || !e.plus.iter().chain(&e.minus).all(is_clean))
         })
         || trendlines > MAX_TRENDLINES
 }
@@ -194,6 +196,10 @@ fn apply_budget(mut d: ChartData) -> ChartData {
         s.values.truncate(cap);
         for v in [&mut s.x, &mut s.sizes].into_iter().flatten() {
             v.truncate(cap);
+        }
+        if let Some(e) = &mut s.error_bars {
+            e.plus.truncate(cap);
+            e.minus.truncate(cap);
         }
         s.trendlines.truncate(trendlines);
         trendlines = trendlines.saturating_sub(s.trendlines.len());
