@@ -1,9 +1,9 @@
 <div align="center">
   <a href="https://getnodalia.com">
-    <img src="https://raw.githubusercontent.com/danielmigueltejedor/nodalia-web/main/assets/brand/nodalia-wordmark-badge.svg" width="150" alt="Nodalia">
+    <img src="https://raw.githubusercontent.com/getnodalia/nodalia-web/main/assets/brand/nodalia-wordmark-badge.svg" width="150" alt="Nodalia">
   </a>
   <br><br>
-  <img src="https://raw.githubusercontent.com/danielmigueltejedor/celdas/main/assets/app-icon/hicolor/512x512/apps/dev.danielmiguelt.Celdas.png" width="192" alt="Celdas">
+  <img src="https://raw.githubusercontent.com/getnodalia/celdas/main/assets/app-icon/hicolor/512x512/apps/dev.danielmiguelt.Celdas.png" width="192" alt="Celdas">
   <h1>Celdas</h1>
   <p><strong>The spreadsheet application of the Nodalia suite.</strong></p>
 

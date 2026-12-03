@@ -518,6 +518,7 @@ pub(super) fn font_definitions_impl(
         fonts.families.insert(FontFamily::Name(role.into()), chain);
         bound.push(role.to_string());
     }
+    add_ndl_ui_faces(&mut fonts);
     // Interface text (formula bar, name box, dialogs) falls back to the cell font before the
     // script faces: whatever a cell can draw, the formula bar can draw too, even where no script
     // fallback face was found (#349: macOS UI font without Hebrew, cells in Arial with it).
@@ -595,6 +596,22 @@ fn build_role_chain(
     chain.extend(fallback.iter().cloned());
     chain.retain(|k| fonts.font_data.contains_key(k));
     chain
+}
+
+/// The interface typeface of Nodalia Design: Inter leads the UI chains (regular, and semibold for
+/// the bold role), so the interface looks the same on every desktop. The system face stays behind it
+/// for what Inter lacks.
+fn add_ndl_ui_faces(fonts: &mut FontDefinitions) {
+    for (key, weight, role) in
+        [("ndl-inter-400", nodalia_typography::weight::REGULAR, UI), ("ndl-inter-600", nodalia_typography::weight::SEMIBOLD, UI_BOLD)]
+    {
+        let mut data = FontData::from_static(nodalia_typography::INTER);
+        data.tweak.coords = egui::epaint::text::VariationCoords::new([(*b"wght", weight)]);
+        fonts.font_data.insert(key.to_string(), Arc::new(data));
+        if let Some(chain) = fonts.families.get_mut(&FontFamily::Name(role.into())) {
+            chain.insert(0, key.to_string());
+        }
+    }
 }
 
 /// Inserts the loaded cell face before the script fallbacks of the interface families, so the
