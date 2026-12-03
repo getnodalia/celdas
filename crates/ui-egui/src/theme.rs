@@ -463,8 +463,6 @@ pub fn apply(ctx: &egui::Context, dark: bool) {
         s.text_styles.insert(egui::TextStyle::Small, ui_font(11.0));
         s.text_styles.insert(egui::TextStyle::Heading, ui_bold(18.0));
         s.text_styles.insert(egui::TextStyle::Monospace, FontId::new(12.0, FontFamily::Name(MONO.into())));
-        // Lists and side bars stop at their ends: no stretching past the top or bottom on a trackpad.
-        s.spacing.scroll.kinetic.rubber_band = false;
     });
 }
 
