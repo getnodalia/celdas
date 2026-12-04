@@ -32,7 +32,7 @@ jobs:
       - name: Install the pinned packaging toolchain
         shell: pwsh
         run: |
-          $tools = Join-Path $env:RUNNER_TEMP 'craft-install-policy-wix'
+          $tools = Join-Path $env:RUNNER_TEMP 'install-policy-wix'
           dotnet tool install --tool-path $tools wix --version 5.0.2
           if ($LASTEXITCODE -ne 0) { throw 'WiX installation failed.' }
           $tools >> $env:GITHUB_PATH
@@ -43,4 +43,4 @@ jobs:
           }
       - name: Build and check non-executable installer fixtures
         shell: pwsh
-        run: ./packaging/windows/test-install-policy.ps1 -OutputDirectory (Join-Path $env:RUNNER_TEMP 'craft-install-policy-tests')
+        run: ./packaging/windows/test-install-policy.ps1 -OutputDirectory (Join-Path $env:RUNNER_TEMP 'install-policy-tests')
