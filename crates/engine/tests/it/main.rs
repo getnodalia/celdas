@@ -12,6 +12,7 @@ mod custom_filter_blanks;
 mod custom_view_freeze;
 mod dynamicmetadata;
 mod extreme_selection_moves;
+mod file_associations;
 mod font_scheme_minor;
 mod format_as_table_restyle;
 mod hidden_sheet_navigation;
