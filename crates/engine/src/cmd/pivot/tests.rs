@@ -1428,3 +1428,33 @@ fn legacy_count_numbers_caption_follows_the_function() {
         assert_eq!(text(&s, "E3"), after, "{legacy}");
     }
 }
+
+#[test]
+fn distinct_count_counts_different_values_per_group_and_in_the_total() {
+    // East sells "a", "A" (the same text for Excel), "b" and a blank; West sells "b" and "x".
+    // Per group: East 2, West 2. The grand total is 3 ("a", "b", "x"), not 4: "b" is in both.
+    let mut s = Session::new();
+    s.new_workbook();
+    let rows = json!([["Region", "Item"], ["East", "a"], ["East", "A"], ["East", "b"], ["East", ""], ["West", "b"], ["West", "x"]]);
+    s.execute("range.setValues", json!({"range": "A1", "values": rows})).unwrap();
+    s.execute(
+        "insert.pivotTable",
+        json!({"source": "Sheet1!$A$1:$B$7", "destination": "Sheet1!D3", "rows": ["Region"], "values": [{"field": "Item", "func": "distinctCount"}]}),
+    )
+    .unwrap();
+    assert_eq!(text(&s, "E3"), "Distinct Count of Item");
+    assert_eq!(val(&s, "E4"), Value::Number(2.0));
+    assert_eq!(val(&s, "E5"), Value::Number(2.0));
+    assert_eq!(val(&s, "E6"), Value::Number(3.0));
+}
+
+#[test]
+fn distinct_count_numbers_ignore_blanks_and_negative_zero() {
+    let mut s = Session::new();
+    s.new_workbook();
+    let rows = json!([["K", "V"], ["a", 1], ["a", 1], ["a", 0], ["a", -0.0], ["a", 2]]);
+    s.execute("range.setValues", json!({"range": "A1", "values": rows})).unwrap();
+    s.execute("insert.pivotTable", json!({"source": "Sheet1!$A$1:$B$6", "destination": "Sheet1!D3", "rows": ["K"], "values": ["V"]})).unwrap();
+    s.execute("pivot.valueSettings", json!({"index": 0, "func": "distinctCount"})).unwrap();
+    assert_eq!(val(&s, "E4"), Value::Number(3.0));
+}

@@ -93,7 +93,9 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
 ### 8. PivotTables: no slicers, calculated items, PivotCharts; unverified in Excel (F)
 - **Evidence:** `parity-checklist.md` missing `insert.slicer`, `insert.timeline`,
   `insert.pivotChart`, `table.insertSlicer`; calculated items and Generate GetPivotData missing (calculated fields,
-  values on rows and GETPIVOTDATA done). Show Details (double-click a value, subtotal or grand total cell) lists
+  values on rows and GETPIVOTDATA done). Distinct Count (`func: distinctCount`, text case-insensitive, blanks
+  not counted) computes in the session; Excel only stores it for data-model sources, so XLSX saves the
+  definition as Count (cached values keep the distinct numbers until a refresh). Show Details (double-click a value, subtotal or grand total cell) lists
   its source records on a new sheet. The "Enable show details" option (`pivot.options`
   `enableShowDetails`, saved as `enableDrill`) turns it off; it has no PivotTable Options dialog
   yet (command only).

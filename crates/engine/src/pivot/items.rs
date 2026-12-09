@@ -120,10 +120,30 @@ pub(super) struct Acc {
     mean: f64,
     m2: f64,
     err: Option<CellError>,
+    /// Keys of the different non-blank values seen, for Distinct Count.
+    distinct: std::collections::HashSet<String>,
 }
 
 impl Acc {
     pub(super) fn add(&mut self, v: &Value) {
+        match v {
+            Value::Empty => {}
+            Value::Number(n) => {
+                // -0.0 and 0.0 are the same value.
+                let n = if *n == 0.0 { 0.0 } else { *n };
+                self.distinct.insert(format!("n{:x}", n.to_bits()));
+            }
+            Value::Text(t) => {
+                self.distinct.insert(format!("s{}", t.to_lowercase()));
+            }
+            Value::Bool(b) => {
+                self.distinct.insert(format!("b{b}"));
+            }
+            Value::Error(e) => {
+                self.distinct.insert(format!("e{e:?}"));
+            }
+            Value::Array(_) => {}
+        }
         match v {
             Value::Empty => {}
             Value::Number(n) => {
@@ -158,6 +178,7 @@ impl Acc {
         match f {
             PivotFunc::Count => return Value::number(self.count as f64),
             PivotFunc::CountNumbers => return Value::number(n),
+            PivotFunc::DistinctCount => return Value::number(self.distinct.len() as f64),
             _ => {}
         }
         if let Some(e) = self.err {
@@ -192,7 +213,7 @@ impl Acc {
                     Value::number(if f == PivotFunc::VarP { var } else { var.sqrt() })
                 }
             }
-            PivotFunc::Count | PivotFunc::CountNumbers => Value::Empty,
+            PivotFunc::Count | PivotFunc::CountNumbers | PivotFunc::DistinctCount => Value::Empty,
         }
     }
 }
@@ -212,6 +233,7 @@ pub fn func_caption(f: PivotFunc) -> &'static str {
         PivotFunc::StdDevP => "StdDevp",
         PivotFunc::Var => "Var",
         PivotFunc::VarP => "Varp",
+        PivotFunc::DistinctCount => "Distinct Count",
     }
 }
 

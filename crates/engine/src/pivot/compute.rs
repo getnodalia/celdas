@@ -687,7 +687,7 @@ pub(super) fn compute_from(wb: &Workbook, pt: &PivotTable, src: &Source, mut pro
             }
             PivotShowAs::Rank => v.number_format.clone(),
             _ => v.number_format.clone().or_else(|| match v.func {
-                PivotFunc::Count | PivotFunc::CountNumbers => None,
+                PivotFunc::Count | PivotFunc::CountNumbers | PivotFunc::DistinctCount => None,
                 _ => {
                     let f = match vs {
                         ValSrc::Col(c) => fmt_of(*c),
