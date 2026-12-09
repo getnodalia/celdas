@@ -9,6 +9,7 @@
 
 use serde::{Deserialize, Serialize};
 
+mod catalog;
 mod cs;
 mod de;
 mod el;
@@ -54,10 +55,23 @@ pub enum Language {
     Vi,
     Nl,
     Ro,
+    Ar,
+    Bg,
+    Bs,
+    Da,
+    Fi,
+    He,
+    Hu,
+    Id,
+    Ka,
+    Nb,
+    Sv,
+    #[serde(rename = "zh-hant")]
+    ZhHant,
 }
 
 impl Language {
-    pub const ALL: [Self; 19] = [
+    pub const ALL: [Self; 31] = [
         Self::En,
         Self::Es,
         Self::El,
@@ -110,6 +124,18 @@ impl Language {
             Self::Vi => "Tiếng Việt",
             Self::Nl => "Nederlands",
             Self::Ro => "Română",
+            Self::Ar => "العربية",
+            Self::Bg => "Български",
+            Self::Bs => "Bosanski",
+            Self::Da => "Dansk",
+            Self::Fi => "Suomi",
+            Self::He => "עברית",
+            Self::Hu => "Magyar",
+            Self::Id => "Bahasa Indonesia",
+            Self::Ka => "ქართული",
+            Self::Nb => "Norsk bokmål",
+            Self::Sv => "Svenska",
+            Self::ZhHant => "繁體中文",
         }
     }
 
@@ -135,6 +161,18 @@ impl Language {
             Self::Vi => "vi",
             Self::Nl => "nl",
             Self::Ro => "ro",
+            Self::Ar => "ar",
+            Self::Bg => "bg",
+            Self::Bs => "bs",
+            Self::Da => "da",
+            Self::Fi => "fi",
+            Self::He => "he",
+            Self::Hu => "hu",
+            Self::Id => "id",
+            Self::Ka => "ka",
+            Self::Nb => "nb",
+            Self::Sv => "sv",
+            Self::ZhHant => "zh-hant",
         }
     }
 
@@ -149,28 +187,43 @@ impl Language {
     }
 
     fn from_tag(tag: &str) -> Option<Self> {
-        match tag.trim().split(['-', '_']).next()?.to_ascii_lowercase().as_str() {
-            "en" => Some(Self::En),
-            "es" => Some(Self::Es),
-            "el" => Some(Self::El),
-            "zh" => Some(Self::Zh),
-            "ja" => Some(Self::Ja),
-            "ko" => Some(Self::Ko),
-            "ru" => Some(Self::Ru),
-            "pt" => Some(Self::PtBr),
-            "de" => Some(Self::De),
-            "cs" => Some(Self::Cs),
-            "fr" => Some(Self::Fr),
-            "sr" => Some(Self::Sr),
-            "tr" => Some(Self::Tr),
-            "pl" => Some(Self::Pl),
-            "it" => Some(Self::It),
-            "uk" => Some(Self::Uk),
-            "vi" => Some(Self::Vi),
-            "nl" => Some(Self::Nl),
-            "ro" => Some(Self::Ro),
-            _ => None,
-        }
+        let lower = tag.trim().to_ascii_lowercase();
+        let mut parts = lower.split(['-', '_', '.', '@']);
+        let language = parts.next()?;
+        Some(match language {
+            "en" => Self::En,
+            "es" => Self::Es,
+            "el" => Self::El,
+            "zh" if parts.any(|p| matches!(p, "hant" | "tw" | "hk" | "mo")) => Self::ZhHant,
+            "zh" => Self::Zh,
+            "ja" => Self::Ja,
+            "ko" => Self::Ko,
+            "ru" => Self::Ru,
+            "pt" => Self::PtBr,
+            "de" => Self::De,
+            "cs" => Self::Cs,
+            "fr" => Self::Fr,
+            "sr" => Self::Sr,
+            "tr" => Self::Tr,
+            "pl" => Self::Pl,
+            "it" => Self::It,
+            "uk" => Self::Uk,
+            "vi" => Self::Vi,
+            "nl" => Self::Nl,
+            "ro" | "mo" => Self::Ro,
+            "ar" => Self::Ar,
+            "bg" => Self::Bg,
+            "bs" => Self::Bs,
+            "da" => Self::Da,
+            "fi" => Self::Fi,
+            "he" | "iw" => Self::He,
+            "hu" => Self::Hu,
+            "id" | "in" => Self::Id,
+            "ka" => Self::Ka,
+            "nb" | "no" | "nn" => Self::Nb,
+            "sv" => Self::Sv,
+            _ => return None,
+        })
     }
 
     /// The system's preferred interface language, best effort; English when it is unknown or
@@ -202,24 +255,36 @@ impl Language {
     fn translated(self, text: &str) -> Option<&'static str> {
         match self {
             Self::En => None,
-            Self::Es => es::translate(text).or_else(|| es_vba::translate(text)),
-            Self::El => el::translate(text),
-            Self::Ja => ja::translate(text),
-            Self::Zh => zh::translate(text),
-            Self::Ko => ko::translate(text),
-            Self::Ru => ru::translate(text),
-            Self::PtBr => pt::translate(text),
-            Self::De => de::translate(text),
-            Self::Cs => cs::translate(text),
-            Self::Fr => fr::translate(text),
-            Self::Sr => sr::translate(text),
-            Self::Tr => tr::translate(text),
-            Self::Pl => pl::translate(text),
-            Self::It => it::translate(text),
-            Self::Uk => uk::translate(text),
-            Self::Vi => vi::translate(text),
-            Self::Nl => nl::translate(text),
-            Self::Ro => ro::translate(text),
+            Self::Es => es::translate(text).or_else(|| es_vba::translate(text)).or_else(|| catalog::lookup(self, text)),
+            Self::El => el::translate(text).or_else(|| catalog::lookup(self, text)),
+            Self::Ja => ja::translate(text).or_else(|| catalog::lookup(self, text)),
+            Self::Zh => zh::translate(text).or_else(|| catalog::lookup(self, text)),
+            Self::Ko => ko::translate(text).or_else(|| catalog::lookup(self, text)),
+            Self::Ru => ru::translate(text).or_else(|| catalog::lookup(self, text)),
+            Self::PtBr => pt::translate(text).or_else(|| catalog::lookup(self, text)),
+            Self::De => de::translate(text).or_else(|| catalog::lookup(self, text)),
+            Self::Cs => cs::translate(text).or_else(|| catalog::lookup(self, text)),
+            Self::Fr => fr::translate(text).or_else(|| catalog::lookup(self, text)),
+            Self::Sr => sr::translate(text).or_else(|| catalog::lookup(self, text)),
+            Self::Tr => tr::translate(text).or_else(|| catalog::lookup(self, text)),
+            Self::Pl => pl::translate(text).or_else(|| catalog::lookup(self, text)),
+            Self::It => it::translate(text).or_else(|| catalog::lookup(self, text)),
+            Self::Uk => uk::translate(text).or_else(|| catalog::lookup(self, text)),
+            Self::Vi => vi::translate(text).or_else(|| catalog::lookup(self, text)),
+            Self::Nl => nl::translate(text).or_else(|| catalog::lookup(self, text)),
+            Self::Ro => ro::translate(text).or_else(|| catalog::lookup(self, text)),
+            Self::Ar => catalog::lookup(self, text),
+            Self::Bg => catalog::lookup(self, text),
+            Self::Bs => catalog::lookup(self, text),
+            Self::Da => catalog::lookup(self, text),
+            Self::Fi => catalog::lookup(self, text),
+            Self::He => catalog::lookup(self, text),
+            Self::Hu => catalog::lookup(self, text),
+            Self::Id => catalog::lookup(self, text),
+            Self::Ka => catalog::lookup(self, text),
+            Self::Nb => catalog::lookup(self, text),
+            Self::Sv => catalog::lookup(self, text),
+            Self::ZhHant => catalog::lookup(self, text),
         }
     }
 
