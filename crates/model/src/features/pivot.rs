@@ -64,6 +64,9 @@ pub enum PivotFunc {
     StdDevP,
     Var,
     VarP,
+    /// Number of different values (data-model pivot tables in Excel). Text compares without
+    /// regard to case, as Excel does; blanks are not counted.
+    DistinctCount,
 }
 
 /// Show-values-as transform.

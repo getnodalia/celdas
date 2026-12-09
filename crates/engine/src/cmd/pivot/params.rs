@@ -24,6 +24,7 @@ pub(super) fn func_param(v: Option<&str>) -> Option<PivotFunc> {
         "stddevp" => PivotFunc::StdDevP,
         "var" => PivotFunc::Var,
         "varp" => PivotFunc::VarP,
+        "distinctcount" | "distinct count" | "distinct" => PivotFunc::DistinctCount,
         _ => return None,
     })
 }
@@ -41,6 +42,7 @@ pub(super) fn func_name(f: PivotFunc) -> &'static str {
         PivotFunc::StdDevP => "stdDevP",
         PivotFunc::Var => "var",
         PivotFunc::VarP => "varP",
+        PivotFunc::DistinctCount => "distinctCount",
     }
 }
 

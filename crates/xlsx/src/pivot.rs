@@ -82,6 +82,9 @@ fn func_name(f: PivotFunc) -> &'static str {
         PivotFunc::StdDevP => "stdDevp",
         PivotFunc::Var => "var",
         PivotFunc::VarP => "varp",
+        // Distinct Count only exists in Excel for data-model sources, which this reader and
+        // writer do not handle; a plain PivotTable can store it as a Count at best.
+        PivotFunc::DistinctCount => "count",
     }
 }
 
@@ -115,6 +118,7 @@ fn func_caption(f: PivotFunc) -> &'static str {
         PivotFunc::StdDevP => "StdDevp",
         PivotFunc::Var => "Var",
         PivotFunc::VarP => "Varp",
+        PivotFunc::DistinctCount => "Count",
     }
 }
 
