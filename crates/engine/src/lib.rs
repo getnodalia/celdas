@@ -598,6 +598,37 @@ impl Session {
     pub fn active_mut(&mut self) -> Option<&mut DocState> {
         self.docs.get_mut(self.active)
     }
+    /// Lets TRANSLATE, DETECTLANGUAGE and COPILOT ask the person's AI model (off by default: the
+    /// text of the cells goes to the provider they chose). Switching it off leaves them `#N/A`.
+    pub fn set_ai_functions(&mut self, on: bool) {
+        let was = celdas_functions::services::SERVICES.enabled();
+        celdas_functions::services::SERVICES.set_enabled(on);
+        if on != was {
+            self.recalc_all_docs();
+        }
+    }
+
+    /// The questions those functions have queued; the app asks each on a worker thread and hands
+    /// the answer to [`Session::deliver_ai_answer`].
+    pub fn take_ai_requests(&mut self) -> Vec<celdas_functions::services::Request> {
+        celdas_functions::services::SERVICES.take_requests()
+    }
+
+    /// Records the model's answer (or why it failed) and calculates the cells again, which find it.
+    pub fn deliver_ai_answer(&mut self, key: &str, answer: std::result::Result<String, String>) {
+        if celdas_functions::services::SERVICES.deliver(key, answer) {
+            self.recalc_all_docs();
+        }
+    }
+
+    fn recalc_all_docs(&mut self) {
+        for d in &mut self.docs {
+            let mut wb = (*d.wb).clone();
+            d.calc.recalc_all(&mut wb);
+            d.wb = std::sync::Arc::new(wb);
+        }
+    }
+
     pub fn doc(&self) -> Result<&DocState> {
         self.active().ok_or(EngineError::NoDocument)
     }

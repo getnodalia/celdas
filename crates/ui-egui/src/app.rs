@@ -95,6 +95,8 @@ impl SheetApp {
             assistant: None,
             #[cfg(not(target_arch = "wasm32"))]
             assistant_open_docs: Default::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            ai_answers: std::sync::mpsc::channel(),
         }
     }
 
@@ -151,6 +153,8 @@ impl SheetApp {
         updates_ui::tick(self, ctx);
         #[cfg(not(target_arch = "wasm32"))]
         self.poll_assistant(ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.drive_ai_functions(ctx);
         // Files read asynchronously (web file picker, dropped files).
         self.poll_async_opens();
         self.autosave(ctx);

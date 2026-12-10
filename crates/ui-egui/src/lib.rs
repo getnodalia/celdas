@@ -124,6 +124,9 @@ pub struct UiState {
     /// AutoSave (the title-bar switch): save saved-to-file .xlsx workbooks shortly after every
     /// change. A preference like the rest of this struct — it stays on across restarts (#1901).
     pub autosave: bool,
+    /// Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model chosen in Preferences. Off by
+    /// default: the text of the cells goes to that provider.
+    pub ai_functions: bool,
     pub recent: Vec<String>,
     /// One-shot keytip request for a ribbon control: set when a keytip action resolves to
     /// [`keytips::Action::Control`], consumed (and cleared) by the control's render site.
@@ -178,6 +181,7 @@ impl Default for UiState {
             highlight_active_row: false,
             start_screen: true,
             autosave: false,
+            ai_functions: false,
             recent: vec![],
             keytip_invoke: None,
             keytip_invoke_next: None,
@@ -240,6 +244,10 @@ pub struct Perf {
     pub fps: f64,
     last: f64,
 }
+
+/// The two ends of the channel the AI answers travel on.
+#[cfg(not(target_arch = "wasm32"))]
+type AiAnswers = (std::sync::mpsc::Sender<(String, Result<String, String>)>, std::sync::mpsc::Receiver<(String, Result<String, String>)>);
 
 pub struct SheetApp {
     pub session: Session,
@@ -366,6 +374,9 @@ pub struct SheetApp {
     /// shows belongs to the document in front, so another document starts with it closed.
     #[cfg(not(target_arch = "wasm32"))]
     assistant_open_docs: std::collections::HashSet<u64>,
+    /// Answers of the AI model to the questions worksheet functions asked (key, answer).
+    #[cfg(not(target_arch = "wasm32"))]
+    ai_answers: AiAnswers,
 }
 
 /// Strips the engine's error prefixes for message boxes.
