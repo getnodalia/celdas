@@ -344,8 +344,15 @@ fn read_table(cx: &mut Ctx<'_>, x: &El, cache: &CacheIn, id: u32) -> Option<Pivo
         for d in df.kids("dataField") {
             let Some(i) = d.attr_u32("fld").map(|i| i as usize) else { continue };
             let Some(f) = cache.fields.get(i) else { continue };
+            let distinct = d
+                .child("extLst")
+                .into_iter()
+                .flat_map(|l| l.kids("ext"))
+                .filter_map(|e| e.child("dataField"))
+                .any(|e| e.attr("distinct") == Some("1"));
             let func = match d.attr("subtotal") {
                 None => PivotFunc::Sum,
+                Some("count") if distinct => PivotFunc::DistinctCount,
                 Some(s) => func_from(s).unwrap_or_else(|| {
                     cx.warn(format!("PivotTable function {s} is not supported; using Sum"));
                     PivotFunc::Sum
@@ -377,7 +384,12 @@ fn read_table(cx: &mut Ctx<'_>, x: &El, cache: &CacheIn, id: u32) -> Option<Pivo
                 .attr_u32("numFmtId")
                 .filter(|id| *id != 0)
                 .and_then(|id| crate::tables::builtin_format(id).map(str::to_string).or_else(|| cx.num_fmts.get(&id).cloned()));
-            let name = d.attr("name").map(str::to_string).unwrap_or_else(|| format!("{} of {}", func_caption(func), f.name));
+            let name = match d.attr("name") {
+                // The file calls a distinct count by Excel's plain "Count of …"; Celdas names it for what it computes.
+                Some(n) if func == PivotFunc::DistinctCount && same(n, &format!("Count of {}", f.name)) => format!("Distinct Count of {}", f.name),
+                Some(n) => n.to_string(),
+                None => format!("{} of {}", func_caption(func), f.name),
+            };
             pt.values.push(PivotValue { source_col: f.name.clone(), func, name, show_as, number_format });
         }
     }
