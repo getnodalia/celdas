@@ -332,6 +332,38 @@ fn value_err(_a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
     Err(CellError::Value)
 }
 
+/// Puts a question to the person's own AI model (see `services`): `#GETTING_DATA` until the answer
+/// arrives, `#N/A` when asking is off or no model is set, `#VALUE!` when the model failed.
+fn ask(kind: &str, args: Vec<String>) -> R<Value> {
+    use crate::services::{Reply, SERVICES};
+    match SERVICES.lookup(kind, &args) {
+        Reply::Ready(t) => Ok(Value::from(t)),
+        Reply::Pending => Err(CellError::GettingData),
+        Reply::Failed(_) => Err(CellError::Value),
+        Reply::Unavailable => Err(CellError::NA),
+    }
+}
+
+fn optional_text(a: &[Arg], i: usize) -> R<String> {
+    if a.len() > i { text(a, i) } else { Ok(String::new()) }
+}
+
+fn translate(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
+    ask("translate", vec![text(a, 0)?, optional_text(a, 1)?, optional_text(a, 2)?])
+}
+
+fn detect_language(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
+    ask("detect", vec![text(a, 0)?])
+}
+
+fn copilot(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
+    let mut parts = Vec::with_capacity(a.len());
+    for i in 0..a.len() {
+        parts.push(text(a, i)?);
+    }
+    ask("copilot", parts)
+}
+
 /// A service Celdas does not reach (cloud data, online translation, AI, RTD servers): `#N/A`, the
 /// error Excel gives when the service is not there.
 fn service_na(_a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
@@ -449,8 +481,8 @@ pub(crate) fn specs() -> Vec<FnSpec> {
             Web,
             S,
             "TRANSLATE(text, [source_language], [target_language])",
-            "Translates text online (not available; returns #N/A).",
-            service_na
+            "Translates text with the AI model set in Preferences (needs \"AI in formulas\" turned on; #N/A otherwise).",
+            translate
         ),
         f!(
             "DETECTLANGUAGE",
@@ -459,10 +491,19 @@ pub(crate) fn specs() -> Vec<FnSpec> {
             Web,
             S,
             "DETECTLANGUAGE(text)",
-            "Detects the language of a text online (not available; returns #N/A).",
-            service_na
+            "Detects the language of a text with the AI model set in Preferences (needs \"AI in formulas\" turned on; #N/A otherwise).",
+            detect_language
         ),
-        f!("COPILOT", 1, VAR, Web, S, "COPILOT(prompt_part1, [context1], ...)", "Asks an AI service (not available; returns #N/A).", service_na),
+        f!(
+            "COPILOT",
+            1,
+            VAR,
+            Web,
+            S,
+            "COPILOT(prompt_part1, [context1], ...)",
+            "Asks the AI model set in Preferences (needs \"AI in formulas\" turned on; #N/A otherwise).",
+            copilot
+        ),
         f!(
             "STOCKHISTORY",
             2,

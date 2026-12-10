@@ -40,6 +40,11 @@ pub(super) fn options(app: &mut SheetApp, ui: &mut Ui) {
     {
         ui.add_space(18.0);
         crate::assistant::preferences(app, ui);
+        ui.add_space(6.0);
+        ui.checkbox(
+            &mut app.ui.ai_functions,
+            lang.tr("Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)"),
+        );
     }
     let Some((calc, view)) = app.session.active().map(|d| (d.wb.calc.clone(), d.wb.view)) else { return };
     ui.add_space(18.0);

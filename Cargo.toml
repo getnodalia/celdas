@@ -4,7 +4,7 @@ members = ["crates/*", "apps/*", "xtask"]
 default-members = ["crates/*", "apps/celdas", "apps/celdas-cli", "xtask"]
 
 [workspace.package]
-version = "0.11.0"
+version = "0.12.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
@@ -33,9 +33,9 @@ celdas-math = { path = "crates/math" }
 # In-app updates from this app's GitHub releases, with the update windows for egui.
 nodalia-open = { git = "https://github.com/getnodalia/nodalia-design", rev = "9f6840e101ee411be1e8e2105f797dbe593b37fe" }
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00", features = ["egui"] }
-nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "fc46299255534b0b8fa831e4d05c10fc004671a5", features = ["egui"] }
+nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "71c19aa09d3cfa858e24eb809924b183c9e10149", features = ["egui"] }
 # Nodalia Design for egui: the palette, Celdas's accent, the icon set and the window controls.
-nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "fc46299255534b0b8fa831e4d05c10fc004671a5", features = ["egui", "creator"] }
+nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "71c19aa09d3cfa858e24eb809924b183c9e10149", features = ["egui", "creator"] }
 nodalia-typography = { git = "https://github.com/getnodalia/nodalia-design", rev = "b074532239ef2316d963b1cbf36b00eb3a7d4159" }
 # PDF RunLength encoding; this revision also fixes the vendored JBIG2 dependency for Git consumers.
 nodalia-pdf = { git = "https://github.com/getnodalia/foundation", rev = "a2a0bb63def6bf4bbb74562dc7462983f3aa13df", version = "0.1.0", default-features = false }

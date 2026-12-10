@@ -25,7 +25,7 @@ Excel's worksheet functions, category by category, against Celdas's function lib
 
 ## Coverage
 
-**Measured: 522 / 523 by name (99.8%, 17 of them stubs that return an error); 505 / 523 working (96.6%).**
+**Measured: 522 / 523 by name (99.8%, 14 of them stubs that return an error); 508 / 523 working (97.1%).**
 
 | Category | Excel | Ours | Working | % working | Missing |
 |---|---|---|---|---|---|
@@ -44,7 +44,7 @@ Excel's worksheet functions, category by category, against Celdas's function lib
 | Web | 3 | 3 | 1 | 33% | (WEBSERVICE, FILTERXML are stubs; ENCODEURL works) |
 | Add-in and Automation | 3 | 1 | 1 | 33% | CALL, REGISTER.ID |
 | AI and Python | 2 | 0 | 0 | 0% | COPILOT, PY |
-| **Total** | **523** | **522** | **505** | **96.6%** | 1 missing (PY, a cell mode), 17 stubs |
+| **Total** | **523** | **522** | **508** | **97.1%** | 1 missing (PY, a cell mode), 14 stubs |
 
 By the Excel version that introduced them (working / total): before 2010 349 / 360, 2010
 56 / 56, 2013 49 / 51, 2016 5 / 5, 2019 6 / 6, 2021 11 / 11, 2024 22 / 23, Microsoft 365 7 / 11.
@@ -179,6 +179,7 @@ Positive fractional inputs still truncate, and signed zero remains valid. Covere
 | 2026-10-14 | minor | Bounded references up to 1,048,576 cells (`D3:AZ400`) keep their full shape instead of stopping at the used range, so `SUMPRODUCT(D3:AZ400*B3:B400,(A3:A400=x)*(D1:AZ1=y))` broadcasts like Excel and `ROWS`, `COUNTBLANK` and `--(r="")` count the blanks; references that run to the edge of the sheet (`A:A`) still stop at the used range (#1010) |
 | 2026-12-10 | minor | The 523-name list is now `crates/engine/tests/excel_functions.txt` and `function_coverage.rs` fails if the absent set changes (CALL, COPILOT, DETECTLANGUAGE, IMAGE, PY, REGISTER.ID, RTD, STOCKHISTORY, TRANSLATE). Differential run against an independent spreadsheet engine: 12,720 numeric cases, no Celdas bug found (differences were that engine's lenient text coercion, 1899 date epoch, missing newer functions); BESSELK differs about 3e-9 relative, unadjudicated |
 | 2026-12-10 | minor | CALL, COPILOT, DETECTLANGUAGE, IMAGE, REGISTER.ID, RTD, STOCKHISTORY and TRANSLATE added as stubs: they parse, list and survive a save, and return `#N/A` (services Celdas does not reach) or `#VALUE!` (native calls, never available). Only PY is absent, because Python is a cell mode. Counts by name 522 / 523; working counts unchanged |
+| 2026-12-10 | minor | TRANSLATE, DETECTLANGUAGE and COPILOT work through the AI model chosen in Preferences (opt-in, `#GETTING_DATA` while it answers, cached, `#N/A` when off). Still stubs: IMAGE, STOCKHISTORY, RTD, CALL, REGISTER.ID. Working count 508 / 523 |
 | 2026-10-13 | minor | Legacy formulas from files (no dynamic-array metadata) evaluate with implicit intersection: cells differing from Excel's cached values 68,964 → 49,866 across 4,224 test-corpus workbooks (none gets more) |
 | 2026-10-13 | minor | Clear reports changed stored cells sparsely, including those beyond the first million coordinates; dependent formulas and removed spills update, while clearing empty merges still unblocks spills (#1032) |
 | 2026-10-12 | minor | GETPIVOTDATA added: 514 / 523 by name, 505 working |
