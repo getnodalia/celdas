@@ -332,6 +332,12 @@ fn value_err(_a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
     Err(CellError::Value)
 }
 
+/// A service Celdas does not reach (cloud data, online translation, AI, RTD servers): `#N/A`, the
+/// error Excel gives when the service is not there.
+fn service_na(_a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
+    Err(CellError::NA)
+}
+
 pub(crate) fn specs() -> Vec<FnSpec> {
     vec![
         f!("ISBLANK", 1, 1, Information, S, "ISBLANK(value)", "TRUE when the value refers to an empty cell.", is_blank),
@@ -426,6 +432,77 @@ pub(crate) fn specs() -> Vec<FnSpec> {
             hyperlink
         ),
         f!("ENCODEURL", 1, 1, Web, S, "ENCODEURL(text)", "Percent-encodes text for use in a URL.", encodeurl),
+        f!(
+            "IMAGE",
+            1,
+            5,
+            Web,
+            S,
+            "IMAGE(source, [alt_text], [sizing], [height], [width])",
+            "Shows a picture from a web address (not available; returns #N/A).",
+            service_na
+        ),
+        f!(
+            "TRANSLATE",
+            1,
+            3,
+            Web,
+            S,
+            "TRANSLATE(text, [source_language], [target_language])",
+            "Translates text online (not available; returns #N/A).",
+            service_na
+        ),
+        f!(
+            "DETECTLANGUAGE",
+            1,
+            1,
+            Web,
+            S,
+            "DETECTLANGUAGE(text)",
+            "Detects the language of a text online (not available; returns #N/A).",
+            service_na
+        ),
+        f!("COPILOT", 1, VAR, Web, S, "COPILOT(prompt_part1, [context1], ...)", "Asks an AI service (not available; returns #N/A).", service_na),
+        f!(
+            "STOCKHISTORY",
+            2,
+            VAR,
+            Lookup,
+            S,
+            "STOCKHISTORY(stock, start_date, [end_date], [interval], [headers], [property0], ...)",
+            "Historical prices from a data service (not available; returns #N/A).",
+            service_na
+        ),
+        f!(
+            "RTD",
+            3,
+            VAR,
+            Lookup,
+            S,
+            "RTD(prog_id, server, topic1, [topic2], ...)",
+            "Real-time data from a COM server (not available; returns #N/A).",
+            service_na
+        ),
+        f!(
+            "CALL",
+            1,
+            VAR,
+            Information,
+            S,
+            "CALL(register_id, [argument1], ...)",
+            "Calls a native library routine (never available; returns #VALUE!).",
+            value_err
+        ),
+        f!(
+            "REGISTER.ID",
+            2,
+            3,
+            Information,
+            S,
+            "REGISTER.ID(module_text, procedure, [type_text])",
+            "Registers a native library routine (never available; returns #VALUE!).",
+            value_err
+        ),
         f!("WEBSERVICE", 1, 1, Web, S, "WEBSERVICE(url)", "Fetches data from a web service (not available; returns #VALUE!).", value_err),
         f!("FILTERXML", 2, 2, Web, S, "FILTERXML(xml, xpath)", "Extracts data from XML with an XPath (not available; returns #VALUE!).", value_err),
         f!(
@@ -613,6 +690,9 @@ mod tests {
         is_err(ev("HYPERLINK", vec![e(CellError::Div0)]), CellError::Div0);
         is_text(ev("ENCODEURL", vec![t("a b&c/é")]), "a%20b%26c%2F%C3%A9");
         is_err(ev("WEBSERVICE", vec![t("http://x")]), CellError::Value);
+        is_err(ev("TRANSLATE", vec![t("hola")]), CellError::NA);
+        is_err(ev("IMAGE", vec![t("http://x/a.png")]), CellError::NA);
+        is_err(ev("CALL", vec![t("x")]), CellError::Value);
         is_err(ev("FILTERXML", vec![t("<a/>"), t("//a")]), CellError::Value);
         is_err(ev("CUBEVALUE", vec![t("conn")]), CellError::NA);
         is_err(ev("CUBESETCOUNT", vec![t("set")]), CellError::NA);
