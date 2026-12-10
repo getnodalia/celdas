@@ -8,12 +8,29 @@ use std::collections::BTreeSet;
 
 use celdas_engine::cmd::formulas::function_list;
 
-/// Not in the library: Microsoft cloud services and native add-in calls, out of scope.
-const ABSENT: &[&str] = &["CALL", "COPILOT", "DETECTLANGUAGE", "IMAGE", "PY", "REGISTER.ID", "RTD", "STOCKHISTORY", "TRANSLATE"];
+/// Not in the library: PY is a Python cell (cell mode), not a worksheet function.
+const ABSENT: &[&str] = &["PY"];
 
 /// In the library but return an error by design (no cube connection, no web access).
-const STUBS: &[&str] =
-    &["CUBEKPIMEMBER", "CUBEMEMBER", "CUBEMEMBERPROPERTY", "CUBERANKEDMEMBER", "CUBESET", "CUBESETCOUNT", "CUBEVALUE", "FILTERXML", "WEBSERVICE"];
+const STUBS: &[&str] = &[
+    "CALL",
+    "COPILOT",
+    "DETECTLANGUAGE",
+    "IMAGE",
+    "REGISTER.ID",
+    "RTD",
+    "STOCKHISTORY",
+    "TRANSLATE",
+    "CUBEKPIMEMBER",
+    "CUBEMEMBER",
+    "CUBEMEMBERPROPERTY",
+    "CUBERANKEDMEMBER",
+    "CUBESET",
+    "CUBESETCOUNT",
+    "CUBEVALUE",
+    "FILTERXML",
+    "WEBSERVICE",
+];
 
 #[test]
 fn library_matches_excels_function_list() {
