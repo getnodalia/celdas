@@ -836,7 +836,17 @@ impl<'a> Vm<'a> {
         if let Some(v) = f.vars.get(n).or_else(|| self.globals.get(n)) {
             return Ok(v.value.clone());
         }
-        self.eval_free_name(f, n, &[])
+        match self.eval_free_name(f, n, &[]) {
+            // Without `Option Explicit` a name that was never declared is an empty Variant, as in
+            // Excel (`total = total + x` as the first use of `total`).
+            Err(e) if e.number == 35 && self.module_is_lenient(f) => Ok(Value::Empty),
+            r => r,
+        }
+    }
+
+    /// Whether the module running in `f` lacks `Option Explicit`.
+    fn module_is_lenient(&self, f: &Frame) -> bool {
+        self.project.modules.get(f.module).and_then(|m| m.parsed.as_ref().ok()).is_some_and(|m| !m.explicit)
     }
 
     /// A name that is not a variable: a constant, a procedure, a built-in or a host name.

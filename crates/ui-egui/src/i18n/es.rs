@@ -106,6 +106,9 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Missing closing quote" => "Falta la comilla de cierre",
         "A procedure needs a name" => "Un procedimiento necesita un nombre",
         "Statements are not allowed outside a procedure" => "No se permiten instrucciones fuera de un procedimiento",
+        "This operation is not allowed. The operation is attempting to merge cells in a table." => {
+            "Esta operación no está permitida: intenta combinar celdas de una tabla."
+        }
         "Syntax error: {message}" => "Error de sintaxis: {message}",
         "This workbook contains VBA. Save as .xlsm or .xltm to keep it." => "Este libro contiene VBA. Guárdalo como .xlsm o .xltm para conservarlo.",
         "Diagram" => "Diagrama",

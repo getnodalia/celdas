@@ -596,3 +596,19 @@ fn an_error_site_does_not_count_the_attribute_lines() {
     let e = s.execute("vba.immediate", json!({"text": "Boom"})).unwrap_err().to_string();
     assert!(e.contains("line 3"), "{e}");
 }
+
+#[test]
+fn find_bare_worksheetfunction_and_hidden_getter() {
+    let mut s = session(
+        "Sub T()\nDim c As Range\nRange(\"A1\").Value = \"alfa\"\nRange(\"A2\").Value = \"beta\"\nRange(\"A3\").Value = \"gamma\"\n\
+         Set c = Range(\"A1:A3\").Find(What:=\"bet\")\nIf Not c Is Nothing Then Range(\"B1\").Value = c.Address\n\
+         Set c = Range(\"A1:A3\").Find(What:=\"zzz\")\nIf c Is Nothing Then Range(\"B2\").Value = \"none\"\n\
+         Range(\"C1\").Value = 4\nRange(\"C2\").Value = 6\nRange(\"B3\").Value = WorksheetFunction.Sum(Range(\"C1:C2\"))\n\
+         Rows(2).Hidden = True\nRange(\"B4\").Value = Rows(2).Hidden\nEnd Sub\n",
+    );
+    s.execute("vba.run", json!({"procedure": "T", "approve": true})).unwrap();
+    assert_eq!(text(&s, 0, "B1"), "$A$2");
+    assert_eq!(text(&s, 0, "B2"), "none");
+    assert_eq!(text(&s, 0, "B3"), "10");
+    assert_eq!(text(&s, 0, "B4"), "TRUE");
+}

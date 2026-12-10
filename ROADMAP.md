@@ -136,6 +136,7 @@ Ranked; estimates in Opus 5.5 agent-hours. Detail and the full beta-gate list in
 | Date | What landed |
 |---|---|
 | 2026-11-26 | AI assistant (0.7.0): a chat panel beside the sheet, opened from a title-bar button that shows the chosen provider, with the workbook as context and tools that read ranges, check formulas, write cells, format, sort, filter, create tables and charts and run any ribbon command. Bring-your-own key (Claude, OpenAI, Gemini, Ollama) in the system keychain; every change waits for approval and a turn undoes in one click; files, the interface and macros stay out of reach |
+| 2026-12-10 | Excel parity pass (0.11.0): function coverage is checked by a test (514 / 523 by name), a differential run on 12,720 cases found no Celdas bug, about 330 more VBA constants plus `Range.Find`, `Hidden`, bare `WorksheetFunction`/`Evaluate`, and merged cells inside tables are no longer written |
 | 2026-11-06 | A sheet keeps its own scroll position when sheets are inserted, deleted or moved before it: a new PivotTable or inserted sheet opens at the top instead of where its neighbour was scrolled; a closed window's positions are let go (#3485) |
 | 2026-11-02 | Form controls: Insert › Controls places buttons, sliders (scroll bars) and spin buttons on the sheet. A slider or spin button holds a whole number from 0 to 30000 in a linked cell (a drag or a held arrow is one undo step, and editing the cell moves the control); a button runs a macro or one command through the macro policy, asking first in a workbook opened from a file; Assign Action and Format Control edit them, and XLSX files read and write them (control properties, `<controls>` and VML), alongside the form controls Celdas keeps unchanged |
 | 2026-11-02 | Dialogs take ranges by selection on the grid: reference boxes (RefEdit) with a collapse button that shrinks the dialog while the person selects, in Goal Seek, Solver (including the Model Range of Load/Save) and Data Analysis; while collapsed, the arrow keys move the selection and Shift+arrow extends it, and F4 cycles a reference's anchors |
@@ -278,6 +279,7 @@ Ranked; estimates in Opus 5.5 agent-hours. Detail and the full beta-gate list in
 ## Revision history
 
 | Date | Change | Summary |
+| 2026-12-10 | minor | Progress log: function coverage test-enforced, wider VBA, merged cells in tables (0.11.0); parity scores unchanged |
 |---|---|---|
 | 2026-12-03 | minor | Progress log: chart axis options and error bars (0.9.0); parity scores unchanged |
 | 2026-11-26 | minor | Progress log: AI assistant (0.7.0); parity scores unchanged |

@@ -216,10 +216,14 @@ impl Parser {
         }
         let _ = is_static;
         match self.word() {
-            Some(
-                "option" | "attribute" | "implements" | "event" | "declare" | "deftype" | "defint" | "deflng" | "defdbl" | "defstr" | "defbool"
-                | "defvar",
-            ) => {
+            Some("option") => {
+                if self.word_at(1) == Some("explicit") {
+                    m.explicit = true;
+                }
+                self.skip_line();
+                Ok(())
+            }
+            Some("attribute" | "implements" | "event" | "declare" | "deftype" | "defint" | "deflng" | "defdbl" | "defstr" | "defbool" | "defvar") => {
                 self.skip_line();
                 Ok(())
             }
@@ -231,7 +235,12 @@ impl Parser {
             Some("dim") | Some("const") => self.module_decl(m),
             Some("type") => self.skip_until_end("type"),
             Some("enum") => self.enumeration(m),
-            Some(_) if self.word_at(1).is_some() || self.peek_at(1) == Some(&Tok::P("(")) || self.peek_at(1) == Some(&Tok::P("=")) => {
+            Some(_)
+                if self.word_at(1).is_some()
+                    || self.peek_at(1) == Some(&Tok::P("("))
+                    || self.peek_at(1) == Some(&Tok::P("="))
+                    || self.peek_at(1) == Some(&Tok::P(",")) =>
+            {
                 // `Public x As Long` after the modifier was taken.
                 self.module_decl(m)
             }
@@ -1110,6 +1119,14 @@ mod tests {
         assert!(m.procs[0].params[0].by_val);
         assert!(m.procs[0].params[1].optional);
         assert!(!m.procs[1].public);
+    }
+
+    #[test]
+    fn module_level_declaration_with_several_names_and_no_dim() {
+        // `Public a, b As String` (no `Dim`) is a module-level declaration, as in real workbooks.
+        let m = parse("Public SH_General, SH_DetSheet As String\nPrivate x As Long, y\nSub S()\nEnd Sub\n");
+        assert_eq!(m.decls.len(), 4);
+        assert_eq!(m.procs.len(), 1);
     }
 
     #[test]

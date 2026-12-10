@@ -262,4 +262,6 @@ pub struct Module {
     pub name: String,
     pub procs: Vec<Proc>,
     pub decls: Vec<Decl>,
+    /// `Option Explicit` is on: a name that is not declared is an error, not an empty Variant.
+    pub explicit: bool,
 }

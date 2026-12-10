@@ -30,7 +30,7 @@ Excel's worksheet functions, category by category, against Celdas's function lib
 | Category | Excel | Ours | Working | % working | Missing |
 |---|---|---|---|---|---|
 | Statistical | 111 | 111 | 111 | 100% | — |
-| Math and trigonometry | 80 | 79 | 79 | 99% | PERCENTOF |
+| Math and trigonometry | 80 | 80 | 80 | 100% | — |
 | Financial | 55 | 55 | 55 | 100% | — |
 | Engineering | 54 | 54 | 54 | 100% | — |
 | Text | 50 | 48 | 48 | 96% | DETECTLANGUAGE, TRANSLATE |
@@ -177,6 +177,7 @@ Positive fractional inputs still truncate, and signed zero remains valid. Covere
 | 2026-10-13 | minor | Clear reports changed stored cells sparsely, including those beyond the first million coordinates; dependent formulas and removed spills update, while clearing empty merges still unblocks spills (#1032) |
 | 2026-10-14 | minor | Set precision as displayed: results, spills and typed or reformatted numbers are stored as their format shows them when the option is on (#1343) |
 | 2026-10-14 | minor | Bounded references up to 1,048,576 cells (`D3:AZ400`) keep their full shape instead of stopping at the used range, so `SUMPRODUCT(D3:AZ400*B3:B400,(A3:A400=x)*(D1:AZ1=y))` broadcasts like Excel and `ROWS`, `COUNTBLANK` and `--(r="")` count the blanks; references that run to the edge of the sheet (`A:A`) still stop at the used range (#1010) |
+| 2026-12-10 | minor | The 523-name list is now `crates/engine/tests/excel_functions.txt` and `function_coverage.rs` fails if the absent set changes (CALL, COPILOT, DETECTLANGUAGE, IMAGE, PY, REGISTER.ID, RTD, STOCKHISTORY, TRANSLATE). Differential run against an independent spreadsheet engine: 12,720 numeric cases, no Celdas bug found (differences were that engine's lenient text coercion, 1899 date epoch, missing newer functions); BESSELK differs about 3e-9 relative, unadjudicated |
 | 2026-10-13 | minor | Legacy formulas from files (no dynamic-array metadata) evaluate with implicit intersection: cells differing from Excel's cached values 68,964 → 49,866 across 4,224 test-corpus workbooks (none gets more) |
 | 2026-10-13 | minor | Clear reports changed stored cells sparsely, including those beyond the first million coordinates; dependent formulas and removed spills update, while clearing empty merges still unblocks spills (#1032) |
 | 2026-10-12 | minor | GETPIVOTDATA added: 514 / 523 by name, 505 working |

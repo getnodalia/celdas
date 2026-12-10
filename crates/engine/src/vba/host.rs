@@ -385,7 +385,14 @@ impl Host for ExcelHost<'_> {
             }
             _ => match self.code_name_object(name) {
                 Some(v) => v,
-                None => return Ok(None),
+                // Every member of Application can be written without `Application.`
+                // (`WorksheetFunction.Sum`, `Evaluate("1+1")`, `Calculation = xlCalculationManual`).
+                None => {
+                    return match self.app_member(name, args, assign) {
+                        Err(e) if e.number == 438 => Ok(None),
+                        r => r.map(Some),
+                    };
+                }
             },
         };
         if assign.is_some() {

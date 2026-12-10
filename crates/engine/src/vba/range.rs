@@ -200,7 +200,7 @@ impl ExcelHost<'_> {
         r.r.start.offset(dr, dc).filter(|c| c.is_valid()).ok_or_else(|| VbError::app("Application-defined or object-defined error"))
     }
 
-    fn sub_range(&self, r: &RangeObj, area: RangeRef, span: Span) -> Value {
+    pub(super) fn sub_range(&self, r: &RangeObj, area: RangeRef, span: Span) -> Value {
         self.range_obj(r.book, r.sheet.clone(), area, span)
     }
 

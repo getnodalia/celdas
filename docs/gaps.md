@@ -25,6 +25,14 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
 - **Impact:** the main format; a repair prompt or silent loss destroys trust.
 - **Estimate:** 15–25 h, plus owner time in Excel. [file-format-parity.md](file-format-parity.md)
 
+### 1b. PivotTables on a connection or the Data Model lose their parts on save (FF)
+- **Missing:** the reader only supports pivot caches over a worksheet range; a cache from a
+  connection or the Data Model is read as plain cells (a warning says so) and the pivot parts are
+  not written back, so saving drops the PivotTable. Found 2026-12-10 with a synthetic test.
+- **Fix:** keep those pivot parts opaque (passthrough) instead of rewriting them. Estimate 3-5 h.
+- **Merged cells inside a table** are no longer written (Excel repairs them) and the merge command
+  refuses them (2026-12-10).
+
 ### 2. Large workbooks don't open; recalc is single-threaded (P, H)
 - **Missing:** streaming read for ~100 MB XLSX; multi-threaded recalc; 100k-dependent edit under
   100 ms (was ~0.4 s); whole-sheet operations bounded.

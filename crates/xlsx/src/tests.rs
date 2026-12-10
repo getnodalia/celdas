@@ -15,6 +15,7 @@ mod encrypted_tests;
 mod equation_tests;
 mod fixtures;
 mod google_sheets_dummy;
+mod inherited_roundtrip;
 mod ink_roundtrip;
 mod literal_category_roundtrip;
 mod locale_numfmt;

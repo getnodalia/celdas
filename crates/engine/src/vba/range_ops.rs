@@ -2,13 +2,13 @@
 //! The rest of `Range` a recorded macro uses: the clipboard (`Copy`, `Cut`, `PasteSpecial`), filling,
 //! sorting, filtering and hiding.
 
-use celdas_core::col_to_letters;
+use celdas_core::{CellRef, RangeRef, col_to_letters};
 use celdas_vba::{CallArg, Value, VbError, arg};
 use serde_json::json;
 
 use super::app::object_of;
 use super::host::ExcelHost;
-use super::objects::{RangeObj, Span, XObj};
+use super::objects::{RangeObj, Span, X, XObj};
 
 type Result<T> = std::result::Result<T, VbError>;
 
@@ -70,9 +70,20 @@ impl ExcelHost<'_> {
             "fillup" => self.simple(r, "edit.fillUp").map(Some),
             "fillleft" => self.simple(r, "edit.fillLeft").map(Some),
             "autofilter" => self.simple(r, "data.filter").map(Some),
+            "find" => self.find(r, args).map(Some),
             "hidden" => {
                 let Some(v) = assign else {
-                    return Err(VbError::app("Unable to get the Hidden property of the Range class"));
+                    // Rows and columns report whether all of them are hidden, as Excel does.
+                    if r.span == Span::Cells {
+                        return Err(VbError::app("Unable to get the Hidden property of the Range class"));
+                    }
+                    self.flush()?;
+                    let (rr, span) = (r.r, r.span);
+                    let all = self.with_sheet(r.book, &r.sheet, |sh, _| match span {
+                        Span::Rows => (rr.start.row..=rr.end.row).all(|i| sh.rows.get(&i).is_some_and(|l| l.hidden)),
+                        _ => (rr.start.col..=rr.end.col).all(|i| sh.cols.get(&i).is_some_and(|l| l.hidden)),
+                    })?;
+                    return Ok(Some(Value::Bool(all)));
                 };
                 let hide = v.to_bool()?;
                 let (id, key) = match (r.span, hide) {
@@ -142,5 +153,52 @@ impl ExcelHost<'_> {
             }
             _ => Ok(None),
         }
+    }
+}
+
+impl ExcelHost<'_> {
+    /// `Range.Find(What, After, LookIn, LookAt, SearchOrder, SearchDirection, MatchCase)`: the first
+    /// cell whose formula (or value, with `xlValues`) holds the text, or Nothing.
+    fn find(&mut self, r: &RangeObj, args: &[CallArg]) -> Result<Value> {
+        let what = arg(args, 0, "what").ok_or_else(VbError::invalid_call)?.to_text()?;
+        let after = arg(args, 1, "after").and_then(|v| match v {
+            Value::Object(Some(o)) => o.downcast::<X>().and_then(|x| if let XObj::Range(c) = &x.0 { Some(c.r.start) } else { None }),
+            _ => None,
+        });
+        let look_in = arg(args, 2, "lookin").map(Value::to_i32).transpose()?.unwrap_or(-4123);
+        let whole = arg(args, 3, "lookat").map(Value::to_i32).transpose()?.unwrap_or(2) == 1;
+        let by_cols = arg(args, 4, "searchorder").map(Value::to_i32).transpose()?.unwrap_or(1) == 2;
+        let backwards = arg(args, 5, "searchdirection").map(Value::to_i32).transpose()?.unwrap_or(1) == 2;
+        let case = arg(args, 6, "matchcase").map(Value::to_bool).transpose()?.unwrap_or(false);
+        self.flush()?;
+        let area = r.r;
+        let found = self.with_sheet(r.book, &r.sheet, |sh, wb| {
+            let mut cells: Vec<CellRef> = sh.cells.iter_range(area).map(|(c, _)| c).collect();
+            if by_cols {
+                cells.sort_by_key(|c| (c.col, c.row));
+            } else {
+                cells.sort_by_key(|c| (c.row, c.col));
+            }
+            if backwards {
+                cells.reverse();
+            }
+            // The search starts after the `After` cell and wraps round to it.
+            if let Some(a) = after
+                && let Some(i) = cells.iter().position(|c| *c == a)
+            {
+                let rot = (i + 1) % cells.len().max(1);
+                cells.rotate_left(rot);
+            }
+            let want = if case { what.clone() } else { what.to_lowercase() };
+            cells.into_iter().find(|c| {
+                let text = if look_in == -4163 { crate::display::cell_text(wb, sh, *c) } else { crate::display::edit_text(wb, sh, *c) };
+                let text = if case { text } else { text.to_lowercase() };
+                if whole { text == want } else { text.contains(&want) }
+            })
+        })?;
+        Ok(match found {
+            Some(c) => self.sub_range(r, RangeRef::cell(c), Span::Cells),
+            None => Value::nothing(),
+        })
     }
 }
