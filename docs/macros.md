@@ -485,3 +485,17 @@ shape instead).
 `CELDAS_TURBO_XLSM=/path/book.xlsm cargo test -p celdas-engine --lib a_real_workbook` runs a real
 workbook's macros and compares every number with what Excel left in the file; the synthetic
 suite in `crates/engine/src/vba/tests.rs` covers the same ground without a file.
+
+## Measured on real workbooks (2026-12-10)
+
+Thirteen openly licensed `.xlsm` files (Apache POI test data, 21 modules, 66 argument-less Subs)
+all parse with no errors. They were analysed statically, not run: running a third-party macro
+needs the approval Celdas asks for, and it is not bypassed in tests. Analysis flagged
+unsupported names, now partly closed: the `xl*` constants (about 330 added), `Range.Find`, the
+`Hidden` getter, unqualified `WorksheetFunction`/`Evaluate`/`Calculation`, `Public a, b As T`, and
+undeclared variables in modules without `Option Explicit`. A 49-idiom probe of common macro
+patterns went from 30 to the idioms listed in `crates/engine/src/vba/tests.rs`. Still missing:
+UserForms, events, CommandBars, `Application.Run`, multi-area ranges (`Union`), `Names.Add`,
+`ListObjects`, `ChartObjects`, `PivotCaches`, validation and conditional-format objects,
+`GoalSeek`, `CreateObject` (FileSystemObject, RegExp) and Excel 4 macro sheets. Full 1:1 VBA is
+not reached.

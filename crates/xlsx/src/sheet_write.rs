@@ -511,12 +511,16 @@ fn write_sheet_rules(s: &mut String, sheet: &Sheet, rels: &mut Rels, out: &mut O
         s.push_str(&autofilter_xml(af.range, &af.criteria, out));
     }
     if !sheet.merges.is_empty() {
-        let merges: Vec<&RangeRef> = sheet.merges.iter().filter(|m| !m.is_single()).collect();
-        let _ = write!(s, "<mergeCells count=\"{}\">", merges.len());
-        for m in merges {
-            let _ = write!(s, "<mergeCell ref=\"{}\"/>", m.a1());
+        // Excel calls a table that overlaps a merged range corrupt and repairs the file, so a
+        // merge that touches a table is left out of the file.
+        let merges: Vec<&RangeRef> = sheet.merges.iter().filter(|m| !m.is_single() && !sheet.tables.iter().any(|t| t.range.intersects(m))).collect();
+        if !merges.is_empty() {
+            let _ = write!(s, "<mergeCells count=\"{}\">", merges.len());
+            for m in merges {
+                let _ = write!(s, "<mergeCell ref=\"{}\"/>", m.a1());
+            }
+            s.push_str("</mergeCells>");
         }
-        s.push_str("</mergeCells>");
     }
     // Conditional formats, priorities renumbered 1..n in priority order.
     let mut order: Vec<usize> = (0..sheet.cond_formats.len()).collect();

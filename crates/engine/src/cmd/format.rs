@@ -637,6 +637,12 @@ fn merge(s: &mut Session, p: &Json, how: &str) -> Result<Json> {
     let ranges = target_ranges(s, p)?;
     let how =
         if how == "center" && s.doc()?.wb.sheet(sheet).is_some_and(|sh| ranges.iter().all(|r| sh.merges.contains(r))) { "unmerge" } else { how };
+    // Excel refuses to merge cells of a table (a file with a merge inside a table needs repair).
+    if how != "unmerge"
+        && s.doc()?.wb.sheet(sheet).is_some_and(|sh| ranges.iter().any(|r| !r.is_single() && sh.tables.iter().any(|t| t.range.intersects(r))))
+    {
+        return Err(EngineError::Other("This operation is not allowed. The operation is attempting to merge cells in a table.".into()));
+    }
     edit(s, |cx| {
         let mut touched = Vec::new();
         // Areas whose merging changes: a merged cell blocks a dynamic array's spill.
@@ -835,6 +841,17 @@ mod tests {
         assert_eq!(v(&mut s, "B1"), Json::Null);
         assert_eq!(v(&mut s, "B2"), Json::Null);
         assert_eq!(v(&mut s, "D1"), json!(4.0));
+    }
+
+    #[test]
+    fn merging_cells_of_a_table_is_refused() {
+        let mut s = crate::Session::new();
+        s.new_workbook();
+        s.execute("range.setValues", json!({"range": "A1", "values": [["a", "b"], [1, 2], [3, 4]]})).unwrap();
+        s.execute("insert.table", json!({"range": "A1:B3", "header": true})).unwrap();
+        assert!(s.execute("home.mergeCells", json!({"range": "A2:B2"})).is_err());
+        assert!(s.execute("home.mergeAcross", json!({"range": "A2:B3"})).is_err());
+        s.execute("home.mergeCells", json!({"range": "D1:E1"})).unwrap();
     }
 
     #[test]
