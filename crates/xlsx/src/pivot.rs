@@ -47,6 +47,11 @@ const MAX_FIELDS: usize = 16_384;
 /// The `x14:dataField` extension (Excel 2010 show-values-as additions such as rank).
 const EXT_X14_DATA_FIELD: &str = "{E15A36E0-9728-4e99-A89B-3F7291B0FE68}";
 const EXT_X14_PIVOT_TABLE: &str = "{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}";
+/// Nodalia's own `dataField` extension: Excel stores Distinct Count only for data-model sources, so
+/// a plain PivotTable carries it as `count` and this marks the data field Celdas computes it for.
+/// Excel ignores it; Celdas reads it back as Distinct Count instead of Count.
+const EXT_NODALIA_DATA_FIELD: &str = "{4E4F4441-4C49-4143-8C45-4C4441530001}";
+const NS_NODALIA: &str = "https://getnodalia.com/ns/celdas/2026";
 const NS_X14: &str = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main";
 
 const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -83,7 +88,8 @@ fn func_name(f: PivotFunc) -> &'static str {
         PivotFunc::Var => "var",
         PivotFunc::VarP => "varp",
         // Distinct Count only exists in Excel for data-model sources, which this reader and
-        // writer do not handle; a plain PivotTable can store it as a Count at best.
+        // writer do not handle; a plain PivotTable stores it as a Count, and the data field also
+        // carries `EXT_NODALIA_DATA_FIELD` so Celdas reads it back as Distinct Count.
         PivotFunc::DistinctCount => "count",
     }
 }

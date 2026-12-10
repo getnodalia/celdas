@@ -875,11 +875,17 @@ fn write_data_fields(s: &mut String, c: &Cache, layout: &PivotTableLayout<'_>, f
         if let Some(id) = value.number_format.as_deref().and_then(fmt_id) {
             let _ = write!(s, " numFmtId=\"{id}\"");
         }
-        if value.show_as == PivotShowAs::Rank {
-            let _ = write!(
-                s,
-                "><extLst><ext uri=\"{EXT_X14_DATA_FIELD}\" xmlns:x14=\"{NS_X14}\"><x14:dataField pivotShowAs=\"rankDescending\"/></ext></extLst></dataField>"
-            );
+        let distinct = value.func == PivotFunc::DistinctCount;
+        let rank = value.show_as == PivotShowAs::Rank;
+        if rank || distinct {
+            s.push_str("><extLst>");
+            if rank {
+                let _ = write!(s, "<ext uri=\"{EXT_X14_DATA_FIELD}\" xmlns:x14=\"{NS_X14}\"><x14:dataField pivotShowAs=\"rankDescending\"/></ext>");
+            }
+            if distinct {
+                let _ = write!(s, "<ext uri=\"{EXT_NODALIA_DATA_FIELD}\" xmlns:nd=\"{NS_NODALIA}\"><nd:dataField distinct=\"1\"/></ext>");
+            }
+            s.push_str("</extLst></dataField>");
         } else {
             s.push_str("/>");
         }

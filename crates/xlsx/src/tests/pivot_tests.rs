@@ -807,3 +807,27 @@ fn two_value_fields_without_columns_hide_the_values_row() {
     assert!(t.contains("firstHeaderRow=\"1\""), "{t}");
     assert!(!t.contains("hideValuesRow"), "{t}");
 }
+
+/// Excel keeps Distinct Count in the data model only, so a plain PivotTable carries it as a
+/// Count. Celdas marks the data field with its own extension and reads it back as Distinct Count.
+#[test]
+fn distinct_count_survives_a_round_trip_and_reads_as_count_elsewhere() {
+    let mut wb = workbook();
+    {
+        let p = wb.sheet_mut(1).unwrap().pivots.get_mut(0).unwrap();
+        p.values.push(PivotValue { source_col: "Product".into(), func: PivotFunc::DistinctCount, name: String::new(), ..PivotValue::default() });
+    }
+    let bytes = write_xlsx(&wb).unwrap();
+    let parts = unzip(&bytes);
+    let t1 = String::from_utf8(parts.get("xl/pivotTables/pivotTable1.xml").unwrap().clone()).unwrap();
+    assert!(t1.contains("subtotal=\"count\""), "Excel sees a count: {t1}");
+    assert!(t1.contains("distinct=\"1\""), "{t1}");
+    let (back, report) = read_xlsx(&bytes).unwrap();
+    assert!(report.warnings.iter().all(|w| !w.to_lowercase().contains("pivot")), "{:?}", report.warnings);
+    let read = back.sheet(1).unwrap().pivots.first().unwrap();
+    let value = read.values.last().unwrap();
+    assert_eq!(value.func, PivotFunc::DistinctCount);
+    assert_eq!(value.name, "Distinct Count of Product");
+    let (again, _) = read_xlsx(&write_xlsx(&back).unwrap()).unwrap();
+    assert_eq!(again.sheet(1).unwrap().pivots.first().unwrap().values.last().unwrap().func, PivotFunc::DistinctCount);
+}
