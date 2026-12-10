@@ -93,6 +93,8 @@ impl SheetApp {
             updates_rt: Default::default(),
             #[cfg(not(target_arch = "wasm32"))]
             assistant: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            assistant_open_docs: Default::default(),
         }
     }
 
