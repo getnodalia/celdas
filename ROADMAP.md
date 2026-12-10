@@ -279,8 +279,8 @@ Ranked; estimates in Opus 5.5 agent-hours. Detail and the full beta-gate list in
 ## Revision history
 
 | Date | Change | Summary |
-| 2026-12-10 | minor | Progress log: function coverage test-enforced, wider VBA, merged cells in tables (0.11.0); parity scores unchanged |
 |---|---|---|
+| 2026-12-10 | minor | Progress log: function coverage test-enforced, wider VBA, merged cells in tables (0.11.0); parity scores unchanged |
 | 2026-12-10 | minor | Progress log: TRANSLATE, DETECTLANGUAGE and COPILOT through the assistant's AI model (0.12.0); parity scores unchanged |
 | 2026-12-03 | minor | Progress log: chart axis options and error bars (0.9.0); parity scores unchanged |
 | 2026-11-26 | minor | Progress log: AI assistant (0.7.0); parity scores unchanged |
