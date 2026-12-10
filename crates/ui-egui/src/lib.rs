@@ -362,6 +362,10 @@ pub struct SheetApp {
     /// The AI assistant chat, made the first time it is asked for (desktop only).
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) assistant: Option<nodalia_assistant::Assistant>,
+    /// The documents with the assistant\'s chat open: the chat is one for the app, but whether it
+    /// shows belongs to the document in front, so another document starts with it closed.
+    #[cfg(not(target_arch = "wasm32"))]
+    assistant_open_docs: std::collections::HashSet<u64>,
 }
 
 /// Strips the engine's error prefixes for message boxes.

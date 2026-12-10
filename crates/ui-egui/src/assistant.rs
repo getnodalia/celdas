@@ -52,6 +52,26 @@ fn lang(ctx: &egui::Context) -> Lang {
 impl SheetApp {
     /// The assistant, made the first time it is asked for. It reads the saved choices and starts
     /// asking the keychain, which nothing should do before a window is on screen.
+    /// Makes the chat's open state that of the document in front, before the button and the
+    /// panel read it.
+    pub(crate) fn assistant_show_for_document(&mut self) {
+        let open = self.session.active().is_some_and(|d| self.assistant_open_docs.contains(&d.uid));
+        if let Some(a) = self.assistant.as_mut() {
+            a.open = open;
+        }
+    }
+
+    /// Remembers whether the chat is open for the document in front, after the button, the panel
+    /// or a command may have changed it.
+    pub(crate) fn assistant_remember_open(&mut self) {
+        let (Some(open), Some(uid)) = (self.assistant.as_ref().map(|a| a.open), self.session.active().map(|d| d.uid)) else { return };
+        if open {
+            self.assistant_open_docs.insert(uid);
+        } else {
+            self.assistant_open_docs.remove(&uid);
+        }
+    }
+
     pub(crate) fn assistant_mut(&mut self, ctx: &egui::Context) -> &mut Assistant {
         let ctx = ctx.clone();
         self.assistant.get_or_insert_with(|| Assistant::new(Arc::new(move || ctx.request_repaint())))
@@ -72,9 +92,13 @@ impl SheetApp {
     /// Opens or closes the assistant's chat (`ui.assistant`, and the snapshot example). `None`
     /// switches it. Returns whether it is open.
     pub fn show_assistant(&mut self, ctx: &egui::Context, open: Option<bool>) -> bool {
+        self.assistant_mut(ctx);
+        self.assistant_show_for_document();
         let a = self.assistant_mut(ctx);
         a.open = open.unwrap_or(!a.open);
-        a.open
+        let now = a.open;
+        self.assistant_remember_open();
+        now
     }
 
     /// Runs the model's pending tool calls and moves its answer along. Called once a frame.
@@ -95,6 +119,7 @@ pub(crate) fn offered(app: &mut SheetApp, ctx: &egui::Context) -> bool {
 
 /// The title bar's button: the chosen provider's mark, which opens and closes the chat.
 pub(crate) fn button(app: &mut SheetApp, ui: &mut Ui) {
+    app.assistant_show_for_document();
     let look = look(&Tokens::get(ui.ctx()));
     let lang = lang(ui.ctx());
     let a = app.assistant_mut(ui.ctx());
@@ -102,10 +127,12 @@ pub(crate) fn button(app: &mut SheetApp, ui: &mut Ui) {
     let label = lang.t("Assistant");
     let r = nodalia_assistant::ui::button(ui, &look, a);
     r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+    app.assistant_remember_open();
 }
 
 /// The chat panel, on the right edge, drawn before the sheet so it keeps the edge.
 pub(crate) fn panel(app: &mut SheetApp, ui: &mut Ui) {
+    app.assistant_show_for_document();
     if !app.assistant.as_ref().is_some_and(|a| a.open) {
         return;
     }
@@ -121,6 +148,7 @@ pub(crate) fn panel(app: &mut SheetApp, ui: &mut Ui) {
         .show(ui, |ui| {
             open_preferences = app.with_assistant(&ctx, |a, host| nodalia_assistant::ui::panel(ui, &look, a, host)).open_preferences;
         });
+    app.assistant_remember_open();
     if open_preferences {
         app.open_backstage(crate::backstage::Page::Options);
     }
