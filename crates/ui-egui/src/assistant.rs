@@ -154,14 +154,14 @@ pub(crate) fn offered(app: &mut SheetApp, ctx: &egui::Context) -> bool {
 }
 
 /// The title bar's button: the chosen provider's mark, which opens and closes the chat.
-pub(crate) fn button(app: &mut SheetApp, ui: &mut Ui) {
+pub(crate) fn button(app: &mut SheetApp, ui: &mut Ui, size: f32) {
     app.assistant_show_for_document();
     let look = look(&Tokens::get(ui.ctx()));
     let lang = lang(ui.ctx());
     let a = app.assistant_mut(ui.ctx());
     a.lang = lang;
     let label = lang.t("Assistant");
-    let r = nodalia_assistant::ui::button(ui, &look, a);
+    let r = nodalia_assistant::ui::button_sized(ui, &look, a, size);
     r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
     app.assistant_remember_open();
 }
