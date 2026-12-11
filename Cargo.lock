@@ -693,7 +693,7 @@ dependencies = [
 
 [[package]]
 name = "celdas"
-version = "0.12.1"
+version = "0.12.2"
 dependencies = [
  "arboard",
  "celdas-engine",
@@ -721,7 +721,7 @@ dependencies = [
 
 [[package]]
 name = "celdas-calc"
-version = "0.12.1"
+version = "0.12.2"
 dependencies = [
  "celdas-core",
  "celdas-formula",
@@ -733,7 +733,7 @@ dependencies = [
 
 [[package]]
 name = "celdas-chart"
-version = "0.12.1"
+version = "0.12.2"
 dependencies = [
  "celdas-calc",
  "celdas-core",
@@ -744,7 +744,7 @@ dependencies = [
 
 [[package]]
 name = "celdas-cli"
-version = "0.12.1"
+version = "0.12.2"
 dependencies = [
  "celdas-engine",
  "celdas-mcp",
@@ -757,7 +757,7 @@ dependencies = [
 
 [[package]]
 name = "celdas-core"
-version = "0.12.1"
+version = "0.12.2"
 dependencies = [
  "chrono",
  "js-sys",
@@ -768,7 +768,7 @@ dependencies = [
 
 [[package]]
 name = "celdas-engine"
-version = "0.12.1"
+version = "0.12.2"
 dependencies = [
  "celdas-calc",
  "celdas-chart",
@@ -795,7 +795,7 @@ dependencies = [
 
 [[package]]
 name = "celdas-formula"
-version = "0.12.1"
+version = "0.12.2"
 dependencies = [
  "celdas-core",
  "serde",
@@ -804,7 +804,7 @@ dependencies = [
 
 [[package]]
 name = "celdas-functions"
-version = "0.12.1"
+version = "0.12.2"
 dependencies = [
  "celdas-core",
  "regex",
@@ -812,7 +812,7 @@ dependencies = [
 
 [[package]]
 name = "celdas-math"
-version = "0.12.1"
+version = "0.12.2"
 dependencies = [
  "ratex-font",
  "ratex-layout",
@@ -822,7 +822,7 @@ dependencies = [
 
 [[package]]
 name = "celdas-mcp"
-version = "0.12.1"
+version = "0.12.2"
 dependencies = [
  "celdas-engine",
  "log",
@@ -831,7 +831,7 @@ dependencies = [
 
 [[package]]
 name = "celdas-model"
-version = "0.12.1"
+version = "0.12.2"
 dependencies = [
  "celdas-core",
  "celdas-formula",
@@ -844,14 +844,14 @@ dependencies = [
 
 [[package]]
 name = "celdas-numfmt"
-version = "0.12.1"
+version = "0.12.2"
 dependencies = [
  "celdas-core",
 ]
 
 [[package]]
 name = "celdas-pdf"
-version = "0.12.1"
+version = "0.12.2"
 dependencies = [
  "harfrust",
  "nodalia-pdf",
@@ -863,7 +863,7 @@ dependencies = [
 
 [[package]]
 name = "celdas-sandbox"
-version = "0.12.1"
+version = "0.12.2"
 dependencies = [
  "landlock",
  "libc",
@@ -874,7 +874,7 @@ dependencies = [
 
 [[package]]
 name = "celdas-ui-egui"
-version = "0.12.1"
+version = "0.12.2"
 dependencies = [
  "celdas-chart",
  "celdas-engine",
@@ -904,7 +904,7 @@ dependencies = [
 
 [[package]]
 name = "celdas-vba"
-version = "0.12.1"
+version = "0.12.2"
 dependencies = [
  "celdas-core",
  "celdas-numfmt",
@@ -914,7 +914,7 @@ dependencies = [
 
 [[package]]
 name = "celdas-web"
-version = "0.12.1"
+version = "0.12.2"
 dependencies = [
  "celdas-engine",
  "celdas-ui-egui",
@@ -933,7 +933,7 @@ dependencies = [
 
 [[package]]
 name = "celdas-xlsx"
-version = "0.12.1"
+version = "0.12.2"
 dependencies = [
  "celdas-core",
  "celdas-formula",
@@ -3168,7 +3168,7 @@ dependencies = [
 [[package]]
 name = "nodalia-assistant"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=1a102ca70e5c183e17e55a2047333bd2b850923a#1a102ca70e5c183e17e55a2047333bd2b850923a"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=33f32b1c32da139d1d84fc986f732eda0258369a#33f32b1c32da139d1d84fc986f732eda0258369a"
 dependencies = [
  "egui",
  "keyring",
@@ -3315,7 +3315,7 @@ dependencies = [
 [[package]]
 name = "nodalia-secrets"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=1a102ca70e5c183e17e55a2047333bd2b850923a#1a102ca70e5c183e17e55a2047333bd2b850923a"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=33f32b1c32da139d1d84fc986f732eda0258369a#33f32b1c32da139d1d84fc986f732eda0258369a"
 dependencies = [
  "security-framework",
 ]
@@ -3339,7 +3339,7 @@ dependencies = [
 [[package]]
 name = "nodalia-theme"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=1a102ca70e5c183e17e55a2047333bd2b850923a#1a102ca70e5c183e17e55a2047333bd2b850923a"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=33f32b1c32da139d1d84fc986f732eda0258369a#33f32b1c32da139d1d84fc986f732eda0258369a"
 dependencies = [
  "egui",
 ]
@@ -7023,7 +7023,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "0.12.1"
+version = "0.12.2"
 dependencies = [
  "celdas-engine",
  "serde_json",
