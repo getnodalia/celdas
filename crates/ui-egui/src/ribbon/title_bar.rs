@@ -146,7 +146,7 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
                 // The AI assistant, with the chosen provider's mark (desktop only).
                 #[cfg(not(target_arch = "wasm32"))]
                 if crate::assistant::offered(app, ui.ctx()) {
-                    crate::assistant::button(app, ui);
+                    crate::assistant::button(app, ui, ch);
                 }
                 ui.min_rect().left()
             });
