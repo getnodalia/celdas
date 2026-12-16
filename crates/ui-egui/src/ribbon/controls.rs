@@ -109,20 +109,6 @@ pub(crate) fn editable_combo(
     combo_popup(ui, anchor, salt, current_value, items, ComboPopupOptions { forced, filter: true, under: None })
 }
 
-/// The dropdown of [`editable_combo`] without the filter field: the whole list, picked by click or
-/// arrows and Enter. It drops directly below `under` and is as wide as it, like Excel's Font Size
-/// list under its box.
-pub(super) fn list_combo(
-    ui: &mut Ui,
-    anchor: &egui::Response,
-    under: Rect,
-    salt: &'static str,
-    current_value: &str,
-    items: &[(&str, String)],
-) -> ComboResult {
-    combo_popup(ui, anchor, salt, current_value, items, ComboPopupOptions { forced: false, filter: false, under: Some(under) })
-}
-
 /// What the header of a combo popup hands to its list: the rows to show and the highlighted one.
 struct ComboHead {
     filtered: Vec<usize>,

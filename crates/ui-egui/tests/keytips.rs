@@ -528,9 +528,13 @@ fn control_keytips_open_dropdowns_and_run_handlers() {
     let mut h = harness(blank());
     sequence(&mut h, &[Key::H, Key::F, Key::F], false);
     assert!(h.state().message.is_none() && h.state().toast.is_none(), "HFF must not raise an error box");
-    // "Calibri" appears twice: once on the combo button (the current font) and
-    // once inside the opened dropdown — a single node would mean it stayed closed.
-    assert!(h.query_all_by_label("Calibri").count() >= 2, "HFF must open the font dropdown");
+    // The font control is an editable field now: HFF puts the caret in it, and typing opens the
+    // list (the current font is the field's text, so a "Cambria" label can only be a list row).
+    assert_eq!(h.query_all_by_label("Cambria").count(), 0, "the list stays closed until the box is used");
+    h.run_steps(3);
+    events(&mut h, [Event::Text("cam".into())]);
+    h.run_steps(3);
+    assert!(h.query_all_by_label("Cambria").count() >= 1, "HFF reaches the font box: typing opens its list");
 
     // WVF toggles the formula bar: pure UI state, no engine command exists.
     let mut h = harness(blank());
@@ -543,6 +547,21 @@ fn control_keytips_open_dropdowns_and_run_handlers() {
     sequence(&mut h, &[Key::W, Key::J], false);
     assert!(h.state().message.is_none() && h.state().toast.is_none(), "WJ must run view.zoom with the percent param");
     assert_eq!(h.state().keytips.prefix(), None);
+}
+
+/// The font box is an editable field: the applied font is its text, not a label.
+fn font_box_shows(h: &Harness, name: &str) -> bool {
+    let Some(d) = h.state().session.active() else { return false };
+    let Some(sh) = d.wb.active() else { return false };
+    d.wb.styles.get(sh.style_id(CellRef::parse("A1").unwrap())).font.name == name
+}
+
+/// Opens the font list from the keyboard: HFF puts the caret in the box, the arrow button opens it.
+fn open_font_list(h: &mut Harness) {
+    sequence(h, &[Key::H, Key::F, Key::F], false);
+    h.run_steps(3);
+    h.get_by_role_and_label(egui::accesskit::Role::Button, "Font").click();
+    h.run_steps(3);
 }
 
 #[test]
@@ -560,20 +579,19 @@ fn editable_combos_filter_by_typing_and_move_by_arrows() {
     h.run_steps(3);
     assert!(h.state().message.is_none() && h.state().toast.is_none(), "applying must not raise an error");
     // The popup closed and the combo button now shows the applied font.
-    assert_eq!(h.query_all_by_label("Arial").count(), 1, "Enter must apply Arial and close the popup");
-    assert_eq!(h.query_all_by_label("Georgia").count(), 0);
+    assert!(font_box_shows(&h, "Arial"), "Enter must apply Arial");
+    assert_eq!(h.query_all_by_label("Georgia").count(), 0, "and close the popup");
 
     // Arrows alone move through the full list: Calibri -> Cambria -> Candara -> Consolas.
     let mut h = harness(blank());
-    sequence(&mut h, &[Key::H, Key::F, Key::F], false);
-    h.run_steps(3);
+    open_font_list(&mut h);
     for _ in 0..3 {
         key(&mut h, Key::ArrowDown);
     }
     key(&mut h, Key::Enter);
     h.run_steps(3);
     assert!(h.state().message.is_none() && h.state().toast.is_none());
-    assert_eq!(h.query_all_by_label("Consolas").count(), 1, "Down x3 from Calibri must land on Consolas");
+    assert!(font_box_shows(&h, "Consolas"), "Down x3 from Calibri must land on Consolas");
 
     // Size combo: type a custom size not in the list, Enter applies it.
     let mut h = harness(blank());
@@ -583,10 +601,10 @@ fn editable_combos_filter_by_typing_and_move_by_arrows() {
     key(&mut h, Key::Enter);
     h.run_steps(3);
     assert!(h.state().message.is_none() && h.state().toast.is_none(), "custom sizes must apply");
-    assert!(
-        h.get_all_by_role(egui::accesskit::Role::TextInput).any(|n| n.value().as_deref() == Some("13.5")),
-        "the size box must show the custom size"
-    );
+    let d = h.state().session.active().unwrap();
+    let sh = d.wb.active().unwrap();
+    let size = d.wb.styles.get(sh.style_id(CellRef::parse("A1").unwrap())).font.size;
+    assert_eq!(size, 13.5, "the custom size is applied");
 
     // Closing without applying (Escape) and reopening must reset the filter to the full list.
     let mut h = harness(blank());
@@ -596,8 +614,7 @@ fn editable_combos_filter_by_typing_and_move_by_arrows() {
     h.run_steps(3);
     key(&mut h, Key::Escape);
     h.run_steps(3);
-    sequence(&mut h, &[Key::H, Key::F, Key::F], false);
-    h.run_steps(4);
+    open_font_list(&mut h);
     assert!(h.query_all_by_label("Georgia").count() >= 1, "reopening must show the full, unfiltered list");
     // Arrows after typing move the highlight, not the text cursor: type a filter,
     // then Down twice and Enter must apply the second match's neighbour logic.
@@ -609,7 +626,7 @@ fn editable_combos_filter_by_typing_and_move_by_arrows() {
     h.run_steps(3);
     key(&mut h, Key::Enter);
     h.run_steps(3);
-    assert_eq!(h.query_all_by_label("Candara").count(), 1, "filtered Enter must apply the filtered row");
+    assert!(font_box_shows(&h, "Candara"), "filtered Enter must apply the filtered row");
 }
 
 #[test]
@@ -643,9 +660,8 @@ fn every_sequence_terminates_without_panicking() {
 }
 
 /// The font list's highlight is a position in the filtered rows (#1365): with "ar" typed the rows
-/// are Aptos Narrow, Arial, Candara, Garamond, and the highlight starts on the current font's
-/// row (index 3, clamped to the filtered list). Down twice lands on the second row, Arial. Clearing
-/// the filter brings the other fonts back.
+/// are Arial, Aptos Narrow, Candara, Garamond, and the highlight starts on the first match. Down
+/// once lands on the second row, Aptos Narrow. Clearing the filter brings the other fonts back.
 #[test]
 fn font_dropdown_highlight_follows_the_filtered_rows() {
     let mut h = harness(blank());
@@ -655,13 +671,12 @@ fn font_dropdown_highlight_follows_the_filtered_rows() {
     h.run_steps(3);
     assert_eq!(h.query_all_by_label("Georgia").count(), 0, "typing must narrow the list");
     key(&mut h, Key::ArrowDown);
-    key(&mut h, Key::ArrowDown);
     key(&mut h, Key::Enter);
     h.run_steps(3);
     let d = h.state().session.active().unwrap();
     let sh = d.wb.active().unwrap();
     let name = d.wb.styles.get(sh.style_id(CellRef::parse("A1").unwrap())).font.name.clone();
-    assert_eq!(name, "Arial", "the highlight is the second filtered row, not a full-list index");
+    assert_eq!(name, "Aptos Narrow", "the highlight is the second filtered row, not a full-list index");
 
     // Clearing the filter shows the whole list again.
     let mut h = harness(blank());

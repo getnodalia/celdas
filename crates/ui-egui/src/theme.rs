@@ -434,10 +434,16 @@ pub fn apply(ctx: &egui::Context, dark: bool) {
         v.hyperlink_color = t.accent;
         v.widgets.noninteractive.fg_stroke = Stroke::new(1.0, t.text);
         v.widgets.inactive.fg_stroke = Stroke::new(1.0, t.text);
-        v.widgets.inactive.weak_bg_fill = Color32::TRANSPARENT;
+        // A button has no outline: it is a shade darker than what it sits on, darker still on hover
+        // and press. Fields are filled the same way.
+        let control = t.hover.lerp_to_gamma(t.ribbon, 0.5);
+        v.widgets.inactive.weak_bg_fill = control;
         v.widgets.hovered.weak_bg_fill = t.hover;
         v.widgets.active.weak_bg_fill = t.pressed;
-        v.widgets.inactive.bg_stroke = Stroke::new(1.0, t.input_border);
+        v.extreme_bg_color = control;
+        for w in [&mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
+            w.bg_stroke = Stroke::NONE;
+        }
         // 0.37 raises the default widget corner radii; Celdas keeps its 0.36 shape (#8617).
         // Nodalia's shapes: soft control corners, island-round windows and menus.
         let control = egui::CornerRadius::same(CONTROL_RADIUS as u8 / 2 + 1);
