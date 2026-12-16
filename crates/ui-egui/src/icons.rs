@@ -91,6 +91,8 @@ pub enum Icon {
     PageLayout,
     PageBreak,
     Minus,
+    GrowFont,
+    ShrinkFont,
     Table,
     PivotTable,
     Chart,
@@ -587,6 +589,8 @@ fn paint_drawn(p: &Painter, r: Rect, side: f32, icon: Icon, c: Color32, pal: &Pa
             g.line(&[(3.0, 8.0), (13.0, 8.0)], c, 1.3);
         }
         Icon::Minus => g.line(&[(3.0, 8.0), (13.0, 8.0)], c, 1.3),
+        Icon::GrowFont => g.text(8.0, 8.0, "A", 12.0, c, (false, false)),
+        Icon::ShrinkFont => g.text(8.0, 8.0, "A", 9.0, c, (false, false)),
         Icon::Normal | Icon::Gridlines | Icon::Sheet => {
             g.rect(2.0, 2.5, 12.0, 11.0, None, Some(c));
             g.stroke(&[(6.0, 2.5), (6.0, 13.5)], c);
@@ -1082,6 +1086,8 @@ pub fn ndl_name(icon: Icon) -> &'static str {
         Icon::PageLayout => "layout",
         Icon::PageBreak => "page-break",
         Icon::Minus => "minus",
+        Icon::GrowFont => "grow-font",
+        Icon::ShrinkFont => "shrink-font",
         Icon::Table => "table",
         Icon::PivotTable => "pivot-table",
         Icon::Chart => "histogram",
