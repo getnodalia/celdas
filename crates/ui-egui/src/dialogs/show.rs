@@ -348,13 +348,27 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                 "saveChanges" => {
                     ui.label(crate::i18n::ui_fill(ui, "Do you want to save the changes you made to {title}?", &[("title", d.values.get("title").and_then(Json::as_str).unwrap_or(crate::i18n::ui_tr(ui, "this workbook")))]));
                     let quitting = d.values.get("quit").and_then(Json::as_bool) == Some(true);
+                    ui.add_space(8.0);
+                    // Buttons that read as buttons, Save as the proposed answer at the far end.
                     ui.horizontal(|ui| {
-                        for (label, answer) in
-                            [("Don't Save", crate::SaveAnswer::DontSave), ("Cancel", crate::SaveAnswer::Cancel), ("Save", crate::SaveAnswer::Save)]
-                        {
-                            if ui.button(crate::i18n::ui_tr(ui, label)).clicked() && app.answer_save_changes(answer, quitting, ui.ctx()) {
-                                open = false;
+                        let pal = crate::theme::palette_of(&crate::theme::Tokens::get(ui.ctx()));
+                        nodalia_theme::office_chrome::footer_style(ui, &pal);
+                        let mut answered = None;
+                        if ui.button(crate::i18n::ui_tr(ui, "Don't Save")).clicked() {
+                            answered = Some(crate::SaveAnswer::DontSave);
+                        }
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if ui.add(nodalia_theme::office_chrome::primary_button(&pal, crate::i18n::ui_tr(ui, "Save"))).clicked() {
+                                answered = Some(crate::SaveAnswer::Save);
                             }
+                            if ui.button(crate::i18n::ui_tr(ui, "Cancel")).clicked() {
+                                answered = Some(crate::SaveAnswer::Cancel);
+                            }
+                        });
+                        if let Some(answer) = answered
+                            && app.answer_save_changes(answer, quitting, ui.ctx())
+                        {
+                            open = false;
                         }
                     });
                 }
@@ -532,12 +546,13 @@ pub(super) fn ok_cancel(ui: &mut egui::Ui, confirm: &mut bool, open: &mut bool) 
     ui.horizontal(|ui| {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let lang = crate::i18n::current(ui.ctx());
-            let t = crate::theme::Tokens::get(ui.ctx());
-            let ok = ui.add(egui::Button::new(egui::RichText::new(format!("   {}   ", lang.tr("OK"))).color(t.on_accent)).fill(t.accent));
+            let pal = crate::theme::palette_of(&crate::theme::Tokens::get(ui.ctx()));
+            nodalia_theme::office_chrome::footer_style(ui, &pal);
+            let ok = ui.add(nodalia_theme::office_chrome::primary_button(&pal, lang.tr("OK")));
             if ok.clicked() || ui.input(|i| i.key_pressed(Key::Enter)) {
                 *confirm = true;
             }
-            if ui.button(format!(" {} ", lang.tr("Cancel"))).clicked() {
+            if ui.button(lang.tr("Cancel")).clicked() {
                 *open = false;
             }
         })

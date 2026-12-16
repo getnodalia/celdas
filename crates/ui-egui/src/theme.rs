@@ -369,7 +369,7 @@ pub const CONTROL_RADIUS: f32 = nodalia_theme::component::CONTROL_RADIUS;
 
 /// Nodalia's palette with Celdas's accent.
 pub fn palette(mode: nodalia_theme::Mode) -> nodalia_theme::Palette {
-    mode.palette_with(CELDAS)
+    nodalia_theme::office_chrome::palette(mode, CELDAS)
 }
 
 /// The Nodalia palette for the theme the tokens were made for.
@@ -436,7 +436,7 @@ pub fn apply(ctx: &egui::Context, dark: bool) {
         v.widgets.inactive.fg_stroke = Stroke::new(1.0, t.text);
         // A button has no outline: it is a shade darker than what it sits on, darker still on hover
         // and press. Fields are filled the same way.
-        let control = t.hover.lerp_to_gamma(t.ribbon, 0.5);
+        let control = ndl(palette_of(&t).control_bg);
         v.widgets.inactive.weak_bg_fill = control;
         v.widgets.hovered.weak_bg_fill = t.hover;
         v.widgets.active.weak_bg_fill = t.pressed;
