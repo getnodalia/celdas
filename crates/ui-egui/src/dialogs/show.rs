@@ -548,11 +548,11 @@ pub(super) fn ok_cancel(ui: &mut egui::Ui, confirm: &mut bool, open: &mut bool) 
             let lang = crate::i18n::current(ui.ctx());
             let pal = crate::theme::palette_of(&crate::theme::Tokens::get(ui.ctx()));
             nodalia_theme::office_chrome::footer_style(ui, &pal);
-            let ok = ui.add(nodalia_theme::office_chrome::primary_button(&pal, lang.tr("OK")));
+            let ok = ui.add(nodalia_theme::office_chrome::primary_button(&pal, format!("   {}   ", lang.tr("OK"))));
             if ok.clicked() || ui.input(|i| i.key_pressed(Key::Enter)) {
                 *confirm = true;
             }
-            if ui.button(lang.tr("Cancel")).clicked() {
+            if ui.button(format!(" {} ", lang.tr("Cancel"))).clicked() {
                 *open = false;
             }
         })
