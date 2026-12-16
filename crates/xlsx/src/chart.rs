@@ -55,8 +55,11 @@ fn group_kind(g: &El) -> Option<ChartKind> {
             let no_lines = g.kids("ser").all(|s| s.path(&["spPr", "ln"]).is_some_and(|l| l.child("noFill").is_some()));
             if g.child_val("scatterStyle") == Some("marker") || (no_lines && g.kids("ser").next().is_some()) {
                 ChartKind::Scatter
-            } else {
+            } else if g.kids("ser").all(|s| s.path(&["marker", "symbol"]).and_then(|m| m.attr("val")) == Some("none")) {
+                // Every series says "no marker": only the line is drawn.
                 ChartKind::ScatterLines
+            } else {
+                ChartKind::ScatterLinesMarkers
             }
         }
         "bubbleChart" => ChartKind::Bubble,
@@ -289,7 +292,7 @@ pub fn read_chart(root: &El) -> Option<Chart> {
     let data_labels = groups.iter().any(|(g, _)| show_val(g) || g.kids("ser").any(show_val));
     let val_axes: Vec<&El> = plot.kids("valAx").collect();
     let cat_ax = plot.child("catAx").or_else(|| plot.child("dateAx"));
-    let scatter = matches!(first_kind, ChartKind::Scatter | ChartKind::ScatterLines | ChartKind::Bubble);
+    let scatter = matches!(first_kind, ChartKind::Scatter | ChartKind::ScatterLines | ChartKind::ScatterLinesMarkers | ChartKind::Bubble);
     let (x_ax, y_ax) = if scatter {
         let x = val_axes.iter().find(|a| matches!(a.child_val("axPos"), Some("b") | Some("t"))).copied();
         let y = val_axes.iter().find(|a| matches!(a.child_val("axPos"), Some("l") | Some("r"))).copied();
@@ -363,7 +366,7 @@ enum G {
     Pie,
     Doughnut,
     Area { grouping: &'static str },
-    Scatter { lines: bool },
+    Scatter { lines: bool, markers: bool },
     Bubble,
     Radar,
     Stock,
@@ -384,8 +387,9 @@ fn group_for(k: ChartKind) -> G {
         ChartKind::Area => G::Area { grouping: "standard" },
         ChartKind::AreaStacked => G::Area { grouping: "stacked" },
         ChartKind::AreaStacked100 => G::Area { grouping: "percentStacked" },
-        ChartKind::Scatter => G::Scatter { lines: false },
-        ChartKind::ScatterLines => G::Scatter { lines: true },
+        ChartKind::Scatter => G::Scatter { lines: false, markers: true },
+        ChartKind::ScatterLines => G::Scatter { lines: true, markers: false },
+        ChartKind::ScatterLinesMarkers => G::Scatter { lines: true, markers: true },
         ChartKind::Bubble => G::Bubble,
         ChartKind::Radar => G::Radar,
         ChartKind::Stock => G::Stock,
@@ -611,12 +615,12 @@ fn series_xml(s: &Series, idx: usize, g: G, wb: &Workbook, si: usize) -> String 
         }
     }
     let color = s.color.as_ref().and_then(|c: &Color| srgb(c, &wb.theme));
-    let line_like = matches!(g, G::Line { .. } | G::Radar | G::Scatter { lines: true });
+    let line_like = matches!(g, G::Line { .. } | G::Radar | G::Scatter { lines: true, .. });
     match (&color, line_like) {
         (Some(c), true) => {
             let _ = write!(x, "<c:spPr><a:ln w=\"28575\" cap=\"rnd\"><a:solidFill>{c}</a:solidFill><a:round/></a:ln></c:spPr>");
         }
-        (Some(c), false) if g == (G::Scatter { lines: false }) => {
+        (Some(c), false) if matches!(g, G::Scatter { lines: false, .. }) => {
             let _ = write!(
                 x,
                 "<c:spPr><a:ln w=\"19050\"><a:noFill/></a:ln></c:spPr><c:marker><c:symbol val=\"circle\"/><c:size val=\"5\"/><c:spPr><a:solidFill>{c}</a:solidFill></c:spPr></c:marker>"
@@ -625,12 +629,16 @@ fn series_xml(s: &Series, idx: usize, g: G, wb: &Workbook, si: usize) -> String 
         (Some(c), false) => {
             let _ = write!(x, "<c:spPr><a:solidFill>{c}</a:solidFill></c:spPr>");
         }
-        (None, _) if g == (G::Scatter { lines: false }) || g == G::Stock => x.push_str("<c:spPr><a:ln w=\"19050\"><a:noFill/></a:ln></c:spPr>"),
+        (None, _) if matches!(g, G::Scatter { lines: false, .. }) || g == G::Stock => {
+            x.push_str("<c:spPr><a:ln w=\"19050\"><a:noFill/></a:ln></c:spPr>")
+        }
         _ => {}
     }
     match g {
         G::Bar { .. } => x.push_str("<c:invertIfNegative val=\"0\"/>"),
-        G::Line { markers: false, .. } | G::Scatter { lines: true } | G::Stock => x.push_str("<c:marker><c:symbol val=\"none\"/></c:marker>"),
+        G::Line { markers: false, .. } | G::Scatter { lines: true, markers: false } | G::Stock => {
+            x.push_str("<c:marker><c:symbol val=\"none\"/></c:marker>")
+        }
         G::Bubble => x.push_str("<c:invertIfNegative val=\"0\"/>"),
         _ => {}
     }
