@@ -235,6 +235,15 @@ pub fn format_general_fit(n: f64, max_chars: usize) -> Option<String> {
     // Fixed notation for magnitudes from 1E-4 up to what fits. The 15 digits are computed once;
     // each width only re-rounds them, into strings that are reused.
     let (mut i, mut f, mut s) = (String::new(), String::new(), String::new());
+    // Smaller magnitudes stay fixed only when twelve decimals show them whole within the
+    // width: 0.000000001 and 0.000000015, but 1.2345E-07.
+    if x < -4 {
+        fixed_into(&digits, x, 12, &mut i, &mut f);
+        let ft = f.trim_end_matches('0');
+        if !ft.is_empty() && sign.len() + 2 + ft.len() <= max_chars {
+            return Some(format!("{sign}0.{ft}"));
+        }
+    }
     if x >= -4 && int_len <= max_chars {
         let avail = max_chars - int_len;
         // Zeros past the 400th decimal are trimmed below anyway, so a huge width needs no more.

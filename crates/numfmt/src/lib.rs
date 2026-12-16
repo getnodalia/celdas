@@ -19,6 +19,11 @@ use render::Out;
 
 /// Width (in characters) of General output in a cell.
 const GENERAL_WIDTH: usize = 11;
+
+/// Most characters General shows for `n` in a wide column: eleven, plus the minus sign.
+pub fn general_width(n: f64) -> usize {
+    if n < 0.0 { GENERAL_WIDTH + 1 } else { GENERAL_WIDTH }
+}
 /// What Excel paints when a date is out of range.
 const OVERFLOW: &str = "########";
 
@@ -295,7 +300,7 @@ impl NumberFormat {
     /// Formats a number. The flag is true when the value cannot be shown (date out of range).
     fn format_number(&self, n: f64, sys: DateSystem) -> (Formatted, bool) {
         let general = |n: f64| Formatted {
-            text: format_general_fit(n, GENERAL_WIDTH).unwrap_or_else(|| OVERFLOW.into()),
+            text: format_general_fit(n, general_width(n)).unwrap_or_else(|| OVERFLOW.into()),
             color: None,
             fill: None,
             numeric: true,
@@ -306,13 +311,16 @@ impl NumberFormat {
         let Some((sec, drop_sign)) = self.select(n) else { return (general(n), false) };
         let minus = n < 0.0 && !drop_sign;
         let out: Option<Out> = match sec.kind {
-            SecKind::Text => Some(render::render_text(sec, &format_general_fit(n, GENERAL_WIDTH).unwrap_or_default())),
+            SecKind::Text => Some(render::render_text(sec, &format_general_fit(n, general_width(n)).unwrap_or_default())),
             SecKind::General => {
-                let width = if minus { GENERAL_WIDTH - 1 } else { GENERAL_WIDTH };
+                // The sign is not one of General's eleven characters.
+                let width = if minus { GENERAL_WIDTH } else { general_width(n) };
                 Some(render::render_general(sec, n.abs(), width))
             }
             SecKind::Date => {
-                if minus {
+                // A negative duration is shown with a minus sign when the section counts
+                // elapsed time (`[h]:mm`); a negative date or clock time has no rendering.
+                if minus && !sec.toks.iter().any(|t| matches!(t, Tok::Date(d) if d.is_elapsed())) {
                     None
                 } else {
                     render::render_date(sec, n.abs(), sys)

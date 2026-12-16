@@ -1247,3 +1247,35 @@ fn round_as_displayed_matches_excel() {
     assert_eq!(r("0", f64::MAX), f64::MAX);
     assert_eq!(r("0.0E+0", f64::MIN_POSITIVE), 2.2e-308);
 }
+
+/// Values Excel cached in real workbooks for `TEXT(value, "General")`.
+#[test]
+fn general_keeps_small_exact_decimals_and_does_not_count_the_sign() {
+    let t = |n: f64| text_function(&Value::Number(n), "General", DateSystem::D1900).unwrap();
+    assert_eq!(t(1e-9), "0.000000001");
+    assert_eq!(t(-1e-9), "-0.000000001");
+    assert_eq!(t(1.5e-8), "0.000000015");
+    assert_eq!(t(1e-10), "1E-10");
+    assert_eq!(t(0.0000123456789), "1.23457E-05");
+    assert_eq!(t(-1.234567891), "-1.234567891");
+    assert_eq!(t(-1e10), "-10000000000");
+    assert_eq!(t(-1.123451e11), "-1.12345E+11");
+    assert_eq!(t(-1.123451e-10), "-1.12345E-10");
+    assert_eq!(t(1.234567891), "1.234567891");
+}
+
+/// Values Excel cached in real workbooks for elapsed-time codes.
+#[test]
+#[allow(clippy::approx_constant)] // 3.14159 is the workbook's value, not a rounded constant
+fn elapsed_time_follows_excel() {
+    let t = |n: f64, code: &str| text_function(&Value::Number(n), code, DateSystem::D1900);
+    // Minutes after seconds; a clock part beside its elapsed twin shows the elapsed count.
+    assert_eq!(t(3.14159, "s:m\" @ hour \"[hh]").unwrap(), "53:23 @ hour 75");
+    assert_eq!(t(3.14159, "\"It was \"[h]\" [yes, \"h\"] hours and \"mm:ss").unwrap(), "It was 75 [yes, 75] hours and 23:53");
+    assert_eq!(t(3.14159, "[s]\" [yes, \"ss\"] seconds\"").unwrap(), "271433 [yes, 271433] seconds");
+    // A negative duration has a minus sign; a negative clock time or date still has no text.
+    assert_eq!(t(-0.085462963, "[h]:m:s.000").unwrap(), "-2:3:4.000");
+    assert_eq!(t(-3.14159, "[mm]:ss.0").unwrap(), "-4523:53.4");
+    assert_eq!(t(-0.5, "h:mm"), Err(CellError::Value));
+    assert_eq!(t(-0.5, "yyyy-mm-dd"), Err(CellError::Value));
+}

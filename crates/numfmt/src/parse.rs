@@ -558,7 +558,19 @@ fn analyze(raw: Raw) -> Section {
 }
 
 fn analyze_date(mut toks: Vec<Tok>, mut sec: Section) -> Section {
-    // m/mm after hours or before seconds means minutes.
+    // A clock part beside an elapsed part of the same unit shows the elapsed count too:
+    // `[h]" ("h")"` is `75 (75)`.
+    let has = |toks: &[Tok], f: fn(&DatePart) -> bool| toks.iter().any(|t| matches!(t, Tok::Date(d) if f(d)));
+    let elapsed_h = has(&toks, |d| matches!(d, DatePart::ElapsedH(_)));
+    let elapsed_s = has(&toks, |d| matches!(d, DatePart::ElapsedS(_)));
+    for t in &mut toks {
+        match *t {
+            Tok::Date(DatePart::Hour(n)) if elapsed_h => *t = Tok::Date(DatePart::ElapsedH(n)),
+            Tok::Date(DatePart::Second(n)) if elapsed_s => *t = Tok::Date(DatePart::ElapsedS(n)),
+            _ => {}
+        }
+    }
+    // m/mm after hours, or beside seconds, means minutes.
     for i in 0..toks.len() {
         let Some(Tok::Date(DatePart::Month(n))) = toks.get(i) else { continue };
         let n = *n;
@@ -569,7 +581,8 @@ fn analyze_date(mut toks: Vec<Tok>, mut sec: Section) -> Section {
         let next = toks.get(i + 1..).and_then(|s| s.iter().find_map(date_part));
         let after_h = matches!(prev, Some(DatePart::Hour(_) | DatePart::ElapsedH(_)));
         let before_s = matches!(next, Some(DatePart::Second(_) | DatePart::ElapsedS(_)));
-        if (after_h || before_s)
+        let after_s = matches!(prev, Some(DatePart::Second(_) | DatePart::ElapsedS(_)));
+        if (after_h || before_s || after_s)
             && let Some(t) = toks.get_mut(i)
         {
             *t = Tok::Date(DatePart::Minute(n));
