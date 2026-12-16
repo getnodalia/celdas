@@ -74,7 +74,13 @@ fn has_value_axis(kind: celdas_chart::ChartKind) -> bool {
 /// `Axis Options` and `Error Bars` as two collapsing sections of the pane.
 pub(super) fn show(app: &mut SheetApp, ui: &mut Ui, chart: &Chart) {
     let id = chart.id;
-    let scatter = matches!(chart.kind, celdas_chart::ChartKind::Scatter | celdas_chart::ChartKind::ScatterLines | celdas_chart::ChartKind::Bubble);
+    let scatter = matches!(
+        chart.kind,
+        celdas_chart::ChartKind::Scatter
+            | celdas_chart::ChartKind::ScatterLines
+            | celdas_chart::ChartKind::ScatterLinesMarkers
+            | celdas_chart::ChartKind::Bubble
+    );
     if has_value_axis(chart.kind) {
         ui.collapsing(ui_tr(ui, "Axis Options"), |ui| {
             if scatter {

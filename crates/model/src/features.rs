@@ -445,7 +445,10 @@ pub enum ChartKind {
     AreaStacked,
     AreaStacked100,
     Scatter,
+    /// Points joined by a line, with no marker on each point.
     ScatterLines,
+    /// Points joined by a line, each with its marker.
+    ScatterLinesMarkers,
     Bubble,
     Radar,
     Histogram,

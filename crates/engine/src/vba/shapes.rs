@@ -44,8 +44,10 @@ fn drawings(sh: &Sheet) -> Vec<(u32, String, Option<ShapeKind>)> {
 fn chart_kind(xl: i32) -> (ChartKind, bool) {
     match xl {
         -4169 => (ChartKind::Scatter, false),
-        72 | 73 => (ChartKind::ScatterLines, true),
-        74 | 75 => (ChartKind::ScatterLines, false),
+        72 => (ChartKind::ScatterLinesMarkers, true),
+        73 => (ChartKind::ScatterLines, true),
+        74 => (ChartKind::ScatterLinesMarkers, false),
+        75 => (ChartKind::ScatterLines, false),
         4 => (ChartKind::Line, false),
         65 => (ChartKind::LineMarkers, false),
         52 => (ChartKind::ColumnStacked, false),
@@ -66,7 +68,8 @@ fn chart_kind(xl: i32) -> (ChartKind, bool) {
 fn kind_number(k: ChartKind) -> i32 {
     match k {
         ChartKind::Scatter => -4169,
-        ChartKind::ScatterLines => 74,
+        ChartKind::ScatterLines => 75,
+        ChartKind::ScatterLinesMarkers => 74,
         ChartKind::Line => 4,
         ChartKind::LineMarkers => 65,
         ChartKind::ColumnStacked => 52,

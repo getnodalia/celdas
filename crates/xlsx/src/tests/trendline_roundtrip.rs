@@ -70,7 +70,7 @@ fn chart(id: u32, kind: ChartKind, trendlines: Vec<Trendline>) -> Chart {
     }
 }
 
-const KINDS: [ChartKind; 8] = [
+const KINDS: [ChartKind; 9] = [
     ChartKind::Line,
     ChartKind::LineMarkers,
     ChartKind::ColumnClustered,
@@ -78,6 +78,7 @@ const KINDS: [ChartKind; 8] = [
     ChartKind::Area,
     ChartKind::Scatter,
     ChartKind::ScatterLines,
+    ChartKind::ScatterLinesMarkers,
     ChartKind::Bubble,
 ];
 
@@ -134,7 +135,11 @@ fn trendlines_follow_the_series_schema_sequence() {
         let at = |tag: &str| xml.find(tag).unwrap_or_else(|| panic!("{k:?}: no {tag}"));
         let first = at("<c:trendline>");
         // After spPr / marker / invertIfNegative, before the data references.
-        let data = if matches!(k, ChartKind::Scatter | ChartKind::ScatterLines | ChartKind::Bubble) { "<c:xVal>" } else { "<c:cat>" };
+        let data = if matches!(k, ChartKind::Scatter | ChartKind::ScatterLines | ChartKind::ScatterLinesMarkers | ChartKind::Bubble) {
+            "<c:xVal>"
+        } else {
+            "<c:cat>"
+        };
         assert!(at("<c:spPr>") < first && first < at(data), "{k:?}");
         if let Some(m) = xml.find("<c:marker>") {
             assert!(m < first, "{k:?}: marker after trendline");

@@ -14,7 +14,7 @@ const TREND_STEPS: usize = 200;
 /// bar, line, area, scatter and bubble charts).
 pub fn supports_trendline(k: ChartKind) -> bool {
     use ChartKind::*;
-    matches!(k, ColumnClustered | BarClustered | Line | LineMarkers | Area | Scatter | ScatterLines | Bubble)
+    matches!(k, ColumnClustered | BarClustered | Line | LineMarkers | Area | Scatter | ScatterLines | ScatterLinesMarkers | Bubble)
 }
 
 /// A forecast distance as drawn: finite, non-negative and bounded.

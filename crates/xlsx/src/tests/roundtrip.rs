@@ -461,6 +461,7 @@ fn sample() -> Workbook {
         ChartKind::AreaStacked100,
         ChartKind::Scatter,
         ChartKind::ScatterLines,
+        ChartKind::ScatterLinesMarkers,
         ChartKind::Bubble,
         ChartKind::Radar,
     ] {

@@ -53,6 +53,7 @@ pub fn chart_kind(t: &str, sub: &str) -> ChartKind {
         ("area", "stacked100") => ChartKind::AreaStacked100,
         ("area", _) => ChartKind::Area,
         ("scatter", "lines") => ChartKind::ScatterLines,
+        ("scatter", "linesMarkers") => ChartKind::ScatterLinesMarkers,
         ("scatter", _) => ChartKind::Scatter,
         ("bubble", _) => ChartKind::Bubble,
         ("radar", _) => ChartKind::Radar,
@@ -157,7 +158,10 @@ fn series_from_areas(sh: &Sheet, areas: &[RangeRef]) -> Result<(RangeRef, bool, 
 /// A scatter plot of a block without category labels takes its first column (or row) as the X
 /// values of the others, as Excel does: two plain columns make one series of points, not two (#428).
 pub fn scatter_x_from_first(kind: ChartKind, series: &mut Vec<Series>) {
-    if matches!(kind, ChartKind::Scatter | ChartKind::ScatterLines) && series.len() > 1 && series[0].categories.is_none() {
+    if matches!(kind, ChartKind::Scatter | ChartKind::ScatterLines | ChartKind::ScatterLinesMarkers)
+        && series.len() > 1
+        && series[0].categories.is_none()
+    {
         let x = series.remove(0).values;
         for se in series.iter_mut() {
             se.categories = Some(x.clone());
