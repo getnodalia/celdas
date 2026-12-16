@@ -37,10 +37,6 @@ fn type_text(h: &mut Harness, text: &str) {
     h.run_steps(3);
 }
 
-fn text_inputs(h: &Harness) -> Vec<egui::Rect> {
-    h.get_all_by_role(Role::TextInput).map(|n| n.rect()).collect()
-}
-
 /// The bottom of the Font list's ninth row, if that row is on screen.
 fn ninth_row_bottom(h: &Harness) -> Option<f32> {
     h.query_by_label("Garamond").map(|n| n.rect().bottom())
@@ -49,23 +45,19 @@ fn ninth_row_bottom(h: &Harness) -> Option<f32> {
 #[test]
 fn font_list_grows_back_after_a_filter_is_cleared() {
     let mut h = harness();
-    let before = text_inputs(&h);
-    let font = h.state().session.active().unwrap().wb.active().unwrap().style_id(celdas_engine::core::CellRef::parse("A1").unwrap());
-    let name = h.state().session.active().unwrap().wb.styles.get(font).font.name.clone();
-    h.get_by_label(&name).click();
+    // The arrow of the Font box opens the list; the box itself is the filter.
+    h.get_by_role_and_label(Role::Button, "Font").click();
     h.run_steps(4);
-    let open: Vec<_> = text_inputs(&h).into_iter().filter(|r| !before.contains(r)).collect();
-    assert_eq!(open.len(), 1, "the open list has one filter field");
-    let field = open[0];
     let full = ninth_row_bottom(&h).expect("the full list shows its ninth row");
+    let field = h.get_by_role_and_label(Role::TextInput, "Font").rect();
 
     type_text(&mut h, "zzz");
     assert!(ninth_row_bottom(&h).is_none(), "a filter that matches nothing leaves no rows");
-    assert!(text_inputs(&h).contains(&field), "the filter field stays put while the list is empty");
+    assert_eq!(h.get_by_role_and_label(Role::TextInput, "Font").rect(), field, "the filter field stays put while the list is empty");
 
     for _ in 0..3 {
         key(&mut h, Key::Backspace);
     }
     assert_eq!(ninth_row_bottom(&h), Some(full), "the cleared filter shows the full list again");
-    assert!(text_inputs(&h).contains(&field), "the filter field stays put after the list regrows");
+    assert_eq!(h.get_by_role_and_label(Role::TextInput, "Font").rect(), field, "the filter field stays put after the list regrows");
 }

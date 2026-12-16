@@ -1,11 +1,10 @@
 use super::controls::{
-    ComboResult, act, active_style, anchor_keytip, control_keytip, editable_combo, invoke, keytip, list_combo, menu_items, popup_command, sep,
-    theme_colors,
+    ComboResult, act, active_style, anchor_keytip, control_keytip, editable_combo, invoke, keytip, menu_items, popup_command, sep, theme_colors,
 };
 use super::galleries::{cell_style_gallery, table_gallery};
 use super::{
-    HAlign, Icon, Key, Modifiers, Rect, SheetApp, Style, Tokens, Ui, VAlign, big_button, color_palette, icon_button, json, keytip_table,
-    small_button, small_split_button, split_button, theme, toggle_button, vec2,
+    HAlign, Icon, SheetApp, Style, Tokens, Ui, VAlign, big_button, color_palette, icon_button, json, keytip_table, small_button, small_split_button,
+    split_button, theme, toggle_button, vec2,
 };
 
 /// The Accounting Number Format dropdown: label and the code Excel applies for that symbol.
@@ -577,12 +576,17 @@ pub(super) fn home(app: &mut SheetApp, ui: &mut Ui) {
 }
 
 fn font_combo(app: &mut SheetApp, ui: &mut Ui, st: &Style) {
-    let name = st.font.name.clone();
-    let resp = ui.add_sized([150.0, 24.0], egui::Button::new(egui::RichText::new(&name).font(theme::ui_font(12.5))));
-    control_keytip(app, ui, &resp, "home.fontName");
     let forced = invoke(app, "home.fontName");
-    let items: Vec<(&str, String)> = FONTS.iter().map(|f| (*f, f.to_string())).collect();
-    if let ComboResult::Picked(value) = editable_combo(ui, &resp, "font", &name, &items, forced) {
+    let items: Vec<String> = FONTS.iter().map(|f| f.to_string()).collect();
+    let hint = app.ui.language.tr("Font");
+    let mut combo = nodalia_theme::office_combo::Combo::new("font", 150.0, &st.font.name, &items);
+    combo.search = true;
+    combo.list_width = 220.0;
+    combo.hint = hint;
+    combo.focus = forced;
+    let (picked, resp) = nodalia_theme::office_combo::show(ui, combo);
+    control_keytip(app, ui, &resp, "home.fontName");
+    if let Some(value) = picked {
         act(app, "home.fontName", json!({"name": value}));
     }
 }
@@ -608,72 +612,27 @@ pub const FONTS: &[&str] = &[
 ];
 
 /// Excel's size box: type a size and press Enter to apply exactly that number (the command refuses
-/// sizes outside 1 to 409), Escape or clicking away reverts; the arrow opens the standard sizes.
+/// sizes outside 1 to 409), Escape reverts; the arrow opens the standard sizes. The same control
+/// as the Font box beside it, and as Letra's and Lámina's.
 fn size_combo(app: &mut SheetApp, ui: &mut Ui, st: &Style) {
-    let t = Tokens::get(ui.ctx());
     let size = st.font.size;
     let current = if size.fract() == 0.0 { format!("{}", size as i32) } else { format!("{size}") };
-    let field = egui::Id::unique("celdas.font_size_box");
-    let draft = field.with("draft");
-    let mut text = ui.data_mut(|d| d.get_temp::<String>(draft)).unwrap_or_else(|| current.clone());
-    // One frame like the Font name box beside it (same fill, border, height and corners), with the
-    // text field and the dropdown arrow inside it, as in Excel.
-    let (frame, _) = ui.allocate_exact_size(vec2(52.0, 24.0), egui::Sense::hover());
-    // Painted once the field's focus and hover are known, but beneath the field and the arrow.
-    let bg = ui.painter().add(egui::Shape::Noop);
-    let text_rect = Rect::from_min_max(frame.min, egui::pos2(frame.right() - 16.0, frame.bottom()));
-    let arrow_rect = Rect::from_min_max(egui::pos2(frame.right() - 16.0, frame.top() + 1.0), egui::pos2(frame.right() - 1.0, frame.bottom() - 1.0));
-    let mut field_ui =
-        ui.new_child(egui::UiBuilder::new().max_rect(text_rect.shrink2(vec2(6.0, 0.0))).layout(egui::Layout::left_to_right(egui::Align::Center)));
-    // The text edit is `interact_size.y` tall and puts its text at the top of that unless told
-    // otherwise: center it, on the Font name's baseline (#3155).
-    let out = egui::TextEdit::singleline(&mut text)
-        .id(field)
-        .font(theme::ui_font(12.5))
-        .frame(egui::Frame::NONE)
-        .align(egui::Align2::LEFT_CENTER)
-        .desired_width(text_rect.width() - 12.0)
-        .show(&mut field_ui);
-    let resp = out.response;
-    ui.ctx().accesskit_node_builder(resp.id, |node| node.set_label(app.ui.language.tr("Font Size")));
-    control_keytip(app, ui, &resp, "home.fontSize");
-    if invoke(app, "home.fontSize") {
-        ui.memory_mut(|m| m.request_focus(field));
-    }
-    if resp.gained_focus() {
-        // Typing replaces the size, as in Excel, whether the box was clicked or reached by keytip.
-        let mut state = out.state;
-        state.cursor.set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::new(0), egui::text::CCursor::new(text.chars().count()))));
-        state.store(ui.ctx(), field);
-    }
-    if resp.lost_focus() {
-        ui.data_mut(|d| d.remove::<String>(draft));
-        // Consume the Enter so the grid behind does not also move the active cell down.
-        if ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter))
-            && let Some(v) = text.trim().parse::<f64>().ok().filter(|v| v.is_finite())
-        {
-            act(app, "home.fontSize", json!({"size": v}));
-        }
-    } else if resp.has_focus() {
-        ui.data_mut(|d| d.insert_temp(draft, text));
-    } else {
-        ui.data_mut(|d| d.remove::<String>(draft));
-    }
-    let mut arrow_ui = ui.new_child(egui::UiBuilder::new().max_rect(arrow_rect));
-    let arrow = icon_button(&mut arrow_ui, Icon::Chevron, t.text_dim, "Font Size", arrow_rect.size());
-    let visuals = ui.style().visuals.clone();
-    let looks = if resp.has_focus() || ui.rect_contains_pointer(frame) { &visuals.widgets.hovered } else { &visuals.widgets.inactive };
-    let stroke = if resp.has_focus() { visuals.selection.stroke } else { looks.bg_stroke };
-    ui.painter().set(bg, egui::epaint::RectShape::new(frame, looks.corner_radius, looks.weak_bg_fill, stroke, egui::StrokeKind::Inside));
-    let accessible_name = crate::i18n::ui_tr(ui, "Font Size");
-    arrow.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), accessible_name));
+    let forced = invoke(app, "home.fontSize");
     let sizes = [8.0, 9.0, 10.0, 11.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 36.0, 48.0, 72.0];
-    let labels: Vec<String> = sizes.iter().map(|s| format!("{}", *s as i32)).collect();
-    let items: Vec<(&str, String)> = labels.iter().map(|s| (s.as_str(), s.clone())).collect();
-    if let ComboResult::Picked(value) = list_combo(ui, &arrow, frame, "size", &current, &items)
-        && let Ok(v) = value.parse::<f32>()
-    {
+    let items: Vec<String> = sizes.iter().map(|s| format!("{}", *s as i32)).collect();
+    let hint = app.ui.language.tr("Font Size");
+    let mut combo = nodalia_theme::office_combo::Combo::new("size", 60.0, &current, &items);
+    combo.hint = hint;
+    combo.focus = forced;
+    let (picked, resp) = nodalia_theme::office_combo::show(ui, combo);
+    control_keytip(app, ui, &resp, "home.fontSize");
+    if let Some(v) = picked.and_then(|v| v.trim().parse::<f64>().ok()).filter(|v| v.is_finite()) {
         act(app, "home.fontSize", json!({"size": v}));
+        if app.message.is_some() {
+            // A refusal (a size outside 1 to 409) opens its message this frame: the Enter that
+            // committed the size must not also dismiss it.
+            ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Enter));
+        }
     }
 }
 

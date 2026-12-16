@@ -1182,7 +1182,7 @@ pub fn ndl_name(icon: Icon) -> &'static str {
 /// Paints `icon` from the Nodalia set in `ink`. False when the set cannot draw it.
 fn paint_ndl(p: &Painter, rect: Rect, icon: Icon, ink: Color32) -> bool {
     let Some(ndl) = nodalia_theme::icons::get(ndl_name(icon)) else { return false };
-    nodalia_theme::icons::paint(p, rect, ndl, nodalia_theme::icons::Style::bold(ink))
+    nodalia_theme::icons::office::paint_office(p, rect, ndl, ink, true)
 }
 
 pub fn from_name(name: &str) -> Option<Icon> {
