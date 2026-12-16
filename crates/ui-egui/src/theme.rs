@@ -58,6 +58,8 @@ pub struct Tokens {
     /// Text in the accent colour (the File tab, contextual tabs): the accent darkened (light) or
     /// lightened (dark) until it reads as text on the window.
     pub accent_text: Color32,
+    /// A button's fill at rest: a shade off the background it sits on, never an outline.
+    pub control: Color32,
     pub hover: Color32,
     pub pressed: Color32,
     pub separator: Color32,
@@ -234,6 +236,7 @@ impl Tokens {
             accent_dark: ndl(p.accent_pressed),
             accent_soft: ndl(p.accent_subtle),
             accent_text: ndl(p.accent_text),
+            control: ndl(p.control_bg),
             hover: ndl(p.control_bg_hover),
             pressed: ndl(p.control_bg_pressed),
             separator: ndl(p.border_subtle),
@@ -271,6 +274,7 @@ impl Tokens {
             accent_dark: pick(dark, Color32::from_rgb(0x0B, 0x5E, 0x31), Color32::from_rgb(0x3F, 0xA8, 0x6C)),
             accent_soft: pick(dark, Color32::from_rgb(0xDF, 0xF1, 0xE6), Color32::from_rgb(0x23, 0x45, 0x31)),
             accent_text: pick(dark, Color32::from_rgb(0x0B, 0x5E, 0x31), Color32::from_rgb(0x5C, 0xC5, 0x87)),
+            control: pick(dark, Color32::from_rgb(0xEE, 0xEE, 0xEE), Color32::from_rgb(0x38, 0x38, 0x38)),
             hover: pick(dark, Color32::from_rgb(0xEB, 0xEB, 0xEB), Color32::from_rgb(0x42, 0x42, 0x42)),
             pressed: pick(dark, Color32::from_rgb(0xDD, 0xDD, 0xDD), Color32::from_rgb(0x4D, 0x4D, 0x4D)),
             separator: pick(dark, Color32::from_rgb(0xE0, 0xE0, 0xE0), Color32::from_rgb(0x48, 0x48, 0x48)),
@@ -434,10 +438,13 @@ pub fn apply(ctx: &egui::Context, dark: bool) {
         v.hyperlink_color = t.accent;
         v.widgets.noninteractive.fg_stroke = Stroke::new(1.0, t.text);
         v.widgets.inactive.fg_stroke = Stroke::new(1.0, t.text);
-        v.widgets.inactive.weak_bg_fill = Color32::TRANSPARENT;
+        v.widgets.inactive.weak_bg_fill = t.control;
         v.widgets.hovered.weak_bg_fill = t.hover;
         v.widgets.active.weak_bg_fill = t.pressed;
-        v.widgets.inactive.bg_stroke = Stroke::new(1.0, t.input_border);
+        // Buttons are a fill a shade off the background, with no outline.
+        v.widgets.inactive.bg_stroke = Stroke::NONE;
+        v.widgets.hovered.bg_stroke = Stroke::NONE;
+        v.widgets.active.bg_stroke = Stroke::NONE;
         // 0.37 raises the default widget corner radii; Celdas keeps its 0.36 shape (#8617).
         // Nodalia's shapes: soft control corners, island-round windows and menus.
         let control = egui::CornerRadius::same(CONTROL_RADIUS as u8 / 2 + 1);
