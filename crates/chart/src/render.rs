@@ -257,7 +257,7 @@ fn draw_kind(ctx: &mut Ctx, chart: &Chart, data: &ChartData, area: Bx) {
             }
             match chart.kind {
                 BarClustered | BarStacked | BarStacked100 => cartesian(ctx, chart, data, area, true),
-                Scatter | ScatterLines | Bubble => scatter(ctx, chart, data, area),
+                Scatter | ScatterLines | ScatterLinesMarkers | Bubble => scatter(ctx, chart, data, area),
                 Histogram => histogram(ctx, chart, data, area),
                 Waterfall => waterfall(ctx, chart, data, area),
                 BoxWhisker => box_whisker(ctx, chart, data, area),

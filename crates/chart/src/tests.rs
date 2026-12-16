@@ -9,7 +9,7 @@ mod axis_options;
 mod budget;
 mod data_table;
 
-const ALL_KINDS: [ChartKind; 26] = [
+const ALL_KINDS: [ChartKind; 27] = [
     ChartKind::ColumnClustered,
     ChartKind::ColumnStacked,
     ChartKind::ColumnStacked100,
@@ -26,6 +26,7 @@ const ALL_KINDS: [ChartKind; 26] = [
     ChartKind::AreaStacked100,
     ChartKind::Scatter,
     ChartKind::ScatterLines,
+    ChartKind::ScatterLinesMarkers,
     ChartKind::Bubble,
     ChartKind::Radar,
     ChartKind::Histogram,
@@ -695,7 +696,7 @@ fn scatter_with_text_x_values_numbers_the_points() {
         s.set_value(CellRef::new(i as u32, 1), Value::Number(*v));
         s.set_value(CellRef::new(i as u32, 2), Value::Number(i as f64 * 10.0));
     }
-    for kind in [ChartKind::Scatter, ChartKind::ScatterLines, ChartKind::Bubble] {
+    for kind in [ChartKind::Scatter, ChartKind::ScatterLines, ChartKind::ScatterLinesMarkers, ChartKind::Bubble] {
         let mut c = chart(kind);
         c.series = vec![Series { categories: Some("Sheet1!$A$1:$A$3".into()), values: "Sheet1!$B$1:$B$3".into(), ..Default::default() }];
         let d = resolve(&wb, 0, &c);
@@ -1028,6 +1029,20 @@ fn fuzz_random_data_and_sizes() {
             }
         }
     }
+}
+
+#[test]
+fn scatter_with_lines_draws_markers_only_when_the_kind_has_them() {
+    let circles = |kind| {
+        let mut c = chart(kind);
+        c.legend = LegendPos::None;
+        let prims = render(&c, &sample(kind), 400.0, 300.0, &ApproxMeasure);
+        assert_sane(&prims, 400.0, 300.0);
+        prims.iter().filter(|p| matches!(p, Prim::Circle { .. })).count()
+    };
+    assert_eq!(circles(ChartKind::ScatterLines), 0, "a line-only scatter has no point markers");
+    assert_eq!(circles(ChartKind::ScatterLinesMarkers), 18);
+    assert_eq!(circles(ChartKind::Scatter), 18);
 }
 
 #[test]

@@ -29,7 +29,7 @@ fn family(k: ChartKind) -> Fam {
     match k {
         ColumnStacked | BarStacked => Fam::ColStack,
         ColumnStacked100 | BarStacked100 => Fam::Col100,
-        Line | LineMarkers | Scatter | ScatterLines | Radar | Stock => Fam::Line,
+        Line | LineMarkers | Scatter | ScatterLines | ScatterLinesMarkers | Radar | Stock => Fam::Line,
         LineStacked => Fam::LineStack,
         Area => Fam::Area,
         AreaStacked => Fam::AreaStack,
@@ -614,11 +614,15 @@ pub(super) fn scatter(ctx: &mut Ctx, chart: &Chart, data: &ChartData, area: Bx) 
                 ctx.out.push(Prim::Circle { cx: p[0], cy: p[1], r, fill: Some(fill), stroke: Some((WHITE, 0.75)) });
             }
         } else {
-            let lines = chart.kind == ChartKind::ScatterLines || s.kind == ChartKind::ScatterLines;
+            // A line-only scatter has no markers at all; with markers, a long series drops them
+            // (they would merge into a band wider than the line).
+            let is = |k: ChartKind| chart.kind == k || s.kind == k;
+            let with_markers = is(ChartKind::ScatterLinesMarkers);
+            let lines = with_markers || is(ChartKind::ScatterLines);
             if lines {
                 draw_runs(ctx, &px, s.color, 2.0, s.smooth.then_some(plot));
             }
-            if !lines || px.len() <= 500 {
+            if !lines || (with_markers && px.len() <= 500) {
                 draw_markers(ctx, px.iter().flatten().copied(), 3.5, s.color);
             }
             if let Some(e) = &s.error_bars {
