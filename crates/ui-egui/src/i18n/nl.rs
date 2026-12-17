@@ -499,6 +499,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Cell Styles" => "Celstijlen",
         "Change Chart Type" => "Ander grafiektype",
         "Check Accessibility" => "Toegankelijkheid controleren",
+        "Check Workbook" => "Werkmap controleren",
         "Clear Filter" => "Filter wissen",
         "Column or Bar" => "Kolom of staaf",
         "Comments pane" => "Opmerkingenvenster",

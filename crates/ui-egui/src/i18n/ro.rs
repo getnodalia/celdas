@@ -919,6 +919,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Cell Styles" => "Stiluri de celulă",
         "Change Chart Type" => "Schimbare tip diagramă",
         "Check Accessibility" => "Verificare accesibilitate",
+        "Check Workbook" => "Verificare registru",
         "Clear Filter" => "Golire filtru",
         "Column or Bar" => "Coloane sau bare",
         "Comments pane" => "Panou comentarii",

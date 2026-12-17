@@ -867,6 +867,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Chart Title" => "Título del gráfico",
         "Chart data range:" => "Rango de datos del gráfico:",
         "Check Accessibility" => "Comprobar accesibilidad",
+        "Check Workbook" => "Comprobar libro",
         "Check Cell" => "Celda de comprobación",
         "Choose a PNG or JPEG no larger than 16 MB." => "Elige un PNG o JPEG de 16 MB como máximo.",
         "Clear Filter" => "Borrar filtro",
