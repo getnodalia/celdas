@@ -486,3 +486,26 @@ fn kept_sheet_geometry_and_cf_statistics_follow_every_change() {
     assert!(!Arc::ptr_eq(&kept(&app).0, &ri));
     check_cf(&mut app);
 }
+
+/// A best-fit column from a real workbook: Arial 10, stored width 8.66 characters (61 px), holding
+/// `0.042951`. Laid out with exact advances the text is wider than the 56 px inside the padding,
+/// and wider again in a substitute face; it shows its digits, a little smaller, never `####`.
+#[test]
+fn a_number_in_a_column_fitted_to_it_is_not_hashed() {
+    use super::cell_paint::{NumberFit, number_fit};
+    let room = 61.0 - 5.0;
+    let font_px = 10.0 * 96.0 / 72.0;
+    for digit in [7.5_f32, 8.2] {
+        // Seven digits and a separator half a digit wide.
+        let width = 7.5 * digit;
+        assert!(width > room, "the laid-out text overflows: {width}");
+        let fit = celdas_engine::model::digit_fit_scale(digit, Some(font_px));
+        assert_eq!(number_fit(width, fit, room), NumberFit::Shrink, "digit {digit}");
+        // Without the column's own measure this was `####`.
+        assert_eq!(number_fit(width, 1.0, room), NumberFit::Hash);
+    }
+    // One more digit does not fit by any measure.
+    let fit = celdas_engine::model::digit_fit_scale(7.5, Some(font_px));
+    assert_eq!(number_fit(8.5 * 7.5, fit, room), NumberFit::Hash);
+    assert_eq!(number_fit(40.0, fit, room), NumberFit::Fits);
+}

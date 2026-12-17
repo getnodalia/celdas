@@ -232,6 +232,86 @@ pub(super) fn merged_edges(wb: &Workbook, si: usize, sh: &Sheet, geo: &Geo, area
 
 /// The smaller font that makes `text` fit in `room` points of width (Shrink to fit), or `None`
 /// when it already fits at its own size.
+/// How a number is drawn in the room its cell leaves.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum NumberFit {
+    /// As laid out.
+    Fits,
+    /// It fits by the column's own digit measure but not as laid out here: draw it a little smaller.
+    Shrink,
+    /// Too wide: `####`.
+    Hash,
+}
+
+/// Whether a number `width` wide fits `room`. `fit` is `celdas_model::digit_fit_scale` for its
+/// font: a column fitted to its numbers elsewhere must not turn into `####` here.
+pub(super) fn number_fit(width: f32, fit: f32, room: f32) -> NumberFit {
+    if width * fit > room {
+        NumberFit::Hash
+    } else if width > room {
+        NumberFit::Shrink
+    } else {
+        NumberFit::Fits
+    }
+}
+
+/// `celdas_model::digit_fit_scale` for a cell font whose `0` is `digit_px` wide at 100% zoom.
+pub(super) fn digit_fit(font: &FontId, digit_px: f32, font_px: f32) -> f32 {
+    let fixed_pitch = match &font.family {
+        egui::FontFamily::Monospace => true,
+        egui::FontFamily::Name(n) => n.as_ref() == crate::theme::MONO,
+        egui::FontFamily::Proportional => false,
+    };
+    celdas_engine::model::digit_fit_scale(digit_px, (!fixed_pitch).then_some(font_px))
+}
+
+/// What decides how a cell's number is fitted.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct NumberCase {
+    /// The cell shows a number or a date.
+    pub number: bool,
+    /// Shrink to Fit already made the font smaller.
+    pub shrunk: bool,
+    /// Fill alignment repeats the text instead.
+    pub fill: bool,
+    pub rotated: bool,
+    /// The number format has a repeat-fill character.
+    pub repeat: bool,
+}
+
+/// [`number_fit`] for a laid-out number (`width`, `fit`, `room`), with the smaller font to draw it
+/// in when it fits by the column's measure only. A number that cannot be shrunk is drawn as it is.
+pub(super) fn number_font(
+    p: &Painter,
+    text: &str,
+    font: &FontId,
+    (width, fit, room): (f32, f32, f32),
+    case: NumberCase,
+) -> (NumberFit, Option<FontId>) {
+    if !case.number || case.shrunk || case.fill {
+        return (NumberFit::Fits, None);
+    }
+    let number = number_fit(width, fit, room);
+    let can_shrink = number == NumberFit::Shrink && !case.rotated && !case.repeat;
+    (number, can_shrink.then(|| shrink_font(p, text, font, room)).flatten())
+}
+
+/// The font and galley to draw: laid out again in `smaller` when there is one.
+pub(super) fn in_smaller_font(
+    smaller: Option<FontId>,
+    font: FontId,
+    galley: std::sync::Arc<egui::Galley>,
+    layout: impl FnOnce(&FontId) -> std::sync::Arc<egui::Galley>,
+) -> (FontId, std::sync::Arc<egui::Galley>) {
+    match smaller {
+        Some(font) => {
+            let galley = layout(&font);
+            (font, galley)
+        }
+        None => (font, galley),
+    }
+}
+
 pub(super) fn shrink_font(p: &Painter, text: &str, font: &FontId, room: f32) -> Option<FontId> {
     let natural = p.layout_no_wrap(text.to_string(), font.clone(), Color32::PLACEHOLDER).size().x;
     let room = room.max(1.0);
