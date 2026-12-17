@@ -638,6 +638,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Chart Title" => "차트 제목",
         "Chart data range:" => "차트 데이터 범위:",
         "Check Accessibility" => "접근성 검사",
+        "Check Workbook" => "통합 문서 검사",
         "Check Cell" => "셀 확인",
         "Check for updates…" => "업데이트 확인…",
         "Choose a PNG or JPEG no larger than 16 MB." => "16MB 이하의 PNG 또는 JPEG를 선택하세요.",

@@ -605,6 +605,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Chart Title" => "Grafik Başlığı",
         "Chart data range:" => "Grafik veri aralığı:",
         "Check Accessibility" => "Erişilebilirliği Denetle",
+        "Check Workbook" => "Çalışma Kitabını Denetle",
         "Check Cell" => "Hücreyi Denetle",
         "Check for updates…" => "Güncellemeleri denetle…",
         "Choose a PNG or JPEG no larger than 16 MB." => "16 MB'den büyük olmayan bir PNG veya JPEG seçin.",

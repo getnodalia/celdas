@@ -22,6 +22,7 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
         }
     });
     ui.separator();
+    let floor = nodalia_theme::dialog::TabFloor::begin(ui, "format_cells");
     let mut st: celdas_engine::model::Style = d.values.get("style").and_then(|v| serde_json::from_value(v.clone()).ok()).unwrap_or_default();
     let sample = app.session.active().and_then(|doc| doc.wb.active().map(|s| s.value(doc.selection.active))).unwrap_or_default();
     match d.tab.as_str() {
@@ -227,6 +228,7 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
     if let Ok(v) = serde_json::to_value(&st) {
         d.values.insert("style".into(), v);
     }
+    floor.end(ui);
     let mut open = true;
     ok_cancel(ui, confirm, &mut open);
     if *confirm && let Some(style) = d.values.get("style").cloned() {

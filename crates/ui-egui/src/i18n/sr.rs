@@ -630,6 +630,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Chart Title" => "Naslov grafikona",
         "Chart data range:" => "Opseg podataka grafikona:",
         "Check Accessibility" => "Proveri pristupačnost",
+        "Check Workbook" => "Proveri radnu svesku",
         "Check Cell" => "Proveri ćeliju",
         "Check for updates…" => "Proveri ima li ažuriranja…",
         "Choose a PNG or JPEG no larger than 16 MB." => "Izaberi PNG ili JPEG ne veći od 16 MB.",

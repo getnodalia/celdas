@@ -10,6 +10,7 @@ pub(super) fn find(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
             }
         }
     });
+    let floor = nodalia_theme::dialog::TabFloor::begin(ui, "find_replace");
     let mut what = d.values.get("what").and_then(Json::as_str).unwrap_or("").to_string();
     let mut with = d.values.get("with").and_then(Json::as_str).unwrap_or("").to_string();
     ui.horizontal(|ui| {
@@ -55,6 +56,7 @@ pub(super) fn find(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
         "sheet"
     };
     let base = json!({"what": what, "matchCase": case, "wholeCell": whole, "within": within});
+    floor.end(ui);
     ui.horizontal(|ui| {
         if d.tab == "Replace" {
             if ui.button(crate::i18n::ui_tr(ui, "Replace All")).clicked() {

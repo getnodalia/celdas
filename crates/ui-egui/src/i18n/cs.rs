@@ -523,6 +523,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Cell Styles" => "Styly buněk",
         "Change Chart Type" => "Změnit typ grafu",
         "Check Accessibility" => "Zkontrolovat přístupnost",
+        "Check Workbook" => "Zkontrolovat sešit",
         "Clear Filter" => "Vymazat filtr",
         "Column or Bar" => "Sloupcový nebo pruhový graf",
         "Comments pane" => "Podokno komentářů",
