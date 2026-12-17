@@ -1,6 +1,4 @@
-use super::{
-    Align2, Backstage, Icon, Json, Outcome, Rect, Sense, SheetApp, Stroke, StrokeKind, Tokens, Ui, dim, json, pos2, square_button, theme, vec2,
-};
+use super::{Align2, Backstage, Icon, Json, Outcome, Rect, SheetApp, Tokens, Ui, dim, file, json, look, office, pos2, primary, quiet, theme, vec2};
 
 /// Builds the print scope and fit-to-page parameters, caches `file.printPreview` per document revision/options, and draws page thumbnails with navigation plus the print settings and Print action.
 pub(super) fn print(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcome) {
@@ -20,46 +18,49 @@ pub(super) fn print(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &m
         bs.preview = Some((key, preview));
     }
     let pages: Vec<Json> = bs.preview.as_ref().and_then(|(_, p)| p.get("pageList")).and_then(Json::as_array).cloned().unwrap_or_default();
-    ui.horizontal_top(|ui| {
-        ui.vertical(|ui| {
-            ui.set_width(250.0);
-            if let Some(discover) = &app.services.printers {
-                crate::printing::show(&mut app.printing, ui, discover, |label| lang.tr(label).to_owned());
-            }
+    let look = look(&t);
+    office::wide(ui);
+    let mut go = None;
+    file::print_layout(ui, &look, |ui, part| match part {
+        file::PrintPart::Settings => {
             let can_print = app.services.print_native.is_none() || app.printing.ready();
-            if ui.add_enabled_ui(can_print, |ui| square_button(ui, Icon::Print, lang.tr("Print"))).inner.clicked()
-                && app.commit_edit(0, 0, false, false)
-            {
+            if primary(ui, Icon::Print, lang.tr("Print"), can_print).clicked() && app.commit_edit(0, 0, false, false) {
                 app.print_now(params.clone());
                 out.close = app.services.print_native.is_none();
             }
-            ui.add_space(16.0);
-            let scope = if bs.print_all { "Print Entire Workbook" } else { "Print Active Sheets" };
-            nodalia_ui::ComboBox::from_id_salt("backstage_print_scope")
-                .width(230.0)
-                .selected_text(lang.tr(scope))
-                .show_ui(ui, |ui| {
-                    for (all, label) in [(false, "Print Active Sheets"), (true, "Print Entire Workbook")] {
-                        if ui.selectable_label(bs.print_all == all, lang.tr(label)).clicked() {
-                            bs.print_all = all;
-                            bs.preview_page = 0;
-                        }
-                    }
-                })
-                .response
-                .accessible_name(lang.tr("Print What"));
-            ui.add_space(8.0);
-            if ui.checkbox(&mut bs.fit_to_page, lang.tr("Fit Sheet on One Page")).changed() {
-                bs.preview_page = 0;
+            ui.add_space(20.0);
+            if let Some(discover) = &app.services.printers {
+                office::section(ui, &look, lang.tr("Printer"), |ui| {
+                    crate::printing::show(&mut app.printing, ui, discover, |label| lang.tr(label).to_owned());
+                });
             }
-            ui.add_space(8.0);
-            if ui.link(lang.tr("Page Setup…")).clicked() {
+            office::section(ui, &look, lang.tr("Print What"), |ui| {
+                let scope = if bs.print_all { "Print Entire Workbook" } else { "Print Active Sheets" };
+                nodalia_ui::ComboBox::from_id_salt("backstage_print_scope")
+                    .width(file::PRINT_SETTINGS_WIDTH - 20.0)
+                    .selected_text(lang.tr(scope))
+                    .show_ui(ui, |ui| {
+                        for (all, label) in [(false, "Print Active Sheets"), (true, "Print Entire Workbook")] {
+                            if ui.selectable_label(bs.print_all == all, lang.tr(label)).clicked() {
+                                bs.print_all = all;
+                                bs.preview_page = 0;
+                            }
+                        }
+                    })
+                    .response
+                    .accessible_name(lang.tr("Print What"));
+                ui.add_space(10.0);
+                if ui.checkbox(&mut bs.fit_to_page, lang.tr("Fit Sheet on One Page")).changed() {
+                    bs.preview_page = 0;
+                }
+            });
+            if quiet(ui, "page-setup", lang.tr("Page Setup…")).clicked() {
                 app.open_dialog("pageSetup", json!({}));
             }
-        });
-        ui.add_space(24.0);
-        ui.vertical(|ui| {
+        }
+        file::PrintPart::Preview => {
             if pages.is_empty() {
+                ui.add_space(file::STAGE_MIN_HEIGHT / 2.0 - 40.0);
                 dim(ui, lang.tr("Nothing to print."));
                 return;
             }
@@ -69,35 +70,25 @@ pub(super) fn print(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &m
             // Paper proportions from the preview (points); hostile sizes fall back to Letter.
             let w = page.get("width").and_then(Json::as_f64).filter(|w| w.is_finite() && *w > 1.0).unwrap_or(612.0) as f32;
             let h = page.get("height").and_then(Json::as_f64).filter(|h| h.is_finite() && *h > 1.0).unwrap_or(792.0) as f32;
-            let scale = (520.0 / h).min(440.0 / w);
-            let (rect, _) = ui.allocate_exact_size(vec2(w * scale, h * scale), Sense::hover());
-            let p = ui.painter();
-            p.rect_filled(rect.translate(vec2(2.0, 3.0)), 2.0, t.shadow);
-            p.rect_filled(rect, 2.0, t.grid_bg);
-            p.rect_stroke(rect, 2.0, Stroke::new(1.0, t.ribbon_border), StrokeKind::Inside);
+            // As large as the stage and the window allow, leaving room for the caption and pager.
+            let tall = (ui.ctx().content_rect().height() - 290.0).clamp(280.0, 900.0);
+            let rect = file::paper(ui, &look, vec2(w, h), vec2(ui.available_width(), tall));
             if let Some(d) = app.session.active() {
-                paint_page(p, rect, w, page, &d.wb, &t);
+                paint_page(ui.painter(), rect, w, page, &d.wb, &t);
             }
             let sheet = page.get("sheet").and_then(Json::as_str).unwrap_or("");
             let range = page.get("range").and_then(Json::as_str).unwrap_or("");
-            ui.add_space(4.0);
+            ui.add_space(12.0);
             dim(ui, &format!("{sheet} · {range}"));
-            ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                if ui.add_enabled(bs.preview_page > 0, egui::Button::new("◀")).on_hover_text(lang.tr("Previous page")).clicked() {
-                    bs.preview_page = bs.preview_page.saturating_sub(1);
-                }
-                let text = lang
-                    .tr("Page {page} of {pages}")
-                    .replace("{page}", &(bs.preview_page + 1).to_string())
-                    .replace("{pages}", &pages.len().to_string());
-                ui.label(text);
-                if ui.add_enabled(bs.preview_page < last, egui::Button::new("▶")).on_hover_text(lang.tr("Next page")).clicked() {
-                    bs.preview_page = (bs.preview_page + 1).min(last);
-                }
-            });
-        });
+            ui.add_space(6.0);
+            let text =
+                lang.tr("Page {page} of {pages}").replace("{page}", &(bs.preview_page + 1).to_string()).replace("{pages}", &pages.len().to_string());
+            go = file::pager(ui, &look, bs.preview_page, pages.len(), &text, [lang.tr("Previous page"), lang.tr("Next page")]);
+        }
     });
+    if let Some(page) = go {
+        bs.preview_page = page;
+    }
 }
 
 /// Most rows and columns one preview page draws (a page holds far fewer at any readable scale).

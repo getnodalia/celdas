@@ -425,6 +425,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Blank workbook" => "Classeur vide",
         "Recent" => "Récent",
         "No recent workbooks yet." => "Aucun classeur récent pour le moment.",
+        "More templates" => "Plus de modèles",
         "More workbooks" => "Plus de classeurs",
         "Modified" => "Modifié",
         "Not available" => "Indisponible",

@@ -326,6 +326,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Blank workbook" => "Leere Arbeitsmappe",
         "Recent" => "Zuletzt verwendet",
         "No recent workbooks yet." => "Noch keine zuletzt verwendeten Arbeitsmappen.",
+        "More templates" => "Weitere Vorlagen",
         "More workbooks" => "Weitere Arbeitsmappen",
         "Modified" => "Geändert",
         "Not available" => "Nicht verfügbar",
