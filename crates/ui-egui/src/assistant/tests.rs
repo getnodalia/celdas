@@ -284,7 +284,7 @@ fn a_tool_call_is_one_undo_step_and_a_failed_one_changes_nothing() {
     let err = h
         .call("run_commands", &json!({"commands": [{"command": "home.bold", "params": {"range": "A1:E1", "on": false}}, {"command": "no.such"}]}))
         .unwrap_err();
-    assert!(err.contains("commands[1]"), "{err}");
+    assert!(err.contains("commands[1]"), "the error does not name the failing command");
     assert_eq!(h.undo_depth(), mid, "the failed batch left no step");
     assert_eq!(h.call("get_cell", &json!({"cell": "A1"})).unwrap()["style"]["font"]["bold"], json!(true), "and no change");
     h.undo(1).unwrap();
