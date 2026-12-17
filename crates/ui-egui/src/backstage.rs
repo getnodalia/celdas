@@ -125,6 +125,8 @@ pub struct Backstage {
     pub save_format: &'static str,
     /// Home and Open: when the recent workbooks were last changed.
     recent: RecentFiles,
+    /// Preferences: the pane being shown (an id from [`options::PANES`]).
+    options_pane: &'static str,
 }
 
 /// Save As file types: (extension, label). The first is the workbook itself; the others are
@@ -144,6 +146,14 @@ impl Backstage {
             preview: None,
             save_format: "xlsx",
             recent: RecentFiles::default(),
+            options_pane: options::PANES[0].0,
+        }
+    }
+
+    /// Shows a Preferences pane by id; an unknown id leaves the pane as it is.
+    pub fn set_options_pane(&mut self, id: &str) {
+        if let Some((pane, ..)) = options::PANES.iter().find(|(pane, ..)| *pane == id) {
+            self.options_pane = pane;
         }
     }
 }
@@ -203,7 +213,7 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
             Page::SaveAs => save_as(app, ui, &mut bs, &mut out),
             Page::Print => print(app, ui, &mut bs, &mut out),
             Page::Export => export(app, ui, &mut out),
-            Page::Options => options(app, ui),
+            Page::Options => options(app, ui, &mut bs.options_pane),
             Page::Account => account(app, ui),
         });
     });
@@ -255,14 +265,6 @@ fn save(app: &mut SheetApp, out: &mut Outcome) {
 }
 
 // ---------------------------------------------------------------- shared pieces
-
-/// A heading on its own (Preferences still lays its rows out under one).
-fn section(ui: &mut Ui, lang: Language, title: &str) {
-    let t = Tokens::get(ui.ctx());
-    ui.add_space(6.0);
-    ui.label(RichText::new(lang.tr(title)).font(theme::ui_bold(15.0)).color(t.text));
-    ui.add_space(8.0);
-}
 
 /// A section of a page: its translated heading, `body`, and the space before the next one.
 fn group(ui: &mut Ui, lang: Language, title: &str, body: impl FnOnce(&mut Ui)) {
