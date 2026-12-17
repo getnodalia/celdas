@@ -410,6 +410,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Blank workbook" => "Registru gol",
         "Recent" => "Recente",
         "No recent workbooks yet." => "Încă niciun registru recent.",
+        "More templates" => "Mai multe șabloane",
         "More workbooks" => "Mai multe registre",
         "Modified" => "Modificat",
         "Not available" => "Indisponibil",

@@ -410,6 +410,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Blank workbook" => "Lege werkmap",
         "Recent" => "Recent",
         "No recent workbooks yet." => "Nog geen recente werkmappen.",
+        "More templates" => "Meer sjablonen",
         "More workbooks" => "Meer werkmappen",
         "Modified" => "Gewijzigd",
         "Not available" => "Niet beschikbaar",

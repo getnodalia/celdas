@@ -413,6 +413,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Blank workbook" => "Cartella di lavoro vuota",
         "Recent" => "Recenti",
         "No recent workbooks yet." => "Nessuna cartella di lavoro recente.",
+        "More templates" => "Altri modelli",
         "More workbooks" => "Altre cartelle di lavoro",
         "Modified" => "Modificato",
         "Not available" => "Non disponibile",

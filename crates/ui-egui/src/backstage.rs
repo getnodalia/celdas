@@ -12,14 +12,14 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use egui::{Align2, Key, Modifiers, Rect, RichText, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
+use egui::{Align2, Key, Modifiers, Rect, RichText, Ui, pos2, vec2};
 use serde_json::{Value as Json, json};
 
 use crate::SheetApp;
 use crate::i18n::{self, Language};
 use crate::icons::{self, Icon};
 use crate::theme::{self, Tokens};
-use nodalia_theme::office;
+use nodalia_theme::{office, office_file as file};
 
 mod options;
 mod print;
@@ -256,6 +256,7 @@ fn save(app: &mut SheetApp, out: &mut Outcome) {
 
 // ---------------------------------------------------------------- shared pieces
 
+/// A heading on its own (Preferences still lays its rows out under one).
 fn section(ui: &mut Ui, lang: Language, title: &str) {
     let t = Tokens::get(ui.ctx());
     ui.add_space(6.0);
@@ -263,9 +264,42 @@ fn section(ui: &mut Ui, lang: Language, title: &str) {
     ui.add_space(8.0);
 }
 
+/// A section of a page: its translated heading, `body`, and the space before the next one.
+fn group(ui: &mut Ui, lang: Language, title: &str, body: impl FnOnce(&mut Ui)) {
+    let t = Tokens::get(ui.ctx());
+    office::section(ui, &look(&t), lang.tr(title), body);
+}
+
 fn dim(ui: &mut Ui, text: &str) {
     let t = Tokens::get(ui.ctx());
-    ui.label(RichText::new(text).font(theme::ui_font(12.5)).color(t.text_dim));
+    office::hint(ui, &look(&t), text);
+}
+
+/// The page's main command (Print, Browse…): filled with the accent.
+fn primary(ui: &mut Ui, icon: Icon, label: &str, enabled: bool) -> egui::Response {
+    let t = Tokens::get(ui.ctx());
+    file::button(ui, &look(&t), icons::ndl_name(icon), label, file::ButtonKind::Primary, enabled)
+}
+
+/// A secondary command beside or under the main one.
+fn quiet(ui: &mut Ui, icon: &str, label: &str) -> egui::Response {
+    let t = Tokens::get(ui.ctx());
+    file::button(ui, &look(&t), icon, label, file::ButtonKind::Quiet, true)
+}
+
+/// A card for one choice among several (icon, title, one-line description).
+fn action_row(ui: &mut Ui, icon: &str, title: &str, detail: &str) -> egui::Response {
+    let t = Tokens::get(ui.ctx());
+    file::action(ui, &look(&t), &file::Action::new(icon, title, detail))
+}
+
+/// The open workbook at the top of a page: its name and where it is saved.
+fn summary(app: &SheetApp, ui: &mut Ui) {
+    let t = Tokens::get(ui.ctx());
+    let lang = app.ui.language;
+    let Some(d) = app.session.active() else { return };
+    let place = d.path.clone().unwrap_or_else(|| lang.tr("Not saved yet").to_string());
+    file::summary(ui, &look(&t), icons::ndl_name(Icon::Book), &d.display_title(), &place);
 }
 
 /// The language the built-in samples are written in: Spanish in a Spanish interface, else English.
@@ -273,8 +307,9 @@ fn sample_lang(lang: Language) -> celdas_engine::sample::Lang {
     if lang == Language::Es { celdas_engine::sample::Lang::Es } else { celdas_engine::sample::Lang::En }
 }
 
-/// Blank workbook and the built-in samples.
-fn new_tiles(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
+/// Blank workbook and the built-in samples: all of them, or with `row` only those that fit in
+/// one row, then a tile that leads to the New page.
+fn new_tiles(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome, row: bool) {
     let lang = app.ui.language;
     let t = Tokens::get(ui.ctx());
     let samples = celdas_engine::sample::SAMPLES;
@@ -290,7 +325,19 @@ fn new_tiles(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
     let sample_titles: Vec<String> = samples.iter().map(|(name, _)| celdas_engine::sample::title_in(name, sample_lang)).collect();
     let names: Vec<&str> = std::iter::once(lang.tr("Blank workbook")).chain(sample_titles.iter().map(String::as_str)).collect();
     let list: Vec<office::Template> = names.iter().zip(&draws).map(|(name, draw)| office::Template { name, draw }).collect();
-    match office::templates(ui, &look(&t), &list) {
+    let picked = if row {
+        match file::templates_row(ui, &look(&t), &list, Some(lang.tr("More templates"))) {
+            Some(file::Pick::Template(i)) => Some(i),
+            Some(file::Pick::More) => {
+                out.page = Some(Page::New);
+                None
+            }
+            None => None,
+        }
+    } else {
+        office::templates(ui, &look(&t), &list)
+    };
+    match picked {
         Some(0) => {
             app.run_or_alert("file.new", json!({}));
             out.close = true;
@@ -441,60 +488,34 @@ fn age(lang: Language, seconds: f64) -> String {
     }
 }
 
-/// A large clickable row (icon, title, one-line description).
-fn action_row(ui: &mut Ui, icon: Icon, title: &str, detail: &str) -> egui::Response {
-    let t = Tokens::get(ui.ctx());
-    let width = ui.available_width().min(office::CONTENT_WIDTH);
-    let (rect, resp) = ui.allocate_exact_size(vec2(width, 56.0), Sense::click());
-    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, title));
-    let p = ui.painter();
-    if resp.hovered() {
-        p.rect_filled(rect, 4.0, t.hover);
-    }
-    icons::paint(p, Rect::from_center_size(pos2(rect.left() + 24.0, rect.center().y), vec2(24.0, 24.0)), icon, t.text);
-    p.text(pos2(rect.left() + 52.0, rect.center().y - 9.0), Align2::LEFT_CENTER, title, theme::ui_bold(13.5), t.text);
-    p.text(pos2(rect.left() + 52.0, rect.center().y + 10.0), Align2::LEFT_CENTER, detail, theme::ui_font(12.0), t.text_dim);
-    resp
-}
-
-/// A bordered square command button (Browse…, Print, Protect Workbook).
-fn square_button(ui: &mut Ui, icon: Icon, label: &str) -> egui::Response {
-    let t = Tokens::get(ui.ctx());
-    let (rect, resp) = ui.allocate_exact_size(vec2(96.0, 88.0), Sense::click());
-    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
-    let p = ui.painter();
-    p.rect_filled(rect, 6.0, if resp.hovered() { t.hover } else { t.ribbon });
-    p.rect_stroke(rect, 6.0, Stroke::new(1.0, if resp.hovered() { t.accent } else { t.ribbon_border }), StrokeKind::Inside);
-    icons::paint(p, Rect::from_center_size(pos2(rect.center().x, rect.top() + 32.0), vec2(30.0, 30.0)), icon, t.text);
-    let galley = p.layout(label.to_string(), theme::ui_font(12.0), t.text, rect.width() - 8.0);
-    p.galley(pos2(rect.center().x - galley.size().x / 2.0, rect.top() + 56.0), galley, t.text);
-    resp
-}
-
 // ---------------------------------------------------------------- pages
 
+/// Home: one row to start a workbook from (the rest are on New), then the latest workbooks
+/// (all of them are on Open).
 fn home(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcome) {
     let lang = app.ui.language;
-    section(ui, lang, "New");
-    new_tiles(app, ui, out);
-    ui.add_space(22.0);
-    section(ui, lang, "Recent");
-    recent_list(app, ui, bs, out, 8);
-    if app.ui.recent.len() > 8 {
-        ui.add_space(6.0);
-        if ui.link(lang.tr("More workbooks")).clicked() {
-            out.page = Some(Page::Open);
+    group(ui, lang, "New", |ui| new_tiles(app, ui, out, true));
+    group(ui, lang, "Recent", |ui| {
+        recent_list(app, ui, bs, out, HOME_RECENT);
+        if app.ui.recent.len() > HOME_RECENT {
+            ui.add_space(6.0);
+            if ui.link(lang.tr("More workbooks")).clicked() {
+                out.page = Some(Page::Open);
+            }
         }
-    }
+    });
 }
 
+/// How many recent workbooks Home lists before "More workbooks".
+const HOME_RECENT: usize = 6;
+
 fn new_page(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
-    new_tiles(app, ui, out);
+    new_tiles(app, ui, out, false);
 }
 
 fn open_page(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcome) {
     let lang = app.ui.language;
-    if square_button(ui, Icon::OpenFolder, lang.tr("Browse…")).clicked() {
+    if primary(ui, Icon::OpenFolder, lang.tr("Browse…"), true).clicked() {
         let before = app.session.active().map(|d| d.uid);
         app.open_dialog("open", json!({}));
         // Desktop pickers return at once; the web picker delivers later (see `SheetApp::logic`).
@@ -503,8 +524,7 @@ fn open_page(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outc
         }
     }
     ui.add_space(22.0);
-    section(ui, lang, "Recent");
-    recent_list(app, ui, bs, out, usize::MAX);
+    group(ui, lang, "Recent", |ui| recent_list(app, ui, bs, out, usize::MAX));
 }
 
 /// Review › Protect Workbook and File › Info › Protect Workbook: the protect dialog (with an
@@ -529,7 +549,6 @@ fn info(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage) {
         dim(ui, lang.tr("No workbook is open."));
         return;
     };
-    let title = d.display_title();
     let path = d.path.clone();
     let sheets = d.wb.sheets.len();
     let protected = d.wb.protected_structure;
@@ -537,71 +556,58 @@ fn info(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage) {
         let pr = &d.wb.props;
         vec![pr.title.clone(), pr.subject.clone(), pr.author.clone(), pr.company.clone(), pr.keywords.clone(), pr.description.clone()]
     };
-    ui.horizontal(|ui| {
-        icons::paint(ui.painter(), Rect::from_min_size(ui.cursor().min, vec2(28.0, 28.0)), Icon::Book, t.text);
-        ui.add_space(38.0);
-        ui.vertical(|ui| {
-            ui.label(RichText::new(&title).font(theme::ui_bold(16.0)).color(t.text));
-            match &path {
-                Some(p) => dim(ui, p),
-                None => dim(ui, lang.tr("Not saved yet")),
-            }
-        });
-    });
-    ui.add_space(18.0);
-    ui.horizontal(|ui| {
-        if square_button(ui, Icon::Lock, lang.tr("Protect Workbook")).clicked() {
+    let look = look(&t);
+    summary(app, ui);
+    group(ui, lang, "Protection", |ui| {
+        let text = if protected {
+            "Sheet structure is locked: sheets can't be added, moved, renamed or deleted."
+        } else {
+            "Lock the sheet structure so sheets can't be added, moved, renamed or deleted."
+        };
+        if action_row(ui, icons::ndl_name(Icon::Lock), lang.tr("Protect Workbook"), lang.tr(text)).clicked() {
             protect_workbook(app);
         }
-        ui.add_space(12.0);
-        ui.vertical(|ui| {
-            ui.add_space(14.0);
-            ui.label(RichText::new(lang.tr("Protect Workbook")).font(theme::ui_bold(13.5)).color(t.text));
-            let text = if protected {
-                "Sheet structure is locked: sheets can't be added, moved, renamed or deleted."
-            } else {
-                "Lock the sheet structure so sheets can't be added, moved, renamed or deleted."
-            };
-            dim(ui, lang.tr(text));
-        });
     });
-    ui.add_space(22.0);
-    section(ui, lang, "Properties");
-    egui::Grid::new("backstage_props").num_columns(2).spacing(vec2(18.0, 8.0)).show(ui, |ui| {
-        ui.label(RichText::new(lang.tr("Location")).color(t.text_dim));
-        ui.label(path.as_deref().unwrap_or(lang.tr("Not saved yet")));
-        ui.end_row();
-        ui.label(RichText::new(lang.tr("Sheets")).color(t.text_dim));
-        ui.label(sheets.to_string());
-        ui.end_row();
-        for (i, (key, label)) in PROPERTIES.iter().enumerate() {
-            let (Some(draft), Some(saved)) = (bs.props.get_mut(i), current.get(i)) else { continue };
-            let label = ui.label(RichText::new(lang.tr(label)).color(t.text_dim));
-            let id = ui.make_persistent_id(("backstage_prop", *key));
-            // Show the workbook's value unless the field is being edited (undo, another window).
-            if !ui.ctx().memory(|m| m.has_focus(id)) {
-                draft.clone_from(saved);
+    group(ui, lang, "Properties", |ui| {
+        let sheets = sheets.to_string();
+        file::facts(
+            ui,
+            &look,
+            "backstage_facts",
+            &[(lang.tr("Location"), path.as_deref().unwrap_or(lang.tr("Not saved yet"))), (lang.tr("Sheets"), &sheets)],
+        );
+        ui.add_space(8.0);
+        office::settings(ui, "backstage_props", |ui| {
+            for (i, (key, label)) in PROPERTIES.iter().enumerate() {
+                let (Some(draft), Some(saved)) = (bs.props.get_mut(i), current.get(i)) else { continue };
+                let label = ui.label(RichText::new(lang.tr(label)).font(theme::ui_font(13.5)).color(t.text_dim));
+                let id = ui.make_persistent_id(("backstage_prop", *key));
+                // Show the workbook's value unless the field is being edited (undo, another window).
+                if !ui.ctx().memory(|m| m.has_focus(id)) {
+                    draft.clone_from(saved);
+                }
+                let resp = ui.add(egui::TextEdit::singleline(draft).id(id).desired_width(360.0)).labelled_by(label.id);
+                if resp.lost_focus() && draft != saved {
+                    let mut params = serde_json::Map::new();
+                    params.insert((*key).to_string(), json!(draft.clone()));
+                    app.run_or_alert("file.properties", Json::Object(params));
+                }
+                ui.end_row();
             }
-            let resp = ui.add(egui::TextEdit::singleline(draft).id(id).desired_width(360.0)).labelled_by(label.id);
-            if resp.lost_focus() && draft != saved {
-                let mut params = serde_json::Map::new();
-                params.insert((*key).to_string(), json!(draft.clone()));
-                app.run_or_alert("file.properties", Json::Object(params));
-            }
-            ui.end_row();
-        }
+        });
     });
 }
 
 /// Draws the Save As type picker and action: xlsx opens the `saveAs` dialog, other types export, and the page closes when the save/export succeeds (or a web download handles it).
 fn save_as(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcome) {
     let lang = app.ui.language;
+    summary(app, ui);
     dim(ui, lang.tr("Save the workbook under another name or in another folder."));
     ui.add_space(14.0);
     let fmt = bs.save_format;
     let current = SAVE_TYPES.iter().find(|(ext, _)| *ext == fmt).map_or("Excel Workbook (*.xlsx)", |(_, label)| *label);
-    ui.horizontal(|ui| {
-        let label = ui.label(lang.tr("Save as type"));
+    office::settings(ui, "backstage_save_as", |ui| {
+        let label = ui.label(RichText::new(lang.tr("Save as type")).font(theme::ui_font(13.5)));
         nodalia_ui::ComboBox::from_id_salt("backstage_save_type")
             .width(280.0)
             .selected_text(lang.tr(current))
@@ -614,12 +620,14 @@ fn save_as(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcom
             })
             .response
             .labelled_by(label.id);
+        ui.end_row();
     });
-    ui.add_space(14.0);
+    ui.add_space(18.0);
     // Desktop: the system Save dialog. Web: the file downloads.
     let web = app.services.pick_save.is_none() && app.services.download.is_some();
     let label = if web { format!("{} (.{fmt})", lang.tr("Download")) } else { lang.tr("Browse…").to_string() };
-    if square_button(ui, Icon::OpenFolder, &label).clicked() && app.commit_edit(0, 0, false, false) {
+    let icon = if web { Icon::Save } else { Icon::OpenFolder };
+    if primary(ui, icon, &label, true).clicked() && app.commit_edit(0, 0, false, false) {
         if fmt == "xlsx" {
             let before = app.session.active().map(|d| (d.path.clone(), d.is_dirty()));
             app.open_dialog("saveAs", json!({}));
@@ -637,21 +645,24 @@ fn save_as(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcom
 
 fn export(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
     let lang = app.ui.language;
-    if action_row(ui, Icon::Paper, lang.tr("Create PDF"), lang.tr("Save the sheet as a PDF document that keeps its page layout.")).clicked()
+    summary(app, ui);
+    if action_row(ui, "file-text", lang.tr("Create PDF"), lang.tr("Save the sheet as a PDF document that keeps its page layout.")).clicked()
         && export_as(app, "pdf")
     {
         out.close = true;
     }
-    ui.add_space(14.0);
-    section(ui, lang, "Change File Type");
-    for (fmt, icon, title, detail) in [
-        ("csv", Icon::TextColumns, "CSV (Comma delimited)", "Save the active sheet as comma-separated text."),
-        ("html", Icon::Link, "Web Page (.html)", "Save the workbook as a web page."),
-    ] {
-        if action_row(ui, icon, lang.tr(title), lang.tr(detail)).clicked() && export_as(app, fmt) {
-            out.close = true;
+    ui.add_space(18.0);
+    group(ui, lang, "Change File Type", |ui| {
+        ui.spacing_mut().item_spacing.y = 8.0;
+        for (fmt, icon, title, detail) in [
+            ("csv", "table", "CSV (Comma delimited)", "Save the active sheet as comma-separated text."),
+            ("html", "globe", "Web Page (.html)", "Save the workbook as a web page."),
+        ] {
+            if action_row(ui, icon, lang.tr(title), lang.tr(detail)).clicked() && export_as(app, fmt) {
+                out.close = true;
+            }
         }
-    }
+    });
 }
 
 /// Exports the active workbook as `pdf`, `csv` or `html`: through the save picker on the desktop,
@@ -718,30 +729,20 @@ pub fn export_as(app: &mut SheetApp, fmt: &str) -> bool {
 fn account(app: &mut SheetApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     let lang = app.ui.language;
-    section(ui, lang, "Product Information");
-    ui.label(RichText::new("Celdas").font(theme::ui_bold(16.0)).color(t.text));
-    ui.add_space(8.0);
-    egui::Grid::new("backstage_account").num_columns(2).spacing(vec2(18.0, 8.0)).show(ui, |ui| {
-        for (label, value) in
-            [("Version", env!("CARGO_PKG_VERSION").to_string()), ("Platform", platform()), ("Licence", env!("CARGO_PKG_LICENSE").to_string())]
-        {
-            ui.label(RichText::new(lang.tr(label)).color(t.text_dim));
-            ui.label(value);
-            ui.end_row();
-        }
+    let look = look(&t);
+    group(ui, lang, "Product Information", |ui| {
+        file::summary(ui, &look, icons::ndl_name(Icon::Book), "Celdas", env!("CARGO_PKG_VERSION"));
+        let platform = platform();
+        file::facts(
+            ui,
+            &look,
+            "backstage_account",
+            &[(lang.tr("Version"), env!("CARGO_PKG_VERSION")), (lang.tr("Platform"), &platform), (lang.tr("Licence"), env!("CARGO_PKG_LICENSE"))],
+        );
     });
-    ui.add_space(18.0);
-    ui.horizontal(|ui| {
-        if square_button(ui, Icon::Info, lang.tr("About Celdas")).clicked() {
-            app.open_dialog("about", json!({}));
-        }
-        ui.add_space(12.0);
-        ui.vertical(|ui| {
-            ui.add_space(14.0);
-            ui.label(RichText::new(lang.tr("About Celdas")).font(theme::ui_bold(13.5)).color(t.text));
-            dim(ui, lang.tr("Version, website and licence"));
-        });
-    });
+    if action_row(ui, icons::ndl_name(Icon::Info), lang.tr("About Celdas"), lang.tr("Version, website and licence")).clicked() {
+        app.open_dialog("about", json!({}));
+    }
 }
 
 #[cfg(test)]

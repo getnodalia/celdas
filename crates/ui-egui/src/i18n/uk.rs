@@ -403,6 +403,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Blank workbook" => "Порожня книга",
         "Recent" => "Останні",
         "No recent workbooks yet." => "Нещодавніх книг поки немає.",
+        "More templates" => "Інші шаблони",
         "More workbooks" => "Інші книги",
         "Modified" => "Змінено",
         "Not available" => "Недоступно",

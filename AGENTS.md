@@ -103,3 +103,7 @@ packages and publishes the release. Nobody pushes a tag by hand.
 
 Every name is Celdas's, internal ones included. There is no upstream sync and no rename tooling:
 Celdas is its own app, and the origin of its code base is credited in `NOTICE` and About.
+
+## Parity and superiority directive
+
+This repository follows Foundation's [parity and superiority directive](https://github.com/getnodalia/foundation/blob/main/standards/parity-directive.md): a pull request that implements, fixes or validates a feature updates the matching rows of this repository's parity matrix in the same PR ([schema](https://github.com/getnodalia/foundation/blob/main/standards/parity-matrix-schema.md)). The matrix in this repository is the source of truth.
