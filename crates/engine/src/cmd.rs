@@ -27,6 +27,7 @@ pub mod stash;
 pub mod view;
 pub mod whatif;
 pub mod wordart;
+pub mod workbook_review;
 
 use celdas_calc::Key;
 use celdas_core::{CellRef, RangeRef};
@@ -172,6 +173,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(data::specs());
         v.extend(formulas::specs());
         v.extend(review::specs());
+        v.extend(workbook_review::specs());
         v.extend(view::specs());
         v.extend(inspect::specs());
         v.extend(extra::specs());

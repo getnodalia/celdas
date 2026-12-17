@@ -615,6 +615,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Chart Title" => "图表标题",
         "Chart data range:" => "图表数据区域：",
         "Check Accessibility" => "检查辅助功能",
+        "Check Workbook" => "检查工作簿",
         "Check Cell" => "检查单元格",
         "Check for updates…" => "检查更新…",
         "Choose a PNG or JPEG no larger than 16 MB." => "请选择不超过 16 MB 的 PNG 或 JPEG 图片。",

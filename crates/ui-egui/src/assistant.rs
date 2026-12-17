@@ -8,9 +8,11 @@
 //! scripts and MCP use, so the assistant can do what a person can do from the ribbon and nothing
 //! else: it cannot open, save, close or print files, and it does not run macros.
 //!
-//! The person's own messages are the only instructions. The cells are data, and every change
-//! waits for Apply unless they chose to let the assistant work as it goes (Preferences). A whole
-//! turn undoes in one click.
+//! The person's own messages are the only instructions. The cells are data. The assistant works
+//! as it goes unless the person chose to approve each change (Preferences), and a whole turn
+//! undoes in one click; each tool call is one undo step and a failed call changes nothing. The
+//! designed work comes from `build_sheet` and its siblings (`build.rs`) and is checked by the
+//! engine's `review.workbook` before the assistant finishes.
 
 use std::sync::Arc;
 
@@ -22,6 +24,8 @@ use serde_json::{Value, json};
 
 use crate::SheetApp;
 use crate::theme::{self, Tokens};
+
+mod build;
 
 /// Rows and columns of the active sheet the snapshot shows; the model reads the rest with
 /// `read_range`.
@@ -74,7 +78,7 @@ impl SheetApp {
 
     pub(crate) fn assistant_mut(&mut self, ctx: &egui::Context) -> &mut Assistant {
         let ctx = ctx.clone();
-        self.assistant.get_or_insert_with(|| Assistant::new(Arc::new(move || ctx.request_repaint())))
+        self.assistant.get_or_insert_with(|| Assistant::for_app("celdas", Arc::new(move || ctx.request_repaint())))
     }
 
     /// Runs `f` with the assistant and a host over the active workbook. The assistant lives in the
@@ -82,7 +86,7 @@ impl SheetApp {
     fn with_assistant<R>(&mut self, ctx: &egui::Context, f: impl FnOnce(&mut Assistant, &mut CeldasHost<'_>) -> R) -> R {
         self.assistant_mut(ctx);
         let lang = lang(ctx);
-        let mut assistant = self.assistant.take().unwrap_or_else(|| Assistant::new(Arc::new(|| {})));
+        let mut assistant = self.assistant.take().unwrap_or_else(|| Assistant::for_app("celdas", Arc::new(|| {})));
         assistant.lang = lang;
         let result = f(&mut assistant, &mut CeldasHost { app: self, lang });
         self.assistant = Some(assistant);
@@ -195,7 +199,7 @@ pub(crate) fn preferences(app: &mut SheetApp, ui: &mut Ui) {
     let look = look(&Tokens::get(ui.ctx()));
     let a = app.assistant_mut(ui.ctx());
     a.lang = lang(ui.ctx());
-    nodalia_assistant::ui::preferences(ui, &look, a);
+    nodalia_assistant::ui::preferences_for(ui, &look, a, "Celdas");
 }
 
 /// What the assistant works through: the active workbook, by the commands the registry has.
@@ -205,7 +209,7 @@ pub(crate) struct CeldasHost<'a> {
 }
 
 fn tool(name: &str, description: &str, schema: Value, read_only: bool) -> ToolSpec {
-    ToolSpec { name: name.into(), description: description.into(), schema, read_only }
+    ToolSpec { name: name.into(), description: description.into(), schema, read_only, visual: false }
 }
 
 fn object(properties: Value, required: &[&str]) -> Value {
@@ -296,6 +300,21 @@ fn format_steps(input: &Value) -> Result<Vec<(&'static str, Value)>, String> {
         };
         add(id, json!({}));
     }
+    if let Some(v) = input.get("verticalAlign").and_then(Value::as_str) {
+        let id = match v {
+            "top" => "home.alignTop",
+            "middle" => "home.alignMiddle",
+            "bottom" => "home.alignBottom",
+            other => return Err(format!("verticalAlign `{other}` must be top, middle or bottom")),
+        };
+        add(id, json!({}));
+    }
+    if input.get("merge").and_then(Value::as_bool) == Some(true) {
+        add("home.mergeCells", json!({}));
+    }
+    if let Some(v) = input.get("cellStyle").and_then(Value::as_str) {
+        add("home.cellStyle", json!({"name": v}));
+    }
     match input.get("borders") {
         None | Some(Value::Null) => {}
         Some(Value::String(preset)) => add("home.borders", json!({"preset": preset})),
@@ -303,7 +322,7 @@ fn format_steps(input: &Value) -> Result<Vec<(&'static str, Value)>, String> {
         Some(_) => return Err("`borders` must be a preset name or {preset, style?, color?}".into()),
     }
     if steps.is_empty() {
-        return Err("nothing to apply: give at least one of bold, italic, underline, fontName, fontSize, fontColor, fillColor, numberFormat, horizontalAlign, wrapText, borders".into());
+        return Err("nothing to apply: give at least one of bold, italic, underline, fontName, fontSize, fontColor, fillColor, numberFormat, horizontalAlign, verticalAlign, wrapText, merge, cellStyle, borders".into());
     }
     Ok(steps)
 }
@@ -347,6 +366,78 @@ impl CeldasHost<'_> {
     fn edit(&mut self, command: &str, params: Value) -> Result<Value, String> {
         self.app.commit_edit(0, 0, false, false);
         self.run(command, params)
+    }
+
+    fn dispatch(&mut self, tool: &str, input: &Value) -> Result<Value, String> {
+        match tool {
+            "read_range" => self.run("sheet.read", pick(input, &["range", "sheet", "formulas", "formatted"])),
+            "get_cell" => self.run("cell.get", pick(input, &["cell"])),
+            "evaluate_formula" => {
+                let formula = str_arg(input, "formula")?;
+                let formula = if formula.starts_with('=') { formula.to_string() } else { format!("={formula}") };
+                let mut params = pick(input, &["cell"]);
+                params["formula"] = json!(formula);
+                let result = self.run("formulas.evaluate", params)?;
+                Ok(json!({"formula": formula, "result": result}))
+            }
+            "list_functions" => self.list_functions(input),
+            "list_commands" => Ok(self.list_commands(input.get("query").and_then(Value::as_str).unwrap_or(""))),
+            "select" => self.run("selection.set", pick(input, &["range", "active"])),
+            "write_range" => self.edit("range.setValues", pick(input, &["range", "values", "parse"])),
+            "set_cell" => self.edit("cell.set", pick(input, &["cell", "input"])),
+            "format_range" => {
+                let steps = format_steps(input)?;
+                let mut applied: Vec<&str> = Vec::new();
+                for (id, params) in steps {
+                    self.edit(id, params).map_err(|e| format!("{id}: {e}"))?;
+                    applied.push(id);
+                }
+                Ok(json!({"range": str_arg(input, "range")?, "applied": applied}))
+            }
+            "insert_chart" => {
+                let made = self.edit("insert.chart", pick(input, &["range", "type", "subtype", "title", "at", "width", "height"]))?;
+                let id = made.get("chart").cloned().unwrap_or(Value::Null);
+                let mut set = pick(input, &["legend", "dataLabels", "xTitle", "yTitle"]);
+                if let Some(o) = set.as_object_mut()
+                    && !o.is_empty()
+                {
+                    o.insert("chart".into(), id.clone());
+                    self.edit("chart.set", set)?;
+                }
+                if let Some(colors) = input.get("colors").filter(|c| c.is_array()) {
+                    self.edit("chart.changeColors", json!({"chart": id, "colors": colors}))?;
+                }
+                Ok(made)
+            }
+            "create_table" => self.edit("insert.table", pick(input, &["range", "style", "header", "name"])),
+            "sort_range" => {
+                let mut params = pick(input, &["range", "header"]);
+                params["keys"] = sort_keys(input)?;
+                self.edit("data.sort", params)
+            }
+            "filter" => {
+                if let Some(range) = input.get("range").and_then(Value::as_str) {
+                    self.edit("selection.set", json!({"range": range}))?;
+                }
+                self.edit("data.filterBy", pick(input, &["column", "values", "custom", "top", "blanks", "clear"]))
+            }
+            "build_sheet" => self.build_sheet(input),
+            "layout_sheet" => self.layout_sheet(input),
+            "add_sheet" => self.add_sheet(input),
+            "run_commands" => self.run_commands(input),
+            "review_workbook" => self.review_workbook(input),
+            "run_command" => {
+                let command = str_arg(input, "command")?;
+                if forbidden(command) {
+                    return Err(format!(
+                        "`{command}` is not available to the assistant: files, windows, printing and macros are the person's to handle"
+                    ));
+                }
+                let params = input.get("params").cloned().unwrap_or_else(|| json!({}));
+                self.edit(command, params)
+            }
+            other => Err(format!("there is no tool called `{other}`")),
+        }
     }
 
     fn list_commands(&mut self, query: &str) -> Value {
@@ -403,13 +494,17 @@ impl CeldasHost<'_> {
     }
 }
 
-const GUIDE: &str = "Celdas is a spreadsheet. A workbook has sheets of cells addressed in A1 style (\"B7\", \"A1:D10\", \"Sheet2!A1:C3\"); a cell holds a number, text, a boolean, an error or a formula that starts with =. Formulas use English function names and commas between arguments.\n\
-\n\
-The snapshot gives the workbook's sheets (used range, tables, charts, filters), the selection and a preview of the active sheet's top-left corner with formulas as typed. Where the person is working is the selection. Read anything else with read_range and read single cells with get_cell.\n\
-\n\
-Prefer formulas to computed numbers so the sheet stays live: write =SUM(B2:B9), not 123. Check a formula with evaluate_formula before you enter it. Write many cells in one call with write_range (a 2-D array starting at the top-left cell) rather than cell by cell. A chart's first row and column are its series names and categories. Format a range with format_range, build a table with create_table, order rows with sort_range and narrow them with filter.\n\
-\n\
-Celdas has hundreds of commands, one for each ribbon button. Look one up with list_commands (search by what it does, like \"conditional\", \"pivot\", \"freeze\") and read its params before running it with run_command. You cannot open, save, close or print files, and you do not run macros.";
+const GUIDE: &str = concat!(
+    "Celdas is a spreadsheet. A workbook has sheets of cells addressed in A1 style (\"B7\", \"A1:D10\", \"Sheet2!A1:C3\"); a cell holds a number, text, a boolean, an error or a formula that starts with =. Formulas use English function names and commas between arguments.\n\n",
+    "The snapshot gives the workbook's sheets (used range, tables, charts, filters), the selection and a preview of the active sheet's top-left corner with formulas as typed. Where the person is working is the selection. Read anything else with read_range and read single cells with get_cell.\n\n",
+    "DO THE WHOLE JOB. Whoever asks for a budget, a tracker, a dashboard or an analysis wants a finished piece of work, not a starting point: complete data, live formulas, a design a colleague would send without touching it. Do not ask permission for each step and do not stop at something basic (a bare grid of values, a header in bold and nothing else). When something is genuinely unclear, choose the most likely reading, build it, and say in one line what you chose.\n\n",
+    "WORKFLOW. 1) Read what is there. 2) Decide the structure: which sheets, which blocks, what the formulas depend on. 3) Build each block with ONE build_sheet call (data, header, banding, totals, formats, widths, charts together). 4) Run review_workbook and fix what it finds (it also runs by itself when you finish). 5) Tell the person what you made in a few lines.\n\n",
+    "STRUCTURE. Put the assumptions (rates, targets, prices) in their own labelled cells and refer to them with absolute references ($B$2), never type a constant inside a formula. One header row per table, one kind of thing per column, one row per record, no blank rows or columns inside the data, no merged cells inside data. Totals are formulas (SUM, SUMIFS, AVERAGE…), never typed numbers. Prefer XLOOKUP/INDEX-MATCH, SUMIFS, COUNTIFS and IF to hand-copied numbers, so the sheet stays live when the data changes. Check an unusual formula with evaluate_formula first. A workbook of several parts gets a sheet for each (Summary first, then Data, then Assumptions), each named for what it holds and given a tab colour.\n\n",
+    "DESIGN. One look for the whole workbook: pick one theme (navy, teal, graphite, forest, plum, sunset) and use it everywhere. A dark header row with light bold text, light banding on long tables, thin lines instead of full grids, a rule above and a double rule below totals. Numbers right-aligned, text left-aligned, the header over a column aligned like the column. Always give a number format: thousands separators for quantities (#,##0), two decimals for money (#,##0.00 or Currency), 0.0% for rates, a date format for dates; never a long tail of decimals. Fit the column widths to the content (build_sheet does) and freeze the header of any list that scrolls. Turn gridlines off on report and summary sheets. Colour carries meaning: use conditional formats for good/bad (red for negative, green for on target), data bars for size, colour scales for heat, never decorative colour. Put a title and a line of context (units, period, source) above a table that will be read by others.\n\n",
+    "SUMMARIES AND DASHBOARDS. Lead with the answer: a few key figures in large bold type (18-24 pt) with a small grey label above each, computed by formulas from the data sheet, then one or two charts, then the detail. Choose the chart for the question: column or bar to compare categories, line for change over time, pie or doughnut only for parts of a whole with at most five slices, scatter for relationships. Every chart gets a title that says what it shows, axis titles with units where they are not obvious, a legend only when there is more than one series, and a place that covers no data. Charts take the first row and column of their range as series names and categories. Sparklines show a trend inside a cell.\n\n",
+    "LANGUAGE. Write labels, headings and notes in the language the person writes in. Formulas always use English function names and commas.\n\n",
+    "Celdas has hundreds of commands, one for each ribbon button. Look one up with list_commands (search by what it does, like \"conditional\", \"pivot\", \"validation\") and read its params before running it with run_command; use run_commands for several in a row. You cannot open, save, close or print files, and you do not run macros."
+);
 
 impl Host for CeldasHost<'_> {
     fn app_name(&self) -> &str {
@@ -514,7 +609,10 @@ impl Host for CeldasHost<'_> {
                         "numberFormat": text("A format name or code"),
                         "horizontalAlign": {"type": "string", "enum": ["left", "center", "right", "justify"]},
                         "wrapText": flag("Wrap text on or off"),
-                        "borders": {"description": "A preset (all, outside, bottom, none…) or {preset, style?, color?}"},
+                        "verticalAlign": {"type": "string", "enum": ["top", "middle", "bottom"]},
+                        "merge": flag("Merge the range into one cell (headings only, never inside data)"),
+                        "cellStyle": text("A named cell style: Title, Heading 1, Good, Bad, Neutral, Total, Accent1…"),
+                        "borders": {"description": "A preset (all, outside, bottom, insideHorizontal, topDoubleBottom, none…) or {preset, style?, color?}"},
                     }),
                     &["range"],
                 ),
@@ -530,6 +628,13 @@ impl Host for CeldasHost<'_> {
                         "subtype": {"type": "string", "enum": ["clustered", "stacked", "stacked100", "markers"]},
                         "title": text("Chart title"),
                         "at": text("Top-left cell of the chart (default: right of the data)"),
+                        "width": {"type": "number", "description": "Width in pixels (default 480)"},
+                        "height": {"type": "number", "description": "Height in pixels (default 288)"},
+                        "legend": {"type": "string", "enum": ["none", "bottom", "top", "left", "right"]},
+                        "dataLabels": flag("Show the values on the chart"),
+                        "xTitle": text("Title of the horizontal axis"),
+                        "yTitle": text("Title of the vertical axis"),
+                        "colors": {"type": "array", "items": {"type": "string"}, "description": "Series colours \"#RRGGBB\""},
                     }),
                     &["range", "type"],
                 ),
@@ -577,59 +682,29 @@ impl Host for CeldasHost<'_> {
                 false,
             ),
         ]
+        .into_iter()
+        .chain(build::tools())
+        .collect()
     }
 
+    /// Every tool call is one undo step for the person, however many commands it ran, and a
+    /// call that fails leaves the workbook as it was, so the model can try again whole.
     fn call(&mut self, tool: &str, input: &Value) -> Result<Value, String> {
-        match tool {
-            "read_range" => self.run("sheet.read", pick(input, &["range", "sheet", "formulas", "formatted"])),
-            "get_cell" => self.run("cell.get", pick(input, &["cell"])),
-            "evaluate_formula" => {
-                let formula = str_arg(input, "formula")?;
-                let formula = if formula.starts_with('=') { formula.to_string() } else { format!("={formula}") };
-                let mut params = pick(input, &["cell"]);
-                params["formula"] = json!(formula);
-                let result = self.run("formulas.evaluate", params)?;
-                Ok(json!({"formula": formula, "result": result}))
+        let label = self.describe(tool, input).unwrap_or_else(|| tool.to_string());
+        let group = self.app.session.group_begin(&clip(&label, PREVIEW)).ok();
+        let result = self.dispatch(tool, input);
+        if let Some(token) = group {
+            match &result {
+                Ok(_) => drop(self.app.session.group_end(token)),
+                Err(_) => drop(self.app.session.group_rollback(token)),
             }
-            "list_functions" => self.list_functions(input),
-            "list_commands" => Ok(self.list_commands(input.get("query").and_then(Value::as_str).unwrap_or(""))),
-            "select" => self.run("selection.set", pick(input, &["range", "active"])),
-            "write_range" => self.edit("range.setValues", pick(input, &["range", "values", "parse"])),
-            "set_cell" => self.edit("cell.set", pick(input, &["cell", "input"])),
-            "format_range" => {
-                let steps = format_steps(input)?;
-                let mut applied: Vec<&str> = Vec::new();
-                for (id, params) in steps {
-                    self.edit(id, params).map_err(|e| format!("{id}: {e} (applied before the failure: {applied:?})"))?;
-                    applied.push(id);
-                }
-                Ok(json!({"range": str_arg(input, "range")?, "applied": applied}))
-            }
-            "insert_chart" => self.edit("insert.chart", pick(input, &["range", "type", "subtype", "title", "at"])),
-            "create_table" => self.edit("insert.table", pick(input, &["range", "style", "header", "name"])),
-            "sort_range" => {
-                let mut params = pick(input, &["range", "header"]);
-                params["keys"] = sort_keys(input)?;
-                self.edit("data.sort", params)
-            }
-            "filter" => {
-                if let Some(range) = input.get("range").and_then(Value::as_str) {
-                    self.edit("selection.set", json!({"range": range}))?;
-                }
-                self.edit("data.filterBy", pick(input, &["column", "values", "custom", "top", "blanks", "clear"]))
-            }
-            "run_command" => {
-                let command = str_arg(input, "command")?;
-                if forbidden(command) {
-                    return Err(format!(
-                        "`{command}` is not available to the assistant: files, windows, printing and macros are the person's to handle"
-                    ));
-                }
-                let params = input.get("params").cloned().unwrap_or_else(|| json!({}));
-                self.edit(command, params)
-            }
-            other => Err(format!("there is no tool called `{other}`")),
         }
+        result
+    }
+
+    /// The design check of the whole workbook, worded for the model, once it thinks it is done.
+    fn review(&mut self) -> Option<String> {
+        self.review_message()
     }
 
     fn describe(&self, tool: &str, input: &Value) -> Option<String> {
@@ -663,6 +738,31 @@ impl Host for CeldasHost<'_> {
                 let kind = arg("type")?;
                 if es { format!("Insertar un gráfico ({kind}) de {range}") } else { format!("Insert a {kind} chart of {range}") }
             }
+            "build_sheet" => {
+                let rows = input.get("rows").and_then(Value::as_array).map_or(0, Vec::len);
+                let at = input.get("sheet").and_then(Value::as_str).map(|n| clip(n, PREVIEW));
+                match (es, at) {
+                    (true, Some(n)) => format!("Construir una hoja diseñada en «{n}» ({rows} filas)"),
+                    (true, None) => format!("Construir una hoja diseñada ({rows} filas)"),
+                    (false, Some(n)) => format!("Build a designed sheet “{n}” ({rows} rows)"),
+                    (false, None) => format!("Build a designed sheet ({rows} rows)"),
+                }
+            }
+            "layout_sheet" => {
+                if es {
+                    "Ajustar el diseño de la hoja".into()
+                } else {
+                    "Adjust the sheet's layout".into()
+                }
+            }
+            "add_sheet" => {
+                let name = arg("name")?;
+                if es { format!("Añadir la hoja «{name}»") } else { format!("Add the sheet “{name}”") }
+            }
+            "run_commands" => {
+                let n = input.get("commands").and_then(Value::as_array).map_or(0, Vec::len);
+                if es { format!("Ejecutar {n} comandos") } else { format!("Run {n} commands") }
+            }
             "create_table" => {
                 let range = arg("range")?;
                 if es { format!("Crear una tabla con {range}") } else { format!("Make {range} a table") }
@@ -695,13 +795,18 @@ impl Host for CeldasHost<'_> {
     fn suggestions(&self, lang: Lang) -> Vec<String> {
         let s: [&str; 4] = if lang == Lang::Spanish {
             [
-                "Resume lo que dicen estos datos",
-                "Añade una columna de totales con fórmulas",
-                "Crea un gráfico con estos datos",
-                "Da formato de tabla profesional a la hoja",
+                "Crea un presupuesto mensual con gráficos y totales",
+                "Convierte estos datos en un panel con cifras clave y gráficos",
+                "Revisa las fórmulas y el formato de este libro y corrígelo",
+                "Da un diseño profesional a esta hoja",
             ]
         } else {
-            ["Summarise what this data says", "Add a totals column with formulas", "Chart this data", "Format this sheet as a clean table"]
+            [
+                "Build a monthly budget with charts and totals",
+                "Turn this data into a dashboard with key figures and charts",
+                "Review this workbook's formulas and formatting and fix them",
+                "Give this sheet a professional design",
+            ]
         };
         s.iter().map(|s| (*s).to_string()).collect()
     }

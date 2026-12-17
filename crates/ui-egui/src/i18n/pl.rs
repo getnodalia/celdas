@@ -894,6 +894,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Cell Styles" => "Style komórki",
         "Change Chart Type" => "Zmień typ wykresu",
         "Check Accessibility" => "Sprawdź ułatwienia dostępu",
+        "Check Workbook" => "Sprawdź skoroszyt",
         "Clear Filter" => "Wyczyść filtr",
         "Column or Bar" => "Kolumnowy lub słupkowy",
         "Comments pane" => "Okienko komentarzy",

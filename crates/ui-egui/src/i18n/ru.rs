@@ -627,6 +627,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Chart Title" => "Название диаграммы",
         "Chart data range:" => "Диапазон данных для диаграммы:",
         "Check Accessibility" => "Проверить специальные возможности",
+        "Check Workbook" => "Проверить книгу",
         "Check Cell" => "Контрольная ячейка",
         "Check for updates…" => "Проверить обновления…",
         "Choose a PNG or JPEG no larger than 16 MB." => "Выберите PNG или JPEG размером не более 16 МБ.",

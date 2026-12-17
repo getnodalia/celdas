@@ -588,6 +588,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Chart Title" => "Tiêu đề biểu đồ",
         "Chart data range:" => "Phạm vi dữ liệu biểu đồ:",
         "Check Accessibility" => "Kiểm tra trợ năng",
+        "Check Workbook" => "Kiểm tra sổ làm việc",
         "Check Cell" => "Kiểm tra ô",
         "Check for updates…" => "Kiểm tra bản cập nhật…",
         "Choose a PNG or JPEG no larger than 16 MB." => "Chọn ảnh PNG hoặc JPEG không quá 16 MB.",

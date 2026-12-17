@@ -496,6 +496,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Cell Styles" => "Στυλ κελιών",
         "Change Chart Type" => "Αλλαγή τύπου γραφήματος",
         "Check Accessibility" => "Έλεγχος προσβασιμότητας",
+        "Check Workbook" => "Έλεγχος του βιβλίου εργασίας",
         "Clear Filter" => "Απαλοιφή φίλτρου",
         "Column or Bar" => "Στήλες ή ράβδοι",
         "Comments pane" => "Παράθυρο σχολίων",

@@ -897,6 +897,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Cell Styles" => "Стилі клітинок",
         "Change Chart Type" => "Змінити тип діаграми",
         "Check Accessibility" => "Перевірити доступність",
+        "Check Workbook" => "Перевірити книгу",
         "Clear Filter" => "Очистити фільтр",
         "Column or Bar" => "Гістограма або лінійчата",
         "Comments pane" => "Область приміток",

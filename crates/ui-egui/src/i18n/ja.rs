@@ -938,6 +938,7 @@ pub(super) const DIALOGS: &[(&str, &str)] = &[
     ("Cell Styles", "セルのスタイル"),
     ("Change Chart Type", "グラフの種類の変更"),
     ("Check Accessibility", "アクセシビリティ チェック"),
+    ("Check Workbook", "ブックのチェック"),
     ("Clear Filter", "フィルターのクリア"),
     ("Column or Bar", "縦棒または横棒"),
     ("Comments pane", "コメント ウィンドウ"),
