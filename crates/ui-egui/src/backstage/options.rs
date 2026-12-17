@@ -182,7 +182,10 @@ fn assistant_pane(app: &mut SheetApp, ui: &mut Ui, lang: Language) {
         );
     }
     #[cfg(target_arch = "wasm32")]
-    dim(ui, lang.tr("The assistant is part of the desktop app."));
+    {
+        let _ = &app;
+        dim(ui, lang.tr("The assistant is part of the desktop app."));
+    }
 }
 
 /// Where Celdas keeps its files, and the platform it runs on.
