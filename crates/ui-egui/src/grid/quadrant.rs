@@ -1,7 +1,7 @@
 use super::active_row::paint_active_row;
 use super::cell_paint::{
-    Look, MergedArea, cell_text_y, center_across_end, col32, display_text, galley_baseline_bounds, look, merged_edges, paint_border, paint_cf_icon,
-    painted_halign, rotated_text_pos, shrink_font, wrapped_cell_text_y,
+    Look, MergedArea, NumberCase, NumberFit, cell_text_y, center_across_end, col32, digit_fit, display_text, galley_baseline_bounds, in_smaller_font,
+    look, merged_edges, number_font, paint_border, paint_cf_icon, painted_halign, rotated_text_pos, shrink_font, wrapped_cell_text_y,
 };
 use super::geo::Geo;
 use super::tables::{filter_button_rect, paint_filter_button};
@@ -355,7 +355,9 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
     // Digits fit by the cell's own font and size, not the default 11pt (9pt marks in narrow columns).
     let char_w = p.layout_no_wrap("0".to_string(), font.clone(), Color32::PLACEHOLDER).size().x.max(1.0);
     let avail_w = rect.right() - text_left;
-    let (mut text, ncolor, numeric, fill_char) = display_text(wb, sh, c, &v, st, avail_w / z.max(0.1) * z, char_w);
+    // Columns are sized in whole-pixel digits: a number fits by that measure, as the file's author saw it.
+    let fit = digit_fit(&font, char_w / z.max(0.1), st.font.size * 96.0 / 72.0);
+    let (mut text, ncolor, numeric, fill_char) = display_text(wb, sh, c, &v, st, avail_w / z.max(0.1) * z, char_w * fit);
     if sh.show_formulas && sh.cell(c).is_some_and(|cell| cell.formula.is_some()) {
         text = crate::formula_locale::display(&text, crate::i18n::current(p.ctx()).formula_locale(), wb, si);
     }
@@ -410,17 +412,24 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
         .then(|| shrink_font(p, &first_line, &font, avail_w - 2.0 * pad - indent))
         .flatten();
     let shrunk = small.is_some();
-    let font = small.unwrap_or(font);
-    let layout = |text: String| {
+    let mut font = small.unwrap_or(font);
+    let layout_in = |text: String, font: &FontId| {
         let mut job = egui::text::LayoutJob::simple(text, font.clone(), color, f32::INFINITY);
         job.direction = direction;
         job.halign_min_is_start = false;
         p.layout_job(job)
     };
-    let mut galley = layout(first_line.clone());
+    let mut galley = layout_in(first_line.clone(), &font);
     let mut w = galley.size().x;
+    let room = avail_w - 2.0 * pad;
+    let is_number = numeric || matches!(v, Value::Number(_));
     // Numbers and dates never overflow: they show #### when too narrow.
-    let hashed = !shrunk && (numeric || matches!(v, Value::Number(_))) && w > avail_w - 2.0 * pad && st.align.h != HAlign::Fill;
+    let case = NumberCase { number: is_number, shrunk, fill: st.align.h == HAlign::Fill, rotated, repeat: fill_char.is_some() };
+    let (number, smaller) = number_font(p, &first_line, &font, (w, fit, room), case);
+    let hashed = number == NumberFit::Hash;
+    (font, galley) = in_smaller_font(smaller, font, galley, |font| layout_in(first_line.clone(), font));
+    w = galley.size().x;
+    let layout = |text: String| layout_in(text, &font);
     if hashed {
         // Measured on `#` itself: it is wider than `0` in some fonts, and #### must fit its cell.
         let hash_w = p.layout_no_wrap("#".to_string(), font.clone(), color).size().x.max(1.0);

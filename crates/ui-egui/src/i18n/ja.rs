@@ -8,6 +8,23 @@
 
 /// English label → Japanese, the shared reference set.
 pub(super) const CORE: &[(&str, &str)] = &[
+    ("macros (VBA project) were kept", "マクロ（VBA プロジェクト）を保持しました"),
+    ("macros (VBA project) reference a missing part and were dropped", "マクロ（VBA プロジェクト）が存在しない部分を参照しているため、破棄しました"),
+    ("macros (VBA project) could not be read and were dropped: {error}", "マクロ（VBA プロジェクト）を読み込めなかったため、破棄しました: {error}"),
+    (
+        "This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm.",
+        "このブックには VBA マクロが含まれています。Celdas は「マクロ」から実行する前に確認し、.xlsm として保存するときに保持します。",
+    ),
+    (
+        "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file.",
+        "このブックの VBA マクロを読み込めず破棄したため、保存したファイルには含まれません。元のファイルを保管してください。",
+    ),
+    ("What this means", "これが意味すること"),
+    ("{n} items in this file were handled differently. First: {first}", "このファイルの {n} 個の項目は別の方法で処理されました。最初の項目: {first}"),
+    (
+        "links to external workbooks were kept; they are not followed or refreshed",
+        "外部ブックへのリンクを保持しました。リンク先の追跡や更新は行いません",
+    ),
     ("Diagram", "図解"),
     ("Decorative Text", "装飾文字"),
     ("Paste", "貼り付け"),

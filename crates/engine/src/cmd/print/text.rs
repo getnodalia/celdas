@@ -269,6 +269,7 @@ pub(super) fn draw_text(pg: &mut Page, b: &Block, placement: TextPlacement<'_>) 
         && let Value::Number(n) = v
     {
         let digit = celdas_pdf::text_width(font, size, "0").max(0.1);
+        let digit = digit * celdas_model::digit_fit_scale(digit / b.k.max(0.01), None);
         let max_chars = (avail / digit).floor().max(1.0) as usize;
         celdas_numfmt::format_general_fit(n, max_chars.min(celdas_numfmt::general_width(n))).unwrap_or_else(|| "#".repeat(max_chars.min(255)))
     } else {
@@ -287,7 +288,9 @@ pub(super) fn draw_text(pg: &mut Page, b: &Block, placement: TextPlacement<'_>) 
         size = (size * avail / tw).max(1.0);
         tw = celdas_pdf::text_width_with_direction(font, size, &text, direction);
     }
-    if is_num && !wrap && tw > avail + 0.01 && !sh.show_formulas {
+    // Whole-pixel digits decide the fit, as on screen (`digit_fit_scale`).
+    let fit = celdas_model::digit_fit_scale(celdas_pdf::text_width(font, size, "0") / b.k.max(0.01), None);
+    if is_num && !wrap && tw * fit > avail + 0.01 && !sh.show_formulas {
         let hash = celdas_pdf::text_width(font, size, "#").max(0.1);
         text = "#".repeat(((avail / hash).floor().max(1.0) as usize).min(255));
         tw = celdas_pdf::text_width_with_direction(font, size, &text, direction);
