@@ -3,6 +3,20 @@
 /// Returns the Korean translation for `text`, or `None` so callers fall back to English.
 pub(super) fn translate(text: &str) -> Option<&'static str> {
     Some(match text {
+        "macros (VBA project) were kept" => "매크로(VBA 프로젝트)를 유지했습니다",
+        "macros (VBA project) reference a missing part and were dropped" => "매크로(VBA 프로젝트)가 없는 부분을 참조하여 삭제했습니다",
+        "macros (VBA project) could not be read and were dropped: {error}" => "매크로(VBA 프로젝트)를 읽을 수 없어 삭제했습니다: {error}",
+        "This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm." => {
+            "이 통합 문서에는 VBA 매크로가 있습니다. Celdas는 매크로에서 실행하기 전에 확인하며, .xlsm으로 저장할 때 유지합니다."
+        }
+        "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file." => {
+            "이 통합 문서의 VBA 매크로를 불러올 수 없어 삭제했으므로 저장한 파일에는 포함되지 않습니다. 원본 파일을 보관하세요."
+        }
+        "What this means" => "이것이 의미하는 것",
+        "{n} items in this file were handled differently. First: {first}" => "이 파일의 항목 {n}개를 다르게 처리했습니다. 첫 번째: {first}",
+        "links to external workbooks were kept; they are not followed or refreshed" => {
+            "외부 통합 문서 링크를 유지했습니다. 링크를 따라가거나 새로 고치지 않습니다"
+        }
         "Diagram" => "다이어그램",
         "Decorative Text" => "장식 텍스트",
         "Paste" => "붙여넣기",

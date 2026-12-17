@@ -316,6 +316,20 @@ pub fn paint_accent(p: &Painter, rect: Rect, icon: Icon, c: Color32, accent: Opt
     paint_with(p, rect, icon, c, &Palette { accent, ..Palette::of(&Tokens::get(p.ctx())) });
 }
 
+/// Draws `icon` as the plain NDL glyph in one ink, regular weight: the title bar and the status
+/// bar use it so a row of small icons reads as a set (the colour drawings are for the ribbon).
+/// Falls back to [`paint`] when the set has no glyph.
+pub fn paint_plain(p: &Painter, rect: Rect, icon: Icon, ink: Color32) {
+    let side = rect.width().min(rect.height());
+    let r = Rect::from_center_size(rect.center(), vec2(side, side));
+    if let Some(ndl) = nodalia_theme::icons::get(ndl_name(icon))
+        && nodalia_theme::icons::paint(p, r, ndl, nodalia_theme::icons::Style::regular(ink))
+    {
+        return;
+    }
+    paint(p, rect, icon, ink);
+}
+
 /// Draws `icon` on the sheet, which stays white in both themes, so with the light palette.
 pub fn paint_on_sheet(p: &Painter, rect: Rect, icon: Icon, c: Color32) {
     paint_with(p, rect, icon, c, &Palette::of(&Tokens::light()));

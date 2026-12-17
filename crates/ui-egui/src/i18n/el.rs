@@ -5,6 +5,26 @@
 /// Returns the Greek translation for `text`, or `None` so callers fall back to English.
 pub(super) fn translate(text: &str) -> Option<&'static str> {
     Some(match text {
+        "macros (VBA project) were kept" => "οι μακροεντολές (έργο VBA) διατηρήθηκαν",
+        "macros (VBA project) reference a missing part and were dropped" => {
+            "οι μακροεντολές (έργο VBA) παραπέμπουν σε τμήμα που λείπει και απορρίφθηκαν"
+        }
+        "macros (VBA project) could not be read and were dropped: {error}" => {
+            "δεν ήταν δυνατή η ανάγνωση των μακροεντολών (έργο VBA) και απορρίφθηκαν: {error}"
+        }
+        "This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm." => {
+            "Αυτό το βιβλίο περιέχει μακροεντολές VBA. Το Celdas ρωτά πριν τις εκτελέσει από τις Μακροεντολές και τις διατηρεί όταν αποθηκεύετε ως .xlsm."
+        }
+        "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file." => {
+            "Δεν ήταν δυνατή η φόρτωση των μακροεντολών VBA αυτού του βιβλίου και απορρίφθηκαν, επομένως δεν θα υπάρχουν στο αποθηκευμένο αρχείο. Κρατήστε το αρχικό αρχείο."
+        }
+        "What this means" => "Τι σημαίνει αυτό",
+        "{n} items in this file were handled differently. First: {first}" => {
+            "{n} στοιχεία αυτού του αρχείου αντιμετωπίστηκαν διαφορετικά. Το πρώτο: {first}"
+        }
+        "links to external workbooks were kept; they are not followed or refreshed" => {
+            "οι σύνδεσμοι προς εξωτερικά βιβλία διατηρήθηκαν· δεν ακολουθούνται ούτε ανανεώνονται"
+        }
         "Diagram" => "Διάγραμμα",
         "Decorative Text" => "Διακοσμητικό κείμενο",
         "Paste" => "Επικόλληση",

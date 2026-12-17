@@ -3,6 +3,20 @@
 /// Returns the Russian translation for `text`, or `None` so callers fall back to English.
 pub(super) fn translate(text: &str) -> Option<&'static str> {
     Some(match text {
+        "macros (VBA project) were kept" => "макросы (проект VBA) сохранены",
+        "macros (VBA project) reference a missing part and were dropped" => "макросы (проект VBA) ссылаются на отсутствующую часть и были удалены",
+        "macros (VBA project) could not be read and were dropped: {error}" => "не удалось прочитать макросы (проект VBA), они удалены: {error}",
+        "This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm." => {
+            "Эта книга содержит макросы VBA. Celdas спрашивает подтверждение перед запуском из раздела «Макросы» и сохраняет их при сохранении в формате .xlsm."
+        }
+        "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file." => {
+            "Макросы VBA этой книги не удалось загрузить, они удалены и не попадут в сохранённый файл. Сохраните исходный файл."
+        }
+        "What this means" => "Что это значит",
+        "{n} items in this file were handled differently. First: {first}" => "Элементов в этом файле: {n}; они обработаны иначе. Первый: {first}",
+        "links to external workbooks were kept; they are not followed or refreshed" => {
+            "ссылки на внешние книги сохранены; они не отслеживаются и не обновляются"
+        }
         "Diagram" => "Схема",
         "Decorative Text" => "Декоративный текст",
         "Paste" => "Вставить",

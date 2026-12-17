@@ -3,6 +3,22 @@
 /// Returns the Serbian translation for `text`, or `None` so callers fall back to English.
 pub(super) fn translate(text: &str) -> Option<&'static str> {
     Some(match text {
+        "macros (VBA project) were kept" => "makroi (VBA projekat) su sačuvani",
+        "macros (VBA project) reference a missing part and were dropped" => "makroi (VBA projekat) upućuju na deo koji nedostaje i odbačeni su",
+        "macros (VBA project) could not be read and were dropped: {error}" => {
+            "makroi (VBA projekat) nisu mogli da se pročitaju i odbačeni su: {error}"
+        }
+        "This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm." => {
+            "Ova radna sveska sadrži VBA makroe. Celdas pita pre nego što ih pokrene iz Makroa i čuva ih kada sačuvate kao .xlsm."
+        }
+        "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file." => {
+            "VBA makroi ove radne sveske nisu mogli da se učitaju i odbačeni su, pa neće biti u sačuvanoj datoteci. Zadržite originalnu datoteku."
+        }
+        "What this means" => "Šta ovo znači",
+        "{n} items in this file were handled differently. First: {first}" => "{n} stavki u ovoj datoteci obrađeno je drugačije. Prva: {first}",
+        "links to external workbooks were kept; they are not followed or refreshed" => {
+            "veze ka spoljnim radnim sveskama su sačuvane; ne prate se i ne osvežavaju"
+        }
         "Diagram" => "Dijagram",
         "Decorative Text" => "Ukrasni tekst",
         "Paste" => "Nalepi",

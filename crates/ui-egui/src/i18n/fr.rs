@@ -3,6 +3,26 @@
 /// Returns the French translation for `text`, or `None` so callers fall back to English.
 pub(super) fn translate(text: &str) -> Option<&'static str> {
     Some(match text {
+        "macros (VBA project) were kept" => "les macros (projet VBA) ont été conservées",
+        "macros (VBA project) reference a missing part and were dropped" => {
+            "les macros (projet VBA) renvoient à une partie manquante et ont été abandonnées"
+        }
+        "macros (VBA project) could not be read and were dropped: {error}" => {
+            "les macros (projet VBA) n'ont pas pu être lues et ont été abandonnées : {error}"
+        }
+        "This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm." => {
+            "Ce classeur contient des macros VBA. Celdas demande confirmation avant de les exécuter depuis Macros et les conserve lors de l'enregistrement en .xlsm."
+        }
+        "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file." => {
+            "Les macros VBA de ce classeur n'ont pas pu être chargées et ont été abandonnées ; elles ne figureront donc pas dans le fichier enregistré. Conservez le fichier d'origine."
+        }
+        "What this means" => "Ce que cela signifie",
+        "{n} items in this file were handled differently. First: {first}" => {
+            "{n} éléments de ce fichier ont été traités différemment. Le premier : {first}"
+        }
+        "links to external workbooks were kept; they are not followed or refreshed" => {
+            "les liaisons vers des classeurs externes ont été conservées ; elles ne sont ni suivies ni actualisées"
+        }
         "Diagram" => "Diagramme",
         "Decorative Text" => "Texte décoratif",
         "Different First Page" => "Première page différente",

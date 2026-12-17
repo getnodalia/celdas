@@ -50,12 +50,19 @@ impl SheetApp {
             } else {
                 "This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm."
             };
-            self.notice = Some(Notice { text: text.into(), kind: NoticeKind::Warning, action: Some(("What this means".into(), "macros".into())) });
+            let lang = self.ui.language;
+            self.notice = Some(Notice {
+                text: lang.tr(text).into(),
+                kind: NoticeKind::Warning,
+                action: Some((lang.tr("What this means").into(), "macros".into())),
+            });
         } else {
+            let lang = self.ui.language;
+            let first = lang.tr_error(msgs[0]);
             let text = if msgs.len() == 1 {
-                msgs[0].to_string()
+                first
             } else {
-                format!("{} items in this file were handled differently. First: {}", msgs.len(), msgs[0])
+                lang.tr_fill("{n} items in this file were handled differently. First: {first}", &[("n", &msgs.len().to_string()), ("first", &first)])
             };
             self.notice = Some(Notice { text, kind: NoticeKind::Info, action: None });
         }

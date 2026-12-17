@@ -3,6 +3,18 @@
 /// Returns the Chinese translation for `text`, or `None` so callers fall back to English.
 pub(super) fn translate(text: &str) -> Option<&'static str> {
     Some(match text {
+        "macros (VBA project) were kept" => "已保留宏（VBA 项目）",
+        "macros (VBA project) reference a missing part and were dropped" => "宏（VBA 项目）引用了缺失的部分，已被丢弃",
+        "macros (VBA project) could not be read and were dropped: {error}" => "无法读取宏（VBA 项目），已被丢弃：{error}",
+        "This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm." => {
+            "此工作簿包含 VBA 宏。Celdas 在从“宏”运行前会先询问，并在另存为 .xlsm 时保留它们。"
+        }
+        "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file." => {
+            "无法加载此工作簿的 VBA 宏，已被丢弃，因此不会出现在保存的文件中。请保留原始文件。"
+        }
+        "What this means" => "这意味着什么",
+        "{n} items in this file were handled differently. First: {first}" => "此文件中有 {n} 项以不同方式处理。第一项：{first}",
+        "links to external workbooks were kept; they are not followed or refreshed" => "已保留指向外部工作簿的链接；不会跟踪或刷新它们",
         "Diagram" => "图示",
         "Decorative Text" => "装饰文字",
         "Paste" => "粘贴",

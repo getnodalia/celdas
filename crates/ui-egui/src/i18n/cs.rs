@@ -3,6 +3,20 @@
 /// Returns the Czech translation for `text`, or `None` so callers fall back to English.
 pub(super) fn translate(text: &str) -> Option<&'static str> {
     Some(match text {
+        "macros (VBA project) were kept" => "makra (projekt VBA) byla zachována",
+        "macros (VBA project) reference a missing part and were dropped" => "makra (projekt VBA) odkazují na chybějící část a byla vynechána",
+        "macros (VBA project) could not be read and were dropped: {error}" => "makra (projekt VBA) nelze přečíst a byla vynechána: {error}",
+        "This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm." => {
+            "Tento sešit obsahuje makra VBA. Celdas se před jejich spuštěním z nabídky Makra zeptá a při uložení jako .xlsm je zachová."
+        }
+        "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file." => {
+            "Makra VBA tohoto sešitu se nepodařilo načíst a byla vynechána, takže v uloženém souboru nebudou. Ponechte si původní soubor."
+        }
+        "What this means" => "Co to znamená",
+        "{n} items in this file were handled differently. First: {first}" => "Položek v tomto souboru: {n}; byly zpracovány jinak. První: {first}",
+        "links to external workbooks were kept; they are not followed or refreshed" => {
+            "odkazy na externí sešity byly zachovány; nesledují se ani neaktualizují"
+        }
         "Diagram" => "Diagram",
         "Decorative Text" => "Ozdobný text",
         "Paste" => "Vložit",

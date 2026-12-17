@@ -189,6 +189,27 @@ pub fn points_to_chars(px: f64) -> f64 {
     if px <= 12.0 { (px / 12.0 * 100.0).round() / 100.0 } else { ((px - 5.0) / 7.0 * 100.0 + 0.5).trunc() / 100.0 }
 }
 
+/// How much of a measured text width counts when deciding whether a number fits its column.
+///
+/// A stored column width is a count of the font's digits, each taken as a whole number of pixels
+/// (7 for Arial 10 or Calibri 11), plus the padding. Outline text is laid out with the digit's exact
+/// advance (7.4 px for Arial 10), and a substitute face can be wider still, so a column that was
+/// fitted to its numbers would come out a few pixels short and show `####`.
+///
+/// `digit_px` is the measured advance of `0` at 100% zoom. `font_px` is the font size in pixels for
+/// a proportional face, whose digits are then taken as no wider than a common sans digit (0.556 em);
+/// pass `None` for a fixed-pitch face. The result scales a measured width; it never widens text.
+pub fn digit_fit_scale(digit_px: f32, font_px: Option<f32>) -> f32 {
+    if !digit_px.is_finite() || digit_px <= 0.0 {
+        return 1.0;
+    }
+    let mut whole = digit_px.round().max(1.0);
+    if let Some(size) = font_px.filter(|s| s.is_finite() && *s > 0.0) {
+        whole = whole.min((size * 0.556).round().max(1.0));
+    }
+    (whole / digit_px).min(1.0)
+}
+
 impl Sheet {
     pub fn new(name: impl Into<String>) -> Sheet {
         Sheet {
@@ -1033,5 +1054,28 @@ mod picture_map {
     }
     pub fn deserialize<'de, D: Deserializer<'de>>(deserializer: D) -> Result<BTreeMap<CellRef, Arc<CellPicture>>, D::Error> {
         Ok(Vec::<(CellRef, Arc<CellPicture>)>::deserialize(deserializer)?.into_iter().collect())
+    }
+}
+
+#[cfg(test)]
+mod digit_fit_tests {
+    use super::digit_fit_scale;
+
+    #[test]
+    fn digits_count_as_whole_pixels_and_text_is_never_widened() {
+        // Arial 10 and Calibri 11: 7.4 px outlines, 7 px in a column width.
+        assert!((digit_fit_scale(7.41, Some(13.33)) * 7.41 - 7.0).abs() < 1e-4);
+        assert!((digit_fit_scale(7.43, Some(14.67)) * 7.43 - 7.0).abs() < 1e-4);
+        // A wider substitute for Arial 10 still counts 7 px a digit; a fixed-pitch face keeps its own.
+        assert!((digit_fit_scale(8.2, Some(13.33)) * 8.2 - 7.0).abs() < 1e-4);
+        assert_eq!(digit_fit_scale(8.0, None), 1.0);
+        // A digit that rounds up is left as measured.
+        assert_eq!(digit_fit_scale(6.6, Some(13.33)), 1.0);
+        assert_eq!(digit_fit_scale(7.0, None), 1.0);
+        for bad in [0.0, -3.0, f32::NAN, f32::INFINITY] {
+            assert_eq!(digit_fit_scale(bad, Some(13.33)), 1.0);
+            assert_eq!(digit_fit_scale(7.41, Some(bad)), digit_fit_scale(7.41, None));
+        }
+        assert!(digit_fit_scale(0.2, Some(1.0)) <= 1.0);
     }
 }

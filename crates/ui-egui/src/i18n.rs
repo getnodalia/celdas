@@ -290,6 +290,15 @@ impl Language {
 /// is and every language still translates the sentence. A template here needs a row in a catalog
 /// to be translated, and must produce the message exactly when filled.
 pub(crate) const MESSAGE_TEMPLATES: &[&str] = &[
+    "macros (VBA project) could not be read and were dropped: {error}",
+    "missing part {part}",
+    "skipped {part}: {error}",
+    "sheet \"{name}\" has no part; skipped",
+    "sheet \"{name}\" could not be read: {error}",
+    "PivotTables on sheet \"{name}\" could not be read: {error}",
+    "missing picture {target}",
+    "chart {target} has no supported plot and was skipped",
+    "{n} items in this file were handled differently. First: {first}",
     "All done. We made {n} replacements.",
     "Current value must be a whole number from 0 to {max}.",
     "Current value must be between {min} and {max}.",
@@ -494,6 +503,47 @@ mod tests {
                 assert!(table.windows(2).all(|pair| pair[0].0 < pair[1].0), "{language:?} function help is not sorted and unique");
                 for (english, translated) in table {
                     assert!(!translated.is_empty(), "{language:?}: empty translation of {english:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_messages_of_opening_a_macro_workbook_speak_spanish() {
+        let es = Language::Es;
+        assert_eq!(es.tr_error("macros (VBA project) were kept"), "se conservaron las macros (proyecto VBA)");
+        assert_eq!(
+            es.tr_error("macros (VBA project) could not be read and were dropped: boom"),
+            "no se pudieron leer las macros (proyecto VBA) y se descartaron: boom"
+        );
+        assert_eq!(es.tr("What this means"), "Qué significa");
+        assert!(
+            es.tr("This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm.")
+                .starts_with("Este libro contiene macros")
+        );
+    }
+
+    #[test]
+    fn the_macro_notices_are_translated_in_every_language() {
+        let notices = [
+            "macros (VBA project) were kept",
+            "macros (VBA project) reference a missing part and were dropped",
+            "macros (VBA project) could not be read and were dropped: {error}",
+            "This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm.",
+            "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file.",
+            "What this means",
+            "{n} items in this file were handled differently. First: {first}",
+            "links to external workbooks were kept; they are not followed or refreshed",
+        ];
+        for language in Language::ALL {
+            if language == Language::En {
+                continue;
+            }
+            for notice in notices {
+                let shown = language.tr(notice);
+                assert_ne!(shown, notice, "{language:?} leaves {notice:?} in English");
+                for placeholder in ["{error}", "{n}", "{first}"] {
+                    assert_eq!(notice.contains(placeholder), shown.contains(placeholder), "{language:?} loses {placeholder} in {notice:?}");
                 }
             }
         }
