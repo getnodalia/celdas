@@ -67,6 +67,7 @@ pub(super) fn recommended_charts(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut 
         }
     });
     ui.separator();
+    let floor = nodalia_theme::dialog::TabFloor::begin(ui, "recommended_charts");
     let choices = chart_choices(d);
     let t = crate::theme::Tokens::get(ui.ctx());
     ui.horizontal_top(|ui| {
@@ -106,6 +107,7 @@ pub(super) fn recommended_charts(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut 
             }
         });
     });
+    floor.end(ui);
     ok_cancel(ui, confirm, open);
     if *confirm {
         *confirm = false;
