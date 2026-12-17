@@ -950,6 +950,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Cell Styles" => "Estilos de Célula",
         "Change Chart Type" => "Alterar Tipo de Gráfico",
         "Check Accessibility" => "Verificar Acessibilidade",
+        "Check Workbook" => "Verificar Pasta de Trabalho",
         "Clear Filter" => "Limpar Filtro",
         "Column or Bar" => "Coluna ou Barra",
         "Comments pane" => "Painel de comentários",

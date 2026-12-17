@@ -1,44 +1,179 @@
-use super::{Key, Language, Modifiers, SheetApp, Ui, dim, i18n, json, office, section, theme, vec2};
+use super::{Key, Language, Modifiers, SheetApp, Ui, dim, i18n, json, office, vec2};
+use nodalia_theme::office_prefs::{self, Pane};
 
-/// Excel's File › Options page: General (display theme, interface language and Show formula bar),
-/// Editing (AutoComplete) and Save (the autosave checkbox toggling `app.ui.autosave`), plus Formulas
-/// (calculation mode and iterative calculation) and the display options for this workbook (sheet
-/// tabs and scroll bars) when a document is active. Theme, language, formula
-/// bar, AutoComplete and calculation changes run their commands through `run_or_alert`; calculation
-/// settings are saved with the workbook.
-pub(super) fn options(app: &mut SheetApp, ui: &mut Ui) {
+/// The Preferences panes, as (id, label, icon). The first is shown when Preferences opens.
+pub(super) const PANES: [(&str, &str, &str); 7] = [
+    ("general", "Options|General", "settings"),
+    ("appearance", "Appearance", "appearance"),
+    ("editing", "Options|Editing", "pencil"),
+    ("formulas", "Formulas", "function"),
+    ("save", "Options|Save", "save"),
+    ("assistant", "AI assistant", "sparkle"),
+    ("advanced", "Advanced", "workspace"),
+];
+
+/// Excel's File › Options, in panes like every Nodalia office app: General (display theme as three
+/// icon segments, window controls, interface language and size, the Start screen), Appearance
+/// (formula bar, animations, active-row highlight, and the display options for this workbook),
+/// Editing (AutoComplete, where Enter moves), Formulas (calculation mode and iterative
+/// calculation), Save (autosave), the AI assistant, and Advanced. Every change runs its command
+/// through `run_or_alert`; calculation and display settings are saved with the workbook.
+pub(super) fn options(app: &mut SheetApp, ui: &mut Ui, pane: &mut &'static str) {
     let lang = app.ui.language;
-    section(ui, lang, "Options|General");
-    general_options(app, ui, lang);
-    ui.add_space(6.0);
-    let mut formula_bar = app.session.prefs.formula_bar;
-    if ui.checkbox(&mut formula_bar, lang.tr("Show formula bar")).changed() {
-        app.run_or_alert("view.formulaBar", json!({"on": formula_bar}));
+    let look = super::look(&crate::theme::Tokens::get(ui.ctx()));
+    let panes: Vec<Pane> = PANES.iter().map(|(id, label, icon)| Pane::new(id, lang.tr(label), icon)).collect();
+    let shown = *pane;
+    if let Some(id) = office_prefs::preferences(ui, &look, &panes, shown, |ui| match shown {
+        "appearance" => appearance_pane(app, ui, lang, &look),
+        "editing" => editing_pane(app, ui, lang, &look),
+        "formulas" => formulas_pane(app, ui, lang),
+        "save" => save_pane(app, ui, lang, &look),
+        "assistant" => assistant_pane(app, ui, lang),
+        "advanced" => advanced_pane(app, ui, lang),
+        _ => general_pane(app, ui, lang, &look),
+    }) && let Some((id, ..)) = PANES.iter().find(|(p, ..)| *p == id)
+    {
+        *pane = id;
     }
+}
+
+fn heading(ui: &mut Ui, look: &office::Look, lang: Language, text: &str) {
+    office::section(ui, look, lang.tr(text), |_| {});
+}
+
+/// The display theme, window controls, interface language and size, and the Start screen.
+fn general_pane(app: &mut SheetApp, ui: &mut Ui, lang: Language, look: &office::Look) {
+    office::settings(ui, "backstage_options_general", |ui| {
+        let mode = app.ui.theme_mode();
+        let labels = [lang.tr("System"), lang.tr("Light"), lang.tr("Dark")];
+        if let Some(value) = office_prefs::theme_row(ui, look, lang.tr("Display theme"), mode, labels) {
+            app.run_or_alert("view.theme", json!({"mode": value}));
+        }
+        // Linux and the BSDs: Nodalia's window controls or the desktop's (from the next start).
+        if app.linux_desktop {
+            let current = app.ui.window_controls;
+            let options: Vec<(&str, &str)> = crate::window_controls::WindowControls::ALL.iter().map(|c| (c.code(), lang.tr(c.label()))).collect();
+            if let Some(code) = office_prefs::dropdown_row(ui, look, lang.tr("Window controls"), "window_controls", current.code(), &options) {
+                app.run_or_alert("ui.windowControls", json!({"value": code}));
+            }
+        }
+        let options: Vec<(&str, &str)> = i18n::Language::for_picker().into_iter().map(|l| (l.code(), l.name())).collect();
+        if let Some(code) = office_prefs::dropdown_row(ui, look, lang.tr("Interface language"), "language", lang.code(), &options) {
+            app.run_or_alert("app.language.set", json!({"language": code}));
+        }
+        let sizes = interface_sizes(lang);
+        let current = app.ui.interface_scale.to_string();
+        if let Some(percent) = office_prefs::dropdown_row(ui, look, lang.tr("Interface size"), "interface_size", &current, &sizes) {
+            app.run_or_alert("view.interfaceScale", json!({"percent": percent.parse::<u16>().unwrap_or(100)}));
+        }
+    });
+    ui.add_space(10.0);
     let mut start_screen = app.ui.start_screen;
-    if ui.checkbox(&mut start_screen, lang.tr("Show the Start screen when Celdas starts")).changed() {
+    if office_prefs::toggle(ui, look, lang.tr("Show the Start screen when Celdas starts"), None, &mut start_screen) {
         app.run_or_alert("options.startScreen", json!({"on": start_screen}));
     }
+}
+
+/// The interface sizes the dropdown offers, as (percent, label); 100 is the desktop's own size.
+fn interface_sizes(lang: Language) -> Vec<(&'static str, &'static str)> {
+    vec![
+        ("75", "75%"),
+        ("90", "90%"),
+        ("100", lang.tr("Automatic")),
+        ("110", "110%"),
+        ("125", "125%"),
+        ("150", "150%"),
+        ("175", "175%"),
+        ("200", "200%"),
+    ]
+}
+
+/// What the window shows: the formula bar, animations, the active row's tint, and the display
+/// options of the workbook in front.
+fn appearance_pane(app: &mut SheetApp, ui: &mut Ui, lang: Language, look: &office::Look) {
+    let mut formula_bar = app.session.prefs.formula_bar;
+    if office_prefs::toggle(ui, look, lang.tr("Show formula bar"), None, &mut formula_bar) {
+        app.run_or_alert("view.formulaBar", json!({"on": formula_bar}));
+    }
+    let mut animations = app.ui.animations;
+    if office_prefs::toggle(
+        ui,
+        look,
+        lang.tr("Animate the selection outline"),
+        Some(lang.tr("The outline glides to a new selection. Off, it jumps.")),
+        &mut animations,
+    ) {
+        app.run_or_alert("view.animations", json!({"on": animations}));
+    }
     let mut highlight_row = app.ui.highlight_active_row;
-    if ui.checkbox(&mut highlight_row, lang.tr("Highlight the active cell's row")).changed() {
+    if office_prefs::toggle(ui, look, lang.tr("Highlight the active cell's row"), None, &mut highlight_row) {
         app.run_or_alert("options.highlightActiveRow", json!({"on": highlight_row}));
     }
-    ui.add_space(18.0);
-    section(ui, lang, "Options|Editing");
+    let Some(view) = app.session.active().map(|d| d.wb.view) else { return };
+    ui.add_space(8.0);
+    // Excel's Advanced › Display options for this workbook: saved with the workbook (#3101).
+    heading(ui, look, lang, "Display options for this workbook");
+    for (on, label, id) in [
+        (view.show_horizontal_scroll, "Show horizontal scroll bar", "view.showHorizontalScrollBar"),
+        (view.show_vertical_scroll, "Show vertical scroll bar", "view.showVerticalScrollBar"),
+        (view.show_sheet_tabs, "Show sheet tabs", "view.showSheetTabs"),
+    ] {
+        let mut on = on;
+        if office_prefs::toggle(ui, look, lang.tr(label), None, &mut on) {
+            app.run_or_alert(id, json!({"on": on}));
+        }
+    }
+}
+
+/// AutoComplete, and where Enter moves the selection.
+fn editing_pane(app: &mut SheetApp, ui: &mut Ui, lang: Language, look: &office::Look) {
     let mut autocomplete = app.ui.autocomplete;
-    if ui.checkbox(&mut autocomplete, lang.tr("Enable AutoComplete for cell values")).changed() {
+    if office_prefs::toggle(ui, look, lang.tr("Enable AutoComplete for cell values"), None, &mut autocomplete) {
         app.run_or_alert("options.autoComplete", json!({"on": autocomplete}));
     }
-    ui.add_space(18.0);
-    section(ui, lang, "Options|Save");
+    ui.add_space(8.0);
+    office::settings(ui, "backstage_options_editing", |ui| {
+        let options = [
+            ("down", lang.tr("Down")),
+            ("right", lang.tr("Right")),
+            ("up", lang.tr("Up")),
+            ("left", lang.tr("Left")),
+            ("none", lang.tr("Stay on the cell")),
+        ];
+        let current = app.session.prefs.enter_direction.clone();
+        if let Some(value) =
+            office_prefs::dropdown_row(ui, look, lang.tr("After pressing Enter, move selection"), "enter_direction", &current, &options)
+        {
+            app.run_or_alert("options.enterDirection", json!({"value": value}));
+        }
+    });
+    dim(ui, lang.tr("Shift+Enter moves the other way."));
+}
+
+/// The calculation mode and iterative calculation of the active workbook.
+fn formulas_pane(app: &mut SheetApp, ui: &mut Ui, lang: Language) {
+    let Some(calc) = app.session.active().map(|d| d.wb.calc.clone()) else {
+        dim(ui, lang.tr("Open a workbook to change how it calculates."));
+        return;
+    };
+    ui.label(lang.tr("Workbook calculation"));
+    calc_options(app, ui, lang, &calc);
+    ui.add_space(6.0);
+    dim(ui, lang.tr("Calculation settings are saved with the workbook."));
+}
+
+fn save_pane(app: &mut SheetApp, ui: &mut Ui, lang: Language, look: &office::Look) {
     let mut autosave = app.ui.autosave;
-    if ui.checkbox(&mut autosave, lang.tr("Save .xlsx workbooks automatically after every change")).changed() {
+    if office_prefs::toggle(ui, look, lang.tr("Save .xlsx workbooks automatically after every change"), None, &mut autosave) {
         app.toggle_autosave();
     }
-    // The AI assistant: provider, model, key and whether it asks before changing the workbook.
+}
+
+/// The AI assistant: provider, model, key, whether it asks before changing the workbook, and
+/// whether TRANSLATE, DETECTLANGUAGE and COPILOT may ask the model.
+fn assistant_pane(app: &mut SheetApp, ui: &mut Ui, lang: Language) {
     #[cfg(not(target_arch = "wasm32"))]
     {
-        ui.add_space(18.0);
         crate::assistant::preferences(app, ui);
         ui.add_space(6.0);
         ui.checkbox(
@@ -46,91 +181,17 @@ pub(super) fn options(app: &mut SheetApp, ui: &mut Ui) {
             lang.tr("Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)"),
         );
     }
-    let Some((calc, view)) = app.session.active().map(|d| (d.wb.calc.clone(), d.wb.view)) else { return };
-    ui.add_space(18.0);
-    // Excel's Advanced › Display options for this workbook: saved with the workbook (#3101).
-    section(ui, lang, "Display options for this workbook");
-    for (on, label, id) in [
-        (view.show_horizontal_scroll, "Show horizontal scroll bar", "view.showHorizontalScrollBar"),
-        (view.show_vertical_scroll, "Show vertical scroll bar", "view.showVerticalScrollBar"),
-        (view.show_sheet_tabs, "Show sheet tabs", "view.showSheetTabs"),
-    ] {
-        let mut on = on;
-        if ui.checkbox(&mut on, lang.tr(label)).changed() {
-            app.run_or_alert(id, json!({"on": on}));
-        }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = &app;
+        dim(ui, lang.tr("The assistant is part of the desktop app."));
     }
-    ui.add_space(18.0);
-    section(ui, lang, "Formulas");
-    ui.label(lang.tr("Workbook calculation"));
-    calc_options(app, ui, lang, &calc);
-    ui.add_space(6.0);
-    dim(ui, lang.tr("Calculation settings are saved with the workbook."));
 }
 
-/// The display theme, window controls and interface language of the General section, in the
-/// office apps' shared settings grid.
-fn general_options(app: &mut SheetApp, ui: &mut Ui, lang: Language) {
-    let look = super::look(&crate::theme::Tokens::get(ui.ctx()));
-    office::settings(ui, "backstage_options_general", |ui| {
-        let mode = app.ui.theme_mode();
-        let current = match mode {
-            "system" => "System",
-            "dark" => "Dark",
-            _ => "Light",
-        };
-        let label = setting_label(ui, &look, lang.tr("Display theme"));
-        nodalia_ui::ComboBox::from_id_salt("backstage_theme")
-            .width(office::CONTROL_WIDTH)
-            .selected_text(lang.tr(current))
-            .show_ui(ui, |ui| {
-                for (value, label) in [("system", "System"), ("light", "Light"), ("dark", "Dark")] {
-                    if ui.selectable_label(mode == value, lang.tr(label)).clicked() {
-                        app.run_or_alert("view.theme", json!({"mode": value}));
-                    }
-                }
-            })
-            .response
-            .labelled_by(label);
-        ui.end_row();
-        // Linux and the BSDs: Nodalia's window controls or the desktop's (from the next start).
-        if app.linux_desktop {
-            let current = app.ui.window_controls;
-            let label = setting_label(ui, &look, lang.tr("Window controls"));
-            nodalia_ui::ComboBox::from_id_salt("backstage_window_controls")
-                .width(office::CONTROL_WIDTH)
-                .selected_text(lang.tr(current.label()))
-                .show_ui(ui, |ui| {
-                    for c in crate::window_controls::WindowControls::ALL {
-                        if ui.selectable_label(current == c, lang.tr(c.label())).clicked() {
-                            app.run_or_alert("ui.windowControls", json!({"value": c.code()}));
-                        }
-                    }
-                })
-                .response
-                .labelled_by(label);
-            ui.end_row();
-        }
-        let label = setting_label(ui, &look, lang.tr("Interface language"));
-        nodalia_ui::ComboBox::from_id_salt("backstage_language")
-            .width(office::CONTROL_WIDTH)
-            .selected_text(lang.name())
-            .show_ui(ui, |ui| {
-                for l in i18n::Language::for_picker() {
-                    if ui.selectable_label(l == lang, l.name()).clicked() {
-                        app.run_or_alert("app.language.set", json!({"language": l.code()}));
-                    }
-                }
-            })
-            .response
-            .labelled_by(label);
-        ui.end_row();
-    });
-}
-
-/// A settings row's label in the shared office style; its id labels the control beside it.
-fn setting_label(ui: &mut Ui, look: &office::Look, text: &str) -> egui::Id {
-    ui.label(egui::RichText::new(text).font(egui::FontId::new(13.5, look.regular.clone())).color(theme::ndl(look.palette.text_primary))).id
+/// Where Celdas keeps its files, and the platform it runs on.
+fn advanced_pane(_app: &mut SheetApp, ui: &mut Ui, lang: Language) {
+    ui.label(lang.tr("Platform"));
+    dim(ui, &platform());
 }
 
 /// The calculation mode, and iterative calculation, of the active workbook.

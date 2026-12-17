@@ -44,12 +44,10 @@ fn set_mode(h: &mut egui_kittest::Harness<'static, SheetApp>, mode: &str) {
 }
 
 fn select_preferences_theme(h: &mut egui_kittest::Harness<'static, SheetApp>, label: &str) {
-    // Preferences (File › Options) holds the only theme choice; its first combo box is Display theme.
+    // Preferences (File › Options) holds the only theme choice: the Display theme buttons.
     h.state_mut().run("ui.backstage", json!({"page": "options"})).unwrap();
     h.run_steps(3);
-    h.get_all_by_role(egui::accesskit::Role::ComboBox).next().expect("display theme combo").click();
-    h.run_steps(2);
-    h.get_by_role_and_label(egui::accesskit::Role::Button, label).click();
+    h.get_by_role_and_label(egui::accesskit::Role::RadioButton, label).click();
     h.run_steps(2);
 }
 
@@ -180,9 +178,7 @@ fn the_theme_is_chosen_only_in_preferences_reached_from_the_main_menu() {
     h.get_by_role_and_label(egui::accesskit::Role::Button, "Preferences").click();
     h.run_steps(3);
     assert!(h.state().backstage.is_some(), "Preferences opens File › Options");
-    h.get_all_by_role(egui::accesskit::Role::ComboBox).next().expect("theme combo").click();
-    h.run_steps(3);
-    h.get_by_label("System").click();
+    h.get_by_role_and_label(egui::accesskit::Role::RadioButton, "System").click();
     h.run_steps(3);
     assert_eq!(preferences(&h)["systemTheme"], true);
     system_theme(&mut h, Some(Theme::Dark));

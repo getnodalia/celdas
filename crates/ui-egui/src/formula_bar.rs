@@ -666,7 +666,7 @@ fn editor_shortcuts(
     }
     // Ctrl+Alt+Shift+P turns the edit into Python code.
     outcome.to_python = ui.input_mut(take_python_shortcut);
-    let (action, cancel, py_trigger) = editor_confirm_keys(ui, ed);
+    let (action, cancel, py_trigger) = editor_confirm_keys(ui, ed, app);
     outcome.action = action;
     outcome.cancel = cancel;
     outcome.to_python |= py_trigger;
@@ -679,7 +679,7 @@ fn editor_shortcuts(
 
 /// Enter, Tab, Esc and their variants: the move to make, whether the edit is cancelled, and
 /// whether `=PY` then Tab starts Python mode.
-fn editor_confirm_keys(ui: &mut egui::Ui, ed: &mut crate::editor::EditState) -> (Option<EditorAction>, bool, bool) {
+fn editor_confirm_keys(ui: &mut egui::Ui, ed: &mut crate::editor::EditState, app: &SheetApp) -> (Option<EditorAction>, bool, bool) {
     let (enter, tab, esc, alt_enter, cmd_enter, ctrl_shift_enter, shift) = ui.input_mut(|i| {
         let m = i.modifiers;
         let alt_enter = i.consume_key(egui::Modifiers::ALT, Key::Enter) || i.consume_key(egui::Modifiers::CTRL | egui::Modifiers::ALT, Key::Enter);
@@ -706,7 +706,8 @@ fn editor_confirm_keys(ui: &mut egui::Ui, ed: &mut crate::editor::EditState) -> 
         ed.accept_autocomplete();
         None
     } else if enter {
-        Some((if shift { -1 } else { 1 }, 0, false, false))
+        let (dr, dc) = app.enter_step(shift);
+        Some((dr, dc, false, false))
     } else if tab {
         Some((0, if shift { -1 } else { 1 }, false, false))
     } else {
