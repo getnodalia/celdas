@@ -372,33 +372,6 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                         }
                     });
                 }
-                "start" => {
-                    ui.heading(crate::i18n::ui_tr(ui, "Start a new workbook"));
-                    ui.horizontal_wrapped(|ui| {
-                        if ui.button(crate::i18n::ui_tr(ui, "Blank workbook")).clicked() {
-                            app.run_or_alert("file.new", json!({}));
-                            open = false;
-                        }
-                        for (n, t) in celdas_engine::sample::SAMPLES {
-                            if ui.button(crate::i18n::ui_tr(ui, t)).clicked() {
-                                app.run_or_alert("file.new", json!({"sample": n}));
-                                open = false;
-                            }
-                        }
-                    });
-                    ui.separator();
-                    ui.label(egui::RichText::new(crate::i18n::ui_tr(ui, "Recent")).strong());
-                    for path in app.ui.recent.clone() {
-                        if ui.link(&path).clicked() {
-                            app.open_path(&path);
-                            open = false;
-                        }
-                    }
-                    if ui.button(crate::i18n::ui_tr(ui, "Open…")).clicked() {
-                        app.open_dialog("open", json!({}));
-                        open = false;
-                    }
-                }
                 _ => form(app, ui, &mut d, &mut confirm, &mut open),
             }
         });

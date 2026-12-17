@@ -303,6 +303,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Blank workbook" => "Prázdný sešit",
         "Recent" => "Naposledy použité",
         "No recent workbooks yet." => "Zatím žádné naposledy použité sešity.",
+        "More templates" => "Další šablony",
         "More workbooks" => "Další sešity",
         "Modified" => "Změněno",
         "Not available" => "Nedostupné",
