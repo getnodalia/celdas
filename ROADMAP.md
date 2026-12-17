@@ -135,6 +135,7 @@ Ranked; estimates in Opus 5.5 agent-hours. Detail and the full beta-gate list in
 
 | Date | What landed |
 |---|---|
+| 2026-12-17 | 0.16.0: one-colour title and status bar icons, new home icon, macro-workbook messages translated |
 | 2026-12-17 | 0.15.1: a number in a column fitted to it in Excel no longer shows `####` (whole-pixel digit measure, drawn slightly smaller when the laid-out text is wider; screen, print and PDF); General cells show as many digits as the column holds by that measure |
 | 2026-12-16 | 0.15.0: lighter dark mode, visible colour swatches, filled dialog buttons, font-size icons, "No Fill" translated |
 | 2026-11-26 | AI assistant (0.7.0): a chat panel beside the sheet, opened from a title-bar button that shows the chosen provider, with the workbook as context and tools that read ranges, check formulas, write cells, format, sort, filter, create tables and charts and run any ribbon command. Bring-your-own key (Claude, OpenAI, Gemini, Ollama) in the system keychain; every change waits for approval and a turn undoes in one click; files, the interface and macros stay out of reach |

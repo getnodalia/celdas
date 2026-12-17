@@ -290,6 +290,15 @@ impl Language {
 /// is and every language still translates the sentence. A template here needs a row in a catalog
 /// to be translated, and must produce the message exactly when filled.
 pub(crate) const MESSAGE_TEMPLATES: &[&str] = &[
+    "macros (VBA project) could not be read and were dropped: {error}",
+    "missing part {part}",
+    "skipped {part}: {error}",
+    "sheet \"{name}\" has no part; skipped",
+    "sheet \"{name}\" could not be read: {error}",
+    "PivotTables on sheet \"{name}\" could not be read: {error}",
+    "missing picture {target}",
+    "chart {target} has no supported plot and was skipped",
+    "{n} items in this file were handled differently. First: {first}",
     "All done. We made {n} replacements.",
     "Current value must be a whole number from 0 to {max}.",
     "Current value must be between {min} and {max}.",
@@ -497,6 +506,21 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn the_messages_of_opening_a_macro_workbook_speak_spanish() {
+        let es = Language::Es;
+        assert_eq!(es.tr_error("macros (VBA project) were kept"), "se conservaron las macros (proyecto VBA)");
+        assert_eq!(
+            es.tr_error("macros (VBA project) could not be read and were dropped: boom"),
+            "no se pudieron leer las macros (proyecto VBA) y se descartaron: boom"
+        );
+        assert_eq!(es.tr("What this means"), "Qué significa");
+        assert!(
+            es.tr("This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm.")
+                .starts_with("Este libro contiene macros")
+        );
     }
 
     #[test]

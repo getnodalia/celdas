@@ -205,7 +205,7 @@ pub(crate) struct CeldasHost<'a> {
 }
 
 fn tool(name: &str, description: &str, schema: Value, read_only: bool) -> ToolSpec {
-    ToolSpec { name: name.into(), description: description.into(), schema, read_only }
+    ToolSpec { name: name.into(), description: description.into(), schema, read_only, visual: false }
 }
 
 fn object(properties: Value, required: &[&str]) -> Value {
