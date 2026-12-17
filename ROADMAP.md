@@ -135,6 +135,7 @@ Ranked; estimates in Opus 5.5 agent-hours. Detail and the full beta-gate list in
 
 | Date | What landed |
 |---|---|
+| 2026-12-17 | 0.16.1: the macro-workbook messages are translated in all 17 other languages |
 | 2026-12-17 | 0.16.0: one-colour title and status bar icons, new home icon, macro-workbook messages translated |
 | 2026-12-17 | 0.15.1: a number in a column fitted to it in Excel no longer shows `####` (whole-pixel digit measure, drawn slightly smaller when the laid-out text is wider; screen, print and PDF); General cells show as many digits as the column holds by that measure |
 | 2026-12-16 | 0.15.0: lighter dark mode, visible colour swatches, filled dialog buttons, font-size icons, "No Fill" translated |

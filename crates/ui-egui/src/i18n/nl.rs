@@ -3,6 +3,24 @@
 /// Returns the Dutch translation for `text`, or `None` so callers fall back to English.
 pub(super) fn translate(text: &str) -> Option<&'static str> {
     Some(match text {
+        "macros (VBA project) were kept" => "macro's (VBA-project) zijn behouden",
+        "macros (VBA project) reference a missing part and were dropped" => {
+            "macro's (VBA-project) verwijzen naar een ontbrekend onderdeel en zijn verwijderd"
+        }
+        "macros (VBA project) could not be read and were dropped: {error}" => {
+            "macro's (VBA-project) konden niet worden gelezen en zijn verwijderd: {error}"
+        }
+        "This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm." => {
+            "Deze werkmap bevat VBA-macro's. Celdas vraagt om bevestiging voordat ze vanuit Macro's worden uitgevoerd en bewaart ze bij opslaan als .xlsm."
+        }
+        "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file." => {
+            "De VBA-macro's van deze werkmap konden niet worden geladen en zijn verwijderd, dus ze staan niet in het opgeslagen bestand. Bewaar het oorspronkelijke bestand."
+        }
+        "What this means" => "Wat dit betekent",
+        "{n} items in this file were handled differently. First: {first}" => "{n} items in dit bestand zijn anders verwerkt. Het eerste: {first}",
+        "links to external workbooks were kept; they are not followed or refreshed" => {
+            "koppelingen naar externe werkmappen zijn behouden; ze worden niet gevolgd of vernieuwd"
+        }
         "Diagram" => "Diagram",
         "Decorative Text" => "Decoratieve tekst",
         "Paste" => "Plakken",

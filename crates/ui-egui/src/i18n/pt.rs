@@ -4,6 +4,26 @@
 /// Returns the Portuguese translation for `text`, or `None` so callers fall back to English.
 pub(super) fn translate(text: &str) -> Option<&'static str> {
     Some(match text {
+        "macros (VBA project) were kept" => "as macros (projeto VBA) foram mantidas",
+        "macros (VBA project) reference a missing part and were dropped" => {
+            "as macros (projeto VBA) referem-se a uma parte em falta e foram descartadas"
+        }
+        "macros (VBA project) could not be read and were dropped: {error}" => {
+            "não foi possível ler as macros (projeto VBA) e foram descartadas: {error}"
+        }
+        "This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm." => {
+            "Este livro contém macros VBA. O Celdas pergunta antes de as executar a partir de Macros e mantém-nas ao guardar como .xlsm."
+        }
+        "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file." => {
+            "Não foi possível carregar as macros VBA deste livro e foram descartadas, pelo que não estarão no ficheiro guardado. Mantenha o ficheiro original."
+        }
+        "What this means" => "O que isto significa",
+        "{n} items in this file were handled differently. First: {first}" => {
+            "{n} itens deste ficheiro foram tratados de forma diferente. O primeiro: {first}"
+        }
+        "links to external workbooks were kept; they are not followed or refreshed" => {
+            "as ligações a livros externos foram mantidas; não são seguidas nem atualizadas"
+        }
         "Diagram" => "Diagrama",
         "Decorative Text" => "Texto decorativo",
         "Paste" => "Colar",
