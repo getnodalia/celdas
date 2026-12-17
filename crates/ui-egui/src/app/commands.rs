@@ -449,6 +449,8 @@ impl SheetApp {
             }
             // File › Options (`file.options`) and the File tab itself open the Backstage view.
             "options" => self.open_backstage(backstage::Page::Options),
+            // The start window is File › Home: the same templates and recent workbooks, in full.
+            "start" => self.open_backstage(backstage::Page::Home),
             "backstage" => {
                 let page = params.get("page").and_then(Json::as_str).and_then(backstage::Page::parse).unwrap_or(backstage::Page::Home);
                 self.open_backstage(page);

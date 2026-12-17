@@ -414,6 +414,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Blank workbook" => "Prazna radna sveska",
         "Recent" => "Nedavno",
         "No recent workbooks yet." => "Još nema nedavnih radnih svezaka.",
+        "More templates" => "Više šablona",
         "More workbooks" => "Više radnih svezaka",
         "Modified" => "Izmenjeno",
         "Not available" => "Nije dostupno",
