@@ -116,12 +116,22 @@ fn review(s: &mut Session, p: &Json) -> Result<Json> {
 fn check_sheet(wb: &celdas_model::Workbook, sh: &Sheet, many: bool, out: &mut Found) {
     let name = sh.name.as_str();
     let objects = !sh.charts.is_empty() || !sh.images.is_empty() || !sh.shapes.is_empty() || !sh.pivots.is_empty();
+    // Charts are checked whether or not the sheet has cells of its own: a chart-only sheet is real.
+    check_charts(sh, out);
     let Some(used) = sh.used_range() else {
         if many && !objects {
             out.add(name, None, "the sheet is empty", "fill it or delete it (home.deleteSheet)");
         }
         return;
     };
+    if sh.cells.len() > MAX_CELLS {
+        out.add(
+            name,
+            None,
+            format!("the sheet has {} cells and only the first {MAX_CELLS} were checked", sh.cells.len()),
+            "check the rest by asking for a smaller range or splitting the data across sheets",
+        );
+    }
     if many && name.strip_prefix("Sheet").is_some_and(|n| n.chars().all(|c| c.is_ascii_digit())) {
         out.add(name, None, "the sheet still has its default name", "give it a name that says what it holds (sheet.rename)");
     }
@@ -148,7 +158,12 @@ fn check_sheet(wb: &celdas_model::Workbook, sh: &Sheet, many: bool, out: &mut Fo
                 let shown = crate::display::cell_text(wb, sh, at);
                 let width = sh.col_width(at.col);
                 let scale = (style.font.size / 11.0).max(0.5);
-                if !shown.starts_with('#') && shown.chars().count() as f32 * DIGIT_PX * scale + PAD_PX > width && width > 0.0 {
+                // A General number rounds to fit its column; only a fixed format shows ####.
+                if style.num_fmt.0.as_ref() != "General"
+                    && !shown.starts_with('#')
+                    && shown.chars().count() as f32 * DIGIT_PX * scale + PAD_PX > width
+                    && width > 0.0
+                {
                     too_narrow.push(at);
                 }
                 let general = style.num_fmt.0.as_ref() == "General";
@@ -272,10 +287,17 @@ fn check_sheet(wb: &celdas_model::Workbook, sh: &Sheet, many: bool, out: &mut Fo
             out.add(name, None, "a long list scrolls its header out of sight", "freeze the header row (view.freezeTopRow)");
         }
     }
+}
 
+fn check_charts(sh: &Sheet, out: &mut Found) {
     for chart in &sh.charts {
         if chart.title.as_deref().is_none_or(|t| t.trim().is_empty() || t.trim() == "Chart Title") {
-            out.add(name, None, format!("chart {} has no title of its own", chart.id), "give it a title that says what it shows (chart.set title)");
+            out.add(
+                &sh.name,
+                None,
+                format!("chart {} has no title of its own", chart.id),
+                "give it a title that says what it shows (chart.set title)",
+            );
         }
     }
 }
@@ -346,10 +368,29 @@ mod tests {
     fn a_number_wider_than_its_column_is_found_and_widening_it_clears_it() {
         let mut s = book();
         s.execute("range.setValues", json!({"range": "A1", "values": [[1234567890.5]]})).unwrap();
+        s.execute("home.numberFormat", json!({"range": "A1", "format": "#,##0.00"})).unwrap();
         s.execute("home.columnWidth", json!({"cols": "A:A", "width": 30})).unwrap();
         assert!(has(&findings(&mut s), "####"));
         s.execute("home.columnWidth", json!({"cols": "A:A", "width": 140})).unwrap();
         assert!(!has(&findings(&mut s), "####"));
+    }
+
+    #[test]
+    fn a_general_number_rounds_to_fit_so_it_is_not_reported_as_hashes() {
+        let mut s = book();
+        s.execute("range.setValues", json!({"range": "A1", "values": [[1234567890.5]]})).unwrap();
+        s.execute("home.columnWidth", json!({"cols": "A:A", "width": 30})).unwrap();
+        assert!(!has(&findings(&mut s), "####"));
+    }
+
+    #[test]
+    fn a_chart_on_a_sheet_without_cells_is_still_checked() {
+        let mut s = book();
+        s.execute("range.setValues", json!({"range": "A1", "values": [["a", "b"], [1, 2], [3, 4]]})).unwrap();
+        s.execute("insert.chart", json!({"range": "A1:B3", "type": "column"})).unwrap();
+        s.execute("edit.clearAll", json!({"range": "A1:B3"})).unwrap();
+        let list = findings(&mut s);
+        assert!(has(&list, "no title of its own"), "{list:?}");
     }
 
     #[test]

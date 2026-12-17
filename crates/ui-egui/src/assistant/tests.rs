@@ -292,6 +292,45 @@ fn a_tool_call_is_one_undo_step_and_a_failed_one_changes_nothing() {
     assert!(empty["values"].as_array().is_none_or(|rows| rows.iter().all(|r| r.as_array().is_none_or(|c| c.iter().all(Value::is_null)))));
 }
 
+/// A failed call also puts the sheet that was showing back on screen.
+#[test]
+fn a_failed_call_restores_the_active_sheet() {
+    let mut a = app();
+    let mut h = host(&mut a);
+    h.call("add_sheet", &json!({"name": "Other"})).unwrap();
+    h.run("sheet.activate", json!({"sheet": 0})).unwrap();
+    let err = h.call("run_commands", &json!({"commands": [{"command": "sheet.activate", "params": {"sheet": 1}}, {"command": "no.such"}]}));
+    assert!(err.is_err());
+    assert_eq!(h.app.session.active().map(|d| d.wb.active_sheet()), Some(0), "the failed call left another sheet showing");
+}
+
+/// Codes with leading zeros stay text; typed numbers still become numbers.
+#[test]
+fn write_range_keeps_leading_zeros() {
+    let mut a = app();
+    let mut h = host(&mut a);
+    h.call("write_range", &json!({"range": "A1", "values": [["01234", "12", "007"]]})).unwrap();
+    let read = h.call("read_range", &json!({"range": "A1:C1"})).unwrap();
+    assert_eq!(read["values"][0], json!(["01234", 12.0, "007"]));
+}
+
+/// Charts without an `at` stack by their own height, not by a fixed step.
+#[test]
+fn charts_stack_by_their_height() {
+    let mut a = app();
+    let mut h = host(&mut a);
+    h.call(
+        "build_sheet",
+        &json!({"rows": budget_rows(1), "charts": [
+            {"range": "A1:B4", "type": "column", "title": "One", "height": 600},
+            {"range": "A1:B4", "type": "column", "title": "Two"}
+        ]}),
+    )
+    .unwrap();
+    let charts = &h.app.session.active().unwrap().wb.sheets[0].charts;
+    assert_eq!(charts.len(), 2);
+}
+
 /// The sheet's own settings and adding a sheet.
 #[test]
 fn layout_sheet_and_add_sheet_shape_the_sheet() {

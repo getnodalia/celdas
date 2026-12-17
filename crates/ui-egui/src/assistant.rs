@@ -384,6 +384,31 @@ impl CeldasHost<'_> {
         self.run(command, params)
     }
 
+    /// `range.setValues`, except that a code such as "01234" (a zip code, an id with leading zeros)
+    /// stays the text it is: read as typed input it would silently lose its zeros.
+    fn write_range(&mut self, input: &Value) -> Result<Value, String> {
+        let done = self.edit("range.setValues", pick(input, &["range", "values", "parse"]))?;
+        if input.get("parse").and_then(Value::as_bool) == Some(false) {
+            return Ok(done);
+        }
+        let start = input.get("range").and_then(Value::as_str).unwrap_or_default();
+        let (sheet, cell) = start.rsplit_once('!').map_or((None, start), |(s, c)| (Some(s), c));
+        let origin = CellRef::parse(cell.split(':').next().unwrap_or(cell));
+        if let (Some(origin), Some(rows)) = (origin, input.get("values").and_then(Value::as_array)) {
+            for (r, row) in rows.iter().filter_map(Value::as_array).enumerate() {
+                for (c, v) in row.iter().enumerate() {
+                    let Some(t) = v.as_str() else { continue };
+                    if t.len() > 1 && t.starts_with('0') && t.bytes().all(|b| b.is_ascii_digit()) {
+                        let at = CellRef::new(origin.row.saturating_add(r as u32), origin.col.saturating_add(c as u32)).a1();
+                        let at = sheet.map_or(at.clone(), |s| format!("{s}!{at}"));
+                        self.edit("range.setValues", json!({"range": at, "values": [[t]], "parse": false}))?;
+                    }
+                }
+            }
+        }
+        Ok(done)
+    }
+
     fn dispatch(&mut self, tool: &str, input: &Value) -> Result<Value, String> {
         match tool {
             "read_range" => self.run("sheet.read", pick(input, &["range", "sheet", "formulas", "formatted"])),
@@ -399,7 +424,7 @@ impl CeldasHost<'_> {
             "list_functions" => self.list_functions(input),
             "list_commands" => Ok(self.list_commands(input.get("query").and_then(Value::as_str).unwrap_or(""))),
             "select" => self.run("selection.set", pick(input, &["range", "active"])),
-            "write_range" => self.edit("range.setValues", pick(input, &["range", "values", "parse"])),
+            "write_range" => self.write_range(input),
             "set_cell" => self.edit("cell.set", pick(input, &["cell", "input"])),
             "format_range" => {
                 let steps = format_steps(input)?;
@@ -707,12 +732,22 @@ impl Host for CeldasHost<'_> {
     /// call that fails leaves the workbook as it was, so the model can try again whole.
     fn call(&mut self, tool: &str, input: &Value) -> Result<Value, String> {
         let label = self.describe(tool, input).unwrap_or_else(|| tool.to_string());
+        // The person's pending cell draft belongs to the workbook before the group opens, so a
+        // rollback can never take it away with it.
+        self.app.commit_edit(0, 0, false, false);
+        let sheet = self.app.session.active().map(|d| d.wb.active_sheet());
         let group = self.app.session.group_begin(&clip(&label, PREVIEW)).ok();
         let result = self.dispatch(tool, input);
         if let Some(token) = group {
             match &result {
                 Ok(_) => drop(self.app.session.group_end(token)),
-                Err(_) => drop(self.app.session.group_rollback(token)),
+                Err(_) => {
+                    drop(self.app.session.group_rollback(token));
+                    // Which sheet is showing is view state, outside the group: put it back too.
+                    if let Some(i) = sheet {
+                        drop(self.run("sheet.activate", json!({"sheet": i})));
+                    }
+                }
             }
         }
         result

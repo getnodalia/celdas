@@ -438,8 +438,16 @@ impl CeldasHost<'_> {
             self.edit("home.conditionalFormat", json!({"range": range, "rule": rule})).map_err(|e| format!("conditional format of {range}: {e}"))?;
         }
         let mut charts = Vec::new();
-        for (i, item) in up_to_20(input.get("charts"), "charts")?.iter().enumerate() {
-            charts.push(self.add_chart(item, look, i as u32, CellRef::new(first_row, last_col + 2))?);
+        let mut next_row = first_row;
+        for item in up_to_20(input.get("charts"), "charts")?.iter() {
+            charts.push(self.add_chart(item, look, next_row, CellRef::new(first_row, last_col + 2).col)?);
+            // The next chart starts below this one, whatever height it was given.
+            let rows = item
+                .get("height")
+                .and_then(Value::as_f64)
+                .filter(|h| h.is_finite() && *h > 0.0)
+                .map_or(CHART_ROWS, |h| (h / DATA_ROW_HEIGHT).ceil().min(200.0) as u32 + 1);
+            next_row = next_row.saturating_add(rows);
         }
         for item in up_to_20(input.get("sparklines"), "sparklines")? {
             self.edit("insert.sparkline", super::pick(&item, &["range", "location", "type", "markers"])).map_err(|e| format!("sparkline: {e}"))?;
@@ -459,11 +467,11 @@ impl CeldasHost<'_> {
     }
 
     /// One chart of `build_sheet`, in the look's colours, placed to the right of the table.
-    fn add_chart(&mut self, item: &Value, look: &Palette, nth: u32, beside: CellRef) -> Result<Value, String> {
+    fn add_chart(&mut self, item: &Value, look: &Palette, row: u32, col: u32) -> Result<Value, String> {
         let range = str_arg(item, "range")?;
         let at = match item.get("at").and_then(Value::as_str) {
             Some(a) => a.to_string(),
-            None => CellRef::new(beside.row + nth * CHART_ROWS, beside.col).a1(),
+            None => CellRef::new(row, col).a1(),
         };
         let mut params = super::pick(item, &["range", "type", "subtype", "title", "width", "height"]);
         params["at"] = json!(at);
