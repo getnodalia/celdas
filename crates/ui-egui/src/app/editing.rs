@@ -408,6 +408,19 @@ impl SheetApp {
     }
 
     /// Enter/Tab move inside a multi-cell selection, otherwise to the next cell.
+    /// The move Enter makes (and its opposite for Shift+Enter) in the direction chosen in
+    /// Preferences › Editing: down, right, up, left, or none (stay on the cell).
+    pub fn enter_step(&self, shift: bool) -> (i64, i64) {
+        let (dr, dc) = match self.session.prefs.enter_direction.as_str() {
+            "right" => (0, 1),
+            "up" => (-1, 0),
+            "left" => (0, -1),
+            "none" => (0, 0),
+            _ => (1, 0),
+        };
+        if shift { (-dr, -dc) } else { (dr, dc) }
+    }
+
     pub fn move_after_enter(&mut self, dr: i64, dc: i64) {
         // A selection that is just one merged cell moves like one cell (Enter leaves it).
         let multi = self

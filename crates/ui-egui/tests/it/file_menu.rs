@@ -94,7 +94,7 @@ fn escape_leaves_file_fields_before_closing_the_view() {
             4,
         );
         h.state_mut().run("formulas.calculationOptions", serde_json::json!({"iterative": true})).unwrap();
-        h.state_mut().run("ui.backstage", serde_json::json!({"page": page_id})).unwrap();
+        h.state_mut().run("ui.backstage", serde_json::json!({"page": page_id, "pane": "formulas"})).unwrap();
         h.run_steps(3);
         let role = if page_id == "print" { Role::SpinButton } else { Role::TextInput };
         h.get_by_role_and_label(role, label).click();
@@ -517,6 +517,7 @@ fn options_sets_maximum_iterations_and_change_only_while_iteration_is_on() {
     );
     h.run_steps(4);
     h.state_mut().run("file.options", serde_json::json!({})).unwrap();
+    h.state_mut().run("ui.backstage", serde_json::json!({"page": "options", "pane": "formulas"})).unwrap();
     h.run_steps(3);
     let calc = |h: &egui_kittest::Harness<'static, SheetApp>| h.state().session.active().unwrap().wb.calc.clone();
     // Resolve the field by its accessible name in both the disabled and enabled states.
@@ -747,4 +748,21 @@ fn the_file_view_paints_the_window_colour_behind_its_islands() {
         let fill = shapes.iter().position(|c| matches!(&c.shape, egui::Shape::Rect(r) if r.fill == window && r.rect.contains_rect(screen)));
         assert!(fill.is_some_and(|i| i < 3), "dark={dark}: the window colour fills the whole window first ({fill:?})");
     }
+}
+
+/// Preferences › Editing › "After pressing Enter, move selection": the chosen direction is what
+/// Enter does, Shift+Enter goes the other way, and a bad value is refused.
+#[test]
+fn enter_direction_is_set_in_preferences_and_moves_the_selection() {
+    let mut session = Session::new();
+    session.new_workbook();
+    let mut app = SheetApp::new(session, Services::default());
+    assert_eq!(app.enter_step(false), (1, 0), "down by default");
+    for (value, step) in [("right", (0, 1)), ("up", (-1, 0)), ("left", (0, -1)), ("none", (0, 0)), ("down", (1, 0))] {
+        app.run("options.enterDirection", serde_json::json!({"value": value})).unwrap();
+        assert_eq!(app.enter_step(false), step, "{value}");
+        assert_eq!(app.enter_step(true), (-step.0, -step.1), "Shift+Enter reverses {value}");
+    }
+    assert!(app.run("options.enterDirection", serde_json::json!({"value": "sideways"})).is_err());
+    assert_eq!(app.enter_step(false), (1, 0), "a refused value changes nothing");
 }

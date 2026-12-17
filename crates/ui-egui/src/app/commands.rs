@@ -249,6 +249,15 @@ impl SheetApp {
                 self.ui.autocomplete = p.get("on").and_then(Json::as_bool).unwrap_or(!self.ui.autocomplete);
                 Ok(json!({"on": self.ui.autocomplete}))
             }
+            "options.enterDirection" => {
+                // `{"value": "down" | "right" | "up" | "left" | "none"}`: where Enter moves the selection.
+                let value = p.get("value").and_then(Json::as_str).unwrap_or("");
+                if !["down", "right", "up", "left", "none"].contains(&value) {
+                    return Some(Err("value must be down, right, up, left or none".into()));
+                }
+                self.session.prefs.enter_direction = value.to_string();
+                Ok(json!({"value": value}))
+            }
             "options.startScreen" => {
                 self.ui.start_screen = p.get("on").and_then(Json::as_bool).unwrap_or(!self.ui.start_screen);
                 Ok(json!({"on": self.ui.start_screen}))
@@ -292,11 +301,17 @@ impl SheetApp {
                 Ok(json!({"language": i18n::Language::Ja}))
             }
             "ui.backstage" => {
-                // `{"page": "info"}` opens File › Info; `{"page": "close"}` returns to the sheet.
+                // `{"page": "info"}` opens File › Info; `{"page": "close"}` returns to the sheet;
+                // `{"page": "options", "pane": "formulas"}` opens that Preferences pane.
                 match p.get("page").and_then(Json::as_str).map(str::trim) {
                     Some("close" | "none" | "") => self.backstage = None,
                     Some(id) => match backstage::Page::parse(id) {
-                        Some(page) => self.open_backstage(page),
+                        Some(page) => {
+                            self.open_backstage(page);
+                            if let (Some(b), Some(pane)) = (self.backstage.as_mut(), p.get("pane").and_then(Json::as_str)) {
+                                b.set_options_pane(pane);
+                            }
+                        }
                         None => {
                             return Some(Err(format!(
                                 "unknown File page {id:?} (use home, new, open, info, saveAs, print, export, options or close)"
