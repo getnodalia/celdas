@@ -15,7 +15,7 @@ use celdas_core::{CellRef, Value};
 use celdas_model::{Color, Sheet};
 use serde_json::{Value as Json, json};
 
-use super::{CommandSpec, Result, Session, cmd, has_doc};
+use super::{CommandSpec, Result, Session, bad, cmd, has_doc};
 
 /// Most findings one run reports.
 const MAX_FINDINGS: usize = 60;
@@ -84,6 +84,11 @@ fn contrast(a: [u8; 3], b: [u8; 3]) -> f32 {
 fn review(s: &mut Session, p: &Json) -> Result<Json> {
     let d = s.doc()?;
     let only = p.get("sheet").and_then(Json::as_u64).and_then(|i| usize::try_from(i).ok());
+    if let Some(o) = only
+        && o >= d.wb.sheets.len()
+    {
+        return Err(bad("review.workbook", format!("sheet {o} does not exist: the workbook has {} sheets (0-based)", d.wb.sheets.len())));
+    }
     let mut found = Found::default();
     let many = d.wb.sheets.len() > 1;
     for (i, sh) in d.wb.sheets.iter().enumerate() {
@@ -113,7 +118,7 @@ fn check_sheet(wb: &celdas_model::Workbook, sh: &Sheet, many: bool, out: &mut Fo
     let objects = !sh.charts.is_empty() || !sh.images.is_empty() || !sh.shapes.is_empty() || !sh.pivots.is_empty();
     let Some(used) = sh.used_range() else {
         if many && !objects {
-            out.add(name, None, "the sheet is empty", "fill it or delete it (sheet.delete)");
+            out.add(name, None, "the sheet is empty", "fill it or delete it (home.deleteSheet)");
         }
         return;
     };
@@ -305,6 +310,12 @@ mod tests {
         s.execute("home.columnWidth", json!({"cols": "A:B", "width": 120})).unwrap();
         let r = s.execute("review.workbook", json!({})).unwrap();
         assert_eq!(r["clean"], json!(true), "{r}");
+    }
+
+    #[test]
+    fn a_sheet_that_does_not_exist_is_an_error_not_a_clean_bill() {
+        let mut s = book();
+        assert!(s.execute("review.workbook", json!({"sheet": 99})).is_err());
     }
 
     #[test]

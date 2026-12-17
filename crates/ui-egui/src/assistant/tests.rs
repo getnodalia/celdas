@@ -111,7 +111,19 @@ fn format_table_sort_and_chart_work() {
 fn forbidden_commands_are_refused_and_hidden() {
     let mut a = app();
     let mut h = host(&mut a);
-    for command in ["file.save", "file.open", "ui.dialog", "window.close", "app.quit", "file.print", "macro.run"] {
+    for command in [
+        "file.save",
+        "file.open",
+        "ui.dialog",
+        "window.close",
+        "app.quit",
+        "file.print",
+        "macro.run",
+        "vba.immediate",
+        "vba.run",
+        "view.switchWindows",
+        "automate.stopAction",
+    ] {
         let err = h.call("run_command", &json!({"command": command})).unwrap_err();
         assert!(err.contains("not available"), "{command} was not refused");
     }

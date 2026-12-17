@@ -260,8 +260,9 @@ impl CeldasHost<'_> {
     /// workbook, empty and still called `Sheet1`, becomes the sheet asked for.
     fn go_to_sheet(&mut self, name: &str) -> Result<(), String> {
         let wb = &self.app.session.active().ok_or("no workbook is open")?.wb;
-        if wb.sheets.iter().any(|s| s.name == name) {
-            return self.edit("sheet.activate", json!({"sheet": name})).map(drop);
+        // Sheet names compare without regard to case, as the workbook does.
+        if let Some(existing) = wb.sheets.iter().find(|s| s.name.eq_ignore_ascii_case(name)).map(|s| s.name.clone()) {
+            return self.edit("sheet.activate", json!({"sheet": existing})).map(drop);
         }
         let blank =
             wb.sheets.len() == 1 && wb.sheets.first().is_some_and(|s| s.used_range().is_none() && s.charts.is_empty() && s.name.starts_with("Sheet"));
@@ -509,7 +510,7 @@ impl CeldasHost<'_> {
             }
         }
         match input.get("freeze").and_then(Value::as_str) {
-            Some("none") => steps.push(("view.freezePanes", json!({}))),
+            Some("none") => steps.push(("view.unfreezePanes", json!({}))),
             Some(cell) => steps.push(("view.freezePanes", json!({"cell": cell}))),
             None => {}
         }

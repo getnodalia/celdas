@@ -41,7 +41,23 @@ const PREVIEW: usize = 80;
 /// Command families the assistant never runs: files and windows are the person's to open, save,
 /// close and print, `ui.*` drives the window rather than the workbook, and a macro is code that
 /// the person runs themselves.
-const FORBIDDEN: [&str; 8] = ["file.", "ui.", "app.", "window.", "print", "macro.run", "macro.debug", "macro.record"];
+/// Windows and files are the person's; so is code (VBA and the action recorder), and a batch cannot
+/// stop an action, because its steps run inside the one undo group.
+const FORBIDDEN: [&str; 13] = [
+    "file.",
+    "ui.",
+    "app.",
+    "window.",
+    "print",
+    "macro.run",
+    "macro.debug",
+    "macro.record",
+    "vba.",
+    "view.switchWindows",
+    "automate.",
+    "view.newWindow",
+    "view.arrangeAll",
+];
 
 /// The look the shared component draws with: Celdas's palette and its bold family.
 fn look(t: &Tokens) -> Look {
