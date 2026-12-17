@@ -314,6 +314,15 @@ fn write_range_keeps_leading_zeros() {
     assert_eq!(read["values"][0], json!(["01234", 12.0, "007"]));
 }
 
+#[test]
+fn build_sheet_keeps_leading_zeros_too() {
+    let mut a = app();
+    let mut h = host(&mut a);
+    h.call("build_sheet", &json!({"rows": [["Zip", "Qty"], ["01234", 5], ["02134", 7]]})).unwrap();
+    let read = h.call("read_range", &json!({"range": "A2:A3"})).unwrap();
+    assert_eq!(read["values"], json!([["01234"], ["02134"]]));
+}
+
 /// Charts without an `at` stack by their own height, not by a fixed step.
 #[test]
 fn charts_stack_by_their_height() {

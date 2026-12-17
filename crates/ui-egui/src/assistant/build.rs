@@ -302,6 +302,7 @@ impl CeldasHost<'_> {
         }
         self.edit("range.setValues", json!({"range": CellRef::new(first_row, first_col).a1(), "values": rows}))
             .map_err(|e| format!("range.setValues: {e}"))?;
+        self.keep_leading_zeros(&CellRef::new(first_row, first_col).a1(), &rows)?;
 
         let mut steps: Vec<(&str, Value)> = Vec::new();
         if let Some(font) = input.get("font").and_then(Value::as_str) {

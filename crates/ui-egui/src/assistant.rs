@@ -388,25 +388,32 @@ impl CeldasHost<'_> {
     /// stays the text it is: read as typed input it would silently lose its zeros.
     fn write_range(&mut self, input: &Value) -> Result<Value, String> {
         let done = self.edit("range.setValues", pick(input, &["range", "values", "parse"]))?;
-        if input.get("parse").and_then(Value::as_bool) == Some(false) {
-            return Ok(done);
-        }
-        let start = input.get("range").and_then(Value::as_str).unwrap_or_default();
-        let (sheet, cell) = start.rsplit_once('!').map_or((None, start), |(s, c)| (Some(s), c));
-        let origin = CellRef::parse(cell.split(':').next().unwrap_or(cell));
-        if let (Some(origin), Some(rows)) = (origin, input.get("values").and_then(Value::as_array)) {
-            for (r, row) in rows.iter().filter_map(Value::as_array).enumerate() {
-                for (c, v) in row.iter().enumerate() {
-                    let Some(t) = v.as_str() else { continue };
-                    if t.len() > 1 && t.starts_with('0') && t.bytes().all(|b| b.is_ascii_digit()) {
-                        let at = CellRef::new(origin.row.saturating_add(r as u32), origin.col.saturating_add(c as u32)).a1();
-                        let at = sheet.map_or(at.clone(), |s| format!("{s}!{at}"));
-                        self.edit("range.setValues", json!({"range": at, "values": [[t]], "parse": false}))?;
-                    }
-                }
+        if input.get("parse").and_then(Value::as_bool) != Some(false) {
+            let start = input.get("range").and_then(Value::as_str).unwrap_or_default();
+            if let Some(rows) = input.get("values").and_then(Value::as_array) {
+                let rows: Vec<Vec<Value>> = rows.iter().filter_map(Value::as_array).cloned().collect();
+                self.keep_leading_zeros(start, &rows)?;
             }
         }
         Ok(done)
+    }
+
+    /// Rewrites, as text, the cells of `rows` (written from `start`) that are digits with a
+    /// leading zero.
+    pub(super) fn keep_leading_zeros(&mut self, start: &str, rows: &[Vec<Value>]) -> Result<(), String> {
+        let (sheet, cell) = start.rsplit_once('!').map_or((None, start), |(s, c)| (Some(s), c));
+        let Some(origin) = CellRef::parse(cell.split(':').next().unwrap_or(cell)) else { return Ok(()) };
+        for (r, row) in rows.iter().enumerate() {
+            for (c, v) in row.iter().enumerate() {
+                let Some(t) = v.as_str() else { continue };
+                if t.len() > 1 && t.starts_with('0') && t.bytes().all(|b| b.is_ascii_digit()) {
+                    let at = CellRef::new(origin.row.saturating_add(r as u32), origin.col.saturating_add(c as u32)).a1();
+                    let at = sheet.map_or(at.clone(), |s| format!("{s}!{at}"));
+                    self.edit("range.setValues", json!({"range": at, "values": [[t]], "parse": false}))?;
+                }
+            }
+        }
+        Ok(())
     }
 
     fn dispatch(&mut self, tool: &str, input: &Value) -> Result<Value, String> {
