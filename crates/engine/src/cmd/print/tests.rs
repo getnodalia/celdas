@@ -1223,3 +1223,27 @@ fn chart_budget_counts_path_points_and_drops_charts_that_do_not_fit() {
     assert!(pics.chart((0, 1), || vec![line(1000)]).is_none());
     assert!(pics.charts.is_empty() && pics.rejected_charts.contains(&(0, 1)));
 }
+
+/// A column fitted to its numbers in a spreadsheet program is a whole number of 7 px digits wide
+/// (Arial 10), while outline text measures 7.4 px a digit: the number still fits, not `####`.
+#[test]
+fn a_number_in_a_column_fitted_to_it_prints_its_digits() {
+    let mut s = s();
+    s.execute("cell.set", json!({"cell": "A1", "input": "0.042951"})).unwrap();
+    s.execute("cell.set", json!({"cell": "B1", "input": "0.2249"})).unwrap();
+    s.execute("cell.set", json!({"cell": "C1", "input": "0.042951"})).unwrap();
+    s.execute("home.numberFormat", json!({"range": "A1:C1", "format": "0.000000"})).unwrap();
+    s.execute("home.numberFormat", json!({"range": "B1", "format": "0.0000"})).unwrap();
+    s.execute("home.fontName", json!({"range": "A1:C1", "name": "Arial"})).unwrap();
+    s.execute("home.fontSize", json!({"range": "A1:C1", "size": 10})).unwrap();
+    // Stored widths 8.66 and 6.66 characters, as a best-fit column for these numbers has.
+    s.execute("home.columnWidth", json!({"cols": "A:A", "width": 61})).unwrap();
+    s.execute("home.columnWidth", json!({"cols": "B:B", "width": 47})).unwrap();
+    // One digit too narrow still shows that the number does not fit.
+    s.execute("home.columnWidth", json!({"cols": "C:C", "width": 54})).unwrap();
+    let (pdf, _) = pdf_of(&mut s, json!({}));
+    assert!(contains(&pdf, "(0.042951) Tj"), "eight characters fit 61 px");
+    assert!(contains(&pdf, "(0.2249) Tj"), "six characters fit 47 px");
+    assert_eq!(String::from_utf8_lossy(&pdf).matches("(0.042951) Tj").count(), 1, "54 px is too narrow");
+    assert!(contains(&pdf, "(####"), "the narrow column shows hash marks");
+}
