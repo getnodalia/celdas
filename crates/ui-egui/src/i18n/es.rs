@@ -5,6 +5,46 @@
 /// Returns the Spanish translation for `text`, or `None` so callers fall back to English.
 pub(super) fn translate(text: &str) -> Option<&'static str> {
     Some(match text {
+        // Messages from opening a workbook.
+        "macros (VBA project) were kept" => "se conservaron las macros (proyecto VBA)",
+        "macros (VBA project) reference a missing part and were dropped" => {
+            "las macros (proyecto VBA) apuntan a una parte que falta y se descartaron"
+        }
+        "macros (VBA project) could not be read and were dropped: {error}" => {
+            "no se pudieron leer las macros (proyecto VBA) y se descartaron: {error}"
+        }
+        "This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm." => {
+            "Este libro contiene macros VBA. Celdas pregunta antes de ejecutarlas desde Macros y las conserva al guardar como .xlsm."
+        }
+        "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file." => {
+            "No se pudieron cargar las macros VBA de este libro y se descartaron, así que no estarán en el archivo guardado. Conserva el archivo original."
+        }
+        "What this means" => "Qué significa",
+        "{n} items in this file were handled differently. First: {first}" => {
+            "{n} elementos de este archivo se trataron de otra forma. El primero: {first}"
+        }
+        "links to external workbooks were kept; they are not followed or refreshed" => {
+            "se conservaron los vínculos a libros externos; no se siguen ni se actualizan"
+        }
+        "no styles part" => "no hay parte de estilos",
+        "the workbook has no worksheets; added an empty sheet" => "el libro no tiene hojas de cálculo; se añadió una hoja vacía",
+        "missing part {part}" => "falta la parte {part}",
+        "skipped {part}: {error}" => "se omitió {part}: {error}",
+        "sheet \"{name}\" has no part; skipped" => "la hoja «{name}» no tiene parte; se omitió",
+        "sheet \"{name}\" could not be read: {error}" => "no se pudo leer la hoja «{name}»: {error}",
+        "PivotTables on sheet \"{name}\" could not be read: {error}" => "no se pudieron leer las tablas dinámicas de la hoja «{name}»: {error}",
+        "a linked (not embedded) picture was skipped" => "se omitió una imagen vinculada (no incrustada)",
+        "missing picture {target}" => "falta la imagen {target}",
+        "chart {target} has no supported plot and was skipped" => "el gráfico {target} no tiene un trazado compatible y se omitió",
+        "some cells refer to missing shared strings" => "algunas celdas hacen referencia a cadenas compartidas que faltan",
+        "some date cells could not be read" => "no se pudieron leer algunas celdas de fecha",
+        "some numeric cells could not be read" => "no se pudieron leer algunas celdas numéricas",
+        "what-if data tables are not supported; kept their values" => "las tablas de datos de hipótesis no se admiten; se conservaron sus valores",
+        "some Excel 2010 conditional format extensions were skipped" => "se omitieron algunas extensiones de formato condicional de Excel 2010",
+        "date filters in AutoFilters are not supported" => "los filtros de fecha de los autofiltros no se admiten",
+        "a shared formula refers to a missing master cell; kept the cached value" => {
+            "una fórmula compartida hace referencia a una celda maestra que falta; se conservó el valor en caché"
+        }
         // Recording as Visual Basic.
         "Record as:" => "Grabar como:",
         "Steps" => "Pasos",
