@@ -4,6 +4,20 @@
 /// Returns the Turkish translation for `text`, or `None` so callers fall back to English.
 pub(super) fn translate(text: &str) -> Option<&'static str> {
     Some(match text {
+        "macros (VBA project) were kept" => "makrolar (VBA projesi) korundu",
+        "macros (VBA project) reference a missing part and were dropped" => "makrolar (VBA projesi) eksik bir bölüme başvuruyor ve atıldı",
+        "macros (VBA project) could not be read and were dropped: {error}" => "makrolar (VBA projesi) okunamadı ve atıldı: {error}",
+        "This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm." => {
+            "Bu çalışma kitabı VBA makroları içeriyor. Celdas, Makrolar'dan çalıştırmadan önce sorar ve .xlsm olarak kaydedince korur."
+        }
+        "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file." => {
+            "Bu çalışma kitabının VBA makroları yüklenemedi ve atıldı, bu yüzden kaydedilen dosyada olmayacak. Özgün dosyayı saklayın."
+        }
+        "What this means" => "Bunun anlamı",
+        "{n} items in this file were handled differently. First: {first}" => "Bu dosyadaki {n} öğe farklı işlendi. İlki: {first}",
+        "links to external workbooks were kept; they are not followed or refreshed" => {
+            "dış çalışma kitaplarına bağlantılar korundu; izlenmez ve yenilenmez"
+        }
         "Diagram" => "Diyagram",
         "Decorative Text" => "Dekoratif Metin",
         "Paste" => "Yapıştır",

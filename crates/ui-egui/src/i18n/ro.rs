@@ -8,6 +8,24 @@
 /// Returns the Romanian translation for `text`, or `None` so callers fall back to English.
 pub(super) fn translate(text: &str) -> Option<&'static str> {
     Some(match text {
+        "macros (VBA project) were kept" => "macrocomenzile (proiect VBA) au fost păstrate",
+        "macros (VBA project) reference a missing part and were dropped" => {
+            "macrocomenzile (proiect VBA) fac trimitere la o parte lipsă și au fost eliminate"
+        }
+        "macros (VBA project) could not be read and were dropped: {error}" => {
+            "macrocomenzile (proiect VBA) nu au putut fi citite și au fost eliminate: {error}"
+        }
+        "This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm." => {
+            "Acest registru conține macrocomenzi VBA. Celdas întreabă înainte de a le rula din Macrocomenzi și le păstrează la salvarea ca .xlsm."
+        }
+        "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file." => {
+            "Macrocomenzile VBA ale acestui registru nu au putut fi încărcate și au fost eliminate, deci nu vor fi în fișierul salvat. Păstrați fișierul original."
+        }
+        "What this means" => "Ce înseamnă asta",
+        "{n} items in this file were handled differently. First: {first}" => "{n} elemente din acest fișier au fost tratate diferit. Primul: {first}",
+        "links to external workbooks were kept; they are not followed or refreshed" => {
+            "legăturile către registre externe au fost păstrate; nu sunt urmărite și nici reîmprospătate"
+        }
         "Diagram" => "Schemă",
         "Decorative Text" => "Text decorativ",
         "Paste" => "Lipire",

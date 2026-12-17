@@ -524,6 +524,32 @@ mod tests {
     }
 
     #[test]
+    fn the_macro_notices_are_translated_in_every_language() {
+        let notices = [
+            "macros (VBA project) were kept",
+            "macros (VBA project) reference a missing part and were dropped",
+            "macros (VBA project) could not be read and were dropped: {error}",
+            "This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm.",
+            "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file.",
+            "What this means",
+            "{n} items in this file were handled differently. First: {first}",
+            "links to external workbooks were kept; they are not followed or refreshed",
+        ];
+        for language in Language::ALL {
+            if language == Language::En {
+                continue;
+            }
+            for notice in notices {
+                let shown = language.tr(notice);
+                assert_ne!(shown, notice, "{language:?} leaves {notice:?} in English");
+                for placeholder in ["{error}", "{n}", "{first}"] {
+                    assert_eq!(notice.contains(placeholder), shown.contains(placeholder), "{language:?} loses {placeholder} in {notice:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
     fn the_macro_editor_and_the_dialogs_speak_spanish() {
         let es = Language::Es;
         assert_eq!(es.tr("Stop debugging"), "Detener la depuración");

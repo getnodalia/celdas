@@ -4,6 +4,20 @@
 /// Returns the Vietnamese translation for `text`, or `None` so callers fall back to English.
 pub(super) fn translate(text: &str) -> Option<&'static str> {
     Some(match text {
+        "macros (VBA project) were kept" => "đã giữ lại macro (dự án VBA)",
+        "macros (VBA project) reference a missing part and were dropped" => "macro (dự án VBA) tham chiếu đến một phần bị thiếu và đã bị loại bỏ",
+        "macros (VBA project) could not be read and were dropped: {error}" => "không đọc được macro (dự án VBA) nên đã loại bỏ: {error}",
+        "This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm." => {
+            "Sổ làm việc này chứa macro VBA. Celdas sẽ hỏi trước khi chạy chúng từ Macro và giữ lại khi bạn lưu dưới dạng .xlsm."
+        }
+        "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file." => {
+            "Không tải được macro VBA của sổ làm việc này và đã loại bỏ, nên chúng sẽ không có trong tệp đã lưu. Hãy giữ lại tệp gốc."
+        }
+        "What this means" => "Điều này có nghĩa là gì",
+        "{n} items in this file were handled differently. First: {first}" => "{n} mục trong tệp này đã được xử lý khác đi. Mục đầu tiên: {first}",
+        "links to external workbooks were kept; they are not followed or refreshed" => {
+            "đã giữ lại các liên kết tới sổ làm việc bên ngoài; chúng không được theo dõi hay làm mới"
+        }
         "Diagram" => "Sơ đồ",
         "Decorative Text" => "Chữ trang trí",
         "Paste" => "Dán",
