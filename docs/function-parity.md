@@ -19,8 +19,9 @@ Excel's worksheet functions, category by category, against Celdas's function lib
 - **Not on Microsoft's list:** USDOLLAR and ECMA.CEILING, legacy functions Excel still evaluates (like DOLLAR),
   are in our library as Compatibility functions for files that use them. They are not counted above.
 - **Working** excludes stubs that return an error by design: the 7 CUBE functions (`#N/A`, no
-  cube connections) and WEBSERVICE and FILTERXML (`#VALUE!`). Excel for Mac also lacks
-  WEBSERVICE and FILTERXML; Excel for Windows has them.
+  cube connections). WEBSERVICE fetches the address with our own HTTP client, only when switched on in
+  Preferences (the address goes to that server); FILTERXML runs a bounded XPath subset locally
+  (paths, `//`, `*`, `@attr`, `text()`, `[n]`, `[last()]`, `[@a='v']`, `[child='v']`).
 - The measurement is **presence**. Depth (edge cases matching Excel) is estimated below.
 
 ## Coverage
@@ -41,7 +42,7 @@ Excel's worksheet functions, category by category, against Celdas's function lib
 | Logical | 19 | 19 | 19 | 100% | — |
 | Database | 12 | 12 | 12 | 100% | — |
 | Cube | 7 | 7 | 0 | 0% | (all 7 are `#N/A` stubs) |
-| Web | 3 | 3 | 1 | 33% | (WEBSERVICE, FILTERXML are stubs; ENCODEURL works) |
+| Web | 3 | 3 | 3 | 100% | (WEBSERVICE is off until switched on in Preferences) |
 | Add-in and Automation | 3 | 1 | 1 | 33% | CALL, REGISTER.ID |
 | AI and Python | 2 | 0 | 0 | 0% | COPILOT, PY |
 | **Total** | **523** | **522** | **508** | **97.1%** | 1 missing (PY, a cell mode), 14 stubs |
@@ -64,7 +65,7 @@ This improves series preparation; it does not change the model-fitting or season
 | ODDFPRICE, ODDFYIELD, ODDLPRICE, ODDLYIELD | yes | 2–4 h | Odd first/last period bond maths |
 | Generate GetPivotData | yes | 1–2 h | GETPIVOTDATA works; clicking a PivotTable value while typing a formula doesn't insert it yet |
 | IMAGE | yes | 3–5 h | Pictures in cells (see PR #105); fetching URLs needs a privacy decision |
-| CUBE* (7), WEBSERVICE, FILTERXML | partly | 4–8 h | FILTERXML can work offline; CUBE needs an OLAP/data-model source |
+| CUBE* (7) | no | — | CUBE needs an OLAP/data-model source |
 | TRANSLATE, DETECTLANGUAGE, STOCKHISTORY, COPILOT, PY | no (cloud) | — | Microsoft cloud services; open equivalents only by owner decision |
 | CALL, REGISTER.ID, RTD | no | — | Native DLL/COM calls; not portable or safe |
 

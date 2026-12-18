@@ -180,6 +180,7 @@ fn assistant_pane(app: &mut SheetApp, ui: &mut Ui, lang: Language) {
             &mut app.ui.ai_functions,
             lang.tr("Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)"),
         );
+        ui.checkbox(&mut app.ui.web_functions, lang.tr("Let WEBSERVICE fetch web addresses (the address is sent to that server)"));
     }
     #[cfg(target_arch = "wasm32")]
     {

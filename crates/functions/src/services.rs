@@ -37,6 +37,7 @@ pub struct Request {
 #[derive(Default)]
 struct Inner {
     enabled: bool,
+    web: bool,
     done: HashMap<String, Result<String, String>>,
     asked: HashSet<String>,
     queue: Vec<Request>,
@@ -51,6 +52,8 @@ pub struct Services {
 /// Longest question kept: a cell can hold 32,767 characters, and a model is not asked for more
 /// than this at a time.
 const MAX_QUESTION: usize = 8_000;
+/// The kind of a request that fetches a web address instead of asking the model.
+pub const WEB: &str = "webservice";
 /// Most answers remembered.
 const MAX_ANSWERS: usize = 2_000;
 
@@ -86,6 +89,20 @@ impl Services {
         self.lock().enabled
     }
 
+    /// Turns WEBSERVICE on or off (it fetches an address, so it has a switch of its own).
+    pub fn set_web_enabled(&self, on: bool) {
+        let mut g = self.lock();
+        g.web = on;
+        if !on {
+            g.queue.retain(|r| r.kind != WEB);
+            g.asked.retain(|k| !k.starts_with(WEB));
+        }
+    }
+
+    pub fn web_enabled(&self) -> bool {
+        self.lock().web
+    }
+
     /// The answer to a question, or the fact that it has been queued.
     pub fn lookup(&self, kind: &str, args: &[String]) -> Reply {
         let k = key(kind, args);
@@ -96,7 +113,7 @@ impl Services {
                 Err(why) => Reply::Failed(why.clone()),
             };
         }
-        if !g.enabled {
+        if !(if kind == WEB { g.web } else { g.enabled }) {
             return Reply::Unavailable;
         }
         if args.iter().map(|a| a.chars().count()).sum::<usize>() > MAX_QUESTION {
@@ -175,6 +192,20 @@ mod tests {
         s.deliver(&r[0].key, Err("no key".into()));
         assert_eq!(s.lookup("detect", &q("x")), Reply::Failed("no key".into()));
         assert!(matches!(s.lookup("detect", &q(&"a".repeat(9000))), Reply::Failed(_)));
+    }
+
+    #[test]
+    fn the_web_has_its_own_switch() {
+        let s = Services::new();
+        s.set_enabled(true);
+        assert_eq!(s.lookup(WEB, &q("https://example.com")), Reply::Unavailable);
+        s.set_web_enabled(true);
+        s.set_enabled(false);
+        assert_eq!(s.lookup(WEB, &q("https://example.com")), Reply::Pending);
+        assert_eq!(s.take_requests().len(), 1);
+        s.set_web_enabled(false);
+        s.lookup(WEB, &q("https://example.org"));
+        assert!(s.take_requests().is_empty());
     }
 
     #[test]

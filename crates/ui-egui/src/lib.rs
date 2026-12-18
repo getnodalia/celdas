@@ -127,6 +127,8 @@ pub struct UiState {
     /// Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model chosen in Preferences. Off by
     /// default: the text of the cells goes to that provider.
     pub ai_functions: bool,
+    /// Let WEBSERVICE fetch web addresses. Off by default: the address goes to that server.
+    pub web_functions: bool,
     pub recent: Vec<String>,
     /// One-shot keytip request for a ribbon control: set when a keytip action resolves to
     /// [`keytips::Action::Control`], consumed (and cleared) by the control's render site.
@@ -182,6 +184,7 @@ impl Default for UiState {
             start_screen: true,
             autosave: false,
             ai_functions: false,
+            web_functions: false,
             recent: vec![],
             keytip_invoke: None,
             keytip_invoke_next: None,

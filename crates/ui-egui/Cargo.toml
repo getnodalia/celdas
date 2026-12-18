@@ -45,6 +45,8 @@ celdas-vba = { workspace = true }
 nodalia-update = { workspace = true }
 # The AI assistant, shared by the office apps (not in the browser build: it needs a keychain and threads).
 nodalia-assistant = { workspace = true }
+# WEBSERVICE fetches a web address (opt-in in Preferences); the same ureq the update check uses.
+ureq = "3.5"
 # The desktop's preferred language for the first-run interface language.
 sys-locale = { workspace = true }
 nodalia-window = { workspace = true }
