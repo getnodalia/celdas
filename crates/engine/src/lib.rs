@@ -608,6 +608,16 @@ impl Session {
         }
     }
 
+    /// Lets WEBSERVICE fetch web addresses (off by default: the address, which may carry cell
+    /// text, goes to that server). Switching it off leaves WEBSERVICE `#N/A`.
+    pub fn set_web_functions(&mut self, on: bool) {
+        let was = celdas_functions::services::SERVICES.web_enabled();
+        celdas_functions::services::SERVICES.set_web_enabled(on);
+        if on != was {
+            self.recalc_all_docs();
+        }
+    }
+
     /// The questions those functions have queued; the app asks each on a worker thread and hands
     /// the answer to [`Session::deliver_ai_answer`].
     pub fn take_ai_requests(&mut self) -> Vec<celdas_functions::services::Request> {

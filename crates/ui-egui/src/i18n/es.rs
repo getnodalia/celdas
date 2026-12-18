@@ -545,6 +545,9 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)" => {
             "Permitir que TRANSLATE, DETECTLANGUAGE y COPILOT consulten el modelo de IA (envía el texto de las celdas a su proveedor)"
         }
+        "Let WEBSERVICE fetch web addresses (the address is sent to that server)" => {
+            "Permitir que WEBSERVICE descargue direcciones web (la dirección se envía a ese servidor)"
+        }
         "Save .xlsx workbooks automatically after every change" => "Guardar automáticamente los libros .xlsx tras cada cambio",
         "Workbook calculation" => "Cálculo del libro",
         "Enable iterative calculation" => "Habilitar cálculo iterativo",

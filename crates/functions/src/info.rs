@@ -328,6 +328,14 @@ fn encodeurl(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
     Ok(Value::from(out))
 }
 
+fn filterxml(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
+    let xml = text(a, 0)?;
+    let path = text(a, 1)?;
+    let found = crate::xmlpath::filter_xml(&xml, &path)?;
+    let n = found.len();
+    crate::util::array_val(n, 1, found.into_iter().map(Value::from).collect())
+}
+
 fn value_err(_a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
     Err(CellError::Value)
 }
@@ -346,6 +354,18 @@ fn ask(kind: &str, args: Vec<String>) -> R<Value> {
 
 fn optional_text(a: &[Arg], i: usize) -> R<String> {
     if a.len() > i { text(a, i) } else { Ok(String::new()) }
+}
+
+/// Fetches a web address (http or https) as text: `#GETTING_DATA` until it arrives, `#N/A` when
+/// switched off, `#VALUE!` for another kind of address or a failed fetch (see `services`).
+fn webservice(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
+    let url = text(a, 0)?;
+    let u = url.trim();
+    let lower = u.to_ascii_lowercase();
+    if u.chars().count() > 2_048 || !(lower.starts_with("http://") || lower.starts_with("https://")) {
+        return Err(CellError::Value);
+    }
+    ask(crate::services::WEB, vec![u.to_string()])
 }
 
 fn translate(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
@@ -544,8 +564,17 @@ pub(crate) fn specs() -> Vec<FnSpec> {
             "Registers a native library routine (never available; returns #VALUE!).",
             value_err
         ),
-        f!("WEBSERVICE", 1, 1, Web, S, "WEBSERVICE(url)", "Fetches data from a web service (not available; returns #VALUE!).", value_err),
-        f!("FILTERXML", 2, 2, Web, S, "FILTERXML(xml, xpath)", "Extracts data from XML with an XPath (not available; returns #VALUE!).", value_err),
+        f!("WEBSERVICE", 1, 1, Web, S, "WEBSERVICE(url)", "Fetches the text at a web address (off until switched on in Preferences).", webservice),
+        f!(
+            "FILTERXML",
+            2,
+            2,
+            Web,
+            S,
+            "FILTERXML(xml, xpath)",
+            "Extracts data from XML text with a simple XPath (a column of the matches).",
+            filterxml
+        ),
         f!(
             "CUBEKPIMEMBER",
             3,
@@ -730,11 +759,13 @@ mod tests {
         is_text(ev("HYPERLINK", vec![rf(Value::Empty)]), "");
         is_err(ev("HYPERLINK", vec![e(CellError::Div0)]), CellError::Div0);
         is_text(ev("ENCODEURL", vec![t("a b&c/é")]), "a%20b%26c%2F%C3%A9");
-        is_err(ev("WEBSERVICE", vec![t("http://x")]), CellError::Value);
+        is_err(ev("WEBSERVICE", vec![t("http://x")]), CellError::NA);
+        is_err(ev("WEBSERVICE", vec![t("ftp://x")]), CellError::Value);
         is_err(ev("TRANSLATE", vec![t("hola")]), CellError::NA);
         is_err(ev("IMAGE", vec![t("http://x/a.png")]), CellError::NA);
         is_err(ev("CALL", vec![t("x")]), CellError::Value);
-        is_err(ev("FILTERXML", vec![t("<a/>"), t("//a")]), CellError::Value);
+        is_err(ev("FILTERXML", vec![t("<a/>"), t("//zz")]), CellError::Value);
+        assert!(matches!(ev("FILTERXML", vec![t("<a><b>x</b></a>"), t("//b")]), Value::Array(_)));
         is_err(ev("CUBEVALUE", vec![t("conn")]), CellError::NA);
         is_err(ev("CUBESETCOUNT", vec![t("set")]), CellError::NA);
     }

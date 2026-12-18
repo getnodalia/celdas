@@ -128,12 +128,26 @@ impl SheetApp {
             return;
         }
         self.session.set_ai_functions(self.ui.ai_functions);
+        self.session.set_web_functions(self.ui.web_functions);
         while let Ok((key, answer)) = self.ai_answers.1.try_recv() {
             self.session.deliver_ai_answer(&key, answer);
             ctx.request_repaint();
         }
         let asked = self.session.take_ai_requests();
         if asked.is_empty() {
+            return;
+        }
+        let (web, asked): (Vec<_>, Vec<_>) = asked.into_iter().partition(|r| r.kind == "webservice");
+        for request in web {
+            let (tx, wake) = (self.ai_answers.0.clone(), ctx.clone());
+            std::thread::spawn(move || {
+                let answer = request.args.first().map_or_else(|| Err("no address".to_string()), |u| fetch_text(u));
+                let _ = tx.send((request.key, answer));
+                wake.request_repaint();
+            });
+        }
+        if asked.is_empty() {
+            ctx.request_repaint();
             return;
         }
         let model = self.assistant_mut(ctx).one_shot();
@@ -166,6 +180,25 @@ impl SheetApp {
             ctx.request_repaint();
         }
     }
+}
+
+/// Longest text WEBSERVICE returns, as in Excel (a cell holds 32,767 characters).
+const WEB_MAX_CHARS: usize = 32_767;
+
+/// Fetches the text at a web address for WEBSERVICE: http(s) only, a few redirects, a timeout,
+/// a capped body and a generic user agent. Runs on a worker thread, never the UI thread.
+fn fetch_text(url: &str) -> Result<String, String> {
+    if !(url.starts_with("http://") || url.starts_with("https://")) {
+        return Err("only http and https addresses are fetched".to_string());
+    }
+    let agent: ureq::Agent =
+        ureq::Agent::config_builder().timeout_global(Some(std::time::Duration::from_secs(15))).max_redirects(3).user_agent("Celdas").build().into();
+    let mut response = agent.get(url).call().map_err(|e| e.to_string())?;
+    let text = response.body_mut().with_config().limit(4 * WEB_MAX_CHARS as u64).read_to_string().map_err(|e| e.to_string())?;
+    if text.chars().count() > WEB_MAX_CHARS {
+        return Err("the answer is longer than a cell can hold".to_string());
+    }
+    Ok(text)
 }
 
 /// Whether the title bar offers the assistant: the person did not turn it off.
