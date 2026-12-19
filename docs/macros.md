@@ -495,7 +495,8 @@ unsupported names, now partly closed: the `xl*` constants (about 330 added), `Ra
 `Hidden` getter, unqualified `WorksheetFunction`/`Evaluate`/`Calculation`, `Public a, b As T`, and
 undeclared variables in modules without `Option Explicit`. A 49-idiom probe of common macro
 patterns went from 30 to the idioms listed in `crates/engine/src/vba/tests.rs`. Still missing:
-UserForms, events, CommandBars, `Application.Run`, multi-area ranges (`Union`), `Names.Add`,
+UserForms, events, CommandBars, multi-area ranges (`Union`), `Names.Add`,
 `ListObjects`, `ChartObjects`, `PivotCaches`, validation and conditional-format objects,
 `GoalSeek`, `CreateObject` (FileSystemObject, RegExp) and Excel 4 macro sheets. Full 1:1 VBA is
-not reached.
+not reached. Since 0.21.0 `Application.Run "Name", args` (also `Module.Name` and `'Book.xlsm'!Name`) calls a
+procedure of the project by name and returns its value.
