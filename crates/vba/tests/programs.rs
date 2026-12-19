@@ -199,3 +199,17 @@ mod assigning_to_host_members {
         assert_eq!(host.assigned, ["object Thing", "value Str(\"peer\")"].map(String::from));
     }
 }
+
+#[test]
+fn application_run_calls_a_procedure_by_name() {
+    let out = run(
+        "Function Twice(n)\nTwice = n * 2\nEnd Function\nSub Hello(who)\nDebug.Print \"hi \" & who\nEnd Sub\nSub Main()\nDebug.Print Application.Run(\"Twice\", 21)\nApplication.Run \"Module1.Hello\", \"you\"\nApplication.Run \"'Book.xlsm'!Hello\", \"there\"\nEnd Sub",
+    );
+    assert_eq!(out, ["42", "hi you", "hi there"]);
+}
+
+#[test]
+fn application_run_of_a_missing_procedure_is_an_error() {
+    assert!(fails("Sub Main()\nApplication.Run \"Nope\"\nEnd Sub").contains("Nope"));
+    assert!(!fails("Sub Main()\nApplication.Run 5\nEnd Sub").is_empty());
+}

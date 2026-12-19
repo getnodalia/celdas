@@ -958,6 +958,21 @@ impl<'a> Vm<'a> {
         }
     }
 
+    /// `Application.Run`: a procedure named by text (`Proc`, `Module.Proc` or `'Book.xlsm'!Proc`).
+    fn application_run(&mut self, args: &[CallArg]) -> Result<Value> {
+        let mut vals = Vec::new();
+        for a in args.iter().filter(|a| a.name.is_none()) {
+            vals.push(self.rvalue(a.value.clone())?);
+        }
+        let mut it = vals.into_iter();
+        let name = match it.next() {
+            Some(Value::Str(s)) => s.to_string(),
+            _ => return Err(VbError::invalid_call()),
+        };
+        let name = name.rsplit_once('!').map_or(name.as_str(), |(_, n)| n).trim_matches('\'').to_string();
+        self.run(&name, it.collect())
+    }
+
     fn eval_member(&mut self, f: &mut Frame, base: &Expr, name: &Name, args: Vec<CallArg>) -> Result<Value> {
         // `Module.Procedure` and `VBA.Function`.
         if let Expr::Name(m) = base
@@ -969,6 +984,10 @@ impl<'a> Vm<'a> {
                 && found == mi
             {
                 return self.call_proc(mi, p, args).map(|(v, _)| v);
+            }
+            // `Application.Run "Name", args`: another procedure of the project, by name.
+            if &**m == "application" && &**name == "run" {
+                return self.application_run(&args);
             }
             if matches!(&**m, "vba" | "vbmath" | "strings" | "conversion" | "interaction" | "information" | "datetime" | "filesystem" | "math")
                 && let Some(r) = self.builtin(name, &args)
