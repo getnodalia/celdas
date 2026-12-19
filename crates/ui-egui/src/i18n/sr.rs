@@ -15,6 +15,19 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
             "VBA makroi ove radne sveske nisu mogli da se učitaju i odbačeni su, pa neće biti u sačuvanoj datoteci. Zadržite originalnu datoteku."
         }
         "What this means" => "Šta ovo znači",
+        "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer." => {
+            "Pokrenuti VBA makro „{name}“? Može da menja ovu radnu svesku i da čita i upisuje datoteke na ovom računaru."
+        }
+        "Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer." => {
+            "Pokrenuti ovaj red? Može da poziva makroe ove radne sveske, koji mogu da je menjaju i da čitaju i upisuju datoteke na ovom računaru."
+        }
+        "Run macro '{name}'? It {asks}." => "Pokrenuti makro „{name}“? Ovaj makro {asks}.",
+        "Run {command} from '{name}'? It {why}." => "Pokrenuti {command} iz „{name}“? Ova radnja {why}.",
+        "{list} and {last}" => "{list} i {last}",
+        "came with a workbook you opened" => "dolazi sa radnom sveskom koju ste otvorili",
+        "writes a file" => "upisuje datoteku",
+        "reads a file" => "čita datoteku",
+        "runs {command}, which {what}" => "pokreće {command}, što {what}",
         "{n} items in this file were handled differently. First: {first}" => "{n} stavki u ovoj datoteci obrađeno je drugačije. Prva: {first}",
         "links to external workbooks were kept; they are not followed or refreshed" => {
             "veze ka spoljnim radnim sveskama su sačuvane; ne prate se i ne osvežavaju"

@@ -411,6 +411,7 @@ fn main() -> eframe::Result<()> {
     let opener = match nodalia_open::Config::new("dev.danielmiguelt.Celdas")
         .hand_over(control_port.is_none())
         .handle_quit(true)
+        .handle_reopen(true)
         .start(std::env::args_os().skip(1))
     {
         nodalia_open::Launch::Forwarded => return Ok(()),

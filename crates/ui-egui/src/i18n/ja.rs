@@ -20,6 +20,21 @@ pub(super) const CORE: &[(&str, &str)] = &[
         "このブックの VBA マクロを読み込めず破棄したため、保存したファイルには含まれません。元のファイルを保管してください。",
     ),
     ("What this means", "これが意味すること"),
+    (
+        "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer.",
+        "VBA マクロ「{name}」を実行しますか？このブックを変更したり、このコンピューター上のファイルを読み書きしたりできます。",
+    ),
+    (
+        "Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer.",
+        "この行を実行しますか？このブックのマクロを呼び出すことができ、マクロはブックを変更したり、このコンピューター上のファイルを読み書きしたりできます。",
+    ),
+    ("Run macro '{name}'? It {asks}.", "マクロ「{name}」を実行しますか？このマクロは{asks}。"),
+    ("Run {command} from '{name}'? It {why}.", "{command}（「{name}」より）を実行しますか？この操作は{why}。"),
+    ("{list} and {last}", "{list}、{last}"),
+    ("came with a workbook you opened", "あなたが開いたブックに含まれています"),
+    ("writes a file", "ファイルを書き込みます"),
+    ("reads a file", "ファイルを読み取ります"),
+    ("runs {command}, which {what}", "{command} を実行し、それは{what}"),
     ("{n} items in this file were handled differently. First: {first}", "このファイルの {n} 個の項目は別の方法で処理されました。最初の項目: {first}"),
     (
         "links to external workbooks were kept; they are not followed or refreshed",

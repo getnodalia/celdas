@@ -258,10 +258,55 @@ impl Language {
         MESSAGE_TEMPLATES.iter().find_map(|template| {
             let values = unfill(template, message)?;
             let shown = self.translated(template)?;
-            let values: Vec<(&str, &str)> =
-                values.into_iter().map(|(name, value)| (name, if name == "label" || name == "summary" { self.tr(value) } else { value })).collect();
+            let values: Vec<(String, String)> = values
+                .into_iter()
+                .map(|(name, value)| {
+                    let shown = match name {
+                        "label" | "summary" => self.tr(value).to_owned(),
+                        "asks" | "why" => self.tr_asks(value),
+                        _ => value.to_owned(),
+                    };
+                    (name.to_owned(), shown)
+                })
+                .collect();
+            let values: Vec<(&str, &str)> = values.iter().map(|(name, value)| (name.as_str(), value.as_str())).collect();
             Some(fill(shown, &values))
         })
+    }
+
+    /// The reasons a macro asks before it runs ("came with a workbook you opened", "writes a file",
+    /// "runs {command}, which reads a file"), joined as the engine joins them, in this language.
+    /// Anything after the reasons (a file path in brackets) is kept as it is; text that is not a
+    /// list of reasons comes back unchanged.
+    fn tr_asks(self, text: &str) -> String {
+        let mut pieces: Vec<String> = Vec::new();
+        let mut rest = text;
+        while let Some((piece, tail)) = self.ask_piece(rest) {
+            pieces.push(piece);
+            rest = tail;
+            let Some(next) = rest.strip_prefix(", ").or_else(|| rest.strip_prefix(" and ")) else { break };
+            if self.ask_piece(next).is_none() {
+                break;
+            }
+            rest = next;
+        }
+        let Some((last, init)) = pieces.split_last() else { return text.to_owned() };
+        let list = if init.is_empty() { last.clone() } else { self.tr_fill("{list} and {last}", &[("list", &init.join(", ")), ("last", last)]) };
+        format!("{list}{rest}")
+    }
+
+    /// One reason at the start of `text` in this language, and what follows it; `None` when `text`
+    /// starts with none the catalog translates.
+    fn ask_piece(self, text: &str) -> Option<(String, &str)> {
+        for known in ["came with a workbook you opened", "writes a file", "reads a file"] {
+            if let Some(tail) = text.strip_prefix(known) {
+                return Some((self.translated(known)?.to_owned(), tail));
+            }
+        }
+        let (command, tail) = text.strip_prefix("runs ")?.split_once(", which ")?;
+        let what = ["writes a file", "reads a file"].into_iter().find(|w| tail.starts_with(w))?;
+        let shown = fill(self.translated("runs {command}, which {what}")?, &[("command", command), ("what", self.translated(what)?)]);
+        Some((shown, &tail[what.len()..]))
     }
 
     /// A worksheet function's description in this language, looked up by the English text of the
@@ -305,6 +350,9 @@ pub(crate) const MESSAGE_TEMPLATES: &[&str] = &[
     "Do you want to delete macro “{name}”?",
     "Do you want to delete script “{name}”?",
     "Run macro '{name}'? It came with a workbook you opened.",
+    "Run macro '{name}'? It {asks}.",
+    "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer.",
+    "Run {command} from '{name}'? It {why}.",
     "{what}. Overwrite them, or move the data out of the way?",
     "Ranges that stay editable when the sheet is protected:\n{summary}",
     "'{file}' is protected.",
@@ -532,6 +580,15 @@ mod tests {
             "This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm.",
             "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file.",
             "What this means",
+            "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer.",
+            "Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer.",
+            "Run macro '{name}'? It {asks}.",
+            "Run {command} from '{name}'? It {why}.",
+            "{list} and {last}",
+            "came with a workbook you opened",
+            "writes a file",
+            "reads a file",
+            "runs {command}, which {what}",
             "{n} items in this file were handled differently. First: {first}",
             "links to external workbooks were kept; they are not followed or refreshed",
         ];
@@ -542,11 +599,47 @@ mod tests {
             for notice in notices {
                 let shown = language.tr(notice);
                 assert_ne!(shown, notice, "{language:?} leaves {notice:?} in English");
-                for placeholder in ["{error}", "{n}", "{first}"] {
+                for placeholder in ["{error}", "{n}", "{first}", "{name}", "{asks}", "{why}", "{command}", "{what}", "{list}", "{last}"] {
                     assert_eq!(notice.contains(placeholder), shown.contains(placeholder), "{language:?} loses {placeholder} in {notice:?}");
                 }
             }
         }
+    }
+
+    /// What the person is asked before a macro runs, in every language: each reason, alone and
+    /// joined, and the sentence around them.
+    #[test]
+    fn the_questions_before_a_macro_runs_are_translated_in_every_language() {
+        let questions = [
+            "Run macro 'M'? It came with a workbook you opened.",
+            "Run macro 'M'? It writes a file.",
+            "Run macro 'M'? It came with a workbook you opened and runs data.getData, which reads a file.",
+            "Run macro 'M'? It reads a file and runs file.exportPdf, which writes a file.",
+            "Run VBA macro 'M'? It can change this workbook and read and write files on this computer.",
+            "Run Button1 from 'M'? It writes a file (/tmp/a b.csv).",
+        ];
+        for language in Language::ALL {
+            if language == Language::En {
+                continue;
+            }
+            for question in questions {
+                let shown = language.tr_error(question);
+                assert!(shown.contains("M"), "{language:?} loses the name in {question:?}: {shown:?}");
+                assert!(
+                    !shown.contains("writes a file") && !shown.contains("reads a file") && !shown.contains("came with") && !shown.contains("Run "),
+                    "{language:?} leaves {question:?} partly in English: {shown:?}"
+                );
+            }
+            assert!(language.tr_error(questions[5]).contains("/tmp/a b.csv"), "{language:?} drops the path");
+            let line = "Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer.";
+            assert_ne!(language.tr_error(line), line, "{language:?}");
+        }
+        let es = Language::Es;
+        assert_eq!(
+            es.tr_error("Run macro 'M'? It came with a workbook you opened and runs data.getData, which reads a file."),
+            "¿Ejecutar la macro «M»? Esta macro vino con un libro que has abierto y ejecuta data.getData, que lee un archivo."
+        );
+        assert_eq!(es.tr_error("Run macro 'M'? It came with a workbook you opened."), "¿Ejecutar la macro «M»? Venía con un libro que has abierto.");
     }
 
     #[test]

@@ -13,6 +13,19 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
             "无法加载此工作簿的 VBA 宏，已被丢弃，因此不会出现在保存的文件中。请保留原始文件。"
         }
         "What this means" => "这意味着什么",
+        "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer." => {
+            "要运行 VBA 宏“{name}”吗？它可以更改此工作簿，并在此电脑上读取和写入文件。"
+        }
+        "Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer." => {
+            "要运行此行吗？它可以调用此工作簿的宏，这些宏可以更改工作簿，并在此电脑上读取和写入文件。"
+        }
+        "Run macro '{name}'? It {asks}." => "要运行宏“{name}”吗？此宏{asks}。",
+        "Run {command} from '{name}'? It {why}." => "要运行 {command}（来自“{name}”）吗？此操作{why}。",
+        "{list} and {last}" => "{list}，并且{last}",
+        "came with a workbook you opened" => "来自你打开的工作簿",
+        "writes a file" => "会写入文件",
+        "reads a file" => "会读取文件",
+        "runs {command}, which {what}" => "运行 {command}，该命令{what}",
         "{n} items in this file were handled differently. First: {first}" => "此文件中有 {n} 项以不同方式处理。第一项：{first}",
         "links to external workbooks were kept; they are not followed or refreshed" => "已保留指向外部工作簿的链接；不会跟踪或刷新它们",
         "Diagram" => "图示",

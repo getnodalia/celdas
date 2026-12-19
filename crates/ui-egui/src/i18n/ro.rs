@@ -22,6 +22,19 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
             "Macrocomenzile VBA ale acestui registru nu au putut fi încărcate și au fost eliminate, deci nu vor fi în fișierul salvat. Păstrați fișierul original."
         }
         "What this means" => "Ce înseamnă asta",
+        "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer." => {
+            "Rulezi macrocomanda VBA „{name}”? Poate modifica acest registru și poate citi și scrie fișiere pe acest computer."
+        }
+        "Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer." => {
+            "Rulezi această linie? Poate apela macrocomenzile acestui registru, care îl pot modifica și pot citi și scrie fișiere pe acest computer."
+        }
+        "Run macro '{name}'? It {asks}." => "Rulezi macrocomanda „{name}”? Această macrocomandă {asks}.",
+        "Run {command} from '{name}'? It {why}." => "Rulezi {command} din „{name}”? Această acțiune {why}.",
+        "{list} and {last}" => "{list} și {last}",
+        "came with a workbook you opened" => "a venit cu un registru pe care l-ați deschis",
+        "writes a file" => "scrie un fișier",
+        "reads a file" => "citește un fișier",
+        "runs {command}, which {what}" => "rulează {command}, care {what}",
         "{n} items in this file were handled differently. First: {first}" => "{n} elemente din acest fișier au fost tratate diferit. Primul: {first}",
         "links to external workbooks were kept; they are not followed or refreshed" => {
             "legăturile către registre externe au fost păstrate; nu sunt urmărite și nici reîmprospătate"

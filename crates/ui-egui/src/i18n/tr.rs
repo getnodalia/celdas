@@ -14,6 +14,19 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
             "Bu çalışma kitabının VBA makroları yüklenemedi ve atıldı, bu yüzden kaydedilen dosyada olmayacak. Özgün dosyayı saklayın."
         }
         "What this means" => "Bunun anlamı",
+        "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer." => {
+            "'{name}' VBA makrosu çalıştırılsın mı? Bu çalışma kitabını değiştirebilir ve bu bilgisayardaki dosyaları okuyup yazabilir."
+        }
+        "Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer." => {
+            "Bu satır çalıştırılsın mı? Bu çalışma kitabının makrolarını çağırabilir; bunlar da kitabı değiştirebilir ve bu bilgisayardaki dosyaları okuyup yazabilir."
+        }
+        "Run macro '{name}'? It {asks}." => "'{name}' makrosu çalıştırılsın mı? Bu makro {asks}.",
+        "Run {command} from '{name}'? It {why}." => "{command} komutu '{name}' içinden çalıştırılsın mı? Bu işlem {why}.",
+        "{list} and {last}" => "{list} ve {last}",
+        "came with a workbook you opened" => "sizin açtığınız bir çalışma kitabıyla geldi",
+        "writes a file" => "bir dosya yazıyor",
+        "reads a file" => "bir dosya okuyor",
+        "runs {command}, which {what}" => "{command} komutunu çalıştırıyor, bu da {what}",
         "{n} items in this file were handled differently. First: {first}" => "Bu dosyadaki {n} öğe farklı işlendi. İlki: {first}",
         "links to external workbooks were kept; they are not followed or refreshed" => {
             "dış çalışma kitaplarına bağlantılar korundu; izlenmez ve yenilenmez"

@@ -49,7 +49,8 @@ fn new_and_open_from_the_file_tab_keep_the_ribbon_as_it_was() {
     choose(&mut h, "New");
     assert_eq!(page(&h), Some("new"));
     click(&mut h, "Blank workbook");
-    assert_eq!(h.state().session.documents().len(), 2);
+    // The window opened on an untouched blank workbook, so the blank pick reuses it instead of adding a twin.
+    assert_eq!(h.state().session.documents().len(), 1);
     assert!(h.state().backstage.is_none(), "creating a workbook returns to the sheet");
     choose(&mut h, "Open");
     click(&mut h, "Browse…");

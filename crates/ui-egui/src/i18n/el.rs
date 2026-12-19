@@ -19,6 +19,19 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
             "Δεν ήταν δυνατή η φόρτωση των μακροεντολών VBA αυτού του βιβλίου και απορρίφθηκαν, επομένως δεν θα υπάρχουν στο αποθηκευμένο αρχείο. Κρατήστε το αρχικό αρχείο."
         }
         "What this means" => "Τι σημαίνει αυτό",
+        "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer." => {
+            "Να εκτελεστεί η μακροεντολή VBA «{name}»; Μπορεί να αλλάξει αυτό το βιβλίο και να διαβάσει και να γράψει αρχεία σε αυτόν τον υπολογιστή."
+        }
+        "Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer." => {
+            "Να εκτελεστεί αυτή η γραμμή; Μπορεί να καλέσει τις μακροεντολές αυτού του βιβλίου, οι οποίες μπορούν να το αλλάξουν και να διαβάσουν και να γράψουν αρχεία σε αυτόν τον υπολογιστή."
+        }
+        "Run macro '{name}'? It {asks}." => "Να εκτελεστεί η μακροεντολή «{name}»; Αυτή η μακροεντολή {asks}.",
+        "Run {command} from '{name}'? It {why}." => "Να εκτελεστεί το {command} από «{name}»; Αυτή η ενέργεια {why}.",
+        "{list} and {last}" => "{list} και {last}",
+        "came with a workbook you opened" => "ήρθε με ένα βιβλίο που ανοίξατε",
+        "writes a file" => "γράφει ένα αρχείο",
+        "reads a file" => "διαβάζει ένα αρχείο",
+        "runs {command}, which {what}" => "εκτελεί το {command}, το οποίο {what}",
         "{n} items in this file were handled differently. First: {first}" => {
             "{n} στοιχεία αυτού του αρχείου αντιμετωπίστηκαν διαφορετικά. Το πρώτο: {first}"
         }
