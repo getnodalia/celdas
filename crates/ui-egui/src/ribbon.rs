@@ -207,6 +207,27 @@ impl RibbonOverflow {
     }
 }
 
+/// Whether a ribbon scroll arrow was activated this frame. It fires when the button goes down, so a
+/// trackpad press that drifts a pixel or two before it lifts (macOS taps and physical clicks do)
+/// is not lost to egui's click-versus-drag decision; the release that follows is then ignored. A
+/// click that arrives without a press (an accessibility action) still counts.
+fn press_activated(ui: &Ui, resp: &egui::Response) -> bool {
+    let handled = resp.id.with("press_handled");
+    if resp.hovered() && ui.input(|i| i.pointer.primary_pressed()) {
+        ui.data_mut(|d| d.insert_temp(handled, true));
+        return true;
+    }
+    let was_pressed = ui.data(|d| d.get_temp::<bool>(handled)).unwrap_or(false);
+    if resp.clicked() {
+        ui.data_mut(|d| d.remove_temp::<bool>(handled));
+        return !was_pressed;
+    }
+    if was_pressed && ui.input(|i| i.pointer.primary_released()) {
+        ui.data_mut(|d| d.remove_temp::<bool>(handled));
+    }
+    false
+}
+
 /// When the tab's groups are wider than the card, arrows at its edges scroll them (horizontal wheel or
 /// trackpad input over the card still does too).
 fn scroll_arrows(ui: &mut Ui, t: &Tokens, tab: &str, scroll: egui::scroll_area::ScrollAreaOutput<()>) {
@@ -241,7 +262,8 @@ fn scroll_arrows(ui: &mut Ui, t: &Tokens, tab: &str, scroll: egui::scroll_area::
         let name = if left { "Scroll ribbon left" } else { "Scroll ribbon right" };
         let accessible_name = crate::i18n::current(ui.ctx()).tr(name);
         resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, accessible_name));
-        if resp.on_hover_text(crate::i18n::current(ui.ctx()).tr(name)).clicked() {
+        let resp = resp.on_hover_text(crate::i18n::current(ui.ctx()).tr(name));
+        if press_activated(ui, &resp) {
             target = Some(if left { overflow.offset - step } else { overflow.offset + step });
         }
     }

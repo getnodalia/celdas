@@ -380,6 +380,24 @@ mod lifecycle_tests {
     }
 
     #[test]
+    fn a_dock_click_with_no_window_left_opens_a_workbook_on_the_start_screen() {
+        let mut app = app();
+        app.run("file.close", json!({"document": true, "force": true})).unwrap();
+        assert!(app.session.documents().is_empty(), "everything closed, the app still runs");
+        app.reopen();
+        assert_eq!(app.session.documents().len(), 1);
+        assert!(app.backstage.is_some(), "File > Home, as at startup");
+        assert!(app.bring_forward);
+        // With a window open, a Dock click only brings it forward.
+        app.backstage = None;
+        app.bring_forward = false;
+        app.reopen();
+        assert_eq!(app.session.documents().len(), 1);
+        assert!(app.backstage.is_none());
+        assert!(app.bring_forward);
+    }
+
+    #[test]
     /// Only one synthetic step is offered, is not duplicated by a hidden logic-only tick, and press/release remain distinct batches.
     fn a_hidden_logic_tick_keeps_one_unapplied_synthetic_step() {
         let ctx = egui::Context::default();

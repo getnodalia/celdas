@@ -17,6 +17,19 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
             "De VBA-macro's van deze werkmap konden niet worden geladen en zijn verwijderd, dus ze staan niet in het opgeslagen bestand. Bewaar het oorspronkelijke bestand."
         }
         "What this means" => "Wat dit betekent",
+        "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer." => {
+            "VBA-macro '{name}' uitvoeren? Deze kan deze werkmap wijzigen en bestanden op deze computer lezen en schrijven."
+        }
+        "Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer." => {
+            "Deze regel uitvoeren? Hij kan de macro's van deze werkmap aanroepen, die de werkmap kunnen wijzigen en bestanden op deze computer kunnen lezen en schrijven."
+        }
+        "Run macro '{name}'? It {asks}." => "Macro '{name}' uitvoeren? Deze macro {asks}.",
+        "Run {command} from '{name}'? It {why}." => "{command} uitvoeren vanuit '{name}'? Deze actie {why}.",
+        "{list} and {last}" => "{list} en {last}",
+        "came with a workbook you opened" => "kwam met een werkmap die u hebt geopend",
+        "writes a file" => "schrijft een bestand",
+        "reads a file" => "leest een bestand",
+        "runs {command}, which {what}" => "voert {command} uit, wat {what}",
         "{n} items in this file were handled differently. First: {first}" => "{n} items in dit bestand zijn anders verwerkt. Het eerste: {first}",
         "links to external workbooks were kept; they are not followed or refreshed" => {
             "koppelingen naar externe werkmappen zijn behouden; ze worden niet gevolgd of vernieuwd"

@@ -1161,3 +1161,32 @@ fn a_sheet_keeps_its_identity_until_it_is_copied_or_read_from_a_file() {
     let (read, _) = crate::io::open_bytes("book.xlsx", &bytes).unwrap();
     assert!(read.sheets.iter().all(|sh| !all.contains(&sh.uid.get())));
 }
+
+// ---------------------------------------------------------------- start screen
+
+#[test]
+fn a_template_chosen_on_the_start_screen_replaces_the_untouched_blank_workbook() {
+    let mut s = s();
+    assert_eq!(s.documents().len(), 1, "the startup workbook");
+    s.execute("file.new", json!({"sample": "budget"})).unwrap();
+    assert_eq!(s.documents().len(), 1, "one workbook, not the template beside a blank one");
+    assert!(s.active().unwrap().wb.sheets.iter().any(|sh| !sh.cells.is_empty()));
+    // With a workbook of the person's own open, the next template opens beside it.
+    s.execute("file.new", json!({"sample": "loan"})).unwrap();
+    assert_eq!(s.documents().len(), 2);
+}
+
+#[test]
+fn a_blank_workbook_chosen_on_the_start_screen_reuses_the_untouched_one() {
+    let mut s = s();
+    let r = s.execute("file.new", json!({"reuseBlank": true})).unwrap();
+    assert_eq!(r["reused"], json!(true));
+    assert_eq!(s.documents().len(), 1);
+    // Ctrl+N, with no such request, always opens another.
+    s.execute("file.new", json!({})).unwrap();
+    assert_eq!(s.documents().len(), 2);
+    // A touched blank workbook is never reused.
+    set(&mut s, "A1", "x");
+    s.execute("file.new", json!({"reuseBlank": true})).unwrap();
+    assert_eq!(s.documents().len(), 3);
+}

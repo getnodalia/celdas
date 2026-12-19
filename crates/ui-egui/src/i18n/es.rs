@@ -20,6 +20,19 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
             "No se pudieron cargar las macros VBA de este libro y se descartaron, así que no estarán en el archivo guardado. Conserva el archivo original."
         }
         "What this means" => "Qué significa",
+        "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer." => {
+            "¿Ejecutar la macro VBA «{name}»? Puede modificar este libro y leer y escribir archivos en este equipo."
+        }
+        "Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer." => {
+            "¿Ejecutar esta línea? Puede llamar a las macros de este libro, que pueden modificarlo y leer y escribir archivos en este equipo."
+        }
+        "Run macro '{name}'? It {asks}." => "¿Ejecutar la macro «{name}»? Esta macro {asks}.",
+        "Run {command} from '{name}'? It {why}." => "¿Ejecutar {command} desde «{name}»? Esta acción {why}.",
+        "{list} and {last}" => "{list} y {last}",
+        "came with a workbook you opened" => "vino con un libro que has abierto",
+        "writes a file" => "escribe un archivo",
+        "reads a file" => "lee un archivo",
+        "runs {command}, which {what}" => "ejecuta {command}, que {what}",
         "{n} items in this file were handled differently. First: {first}" => {
             "{n} elementos de este archivo se trataron de otra forma. El primero: {first}"
         }

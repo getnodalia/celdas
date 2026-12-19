@@ -13,6 +13,19 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
             "Макросы VBA этой книги не удалось загрузить, они удалены и не попадут в сохранённый файл. Сохраните исходный файл."
         }
         "What this means" => "Что это значит",
+        "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer." => {
+            "Запустить макрос VBA «{name}»? Он может изменять эту книгу, а также читать и записывать файлы на этом компьютере."
+        }
+        "Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer." => {
+            "Выполнить эту строку? Она может вызывать макросы этой книги, которые могут изменять её, а также читать и записывать файлы на этом компьютере."
+        }
+        "Run macro '{name}'? It {asks}." => "Запустить макрос «{name}»? Он {asks}.",
+        "Run {command} from '{name}'? It {why}." => "Выполнить {command} из «{name}»? Эта команда {why}.",
+        "{list} and {last}" => "{list} и {last}",
+        "came with a workbook you opened" => "содержится в открытой вами книге",
+        "writes a file" => "записывает файл",
+        "reads a file" => "читает файл",
+        "runs {command}, which {what}" => "выполняет {command}, что {what}",
         "{n} items in this file were handled differently. First: {first}" => "Элементов в этом файле: {n}; они обработаны иначе. Первый: {first}",
         "links to external workbooks were kept; they are not followed or refreshed" => {
             "ссылки на внешние книги сохранены; они не отслеживаются и не обновляются"

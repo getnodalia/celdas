@@ -14,6 +14,19 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
             "Không tải được macro VBA của sổ làm việc này và đã loại bỏ, nên chúng sẽ không có trong tệp đã lưu. Hãy giữ lại tệp gốc."
         }
         "What this means" => "Điều này có nghĩa là gì",
+        "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer." => {
+            "Chạy macro VBA '{name}'? Macro này có thể thay đổi sổ làm việc này và đọc, ghi tệp trên máy tính này."
+        }
+        "Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer." => {
+            "Chạy dòng này? Dòng này có thể gọi các macro của sổ làm việc này, vốn có thể thay đổi nó và đọc, ghi tệp trên máy tính này."
+        }
+        "Run macro '{name}'? It {asks}." => "Chạy macro '{name}'? Macro này {asks}.",
+        "Run {command} from '{name}'? It {why}." => "Chạy {command} từ '{name}'? Thao tác này {why}.",
+        "{list} and {last}" => "{list} và {last}",
+        "came with a workbook you opened" => "đi kèm với một sổ làm việc bạn đã mở",
+        "writes a file" => "ghi một tệp",
+        "reads a file" => "đọc một tệp",
+        "runs {command}, which {what}" => "chạy {command}, thao tác {what}",
         "{n} items in this file were handled differently. First: {first}" => "{n} mục trong tệp này đã được xử lý khác đi. Mục đầu tiên: {first}",
         "links to external workbooks were kept; they are not followed or refreshed" => {
             "đã giữ lại các liên kết tới sổ làm việc bên ngoài; chúng không được theo dõi hay làm mới"

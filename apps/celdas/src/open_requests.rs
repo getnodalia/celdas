@@ -16,6 +16,11 @@ use objc2_app_kit::{NSApplication, NSRequestUserAttentionType};
 
 /// Open the documents and act on the quit requests that arrived since the last frame.
 pub fn poll(inbox: &Inbox, app: &mut SheetApp, ctx: &egui::Context) {
+    // A click on the Dock icon: with no window left, open one (macOS only sends it).
+    if inbox.take_reopen() {
+        app.reopen();
+        ctx.request_repaint();
+    }
     for e in inbox.drain() {
         match e {
             Request::Open(paths) => {

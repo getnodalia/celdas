@@ -7,7 +7,7 @@ use crate::DocState;
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
-        cmd!(noundo "file.new", "New Workbook", ["File"], Some("Cmd+N"), "{sample?: \"budget\"|\"sales\"|\"grades\"|\"invoice\"|\"tracker\"|\"loan\"|\"inventory\"|\"timesheet\", lang?: \"en\"|\"es\" (the language a sample is written in; default en)}", always, new_workbook),
+        cmd!(noundo "file.new", "New Workbook", ["File"], Some("Cmd+N"), "{sample?: \"budget\"|\"sales\"|\"grades\"|\"invoice\"|\"tracker\"|\"loan\"|\"inventory\"|\"timesheet\", lang?: \"en\"|\"es\" (the language a sample is written in; default en), reuseBlank?: bool (when the only open workbook is an untouched blank one, use it instead of opening another: a blank workbook stays as it is, a sample replaces it; a sample does this by default)}", always, new_workbook),
         cmd!(noundo "file.open", "Open…", ["File"], Some("Cmd+O"), "{path} | {name, base64}, plus {password} for a password-protected workbook and {csvAsText?: bool} to keep every csv/tsv/txt field as text, with no number or date conversion (xlsx, xlsm, xls import, xlsb and ods data import, csv, tsv, txt, json)", always, open),
         cmd!(noundo "file.save", "Save", ["File"], Some("Cmd+S"), "{path?, discardVba?: bool} (xlsx by default; .csv/.tsv/.json/.html/.pdf by extension; discardVba explicitly permits removing a VBA project when saving .xlsx/.xltx)", has_doc, save),
         cmd!(noundo "file.saveAs", "Save As…", ["File"], Some("Cmd+Shift+S"), "{path, discardVba?: bool} (.xlsx, .xlsm, .xltx, .xltm, .csv, .tsv, .json, .html, or .pdf; discardVba explicitly permits removing VBA when saving .xlsx/.xltx)", has_doc, save_as),
@@ -31,12 +31,26 @@ pub fn specs() -> Vec<CommandSpec> {
     ]
 }
 
+/// Whether the only open workbook is a blank one nobody has touched (the startup Book1), which a
+/// workbook opened or created from the Start screen replaces, as Excel does.
+fn only_untouched_blank(s: &Session) -> bool {
+    s.documents().len() == 1
+        && s.active().is_some_and(|d| d.path.is_none() && !d.is_dirty() && d.undo.is_empty() && d.wb.sheets.iter().all(|sh| sh.cells.is_empty()))
+}
+
 fn new_workbook(s: &mut Session, p: &Json) -> Result<Json> {
+    let reuse = bool_param(p, "reuseBlank").unwrap_or(str_param(p, "sample").is_some());
+    if str_param(p, "sample").is_none() && reuse && only_untouched_blank(s) {
+        return Ok(json!({"index": 0, "title": s.doc()?.display_title(), "reused": true}));
+    }
     let i = match str_param(p, "sample") {
         Some(name) => {
             let lang = str_param(p, "lang").map(crate::sample::Lang::parse).unwrap_or_default();
             let wb = crate::sample::build_in(name, lang).ok_or_else(|| bad("file.new", format!("unknown sample `{name}`")))?;
             let title = crate::sample::title_in(name, lang);
+            if reuse && only_untouched_blank(s) {
+                s.close_document(0);
+            }
             s.add_document(DocState::new(wb, None, title, crate::Trust::Local))
         }
         None => s.new_workbook(),
@@ -81,9 +95,7 @@ fn open(s: &mut Session, p: &Json) -> Result<Json> {
     // an unprotected copy.
     let path = str_param(p, "path").filter(|_| !imported && !encrypted).map(str::to_string);
     // Replace an untouched blank Book1 like Excel does.
-    if s.documents().len() == 1
-        && s.active().is_some_and(|d| d.path.is_none() && !d.is_dirty() && d.undo.is_empty() && d.wb.sheets.iter().all(|sh| sh.cells.is_empty()))
-    {
+    if only_untouched_blank(s) {
         s.close_document(0);
     }
     // Someone else may have made the file: its active content asks before it runs.

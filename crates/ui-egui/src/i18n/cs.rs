@@ -13,6 +13,19 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
             "Makra VBA tohoto sešitu se nepodařilo načíst a byla vynechána, takže v uloženém souboru nebudou. Ponechte si původní soubor."
         }
         "What this means" => "Co to znamená",
+        "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer." => {
+            "Spustit makro VBA „{name}“? Může změnit tento sešit a číst a zapisovat soubory v tomto počítači."
+        }
+        "Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer." => {
+            "Spustit tento řádek? Může volat makra tohoto sešitu, která ho mohou změnit a číst a zapisovat soubory v tomto počítači."
+        }
+        "Run macro '{name}'? It {asks}." => "Spustit makro „{name}“? Toto makro {asks}.",
+        "Run {command} from '{name}'? It {why}." => "Spustit {command} z „{name}“? Tato akce {why}.",
+        "{list} and {last}" => "{list} a {last}",
+        "came with a workbook you opened" => "pochází ze sešitu, který jste otevřeli",
+        "writes a file" => "zapisuje soubor",
+        "reads a file" => "čte soubor",
+        "runs {command}, which {what}" => "spouští {command}, což {what}",
         "{n} items in this file were handled differently. First: {first}" => "Položek v tomto souboru: {n}; byly zpracovány jinak. První: {first}",
         "links to external workbooks were kept; they are not followed or refreshed" => {
             "odkazy na externí sešity byly zachovány; nesledují se ani neaktualizují"

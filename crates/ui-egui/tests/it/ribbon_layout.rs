@@ -57,6 +57,35 @@ fn an_overflowing_tab_shows_scroll_arrows_that_scroll() {
     assert!(h.query_by_label("Scroll ribbon right").is_none());
 }
 
+/// A trackpad press that drifts before it lifts (a physical click on a Mac's trackpad does) is
+/// too long a move for egui to call a click, but the arrow still scrolls once, on the press.
+#[test]
+fn a_scroll_arrow_scrolls_on_a_press_that_drifts_before_it_lifts() {
+    let mut h = app_at(700.0, "Home");
+    let at = h.get_by_label("Scroll ribbon right").rect().center();
+    let press = |pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
+    h.event(egui::Event::PointerMoved(at));
+    h.run_steps(1);
+    h.event(press(true));
+    h.run_steps(1);
+    h.event(egui::Event::PointerMoved(at + vec2(8.0, 0.0)));
+    h.run_steps(1);
+    h.event(egui::Event::PointerButton {
+        pos: at + vec2(8.0, 0.0),
+        button: egui::PointerButton::Primary,
+        pressed: false,
+        modifiers: egui::Modifiers::NONE,
+    });
+    h.run_steps(4);
+    let once = RibbonOverflow::get(&h.ctx).offset;
+    assert!(once > 0.0, "the press scrolled the ribbon");
+    // The release is not a second step: a plain click, press and release in place, scrolls the same distance.
+    let mut h = app_at(700.0, "Home");
+    h.get_by_label("Scroll ribbon right").click();
+    h.run_steps(4);
+    assert_eq!(RibbonOverflow::get(&h.ctx).offset, once, "one step for a click, one for a drifting press");
+}
+
 #[test]
 fn each_tab_keeps_a_scroll_offset_of_its_own() {
     // Scrolling Home must not hide the first groups of another overflowing tab, and Home keeps

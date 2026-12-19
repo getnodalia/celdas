@@ -13,6 +13,19 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
             "Nie udało się wczytać makr VBA tego skoroszytu i zostały pominięte, więc nie będzie ich w zapisanym pliku. Zachowaj oryginalny plik."
         }
         "What this means" => "Co to oznacza",
+        "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer." => {
+            "Uruchomić makro VBA „{name}”? Może zmieniać ten skoroszyt oraz odczytywać i zapisywać pliki na tym komputerze."
+        }
+        "Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer." => {
+            "Uruchomić ten wiersz? Może wywoływać makra tego skoroszytu, które mogą go zmieniać oraz odczytywać i zapisywać pliki na tym komputerze."
+        }
+        "Run macro '{name}'? It {asks}." => "Uruchomić makro „{name}”? To makro {asks}.",
+        "Run {command} from '{name}'? It {why}." => "Uruchomić {command} z „{name}”? Ta akcja {why}.",
+        "{list} and {last}" => "{list} i {last}",
+        "came with a workbook you opened" => "pochodzi z otwartego przez Ciebie skoroszytu",
+        "writes a file" => "zapisuje plik",
+        "reads a file" => "odczytuje plik",
+        "runs {command}, which {what}" => "uruchamia {command}, co {what}",
         "{n} items in this file were handled differently. First: {first}" => {
             "Elementy tego pliku ({n}) zostały potraktowane inaczej. Pierwszy: {first}"
         }

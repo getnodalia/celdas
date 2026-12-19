@@ -11,6 +11,20 @@ impl SheetApp {
         self.after_engine();
     }
 
+    /// A click on the Dock icon of the running app (macOS keeps it running with no window after the
+    /// last one closes): with no window left, a new workbook opens on the Start screen, as at
+    /// startup; otherwise the windows come forward.
+    pub fn reopen(&mut self) {
+        if self.session.documents().is_empty() {
+            self.session.new_workbook();
+            self.after_engine();
+            if self.ui.start_screen {
+                self.run_or_alert("ui.backstage", json!({"page": "home"}));
+            }
+        }
+        self.bring_forward = true;
+    }
+
     /// What follows a successful `file.open`: the workbook shows (not the Backstage), the Recent
     /// list (for a file on disk) and the open warnings notice. Shared by File › Open, the
     /// password dialog and the control channel.

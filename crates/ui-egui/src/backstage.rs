@@ -341,7 +341,7 @@ fn new_tiles(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome, row: bool) {
     };
     match picked {
         Some(0) => {
-            app.run_or_alert("file.new", json!({}));
+            app.run_or_alert("file.new", json!({"reuseBlank": true}));
             out.close = true;
         }
         Some(i) => {
