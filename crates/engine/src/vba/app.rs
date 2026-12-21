@@ -7,7 +7,7 @@ use celdas_vba::{CallArg, Value, VbError, arg};
 use serde_json::json;
 
 use super::host::{ExcelHost, array_rows, engine_err, text_arg, to_vba};
-use super::objects::{Span, X, XObj};
+use super::objects::{RangeObj, Span, X, XObj};
 use crate::Session;
 
 type Result<T> = std::result::Result<T, VbError>;
@@ -33,6 +33,16 @@ impl ExcelHost<'_> {
     pub(super) fn app_member(&mut self, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Value> {
         match name {
             "caller" => Ok(self.caller.clone().map_or(Value::Error(2023), Value::string)),
+            "union" => self.union(args),
+            "intersect" => self.intersect(args),
+            "names" => self.names_or_item(self.active_book, None, args),
+            "enableevents" => match assign {
+                Some(v) => {
+                    self.events_on = v.to_bool()?;
+                    Ok(Value::Empty)
+                }
+                None => Ok(Value::Bool(self.events_on)),
+            },
             "worksheetfunction" => Ok(X::value(XObj::WorksheetFunction)),
             "activesheet" | "activeworkbook" | "thisworkbook" | "workbooks" | "sheets" | "worksheets" | "range" | "cells" | "rows" | "columns"
             | "selection" | "activecell" => {
@@ -59,7 +69,6 @@ impl ExcelHost<'_> {
         const KNOWN: &[&str] = &[
             "screenupdating",
             "displayalerts",
-            "enableevents",
             "calculation",
             "statusbar",
             "cutcopymode",
@@ -119,7 +128,11 @@ impl ExcelHost<'_> {
             Value::Bool(b) => if *b { "TRUE" } else { "FALSE" }.into(),
             Value::Empty | Value::Missing | Value::Null => String::new(),
             Value::Object(Some(o)) => match o.downcast::<X>().map(|x| &x.0) {
-                Some(XObj::Range(r)) => format!("{}!{}", celdas_core::quote_sheet(&r.sheet), r.r.a1()),
+                Some(XObj::Range(r)) => {
+                    let sheet = celdas_core::quote_sheet(&r.sheet);
+                    let areas: Vec<String> = r.areas().iter().map(|a| format!("{sheet}!{}", a.a1())).collect();
+                    if areas.len() > 1 { format!("({})", areas.join(",")) } else { areas.concat() }
+                }
                 _ => return Err(VbError::type_mismatch()),
             },
             Value::Array(_) => {
@@ -220,6 +233,7 @@ impl ExcelHost<'_> {
                 Ok(X::value(XObj::Sheet(book, n)))
             }
             "application" => Ok(X::value(XObj::Application)),
+            "names" => self.names_or_item(book, None, args),
             "saved" => Ok(assign.map_or(Value::Bool(false), |_| Value::Empty)),
             "activate" => {
                 self.active_book = book;
@@ -325,6 +339,7 @@ impl ExcelHost<'_> {
                 Ok(Value::Empty)
             }
             "parent" => Ok(X::value(XObj::Workbook(book))),
+            "names" => self.names_or_item(book, Some(sheet.clone()), args),
             "visible" => Ok(Value::Long(-1)),
             "calculate" => Ok(Value::Empty),
             "shapes" => {
@@ -338,10 +353,7 @@ impl ExcelHost<'_> {
                 let text = text_arg(args, 0, "name")?.ok_or_else(VbError::invalid_call)?;
                 self.evaluate(book, sheet, &text)
             }
-            "range" => {
-                let r = self.range_from_args(book, sheet, args)?;
-                Ok(self.range_obj(book, sheet.clone(), r, Span::Cells))
-            }
+            "range" => Ok(X::value(XObj::Range(self.range_from_args(book, sheet, args)?))),
             "cells" => match (arg(args, 0, "rowindex"), arg(args, 1, "columnindex")) {
                 (None, _) => Ok(self.range_obj(book, sheet.clone(), RangeRef::all(), Span::Cells)),
                 (Some(r), Some(c)) => {
@@ -373,34 +385,60 @@ impl ExcelHost<'_> {
                 Ok(self.range_obj(book, sheet.clone(), used.unwrap_or_default(), Span::Cells))
             }
             "selection" | "activecell" => {
-                let (sel, active) = {
+                let (areas, active) = {
                     let d = self.session(book)?.doc().map_err(engine_err)?;
-                    (d.selection.current(), d.selection.active)
+                    (d.selection.ranges.clone(), RangeRef::cell(d.selection.active))
                 };
-                let r = if name == "selection" { sel } else { RangeRef::cell(active) };
-                Ok(self.range_obj(book, sheet.clone(), r, Span::Cells))
+                let one = RangeObj { book, sheet: sheet.clone(), r: active, span: Span::Cells, more: None };
+                let all = if name == "selection" { one.with_areas(areas) } else { None };
+                Ok(X::value(XObj::Range(all.unwrap_or(one))))
             }
             _ => Err(VbError::no_member(name)),
         }
     }
 
-    /// The cells `Range(...)` names: `"A1:B2"`, `"A1", "B2"`, or two cell objects.
-    pub(super) fn range_from_args(&mut self, _book: usize, _sheet: &Rc<str>, args: &[CallArg]) -> Result<RangeRef> {
+    /// The cells `Range(...)` names: `"A1:B2"`, `"A1,C3"`, a defined name or a table, `"A1", "B2"`,
+    /// or two cell objects. A name can be on another sheet than the one asked.
+    pub(super) fn range_from_args(&mut self, book: usize, sheet: &Rc<str>, args: &[CallArg]) -> Result<RangeObj> {
         let first = arg(args, 0, "cell1").ok_or_else(VbError::invalid_call)?;
-        let one = |v: &Value| -> Result<RangeRef> {
-            match v {
-                Value::Object(Some(o)) => match o.downcast::<X>().map(|x| &x.0) {
-                    Some(XObj::Range(r)) => Ok(r.r),
-                    _ => Err(VbError::type_mismatch()),
-                },
-                other => parse_area(&other.to_text()?),
-            }
-        };
-        let a = one(first)?;
+        let a = self.range_from(book, sheet, first)?;
         match arg(args, 1, "cell2") {
-            Some(second) => Ok(a.union(&one(second)?)),
+            Some(second) => {
+                let b = self.range_from(book, sheet, second)?;
+                if a.sheet != b.sheet {
+                    return Err(VbError::app("Method 'Range' of object '_Global' failed"));
+                }
+                let whole = a.areas().iter().chain(&b.areas()).fold(a.r, |w, r| w.union(r));
+                Ok(a.area(whole))
+            }
             None => Ok(a),
         }
+    }
+
+    fn range_from(&mut self, book: usize, sheet: &Rc<str>, v: &Value) -> Result<RangeObj> {
+        if let Value::Object(_) = v {
+            return match object_of(v) {
+                Some(XObj::Range(r)) => Ok(RangeObj { span: Span::Cells, ..r }),
+                _ => Err(VbError::type_mismatch()),
+            };
+        }
+        let text = v.to_text()?;
+        let one = |sheet: Rc<str>, r: RangeRef| RangeObj { book, sheet, r, span: Span::Cells, more: None };
+        if let Some(r) = RangeRef::parse(text.trim()) {
+            return Ok(one(sheet.clone(), r));
+        }
+        self.reference(book, sheet, &text)?
+            .ok_or_else(|| VbError::app(format!("Method 'Range' of object '_Worksheet' failed: '{text}' is not a range")))
+    }
+
+    /// The range that reference text names, seen from `sheet`: addresses, defined names and tables.
+    pub(super) fn reference(&mut self, book: usize, sheet: &str, text: &str) -> Result<Option<RangeObj>> {
+        self.with_sheet(book, sheet, |_, wb| {
+            let from = wb.sheet_index(sheet)?;
+            let (on, areas) = crate::cmd::edit::reference_areas(wb, from, text.trim())?;
+            let sheet = Rc::from(wb.sheet(on)?.name.as_str());
+            RangeObj { book, sheet, r: RangeRef::default(), span: Span::Cells, more: None }.with_areas(areas)
+        })
     }
 }
 
@@ -409,15 +447,6 @@ pub(super) fn object_of(v: &Value) -> Option<XObj> {
         Value::Object(Some(o)) => o.downcast::<X>().map(|x| x.0.clone()),
         _ => None,
     }
-}
-
-/// `A1`, `A1:B2`, `B:B`, `3:5` (with `$`, and a sheet prefix ignored) as a range.
-pub(super) fn parse_area(text: &str) -> Result<RangeRef> {
-    let (_, body) = celdas_core::split_sheet(text.trim());
-    if body.contains(',') {
-        return Err(VbError::app("A range of several areas isn't supported here."));
-    }
-    RangeRef::parse(body).ok_or_else(|| VbError::app(format!("Method 'Range' of object '_Worksheet' failed: '{text}' is not a range")))
 }
 
 /// The cell at 1-based `row` and `col`.

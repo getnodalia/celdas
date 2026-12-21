@@ -16,14 +16,68 @@ pub fn vb_constant(name: &str) -> Option<Value> {
         "vbcr" => Some(Value::str("\r")),
         "vblf" => Some(Value::str("\n")),
         "vbtab" => Some(Value::str("\t")),
-        "vbnullstring" | "vbnullchar" => Some(Value::str("")),
-        "vbbinarycompare" | "vbok" | "vbokonly" | "vbgeneralnumber" | "vbempty" | "vbsunday" | "vbusesystem" => long(0),
-        "vbtextcompare" | "vbcancel" | "vbokcancel" | "vbnull" | "vbmonday" | "vbusesystemdayofweek" | "vbcurrency" => long(1),
-        "vbabort" | "vbabortretryignore" | "vbinteger" | "vbtuesday" | "vbfirstjan1" => long(2),
-        "vbretry" | "vbyesnocancel" | "vblong" | "vbwednesday" | "vbfirstfourdays" => long(3),
-        "vbignore" | "vbyesno" | "vbsingle" | "vbthursday" | "vbfirstfullweek" => long(4),
-        "vbyes" | "vbretrycancel" | "vbdouble" | "vbfriday" => long(5),
-        "vbno" | "vbdate" | "vbsaturday" => long(7),
+        "vbnullstring" => Some(Value::str("")),
+        "vbnullchar" => Some(Value::str("\0")),
+        "vbback" => Some(Value::str("\u{8}")),
+        "vbformfeed" => Some(Value::str("\u{c}")),
+        "vbverticaltab" => Some(Value::str("\u{b}")),
+        // The buttons and icon of MsgBox, and which button Enter presses.
+        "vbokonly" | "vbdefaultbutton1" | "vbapplicationmodal" => long(0),
+        "vbokcancel" => long(1),
+        "vbabortretryignore" => long(2),
+        "vbyesnocancel" => long(3),
+        "vbyesno" => long(4),
+        "vbretrycancel" => long(5),
+        "vbcritical" => long(16),
+        "vbquestion" => long(32),
+        "vbexclamation" => long(48),
+        "vbinformation" => long(64),
+        "vbdefaultbutton2" => long(256),
+        "vbdefaultbutton3" => long(512),
+        "vbdefaultbutton4" => long(768),
+        "vbsystemmodal" => long(4096),
+        "vbmsgboxsetforeground" => long(65536),
+        // What MsgBox answers.
+        "vbok" => long(1),
+        "vbcancel" => long(2),
+        "vbabort" => long(3),
+        "vbretry" => long(4),
+        "vbignore" => long(5),
+        "vbyes" => long(6),
+        "vbno" => long(7),
+        "vbbinarycompare" => long(0),
+        "vbtextcompare" => long(1),
+        "vbusesystem" | "vbusesystemdayofweek" => long(0),
+        "vbsunday" => long(1),
+        "vbmonday" => long(2),
+        "vbtuesday" => long(3),
+        "vbwednesday" => long(4),
+        "vbthursday" => long(5),
+        "vbfriday" => long(6),
+        "vbsaturday" => long(7),
+        "vbfirstjan1" => long(1),
+        "vbfirstfourdays" => long(2),
+        "vbfirstfullweek" => long(3),
+        "vbgeneralnumber" | "vbgeneraldate" => long(0),
+        "vblongdate" => long(1),
+        "vbshortdate" => long(2),
+        "vblongtime" => long(3),
+        "vbshorttime" => long(4),
+        "vbtrue" => long(-1),
+        "vbfalse" => long(0),
+        "vbusedefault" => long(-2),
+        "vbuppercase" => long(1),
+        "vblowercase" => long(2),
+        "vbpropercase" => long(3),
+        // What VarType answers.
+        "vbempty" => long(0),
+        "vbnull" => long(1),
+        "vbinteger" => long(2),
+        "vblong" => long(3),
+        "vbsingle" => long(4),
+        "vbdouble" => long(5),
+        "vbcurrency" => long(6),
+        "vbdate" => long(7),
         "vbstring" => long(8),
         "vbobject" => long(9),
         "vberror" => long(10),
@@ -31,18 +85,23 @@ pub fn vb_constant(name: &str) -> Option<Value> {
         "vbvariant" => long(12),
         "vbbyte" => long(17),
         "vbarray" => long(8192),
-        "vbcritical" => long(16),
-        "vbquestion" => long(32),
-        "vbexclamation" => long(48),
-        "vbinformation" => long(64),
-        "vbdefaultbutton2" => long(256),
-        "vbdefaultbutton3" => long(512),
+        // File attributes.
         "vbnormal" => long(0),
         "vbreadonly" => long(1),
         "vbhidden" => long(2),
         "vbsystem" => long(4),
+        "vbvolume" => long(8),
         "vbdirectory" => long(16),
         "vbarchive" => long(32),
+        "vbblack" => long(0),
+        "vbred" => long(0xFF),
+        "vbgreen" => long(0xFF00),
+        "vbyellow" => long(0xFFFF),
+        "vbblue" => long(0x00FF_0000),
+        "vbmagenta" => long(0x00FF_00FF),
+        "vbcyan" => long(0x00FF_FF00),
+        "vbwhite" => long(0x00FF_FFFF),
+        "vbobjecterror" => long(-2_147_221_504),
         _ => None,
     }
 }
@@ -265,6 +324,7 @@ fn strings(name: &str, v: &[Value]) -> Option<Result<Value>> {
         "instrrev" => instr_rev(v),
         "replace" | "replace$" => replace(v),
         "strcomp" => str_comp(v),
+        "strconv" => str_conv(v),
         "split" => split(v),
         "join" => join(v),
         "format" | "format$" => need(v, 0).and_then(|a| {
@@ -275,6 +335,29 @@ fn strings(name: &str, v: &[Value]) -> Option<Result<Value>> {
         "formatpercent" => format_fixed(v, true),
         _ => return None,
     })
+}
+
+/// `StrConv(text, vbUpperCase | vbLowerCase | vbProperCase)`.
+fn str_conv(v: &[Value]) -> Result<Value> {
+    let t = need(v, 0)?.to_text()?;
+    Ok(Value::string(match need(v, 1)?.to_i32()? {
+        1 => t.to_uppercase(),
+        2 => t.to_lowercase(),
+        3 => {
+            let mut out = String::with_capacity(t.len());
+            let mut start = true;
+            for c in t.chars() {
+                if start {
+                    out.extend(c.to_uppercase())
+                } else {
+                    out.extend(c.to_lowercase())
+                }
+                start = c.is_whitespace() || c == '\0';
+            }
+            out
+        }
+        _ => return Err(VbError::invalid_call()),
+    }))
 }
 
 /// A length argument: non-negative, and small enough not to exhaust memory.

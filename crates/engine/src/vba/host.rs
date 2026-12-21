@@ -6,15 +6,16 @@
 //! blocks just before anything needs to see them: a loop that writes a table cell by cell costs one
 //! command, not thousands.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::rc::Rc;
 
 use celdas_core::{CellError, CellRef, RangeRef, Value as Cv};
 use celdas_vba::ast::FileMode;
-use celdas_vba::{CallArg, Host, Obj, Value, VbError, arg};
+use celdas_vba::{CallArg, EventCall, Host, Obj, Value, VbError, arg};
 use serde_json::{Value as Json, json};
 
 use super::consts::excel_constant;
+use super::events::Handlers;
 use super::files::Files;
 use super::objects::{RangeObj, Span, X, XObj};
 use crate::{EngineError, Session};
@@ -57,6 +58,12 @@ pub struct ExcelHost<'a> {
     pub(super) smooth: std::collections::HashSet<(usize, Rc<str>, u32)>,
     /// Files the macro wrote, for the run's report.
     pub written: Vec<String>,
+    /// `Application.EnableEvents`.
+    pub(super) events_on: bool,
+    /// The event procedures of the workbook, when they may run; `None` without any.
+    pub(super) handlers: Option<std::sync::Arc<Handlers>>,
+    /// Event procedures to run after the current statement.
+    pub(super) events: VecDeque<EventCall>,
 }
 
 pub(super) fn engine_err(e: EngineError) -> VbError {
@@ -144,6 +151,7 @@ pub(super) fn array_rows(v: &Value) -> Option<Vec<Vec<Value>>> {
 
 impl<'a> ExcelHost<'a> {
     pub fn new(s: &'a mut Session) -> ExcelHost<'a> {
+        let (events_on, handlers) = (!s.vba_events_off, super::events::active(s));
         ExcelHost {
             s,
             books: Vec::new(),
@@ -156,6 +164,9 @@ impl<'a> ExcelHost<'a> {
             files: Files::default(),
             smooth: Default::default(),
             written: Vec::new(),
+            events_on,
+            handlers,
+            events: VecDeque::new(),
         }
     }
 
@@ -176,7 +187,16 @@ impl<'a> ExcelHost<'a> {
     /// Runs engine command `id` on workbook `book` after the buffered writes went in.
     pub(super) fn run(&mut self, book: usize, id: &str, params: Json) -> Result<Json> {
         self.flush()?;
-        self.session(book)?.execute(id, params).map_err(engine_err)
+        // Only the workbook the macro lives in has event procedures to set off.
+        let watch = if book == 0 && self.events_on && self.handlers.is_some() { super::events::Watch::start(self.s) } else { None };
+        let result = self.session(book)?.execute(id, params).map_err(engine_err);
+        if let Some(watch) = watch {
+            let happened = watch.finish(self.s);
+            if result.is_ok() {
+                self.queue_events(happened);
+            }
+        }
+        result
     }
 
     /// The name `name` has in workbook `book` (found ignoring case), or an error that says there is no such sheet.
@@ -268,11 +288,12 @@ impl<'a> ExcelHost<'a> {
     /// Closes everything the macro opened and puts the buffered writes in.
     pub fn finish(&mut self) -> Result<()> {
         self.flush()?;
+        self.s.vba_events_off = !self.events_on;
         self.files.close_all(&mut self.written).map_err(|e| VbError::new(75, e))
     }
 
     pub(super) fn range_obj(&self, book: usize, sheet: Rc<str>, r: RangeRef, span: Span) -> Value {
-        X::value(XObj::Range(RangeObj { book, sheet, r, span }))
+        X::value(XObj::Range(RangeObj { book, sheet, r, span, more: None }))
     }
 
     /// The directory the workbook was opened from (`ThisWorkbook.Path`).
@@ -345,6 +366,9 @@ impl Host for ExcelHost<'_> {
             XObj::Sheets(b) => self.sheets_member(b, name, args),
             XObj::Sheet(b, n) => self.sheet_member(b, &n, name, args, assign),
             XObj::Range(r) => self.range_member(&r, name, args, assign),
+            XObj::Areas(r) => self.areas_member(&r, name, args),
+            XObj::Names(b, n) => self.names_member(b, n, name, args),
+            XObj::Name(b, n, d) => self.name_member(b, n, &d, name, assign),
             XObj::Font(r) => self.font_member(&r, name, assign),
             XObj::Interior(r) => self.interior_member(&r, name, assign),
             XObj::Borders(r, i) => self.borders_member(&r, i, name, args, assign),
@@ -408,10 +432,16 @@ impl Host for ExcelHost<'_> {
         self.code_name_object(&module.to_ascii_lowercase())
     }
 
+    fn next_event(&mut self) -> Option<EventCall> {
+        self.events.pop_front()
+    }
+
     fn enumerate(&mut self, obj: &Obj) -> Result<Vec<Value>> {
         let Some(x) = obj.downcast::<X>() else { return Err(VbError::new(438, "This object cannot be enumerated")) };
         match x.0.clone() {
             XObj::Range(r) => self.range_cells(&r),
+            XObj::Areas(r) => Ok(r.areas().into_iter().map(|a| X::value(XObj::Range(r.area(a)))).collect()),
+            XObj::Names(b, n) => Ok(self.name_list(b, n.as_deref())?.into_iter().map(X::value).collect()),
             XObj::Sheets(b) => self.sheet_names(b)?.into_iter().map(|n| Ok(X::value(XObj::Sheet(b, Rc::from(n.as_str()))))).collect(),
             XObj::Shapes(b, n) => self.shape_list(b, &n),
             XObj::SeriesCollection(k) => self.series_list(&k),
@@ -433,13 +463,16 @@ impl Host for ExcelHost<'_> {
     fn msg_box(&mut self, prompt: &str, buttons: i32, title: &str) -> i32 {
         self.messages.push(Message { title: title.to_string(), text: prompt.to_string() });
         // A question answers with its default button; a macro cannot wait for a person here.
-        match buttons & 0xF {
-            1 => 1,
-            2 => 3,
-            3 | 4 => 6,
-            5 => 4,
-            _ => 1,
-        }
+        let answers: &[i32] = match buttons & 0xF {
+            1 => &[1, 2],
+            2 => &[3, 4, 5],
+            3 => &[6, 7, 2],
+            4 => &[6, 7],
+            5 => &[4, 2],
+            _ => &[1],
+        };
+        let default = usize::try_from((buttons >> 8) & 3).unwrap_or(0);
+        answers.get(default).or(answers.first()).copied().unwrap_or(1)
     }
 
     fn input_box(&mut self, _prompt: &str, _title: &str, default: &str) -> Option<String> {

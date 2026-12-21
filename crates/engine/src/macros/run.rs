@@ -1262,7 +1262,7 @@ fn has_content(c: &Cell) -> bool {
 /// Whether a write changed what the person entered: the formula, the Python code and its return
 /// type, or the value. A Python cell replaced by its own cached value, or by other code that
 /// shows the same `#BLOCKED!`, has changed.
-fn content_differs(b: Option<&Cell>, a: Option<&Cell>) -> bool {
+pub(crate) fn content_differs(b: Option<&Cell>, a: Option<&Cell>) -> bool {
     match (b, a) {
         (Some(b), Some(a)) => match (&b.formula, &a.formula) {
             (Some(x), Some(y)) => x.text != y.text,

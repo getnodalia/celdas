@@ -352,6 +352,7 @@ pub(crate) const MESSAGE_TEMPLATES: &[&str] = &[
     "Run macro '{name}'? It came with a workbook you opened.",
     "Run macro '{name}'? It {asks}.",
     "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer.",
+    "Turn on the macros of '{name}' that run on their own? They can change this workbook and read and write files on this computer.",
     "Run {command} from '{name}'? It {why}.",
     "{what}. Overwrite them, or move the data out of the way?",
     "Ranges that stay editable when the sheet is protected:\n{summary}",
@@ -581,6 +582,7 @@ mod tests {
             "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file.",
             "What this means",
             "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer.",
+            "Turn on the macros of '{name}' that run on their own? They can change this workbook and read and write files on this computer.",
             "Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer.",
             "Run macro '{name}'? It {asks}.",
             "Run {command} from '{name}'? It {why}.",
@@ -616,6 +618,7 @@ mod tests {
             "Run macro 'M'? It came with a workbook you opened and runs data.getData, which reads a file.",
             "Run macro 'M'? It reads a file and runs file.exportPdf, which writes a file.",
             "Run VBA macro 'M'? It can change this workbook and read and write files on this computer.",
+            "Turn on the macros of 'M' that run on their own? They can change this workbook and read and write files on this computer.",
             "Run Button1 from 'M'? It writes a file (/tmp/a b.csv).",
         ];
         for language in Language::ALL {
@@ -626,11 +629,15 @@ mod tests {
                 let shown = language.tr_error(question);
                 assert!(shown.contains("M"), "{language:?} loses the name in {question:?}: {shown:?}");
                 assert!(
-                    !shown.contains("writes a file") && !shown.contains("reads a file") && !shown.contains("came with") && !shown.contains("Run "),
+                    !shown.contains("writes a file")
+                        && !shown.contains("reads a file")
+                        && !shown.contains("came with")
+                        && !shown.contains("Run ")
+                        && !shown.contains("Turn on"),
                     "{language:?} leaves {question:?} partly in English: {shown:?}"
                 );
             }
-            assert!(language.tr_error(questions[5]).contains("/tmp/a b.csv"), "{language:?} drops the path");
+            assert!(language.tr_error(questions[6]).contains("/tmp/a b.csv"), "{language:?} drops the path");
             let line = "Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer.";
             assert_ne!(language.tr_error(line), line, "{language:?}");
         }

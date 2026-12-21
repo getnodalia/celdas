@@ -36,6 +36,7 @@ impl SheetApp {
             self.ui.recent.truncate(20);
         }
         self.show_open_warnings(r);
+        crate::macro_ui::ask_about_events(self);
     }
 
     /// Turns the `warnings` a `file.open` result carries into an info-bar notice, choosing the

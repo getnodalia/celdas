@@ -1,6 +1,6 @@
 # Macros
 
-> **Last updated:** 2026-11-02 · **Change:** minor (form buttons run macros, `macro.run` takes `output`, and a button action kept in a hidden name comes back on reopen only while the file still agrees with it; earlier: a close that waits on the step editor's question runs in the editor's window, and a further close asked meanwhile waits for the answer or is refused; earlier: closing a workbook or quitting asks about the step editor's unsaved draft first; recording macros and the management commands; Record Macro takes a name, shortcut and description; the macro interface: Automate › Macros, the Macros and Record Macro dialogs, the step editor, shortcuts)
+> **Last updated:** 2026-12-21 · **Change:** minor (VBA events, defined names, multi-area ranges and R1C1 formulas; earlier: form buttons run macros, `macro.run` takes `output`, and a button action kept in a hidden name comes back on reopen only while the file still agrees with it; earlier: a close that waits on the step editor's question runs in the editor's window, and a further close asked meanwhile waits for the answer or is refused; earlier: closing a workbook or quitting asks about the step editor's unsaved draft first; recording macros and the management commands; Record Macro takes a name, shortcut and description; the macro interface: Automate › Macros, the Macros and Record Macro dialogs, the step editor, shortcuts)
 
 Celdas macros are typed, declarative lists of commands, not VBA. Every step runs a Celdas
 command (the same ids the ribbon, CLI and MCP use) or one of three bounded control steps. A macro
@@ -416,12 +416,39 @@ the string, math, date and `Format` functions) and an Excel object model behind 
 What the object model covers: `Application` (`ActiveSheet`, `ThisWorkbook`, `Caller`,
 `ScreenUpdating`, `Calculation`, `WorksheetFunction`, `Evaluate`, `Workbooks.Add`, `SaveAs`),
 `Sheets`/`Worksheets` (find by name ignoring case and accents, add, delete, activate), `Range`
-and `Cells` (values, formulas, `Offset`, `Resize`, `End`, `CurrentRegion`, `UsedRange`, merge,
+and `Cells` (values, formulas, `FormulaR1C1`, `Offset`, `Resize`, `End`, `CurrentRegion`, `UsedRange`,
+several areas with `Union`, `Intersect` and `Areas`, merge,
 fonts, fills, borders, number formats, alignment, sizes, `AutoFit`, copy and paste, sort, clear),
+defined names (`Names.Add`, `Names("Rate").RefersTo`, `RefersToRange`, `Visible`, `Delete`, `Range.Name`),
 `Shapes` (text boxes, shapes, `OnAction`, `TextFrame2`), charts (`AddChart2`, series, titles,
 axes), text files (`Open … For Input/Output/Append`, `Print #`, `Line Input #`, `EOF`, `Dir`,
 `MkDir`, `Kill`; a file is written whole when it is closed) and the `xl*` constants. A cell loop
 is turned into a few range writes, so a macro that fills thousands of cells one by one stays fast.
+
+**Events.** Procedures behind ThisWorkbook and the sheets run on their own, as in Excel:
+
+| Procedure | Runs when |
+|---|---|
+| `Workbook_Open`, then `Auto_Open` of a standard module | the workbook opens, once its events are allowed |
+| `Workbook_BeforeSave(SaveAsUI, Cancel)` | before Save and Save As; `Cancel = True` stops the save |
+| `Worksheet_Change(Target)`, `Workbook_SheetChange(Sh, Target)` | cells are written, by a person, a command or a macro |
+| `Worksheet_SelectionChange`, `Workbook_SheetSelectionChange` | the selection moves |
+| `Worksheet_Activate`, `Worksheet_Deactivate`, `Workbook_SheetActivate`, `Workbook_SheetDeactivate` | another sheet becomes active |
+| `Workbook_NewSheet(Sh)` | a sheet is added |
+
+A write inside a macro runs its handler before the macro's next statement, and
+`Application.EnableEvents = False` stops them until a macro sets it back. A formula that only
+recalculates, and a change of format, are not changes. What the handlers of a command do joins the
+command's undo step; the command's answer says which ran and what `MsgBox` said (`vbaEvents`).
+When a handler fails, everything the handlers of that command changed is put back, the command's
+own change stays, and the message names the line. Handlers that keep setting each other off stop
+with an error.
+
+- `vba.enableEvents {approve?}` lets the events of a workbook opened from a file run, and runs
+  `Workbook_Open` and `Auto_Open` once. The window asks this when such a workbook has any event
+  procedure. It is an approval of its own: allowing one macro to run doesn't turn events on, and a
+  change to the code ends it. `vba.list` lists the handlers and says whether they are on. A
+  workbook created here doesn't ask.
 
 **Editing.** Visual Basic (Alt+F11, or Automate › Macros › Edit on a VBA procedure) opens the VBA
 editor in place of the ribbon and the sheet, drawn in the Nodalia Design Language: a toolbar with
@@ -471,9 +498,11 @@ object model and the commands stay in English, as in Excel's editor.
 
 Not covered: UserForms (the form designer, `UserForm` modules and `Load`/`Show`: a form in a file
 is kept byte for byte when the project is saved but cannot be opened or run), ActiveX and
-form-control events, workbook and worksheet event procedures (`Workbook_Open`,
-`Worksheet_Change`… are read and can be run by name, but nothing starts them), PivotTables and
-most dialogs. A procedure that uses one fails with an error naming it, and changes nothing. The
+form-control events, the other workbook and sheet events (`BeforeClose`, `BeforePrint`,
+`BeforeDoubleClick`, `BeforeRightClick`, `Calculate`…, which are read and can be run by name but
+nothing starts them), PivotTables and most dialogs. `Worksheet_Change` does not run for Undo, Redo or
+inserting and deleting rows, columns and cells, and module variables start afresh in each event
+instead of living as long as the workbook. A procedure that uses one fails with an error naming it, and changes nothing. The
 project a new workbook gets is written by Celdas and has not been checked against a copy of Excel
 here; Excel may offer to repair a project it does not like, and the code in it is kept.
 
@@ -495,8 +524,10 @@ unsupported names, now partly closed: the `xl*` constants (about 330 added), `Ra
 `Hidden` getter, unqualified `WorksheetFunction`/`Evaluate`/`Calculation`, `Public a, b As T`, and
 undeclared variables in modules without `Option Explicit`. A 49-idiom probe of common macro
 patterns went from 30 to the idioms listed in `crates/engine/src/vba/tests.rs`. Still missing:
-UserForms, events, CommandBars, multi-area ranges (`Union`), `Names.Add`,
+UserForms, CommandBars,
 `ListObjects`, `ChartObjects`, `PivotCaches`, validation and conditional-format objects,
 `GoalSeek`, `CreateObject` (FileSystemObject, RegExp) and Excel 4 macro sheets. Full 1:1 VBA is
 not reached. Since 0.21.0 `Application.Run "Name", args` (also `Module.Name` and `'Book.xlsm'!Name`) calls a
-procedure of the project by name and returns its value.
+procedure of the project by name and returns its value. Since 0.22.0 events, `Union`/`Intersect`/`Areas`,
+`Names` and R1C1 formulas work, and the built-in constants of `MsgBox`, `Weekday` and `VarType` have
+Excel's values (`vbYes` is 6; some were wrong before, so `If MsgBox(…) = vbYes` never held).
