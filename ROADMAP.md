@@ -135,6 +135,7 @@ Ranked; estimates in Opus 5.5 agent-hours. Detail and the full beta-gate list in
 
 | Date | What landed |
 |---|---|
+| 2026-12-21 | 0.21.3: the title bar's command search is a field that says what it does, as in Letra and Lámina (its magnifier alone in a narrow window), and a long workbook name moves aside before it is cut. Evidence: `title_search` and `title_bar_tests`; light, dark, Spanish and German screenshots on Linux only. Scores unchanged |
 | 2026-12-17 | 0.19.1: disabled icons are drawn opaque and dimmed (shared NDL painter, nodalia-design 6fe3c1a, which also keeps a long message of the assistant inside its panel) instead of as overlapping translucent strokes. Checked with light and dark screenshots on Linux only |
 | 2026-12-17 | 0.17.0: File screen redesigned on the office suite's shared pieces (Home in one row of templates, Info/Save As/Export as cards, Print with a large preview); the title bar's Home button opens File › Home again |
 | 2026-12-17 | 0.16.1: the macro-workbook messages are translated in all 17 other languages |
