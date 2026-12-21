@@ -1122,6 +1122,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Show password" => "Parolayı göster",
         "Show sheet tabs" => "Sayfa sekmelerini göster",
         "Show the Start screen when Celdas starts" => "Celdas başladığında Başlangıç ekranını göster",
+        "Show thumbnails of recent files" => "Son dosyaların küçük resimlerini göster",
+        "Clear thumbnail cache" => "Küçük resim önbelleğini temizle",
         "Show vertical scroll bar" => "Dikey kaydırma çubuğunu göster",
         "Shrink to fit" => "Sığdırmak için daralt",
         "Single" => "Tek",

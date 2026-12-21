@@ -1266,6 +1266,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Show horizontal scroll bar" => "Pokaż poziomy pasek przewijania",
         "Show sheet tabs" => "Pokaż karty arkuszy",
         "Show the Start screen when Celdas starts" => "Pokaż ekran startowy po uruchomieniu Celdas",
+        "Show thumbnails of recent files" => "Pokaż miniatury ostatnich plików",
+        "Clear thumbnail cache" => "Wyczyść pamięć podręczną miniatur",
         "Show vertical scroll bar" => "Pokaż pionowy pasek przewijania",
         "Sort Ascending" => "Sortuj rosnąco",
         "Sort Descending" => "Sortuj malejąco",

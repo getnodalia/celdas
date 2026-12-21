@@ -1284,6 +1284,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Show horizontal scroll bar" => "Afișare bară de defilare orizontală",
         "Show sheet tabs" => "Afișare file foi",
         "Show the Start screen when Celdas starts" => "Afișare ecran de pornire la deschiderea Celdas",
+        "Show thumbnails of recent files" => "Afișare miniaturi ale fișierelor recente",
+        "Clear thumbnail cache" => "Golire cache de miniaturi",
         "Show vertical scroll bar" => "Afișare bară de defilare verticală",
         "Sort Ascending" => "Sortare ascendentă",
         "Sort Descending" => "Sortare descendentă",

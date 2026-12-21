@@ -402,6 +402,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Show formula bar" => "Bearbeitungsleiste anzeigen",
         "Highlight the active cell's row" => "Zeile der aktiven Zelle hervorheben",
         "Show the Start screen when Celdas starts" => "Startbildschirm beim Start von Celdas anzeigen",
+        "Show thumbnails of recent files" => "Miniaturansichten der zuletzt verwendeten Dateien anzeigen",
+        "Clear thumbnail cache" => "Miniaturansichten-Cache leeren",
         "Display options for this workbook" => "Optionen für die Anzeige dieser Arbeitsmappe",
         "Show horizontal scroll bar" => "Horizontale Bildlaufleiste anzeigen",
         "Show vertical scroll bar" => "Vertikale Bildlaufleiste anzeigen",

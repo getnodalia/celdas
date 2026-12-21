@@ -1276,6 +1276,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Show horizontal scroll bar" => "Εμφάνιση οριζόντιας γραμμής κύλισης",
         "Show sheet tabs" => "Εμφάνιση καρτελών φύλλων",
         "Show the Start screen when Celdas starts" => "Εμφάνιση της οθόνης έναρξης κατά την εκκίνηση του Celdas",
+        "Show thumbnails of recent files" => "Εμφάνιση μικρογραφιών των πρόσφατων αρχείων",
+        "Clear thumbnail cache" => "Εκκαθάριση προσωρινής μνήμης μικρογραφιών",
         "Show vertical scroll bar" => "Εμφάνιση κατακόρυφης γραμμής κύλισης",
         "Sort Ascending" => "Αύξουσα ταξινόμηση",
         "Sort Descending" => "Φθίνουσα ταξινόμηση",
