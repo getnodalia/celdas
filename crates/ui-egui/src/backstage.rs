@@ -386,7 +386,8 @@ fn recent_list(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Ou
             (name, folder, when)
         })
         .collect();
-    let list: Vec<office::Recent> = rows.iter().zip(&paths).map(|((name, folder, when), path)| office::Recent { name, folder, when, path }).collect();
+    let list: Vec<office::Recent> =
+        rows.iter().zip(&paths).map(|((name, folder, when), path)| office::Recent { name, folder, when, path, thumb: None }).collect();
     // The web build has no files to ask about, so it shows no Modified column.
     let modified = (!cfg!(target_arch = "wasm32")).then(|| lang.tr("Modified"));
     let picked = office::recents(ui, &look(&t), &list, lang.tr("No recent workbooks yet."), modified);
