@@ -440,6 +440,9 @@ pub fn apply(ctx: &egui::Context, dark: bool) {
         v.widgets.inactive.weak_bg_fill = control;
         v.widgets.hovered.weak_bg_fill = t.hover;
         v.widgets.active.weak_bg_fill = t.pressed;
+        // An unchecked check box and a slider's rail are filled with this: `control` alone is lost
+        // on the ribbon.
+        v.widgets.inactive.bg_fill = ndl(palette_of(&t).control_bg_pressed);
         v.extreme_bg_color = control;
         for w in [&mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
             w.bg_stroke = Stroke::NONE;

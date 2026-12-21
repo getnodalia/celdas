@@ -135,6 +135,7 @@ Ranked; estimates in Opus 5.5 agent-hours. Detail and the full beta-gate list in
 
 | Date | What landed |
 |---|---|
+| 2026-12-21 | 0.22.0: ribbon icons redrawn in colour and shared by command across Letra, Celdas and Lámina (`commands_shared_by_the_office_apps_use_the_suite_icons`); pens drawn in their colour; borderless active buttons; the shared zoom slider. Scores unchanged. Checked with light and dark screenshots on Linux only |
 | 2026-12-17 | 0.19.1: disabled icons are drawn opaque and dimmed (shared NDL painter, nodalia-design 6fe3c1a, which also keeps a long message of the assistant inside its panel) instead of as overlapping translucent strokes. Checked with light and dark screenshots on Linux only |
 | 2026-12-17 | 0.17.0: File screen redesigned on the office suite's shared pieces (Home in one row of templates, Info/Save As/Export as cards, Print with a large preview); the title bar's Home button opens File › Home again |
 | 2026-12-17 | 0.16.1: the macro-workbook messages are translated in all 17 other languages |

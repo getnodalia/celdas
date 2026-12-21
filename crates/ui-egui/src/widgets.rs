@@ -100,8 +100,7 @@ pub fn toggle_button(ui: &mut Ui, icon: Icon, on: bool, tip: &str) -> Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(26.0, 24.0), Sense::click());
     let t = Tokens::get(ui.ctx());
     if on {
-        ui.painter().rect_filled(rect, 4.0, t.pressed);
-        ui.painter().rect_stroke(rect, 4.0, Stroke::new(1.0, t.separator), StrokeKind::Inside);
+        ui.painter().rect_filled(rect, 4.0, t.accent_soft);
     } else if resp.hovered() {
         ui.painter().rect_filled(rect, 4.0, t.hover);
     }
@@ -111,12 +110,24 @@ pub fn toggle_button(ui: &mut Ui, icon: Icon, on: bool, tip: &str) -> Response {
 
 /// Large ribbon button: 32px icon over a one- or two-line label.
 pub fn big_button(ui: &mut Ui, icon: Icon, label: &str, tip: &str, dropdown: bool) -> Response {
+    big_button_with(ui, icon, label, tip, dropdown, None)
+}
+
+/// A [`big_button`] for something that stays on (a drawing tool, a pane, a view): on the accent's
+/// soft fill while `on`, and announced as selected.
+pub fn big_toggle_button(ui: &mut Ui, icon: Icon, label: &str, tip: &str, on: bool) -> Response {
+    big_button_with(ui, icon, label, tip, false, Some(on))
+}
+
+fn big_button_with(ui: &mut Ui, icon: Icon, label: &str, tip: &str, dropdown: bool, on: Option<bool>) -> Response {
     let t = Tokens::get(ui.ctx());
     let label = tr(ui, label);
     let (lines, w) = big_label(ui, label, dropdown);
     let (rect, resp) = ui.allocate_exact_size(vec2(w, 72.0), Sense::click());
     if resp.is_pointer_button_down_on() {
         ui.painter().rect_filled(rect, 5.0, t.pressed);
+    } else if on == Some(true) {
+        ui.painter().rect_filled(rect, 5.0, t.accent_soft);
     } else if resp.hovered() {
         ui.painter().rect_filled(rect, 5.0, t.hover);
     }
@@ -124,7 +135,10 @@ pub fn big_button(ui: &mut Ui, icon: Icon, label: &str, tip: &str, dropdown: boo
     paint_big_label(ui, rect, &lines, dropdown);
     let name = label.replace('\n', " ");
     let enabled = ui.is_enabled();
-    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, &name));
+    resp.widget_info(|| match on {
+        Some(on) => egui::WidgetInfo::selected(egui::Role::Button, enabled, on, &name),
+        None => egui::WidgetInfo::labeled(egui::Role::Button, enabled, &name),
+    });
     resp.on_hover_text(tip_text(ui, tip))
 }
 
@@ -241,9 +255,10 @@ pub fn small_toggle_button(ui: &mut Ui, icon: Icon, label: &str, tip: &str, on: 
     let label = tr(ui, label);
     let tw = ui.painter().layout_no_wrap(label.to_string(), font.clone(), t.text).size().x + 6.0;
     let (rect, resp) = ui.allocate_exact_size(vec2(24.0 + tw, 23.0), Sense::click());
-    if on || resp.is_pointer_button_down_on() {
+    if resp.is_pointer_button_down_on() {
         ui.painter().rect_filled(rect, 4.0, t.pressed);
-        ui.painter().rect_stroke(rect, 4.0, Stroke::new(1.0, t.separator), StrokeKind::Inside);
+    } else if on {
+        ui.painter().rect_filled(rect, 4.0, t.accent_soft);
     } else if resp.hovered() {
         ui.painter().rect_filled(rect, 4.0, t.hover);
     }
