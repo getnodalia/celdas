@@ -3170,7 +3170,7 @@ dependencies = [
 [[package]]
 name = "nodalia-assistant"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=c0b99765220cf647ac56368cfbea5975652b23a5#c0b99765220cf647ac56368cfbea5975652b23a5"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=103fe89922bed7ad6696972401c93470e975da89#103fe89922bed7ad6696972401c93470e975da89"
 dependencies = [
  "egui",
  "keyring",
@@ -3317,7 +3317,7 @@ dependencies = [
 [[package]]
 name = "nodalia-secrets"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=c0b99765220cf647ac56368cfbea5975652b23a5#c0b99765220cf647ac56368cfbea5975652b23a5"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=103fe89922bed7ad6696972401c93470e975da89#103fe89922bed7ad6696972401c93470e975da89"
 dependencies = [
  "security-framework",
 ]
@@ -3341,7 +3341,7 @@ dependencies = [
 [[package]]
 name = "nodalia-theme"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=c0b99765220cf647ac56368cfbea5975652b23a5#c0b99765220cf647ac56368cfbea5975652b23a5"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=103fe89922bed7ad6696972401c93470e975da89#103fe89922bed7ad6696972401c93470e975da89"
 dependencies = [
  "egui",
 ]
