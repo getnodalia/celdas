@@ -280,6 +280,8 @@ pub fn question_box(app: &mut SheetApp, ctx: &egui::Context) {
         return;
     }
     let Some(q) = app.macros.question.clone() else { return };
+    // Nobody asked for this question, it comes with the file: a stray Enter must not turn on its macros.
+    let enter_answers = q.command != "vba.enableEvents";
     let mut answer: Option<Option<Json>> = None;
     egui::Modal::new(egui::Id::unique("celdas.macro_question")).show(ctx, |ui| {
         ui.set_width(400.0);
@@ -295,7 +297,7 @@ pub fn question_box(app: &mut SheetApp, ctx: &egui::Context) {
             // and Enter picks it.
             for (k, (label, extra)) in q.choices.iter().enumerate().rev() {
                 if ui.add(egui::Button::new(lang.tr(label)).min_size(vec2(72.0, 0.0))).clicked()
-                    || (k == 0 && ui.input(|i| i.key_pressed(egui::Key::Enter)))
+                    || (k == 0 && enter_answers && ui.input(|i| i.key_pressed(egui::Key::Enter)))
                 {
                     answer = Some(Some(extra.clone()));
                 }
@@ -949,6 +951,19 @@ mod tests {
         app.open_path(&path("plain.xlsm"));
         assert!(app.macros.question.is_none(), "macros that only run by hand ask when they are run");
         app.open_path(&path("events.xlsm"));
+        app.after_engine();
+        assert!(app.message.is_none(), "no message box before the question: {:?}", app.message);
+        // Enter doesn't turn the macros on; the question stays.
+        let mut input = egui::RawInput::default();
+        input.events.push(egui::Event::Key {
+            key: egui::Key::Enter,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: Default::default(),
+        });
+        let ctx = egui::Context::default();
+        ctx.run_ui(input, |ui| question_box(&mut app, &ui.ctx().clone())).textures_delta.clear();
         let q = app.macros.question.take().expect("a question");
         assert_eq!((q.command.as_str(), q.choices[0].0.as_str()), ("vba.enableEvents", "OK"));
         let a1 = |app: &mut SheetApp| app.run("cell.get", json!({"cell": "A1"})).unwrap()["text"].clone();
@@ -957,6 +972,11 @@ mod tests {
         assert_eq!(a1(&mut app), "abierto");
         assert!(app.message.take().is_some_and(|(_, text)| text.contains("Buenas")));
         assert!(app.macros.question.is_none());
+        // A file dropped on the window, or picked in the browser, asks too.
+        let bytes = std::fs::read(path("events.xlsm")).unwrap();
+        app.services.inbox = Some(std::sync::Arc::new(std::sync::Mutex::new(vec![("events.xlsm".to_string(), bytes)])));
+        ctx.run_ui(Default::default(), |ui| app.logic(&ui.ctx().clone())).textures_delta.clear();
+        assert!(app.macros.question.is_some());
         std::fs::remove_dir_all(&dir).ok();
     }
 

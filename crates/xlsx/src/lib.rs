@@ -54,6 +54,9 @@ pub use passthrough::rebase_links;
 pub use xls::{read_xls, read_xls_with};
 pub use xlsb::read_xlsb;
 
+/// The open warning of a workbook whose VBA project was read and is kept.
+pub const VBA_KEPT: &str = "macros (VBA project) were kept";
+
 /// Errors from reading or writing files.
 #[derive(Debug, thiserror::Error)]
 pub enum IoError {

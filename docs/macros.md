@@ -446,7 +446,7 @@ with an error.
 
 - `vba.enableEvents {approve?}` lets the events of a workbook opened from a file run, and runs
   `Workbook_Open` and `Auto_Open` once. The window asks this when such a workbook has any event
-  procedure. It is an approval of its own: allowing one macro to run doesn't turn events on, and a
+  procedure (Enter doesn't answer it). It is an approval of its own: allowing one macro to run doesn't turn events on, and a
   change to the code ends it. `vba.list` lists the handlers and says whether they are on. A
   workbook created here doesn't ask.
 
