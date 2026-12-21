@@ -1,7 +1,7 @@
 //! Renders the whole Celdas window offscreen (wgpu, no window) to a PNG.
 //!
 //! `cargo run --release -p celdas-ui-egui --example snapshot -- [--sample sales] [--in file.xlsx]
-//!  [--size 1440x900] [--scale 2] [--cmd 'id={json}']... [--tab Insert] [--dark] [--window-controls] [--file-page options] [--language en|es|zh|ja|ko|ru|pt|de|cs|fr|tr]
+//!  [--size 1440x900] [--scale 2] [--cmd 'id={json}']... [--tab Insert] [--dark] [--window-controls] [--file-page options[:pane]] [--language en|es|zh|ja|ko|ru|pt|de|cs|fr|tr]
 //!  [--assistant] [--pane name] [--object id] [--dialog 'name={json}'] [--refedit key=A1:B2] [--hf-edit header|footer] out.png`
 //!
 //! `--refedit key=range` collapses the open dialog to its reference box `key`, then selects
@@ -133,8 +133,12 @@ fn main() {
                 app.ui.dark = dark;
                 app.linux_desktop = window_controls;
                 app.ndl_window_controls = window_controls;
-                if let Some(page) = file_page.as_deref().and_then(celdas_ui_egui::backstage::Page::parse) {
+                let (page, options_pane) = file_page.as_deref().map(|p| p.split_once(':').unwrap_or((p, ""))).unwrap_or_default();
+                if let Some(page) = celdas_ui_egui::backstage::Page::parse(page) {
                     app.open_backstage(page);
+                    if let Some(backstage) = &mut app.backstage {
+                        backstage.set_options_pane(options_pane);
+                    }
                 }
                 if let Some(code) = &language
                     && let Some(l) = celdas_ui_egui::i18n::Language::parse(code)

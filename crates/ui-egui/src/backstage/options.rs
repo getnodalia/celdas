@@ -13,8 +13,8 @@ pub(super) const PANES: [(&str, &str, &str); 7] = [
 ];
 
 /// Excel's File › Options, in panes like every Nodalia office app: General (display theme as three
-/// icon segments, window controls, interface language and size, the Start screen), Appearance
-/// (formula bar, animations, active-row highlight, and the display options for this workbook),
+/// icon segments, window controls, interface language and size, the Start screen, the user's name
+/// and how new workbooks start), Appearance (formula bar, status bar, animations, active-row highlight, and the display options for this workbook),
 /// Editing (AutoComplete, where Enter moves), Formulas (calculation mode and iterative
 /// calculation), Save (autosave), the AI assistant, and Advanced. Every change runs its command
 /// through `run_or_alert`; calculation and display settings are saved with the workbook.
@@ -38,7 +38,10 @@ pub(super) fn options(app: &mut SheetApp, ui: &mut Ui, pane: &mut &'static str) 
 }
 
 fn heading(ui: &mut Ui, look: &office::Look, lang: Language, text: &str) {
+    ui.add_space(10.0);
     office::section(ui, look, lang.tr(text), |_| {});
+    // `section` leaves room for what follows its body; here the rows it heads follow.
+    ui.add_space(-18.0);
 }
 
 /// The display theme, window controls, interface language and size, and the Start screen.
@@ -65,6 +68,28 @@ fn general_pane(app: &mut SheetApp, ui: &mut Ui, lang: Language, look: &office::
         let current = app.ui.interface_scale.to_string();
         if let Some(percent) = office_prefs::dropdown_row(ui, look, lang.tr("Interface size"), "interface_size", &current, &sizes) {
             app.run_or_alert("view.interfaceScale", json!({"percent": percent.parse::<u16>().unwrap_or(100)}));
+        }
+        let mut name = app.session.prefs.user_name.clone();
+        if office_prefs::text_row(ui, look, lang.tr("Your name (comments)"), &mut name) {
+            app.run_or_alert("options.set", json!({"userName": name}));
+        }
+    });
+    ui.add_space(10.0);
+    heading(ui, look, lang, "New workbooks");
+    office::settings(ui, "backstage_options_new", |ui| {
+        let current = app.session.prefs.default_font.clone();
+        let fonts = crate::fonts::families();
+        let options: Vec<(&str, &str)> = fonts.iter().map(|f| (f.as_str(), f.as_str())).collect();
+        if let Some(font) = office_prefs::dropdown_row(ui, look, lang.tr("Font"), "new_font", &current, &options) {
+            app.run_or_alert("options.set", json!({"fontName": font}));
+        }
+        let mut size = f64::from(app.session.prefs.default_font_size);
+        if office_prefs::number_row(ui, look, lang.tr("Font size"), &mut size, 1.0..=409.0, 0.5, " pt") {
+            app.run_or_alert("options.set", json!({"fontSize": size}));
+        }
+        let mut sheets = app.session.prefs.sheets_in_new_workbook as f64;
+        if office_prefs::number_row(ui, look, lang.tr("Number of sheets"), &mut sheets, 1.0..=255.0, 1.0, "") {
+            app.run_or_alert("options.set", json!({"sheets": sheets.round()}));
         }
     });
     ui.add_space(10.0);
@@ -109,6 +134,7 @@ fn appearance_pane(app: &mut SheetApp, ui: &mut Ui, lang: Language, look: &offic
     if office_prefs::toggle(ui, look, lang.tr("Highlight the active cell's row"), None, &mut highlight_row) {
         app.run_or_alert("options.highlightActiveRow", json!({"on": highlight_row}));
     }
+    status_bar_options(app, ui, lang, look);
     let Some(view) = app.session.active().map(|d| d.wb.view) else { return };
     ui.add_space(8.0);
     // Excel's Advanced › Display options for this workbook: saved with the workbook (#3101).
@@ -123,6 +149,33 @@ fn appearance_pane(app: &mut SheetApp, ui: &mut Ui, lang: Language, look: &offic
             app.run_or_alert(id, json!({"on": on}));
         }
     }
+}
+
+/// The status bar, and which statistics of the selection it shows.
+fn status_bar_options(app: &mut SheetApp, ui: &mut Ui, lang: Language, look: &office::Look) {
+    ui.add_space(8.0);
+    heading(ui, look, lang, "Status bar");
+    let mut shown = app.ui.status_bar;
+    if office_prefs::toggle(ui, look, lang.tr("Show the status bar"), None, &mut shown) {
+        app.run_or_alert("options.set", json!({"statusBar": shown}));
+    }
+    let st = app.session.prefs.status_bar;
+    ui.add_enabled_ui(shown, |ui| {
+        ui.horizontal_wrapped(|ui| {
+            for (key, label, mut on) in [
+                ("average", "Average", st.average),
+                ("count", "Count", st.count),
+                ("numericalCount", "Numerical Count", st.numerical_count),
+                ("minimum", "Minimum", st.minimum),
+                ("maximum", "Maximum", st.maximum),
+                ("sum", "Sum", st.sum),
+            ] {
+                if ui.checkbox(&mut on, lang.tr(label)).changed() {
+                    app.run_or_alert("view.statusBar", json!({ key: on }));
+                }
+            }
+        });
+    });
 }
 
 /// AutoComplete, and where Enter moves the selection.
@@ -148,6 +201,17 @@ fn editing_pane(app: &mut SheetApp, ui: &mut Ui, lang: Language, look: &office::
         }
     });
     dim(ui, lang.tr("Shift+Enter moves the other way."));
+    ui.add_space(8.0);
+    office::settings(ui, "backstage_options_editing_more", |ui| {
+        let mut wheel = f64::from(app.ui.wheel_speed);
+        if office_prefs::number_row(ui, look, lang.tr("Mouse wheel speed"), &mut wheel, 25.0..=300.0, 1.0, " %") {
+            app.run_or_alert("options.set", json!({"wheelSpeed": wheel}));
+        }
+        let mut undo = app.session.prefs.undo_steps() as f64;
+        if office_prefs::number_row(ui, look, lang.tr("Undo levels"), &mut undo, 10.0..=500.0, 1.0, "") {
+            app.run_or_alert("options.set", json!({"undoLevels": undo}));
+        }
+    });
 }
 
 /// The calculation mode and iterative calculation of the active workbook.
@@ -166,6 +230,19 @@ fn save_pane(app: &mut SheetApp, ui: &mut Ui, lang: Language, look: &office::Loo
     let mut autosave = app.ui.autosave;
     if office_prefs::toggle(ui, look, lang.tr("Save .xlsx workbooks automatically after every change"), None, &mut autosave) {
         app.toggle_autosave();
+    }
+    ui.add_space(8.0);
+    heading(ui, look, lang, "Recent workbooks");
+    office::settings(ui, "backstage_options_recent", |ui| {
+        let sizes = ["5", "10", "20", "30", "50"].map(|n| (n, n));
+        let current = app.ui.recent_limit.to_string();
+        if let Some(n) = office_prefs::dropdown_row(ui, look, lang.tr("Workbooks to remember"), "recent_limit", &current, &sizes) {
+            app.run_or_alert("options.set", json!({"recentLimit": n.parse::<usize>().unwrap_or(20)}));
+        }
+    });
+    ui.add_space(6.0);
+    if ui.add_enabled(!app.ui.recent.is_empty(), egui::Button::new(lang.tr("Clear the list"))).clicked() {
+        app.run_or_alert("options.clearRecent", json!({}));
     }
 }
 

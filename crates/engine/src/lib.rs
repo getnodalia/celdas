@@ -274,10 +274,13 @@ fn history_retained_bytes(older: &Workbook, newer: &Workbook) -> usize {
     bytes
 }
 
-fn push_history(history: &mut Vec<HistoryEntry>, label: String, wb: Arc<Workbook>, next: &Workbook, selection: Selection) {
-    push_history_with_budget(history, label, wb, next, selection, UNDO_BYTES_LIMIT);
+/// Adds a step to `history`, which keeps at most `limit` of them ([`Prefs::undo_steps`]).
+fn push_history(history: &mut Vec<HistoryEntry>, label: String, wb: Arc<Workbook>, next: &Workbook, selection: Selection, limit: usize) {
+    push_entry(history, label, wb, next, selection);
+    trim_to_budget(history, limit, UNDO_BYTES_LIMIT);
 }
 
+#[cfg(test)]
 fn push_history_with_budget(
     history: &mut Vec<HistoryEntry>,
     label: String,
@@ -287,7 +290,7 @@ fn push_history_with_budget(
     byte_budget: usize,
 ) {
     push_entry(history, label, wb, next, selection);
-    trim_to_budget(history, byte_budget);
+    trim_to_budget(history, UNDO_LIMIT, byte_budget);
 }
 
 /// Adds a step without applying the limits: inside a command they wait for the outermost
@@ -297,11 +300,11 @@ fn push_entry(history: &mut Vec<HistoryEntry>, label: String, wb: Arc<Workbook>,
     history.push(HistoryEntry { label, wb, selection, retained_bytes });
 }
 
-/// Drops the oldest steps past [`UNDO_LIMIT`] or `byte_budget`, always keeping the latest one
+/// Drops the oldest steps past `limit` or `byte_budget`, always keeping the latest one
 /// (even if that one edit exceeds the budget).
-fn trim_to_budget(history: &mut Vec<HistoryEntry>, byte_budget: usize) {
+fn trim_to_budget(history: &mut Vec<HistoryEntry>, limit: usize, byte_budget: usize) {
     let mut total = history.iter().fold(0usize, |sum, entry| sum.saturating_add(entry.retained_bytes));
-    while history.len() > 1 && (history.len() > UNDO_LIMIT || total > byte_budget) {
+    while history.len() > 1 && (history.len() > limit || total > byte_budget) {
         total = total.saturating_sub(history.remove(0).retained_bytes);
     }
 }
@@ -419,6 +422,8 @@ pub struct Prefs {
     pub default_font: String,
     pub default_font_size: f32,
     pub sheets_in_new_workbook: usize,
+    /// How many steps Undo remembers for each workbook (see [`Prefs::undo_steps`]).
+    pub undo_limit: usize,
     pub r1c1: bool,
     /// Words added with Add to Dictionary.
     pub user_dictionary: Vec<String>,
@@ -430,6 +435,33 @@ pub struct Prefs {
     /// (at most [`recent::MAX`]; see [`recent`]). An application list, as in Excel.
     #[serde(deserialize_with = "recent::lenient")]
     pub recent_functions: Vec<String>,
+}
+
+impl Prefs {
+    /// The most sheets a new workbook may start with, as in Excel.
+    pub const MAX_NEW_SHEETS: usize = 255;
+    pub const MIN_UNDO: usize = 10;
+    pub const MAX_UNDO: usize = 500;
+
+    /// The undo steps kept per workbook, whatever a hand-edited preferences file says.
+    pub fn undo_steps(&self) -> usize {
+        self.undo_limit.clamp(Self::MIN_UNDO, Self::MAX_UNDO)
+    }
+
+    /// The Normal style of a new workbook: the default font, following the theme's body font only
+    /// while it is the default one.
+    fn new_workbook_styles(&self) -> celdas_model::style::StyleTable {
+        let mut normal = celdas_model::style::Style::default();
+        let name = self.default_font.trim();
+        if !name.is_empty() && name != normal.font.name {
+            normal.font.name = name.into();
+            normal.font.minor = false;
+        }
+        if self.default_font_size.is_finite() {
+            normal.font.size = self.default_font_size.clamp(1.0, 409.0);
+        }
+        celdas_model::style::StyleTable::with_default(normal)
+    }
 }
 
 /// The selection statistics shown on the status bar, set with `view.statusBar`. Excel turns on
@@ -460,6 +492,7 @@ impl Default for Prefs {
             default_font: celdas_model::DEFAULT_FONT.into(),
             default_font_size: celdas_model::DEFAULT_FONT_SIZE,
             sheets_in_new_workbook: 1,
+            undo_limit: UNDO_LIMIT,
             r1c1: false,
             user_dictionary: vec![],
             formula_bar: true,
@@ -689,7 +722,8 @@ impl Session {
         let n = (1..).find(|n| !self.docs.iter().any(|d| d.title == format!("Book{n}") && d.path.is_none())).unwrap_or(1);
         let mut wb = Workbook::new();
         wb.props.author = self.prefs.user_name.clone();
-        for _ in 1..self.prefs.sheets_in_new_workbook.clamp(1, 255) {
+        wb.styles = self.prefs.new_workbook_styles();
+        for _ in 1..self.prefs.sheets_in_new_workbook.clamp(1, Prefs::MAX_NEW_SHEETS) {
             let name = wb.next_sheet_name();
             wb.sheets.push(Arc::new(celdas_model::Sheet::new(name)));
         }
@@ -1078,28 +1112,30 @@ impl Session {
     }
 
     /// Bounds the undo steps pushed while a command runs (a script of many steps, a subtotal per
-    /// group): at most [`UNDO_LIMIT`] of them within [`UNDO_BYTES_LIMIT`], dropping the oldest.
+    /// group): at most [`Prefs::undo_steps`] of them within [`UNDO_BYTES_LIMIT`], dropping the oldest.
     /// Only steps after the latest mark go: a running command's start, an open group's start and
     /// the end of the last group are positions the command or group collapses its steps by when
     /// it finishes, so what is before them stays as it is until [`Session::trim_history`].
     fn bound_tail(&mut self, uid: u64) {
+        let limit = self.prefs.undo_steps();
         let Some(d) = self.docs.iter_mut().find(|d| d.uid == uid) else { return };
         let marks = self.marks.iter().filter(|(doc, _)| *doc == uid).map(|(_, len)| *len);
         let groups = self.groups.iter().filter(|g| g.doc == uid).map(|g| g.start);
         let step = self.group_step.as_ref().filter(|g| g.doc == uid).map(|g| g.len);
         let mark = marks.chain(groups).chain(step).max().unwrap_or(0).min(d.undo.len());
         let mut bytes = d.undo.iter().skip(mark).fold(0usize, |sum, e| sum.saturating_add(e.retained_bytes));
-        while d.undo.len() > mark + 1 && (d.undo.len() - mark > UNDO_LIMIT || bytes > UNDO_BYTES_LIMIT) {
+        while d.undo.len() > mark + 1 && (d.undo.len() - mark > limit || bytes > UNDO_BYTES_LIMIT) {
             bytes = bytes.saturating_sub(d.undo.remove(mark).retained_bytes);
         }
     }
 
-    /// Drops the oldest undo steps past [`UNDO_LIMIT`] or [`UNDO_BYTES_LIMIT`]. A document with
+    /// Drops the oldest undo steps past [`Prefs::undo_steps`] or [`UNDO_BYTES_LIMIT`]. A document with
     /// an open group waits for the group to end, because the group remembers where its steps start.
     fn trim_history(&mut self) {
+        let limit = self.prefs.undo_steps();
         let groups = &self.groups;
         for d in self.docs.iter_mut().filter(|d| !groups.iter().any(|g| g.doc == d.uid)) {
-            trim_to_budget(&mut d.undo, UNDO_BYTES_LIMIT);
+            trim_to_budget(&mut d.undo, limit, UNDO_BYTES_LIMIT);
         }
     }
 
