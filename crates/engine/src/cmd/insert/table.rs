@@ -137,7 +137,7 @@ pub(super) fn format_as_table(s: &mut Session, p: &Json) -> Result<Json> {
     }
 }
 
-fn find_table(s: &Session, p: &Json) -> Result<(usize, usize)> {
+pub(crate) fn find_table(s: &Session, p: &Json) -> Result<(usize, usize)> {
     let d = s.doc()?;
     if let Some(n) = str_param(p, "table") {
         return d.wb.table(n).ok_or_else(|| bad("table", format!("no table named `{n}`")));
@@ -206,7 +206,7 @@ pub(super) fn table_flag(s: &mut Session, p: &Json, which: &str) -> Result<Json>
 }
 
 /// Writes the totals row cells (labels and SUBTOTAL formulas).
-fn write_totals(sh: &mut Sheet, ti: usize) {
+pub(crate) fn write_totals(sh: &mut Sheet, ti: usize) {
     let Some(t) = sh.tables.get(ti).cloned() else { return };
     if !t.totals_row {
         return;
@@ -278,6 +278,31 @@ fn valid_table_name(name: &str) -> bool {
         && name.chars().enumerate().all(|(i, c)| c.is_alphanumeric() || c == '_' || c == '.' || (i == 0 && c == '\\'))
 }
 
+/// Points what the formulas of `sh` say about table `old` at table `new`. `shadowed`: a defined
+/// name has the old name too, and a bare name is that one.
+pub(crate) fn retarget_table(sh: &mut Sheet, old: &str, new: &str, shadowed: bool) {
+    let formulas: Vec<(CellRef, std::sync::Arc<Formula>)> = sh.cells.iter().filter_map(|(c, x)| x.formula.clone().map(|f| (c, f))).collect();
+    for (c, f) in formulas {
+        let Some(e) = f.expr() else { continue };
+        let mut hit = false;
+        let ne = e.map(&mut |x| match x {
+            celdas_formula::Expr::Struct(mut st) if st.table.eq_ignore_ascii_case(old) => {
+                hit = true;
+                st.table = new.to_string();
+                celdas_formula::Expr::Struct(st)
+            }
+            celdas_formula::Expr::Name(n) if !shadowed && n.eq_ignore_ascii_case(old) => {
+                hit = true;
+                celdas_formula::Expr::Name(new.to_string())
+            }
+            o => o,
+        });
+        if hit && let Some(cell) = sh.cells.get_mut(c) {
+            cell.formula = Some(std::sync::Arc::new(Formula { array: f.array, dynamic: f.dynamic, ..Formula::from_expr(ne) }));
+        }
+    }
+}
+
 pub(super) fn table_rename(s: &mut Session, p: &Json) -> Result<Json> {
     let (si, ti) = find_table(s, p)?;
     let name = str_param(p, "name").ok_or_else(|| bad("table.rename", "missing `name`"))?.to_string();
@@ -295,24 +320,10 @@ pub(super) fn table_rename(s: &mut Session, p: &Json) -> Result<Json> {
         }
         // Structured references follow the rename.
         for i in 0..cx.wb.sheets.len() {
-            let keys: Vec<(CellRef, std::sync::Arc<Formula>)> =
-                cx.wb.sheets.get(i).map(|s| s.cells.iter().filter_map(|(c, x)| x.formula.clone().map(|f| (c, f))).collect()).unwrap_or_default();
             // A bare name that is also a defined name resolves to the defined name, so it is not the table.
             let shadowed = cx.wb.name(&old, i).is_some();
-            let Some(sh) = cx.wb.sheet_mut(i) else { continue };
-            for (c, f) in keys {
-                let Some(e) = f.expr() else { continue };
-                let ne = e.map(&mut |x| match x {
-                    celdas_formula::Expr::Struct(mut st) if st.table.eq_ignore_ascii_case(&old) => {
-                        st.table = name.clone();
-                        celdas_formula::Expr::Struct(st)
-                    }
-                    celdas_formula::Expr::Name(n) if !shadowed && n.eq_ignore_ascii_case(&old) => celdas_formula::Expr::Name(name.clone()),
-                    o => o,
-                });
-                if let Some(cell) = sh.cells.get_mut(c) {
-                    cell.formula = Some(std::sync::Arc::new(Formula::from_expr(ne)));
-                }
+            if let Some(sh) = cx.wb.sheet_mut(i) {
+                retarget_table(sh, &old, &name, shadowed);
             }
         }
         cx.structural = true;

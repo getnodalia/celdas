@@ -42,7 +42,7 @@ pub(super) fn delete_sheet(s: &mut Session, p: &Json) -> Result<Json> {
     if d.wb.protected_structure {
         return Err(EngineError::Other("The workbook is protected and cannot be changed.".into()));
     }
-    if d.wb.sheets.iter().filter(|s| s.visibility == Visibility::Visible).count() <= 1 {
+    if !d.wb.sheets.iter().enumerate().any(|(n, s)| n != i && s.visibility == Visibility::Visible) {
         return Err(EngineError::Other("A workbook must contain at least one visible worksheet.".into()));
     }
     let name = d.wb.sheet(i).map(|s| s.name.clone()).unwrap_or_default();
@@ -166,12 +166,11 @@ pub(super) fn move_sheet(s: &mut Session, p: &Json) -> Result<Json> {
                 .find(|nm| cx.wb.sheet_index(nm).is_none())
                 .unwrap_or(base.clone());
             sh.name = name;
-            sh.tables.clear(); // table names must be unique
             sh.preserved = None; // kept file content (form controls, OLE objects…) stays with the original
             // Object ids are unique across the workbook (selection and the `{kind, id}` commands
             // rely on it), so the copied objects get fresh ones (free ones, even when a file used
             // the largest id).
-            let count = sh.charts.len() + sh.images.len() + sh.shapes.len() + sh.slicers.len() + sh.controls.len();
+            let count = sh.charts.len() + sh.images.len() + sh.shapes.len() + sh.slicers.len() + sh.controls.len() + sh.tables.len();
             let ids = cx.wb.free_object_ids(count);
             if ids.len() < count {
                 return Err(bad("sheet.move", "no free object ids are left for the copied objects"));
@@ -183,6 +182,35 @@ pub(super) fn move_sheet(s: &mut Session, p: &Json) -> Result<Json> {
             sh.shapes.iter_mut().for_each(|o| o.id = fresh());
             sh.slicers.iter_mut().for_each(|o| o.id = fresh());
             sh.controls.iter_mut().for_each(|o| o.id = fresh());
+            sh.tables.iter_mut().for_each(|o| o.id = fresh());
+            // The copied tables get names of their own, and what the copy says about them follows.
+            let mut given: Vec<(String, String)> = Vec::new();
+            for t in &sh.tables {
+                let stem = t.name.trim_end_matches(|c: char| c.is_ascii_digit());
+                let stem = if stem.is_empty() { "Table" } else { stem };
+                let free = |n: &String| {
+                    cx.wb.table(n).is_none()
+                        && !cx.wb.names.iter().any(|x| x.name.eq_ignore_ascii_case(n))
+                        && !given.iter().any(|(_, x)| x.eq_ignore_ascii_case(n))
+                        && celdas_core::CellRef::parse(n).is_none()
+                };
+                let name = (2u32..).map(|k| format!("{stem}{k}")).find(free).unwrap_or_else(|| format!("{stem}_copy"));
+                given.push((t.name.clone(), name));
+            }
+            for (old, new) in &given {
+                let shadowed = cx.wb.name(old, i).is_some();
+                crate::cmd::insert::retarget_table(&mut sh, old, new, shadowed);
+            }
+            for t in &mut sh.tables {
+                if let Some((_, new)) = given.iter().find(|(old, _)| *old == t.name) {
+                    t.name = new.clone();
+                }
+            }
+            for sl in &mut sh.slicers {
+                if let Some((_, new)) = given.iter().find(|(old, _)| old.eq_ignore_ascii_case(&sl.table)) {
+                    sl.table = new.clone();
+                }
+            }
             let at = to.min(n);
             // The copy gets its own copies of the sheet's names, referring to the copy.
             let copies: Vec<celdas_model::DefinedName> = cx
@@ -243,11 +271,12 @@ pub(super) fn hide_sheet(s: &mut Session, p: &Json) -> Result<Json> {
         return Err(EngineError::Other("The workbook is protected and cannot be changed.".into()));
     }
     let i = target_sheet(s, p)?;
-    if s.doc()?.wb.sheets.iter().filter(|s| s.visibility == Visibility::Visible).count() <= 1 {
+    let to = if bool_param(p, "veryHidden").unwrap_or(false) { Visibility::VeryHidden } else { Visibility::Hidden };
+    if !s.doc()?.wb.sheets.iter().enumerate().any(|(n, s)| n != i && s.visibility == Visibility::Visible) {
         return Err(EngineError::Other("A workbook must contain at least one visible worksheet.".into()));
     }
     edit(s, |cx| {
-        cx.sheet_mut(i)?.visibility = Visibility::Hidden;
+        cx.sheet_mut(i)?.visibility = to;
         if cx.wb.active_sheet() == i {
             cx.wb.set_active_sheet(cx.wb.sheets.iter().position(|s| s.visibility == Visibility::Visible).unwrap_or(0));
         }
@@ -267,10 +296,13 @@ pub(super) fn unhide_sheet(s: &mut Session, p: &Json) -> Result<Json> {
         s.ui_requests.push(crate::UiRequest::Dialog("unhideSheet".into(), json!({"sheets": hidden})));
         return ok();
     }
+    let activate = bool_param(p, "activate").unwrap_or(true);
     let i = target_sheet(s, p)?;
     edit(s, |cx| {
         cx.sheet_mut(i)?.visibility = Visibility::Visible;
-        cx.wb.set_active_sheet(i);
+        if activate {
+            cx.wb.set_active_sheet(i);
+        }
         Ok(Json::Null)
     })
 }

@@ -59,8 +59,24 @@ pub fn specs() -> Vec<CommandSpec> {
         cmd!("sheet.rename", "Rename Sheet", ["Home", "Cells", "Format"], None, "{sheet?, name}", has_doc, rename_sheet),
         cmd!("sheet.move", "Move or Copy Sheet…", ["Home", "Cells", "Format"], None, "{sheet?, to: index, copy?: bool}", has_doc, move_sheet),
         cmd!("sheet.tabColor", "Tab Color", ["Home", "Cells", "Format"], None, "{sheet?, color: \"#FF0000\"|\"none\"}", has_doc, tab_color),
-        cmd!("sheet.hide", "Hide Sheet", ["Home", "Cells", "Format", "Hide & Unhide"], None, "{sheet?}", has_doc, hide_sheet),
-        cmd!("sheet.unhide", "Unhide Sheet…", ["Home", "Cells", "Format", "Hide & Unhide"], None, "{sheet}", has_doc, unhide_sheet),
+        cmd!(
+            "sheet.hide",
+            "Hide Sheet",
+            ["Home", "Cells", "Format", "Hide & Unhide"],
+            None,
+            "{sheet?, veryHidden?: bool (only a macro or this command shows it again)}",
+            has_doc,
+            hide_sheet
+        ),
+        cmd!(
+            "sheet.unhide",
+            "Unhide Sheet…",
+            ["Home", "Cells", "Format", "Hide & Unhide"],
+            None,
+            "{sheet, activate?: bool (default true)}",
+            has_doc,
+            unhide_sheet
+        ),
         cmd!(noundo "sheet.activate", "Activate Sheet", [], None, "{sheet: index | name}", has_doc, activate),
         cmd!(noundo "sheet.next", "Next Sheet", [], Some("Ctrl+PageDown"), "{}", has_doc, |s, _| step_sheet(s, 1)),
         cmd!(noundo "sheet.previous", "Previous Sheet", [], Some("Ctrl+PageUp"), "{}", has_doc, |s, _| step_sheet(s, -1)),

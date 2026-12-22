@@ -17,6 +17,7 @@ use serde_json::{Value as Json, json};
 use super::consts::excel_constant;
 use super::events::Handlers;
 use super::files::Files;
+use super::fso::Streams;
 use super::objects::{RangeObj, Span, X, XObj};
 use crate::{EngineError, Session};
 
@@ -54,6 +55,8 @@ pub struct ExcelHost<'a> {
     /// Properties of `Application` a macro sets and reads back (`ScreenUpdating`…).
     pub(super) props: HashMap<String, Value>,
     pub(super) files: Files,
+    /// The text streams of its FileSystemObject.
+    pub(super) streams: Streams,
     /// Charts the macro made with a smooth-line type, so the series it adds are smooth too.
     pub(super) smooth: std::collections::HashSet<(usize, Rc<str>, u32)>,
     /// Files the macro wrote, for the run's report.
@@ -162,6 +165,7 @@ impl<'a> ExcelHost<'a> {
             caller: None,
             props: HashMap::new(),
             files: Files::default(),
+            streams: Streams::default(),
             smooth: Default::default(),
             written: Vec::new(),
             events_on,
@@ -189,7 +193,11 @@ impl<'a> ExcelHost<'a> {
         self.flush()?;
         // Only the workbook the macro lives in has event procedures to set off.
         let watch = if book == 0 && self.events_on && self.handlers.is_some() { super::events::Watch::start(self.s) } else { None };
+        // What the macro may change anyway (`Protect UserInterfaceOnly:=True`) is open while its
+        // command runs.
+        let open = if ["review.", "file.", "sheet."].iter().any(|p| id.starts_with(p)) { Vec::new() } else { self.open_for_macro(book)? };
         let result = self.session(book)?.execute(id, params).map_err(engine_err);
+        self.close_again(book, open)?;
         if let Some(watch) = watch {
             let happened = watch.finish(self.s);
             if result.is_ok() {
@@ -197,6 +205,19 @@ impl<'a> ExcelHost<'a> {
             }
         }
         result
+    }
+
+    /// `args` with each object as its value: a cell's value, a file's or folder's path.
+    pub(super) fn plain_args(&mut self, args: &[CallArg]) -> Result<Vec<CallArg>> {
+        let mut out = args.to_vec();
+        for a in &mut out {
+            match super::app::object_of(&a.value) {
+                Some(XObj::Range(r)) => a.value = self.range_member(&r, "value", &[], None)?,
+                Some(XObj::File(p) | XObj::Folder(p)) => a.value = Value::str(&p),
+                _ => {}
+            }
+        }
+        Ok(out)
     }
 
     /// The name `name` has in workbook `book` (found ignoring case), or an error that says there is no such sheet.
@@ -279,7 +300,10 @@ impl<'a> ExcelHost<'a> {
         for ((book, sheet), cells) in pending {
             for (start, rows) in blocks(&cells) {
                 let params = json!({"sheet": &*sheet, "range": start.a1(), "values": rows});
-                self.session(book)?.execute("range.setValues", params).map_err(engine_err)?;
+                let open = self.open_for_macro(book)?;
+                let result = self.session(book)?.execute("range.setValues", params).map_err(engine_err);
+                self.close_again(book, open)?;
+                result?;
             }
         }
         Ok(())
@@ -289,7 +313,8 @@ impl<'a> ExcelHost<'a> {
     pub fn finish(&mut self) -> Result<()> {
         self.flush()?;
         self.s.vba_events_off = !self.events_on;
-        self.files.close_all(&mut self.written).map_err(|e| VbError::new(75, e))
+        let files = self.files.close_all(&mut self.written).map_err(|e| VbError::new(75, e));
+        files.and(self.close_streams())
     }
 
     pub(super) fn range_obj(&self, book: usize, sheet: Rc<str>, r: RangeRef, span: Span) -> Value {
@@ -357,16 +382,46 @@ impl Host for ExcelHost<'_> {
             },
             other => other,
         };
+        // `ListRows(2).Range(1, 2)`: the arguments are the range's, not the property's.
+        let of_a_table = matches!(&x, XObj::ListObject(..) | XObj::ListColumn(..) | XObj::ListRow(..) | XObj::AutoFilter(..));
+        if of_a_table && !args.is_empty() && (name.ends_with("range") || name == "total") {
+            return match super::app::object_of(&self.member(obj, name, &[], None)?) {
+                Some(XObj::Range(r)) => self.range_member(&r, "item", args, assign),
+                _ => Err(VbError::new(91, "Object variable or With block variable not set")),
+            };
+        }
         match x {
             XObj::Application => self.app_member(name, args, assign),
             XObj::WorksheetFunction => self.function_member(name, args),
             XObj::Workbooks => self.workbooks_member(name, args),
             XObj::Shell => self.shell_member(name, args),
+            XObj::FileSystem => {
+                let args = self.plain_args(args)?;
+                self.fso_member(name, &args)
+            }
+            XObj::File(_) | XObj::Folder(_) | XObj::Entries(..) | XObj::TextStream(_) => {
+                let args = self.plain_args(args)?;
+                match x {
+                    XObj::File(p) => self.entry_member(&p, false, name, &args, assign),
+                    XObj::Folder(p) => self.entry_member(&p, true, name, &args, assign),
+                    XObj::Entries(p, folders) => self.entries_member(&p, folders, name, &args),
+                    XObj::TextStream(id) => self.stream_member(id, name, &args),
+                    _ => Err(VbError::no_member(name)),
+                }
+            }
             XObj::Workbook(b) => self.workbook_member(b, name, args, assign),
             XObj::Sheets(b) => self.sheets_member(b, name, args),
             XObj::Sheet(b, n) => self.sheet_member(b, &n, name, args, assign),
             XObj::Range(r) => self.range_member(&r, name, args, assign),
             XObj::Areas(r) => self.areas_member(&r, name, args),
+            XObj::AutoFilter(b, n, t) => self.auto_filter_member(b, &n, t, name),
+            XObj::Tab(b, n) => self.tab_member(b, &n, name, assign),
+            XObj::ListObjects(b, n) => self.list_objects_member(b, &n, name, args),
+            XObj::ListObject(b, id) => self.list_object_member(b, id, name, args, assign),
+            XObj::ListColumns(b, id) => self.list_columns_member(b, id, name, args),
+            XObj::ListColumn(b, id, i) => self.list_column_member(b, id, i, name, assign),
+            XObj::ListRows(b, id) => self.list_rows_member(b, id, name, args),
+            XObj::ListRow(b, id, i) => self.list_row_member(b, id, i, name),
             XObj::Names(b, n) => self.names_member(b, n, name, args),
             XObj::Name(b, n, d) => self.name_member(b, n, &d, name, assign),
             XObj::Font(r) => self.font_member(&r, name, assign),
@@ -445,6 +500,10 @@ impl Host for ExcelHost<'_> {
             XObj::Sheets(b) => self.sheet_names(b)?.into_iter().map(|n| Ok(X::value(XObj::Sheet(b, Rc::from(n.as_str()))))).collect(),
             XObj::Shapes(b, n) => self.shape_list(b, &n),
             XObj::SeriesCollection(k) => self.series_list(&k),
+            XObj::ListObjects(b, n) => Ok(self.table_ids(b, &n)?.into_iter().map(|id| X::value(XObj::ListObject(b, id))).collect()),
+            XObj::ListColumns(b, id) => Ok((0..self.table(b, id, |_, t| t.range.width())?).map(|i| X::value(XObj::ListColumn(b, id, i))).collect()),
+            XObj::ListRows(b, id) => Ok((0..self.table_rows(b, id)?).map(|i| X::value(XObj::ListRow(b, id, i))).collect()),
+            XObj::Entries(p, folders) => super::fso::entry_list(&p, folders),
             XObj::Workbooks => Ok(std::iter::once(0)
                 .chain(self.books.iter().enumerate().filter(|(_, s)| s.is_some()).map(|(i, _)| i + 1))
                 .map(|b| X::value(XObj::Workbook(b)))
@@ -456,6 +515,7 @@ impl Host for ExcelHost<'_> {
     fn create_object(&mut self, prog_id: &str) -> Result<Value> {
         match prog_id {
             "wscript.shell" => Ok(X::value(XObj::Shell)),
+            "filesystemobject" => Ok(X::value(XObj::FileSystem)),
             other => Err(VbError::new(429, format!("ActiveX component can't create object: '{other}'"))),
         }
     }

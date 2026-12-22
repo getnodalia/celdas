@@ -145,6 +145,20 @@ pub struct Stmt {
     pub kind: StmtKind,
 }
 
+/// What a `Print` statement writes, in order.
+#[derive(Clone, Debug)]
+pub enum PrintItem {
+    Value(Expr),
+    /// `;`: the next value goes right after.
+    Join,
+    /// `,`: the next value goes in the next print zone.
+    Zone,
+    /// `Spc(n)`
+    Spaces(Expr),
+    /// `Tab(n)`
+    Column(Expr),
+}
+
 #[derive(Clone, Debug)]
 pub enum StmtKind {
     Dim {
@@ -201,10 +215,10 @@ pub enum StmtKind {
         number: Expr,
     },
     Close(Vec<Expr>),
+    /// `Print #n, …` and `Write #n, …` (`quoted`), or `Debug.Print …` without a number.
     Print {
-        number: Expr,
-        items: Vec<Expr>,
-        newline: bool,
+        number: Option<Expr>,
+        items: Vec<PrintItem>,
         quoted: bool,
     },
     LineInput {
