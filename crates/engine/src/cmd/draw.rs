@@ -14,7 +14,15 @@ pub fn specs() -> Vec<CommandSpec> {
             s.draw_tool = String::new();
             ok()
         }),
-        cmd!("draw.stroke", "Ink Stroke", [], None, "{points: [[x,y] or [x,y,pressure 0-1],…] in sheet points, color?: hex, width?: 2}", has_doc, stroke),
+        cmd!(
+            "draw.stroke",
+            "Ink Stroke",
+            [],
+            None,
+            "{points: [[x,y] or [x,y,pressure 0-1],…] in sheet points, color?: hex, width?: 2}",
+            has_doc,
+            stroke
+        ),
         cmd!(
             "draw.inkToShape",
             "Ink to Shape",

@@ -237,7 +237,10 @@ pub struct InkPoint {
 /// The pen and the eraser of the Draw tab. They take every point the pointer goes through, from the
 /// press on: with one point a frame, a quick stroke has corners.
 fn handle_draw_tool(app: &mut SheetApp, input: &InteractionInput<'_>) -> bool {
-    use egui::{PointerButton::Primary, PointerPathKind::{Moved, Pressed, Released}};
+    use egui::{
+        PointerButton::Primary,
+        PointerPathKind::{Moved, Pressed, Released},
+    };
     let (in_cells, resp, geo, sh) = (input.in_cells, input.response, input.geo, input.sheet);
     let drawing = !app.grid.ink.is_empty() || app.grid.erasing;
     if app.session.draw_tool.is_empty() || !(in_cells || drawing) {
