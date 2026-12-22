@@ -12,17 +12,48 @@ impl SheetApp {
     }
 
     /// A click on the Dock icon of the running app (macOS keeps it running with no window after the
-    /// last one closes): with no window left, a new workbook opens on the Start screen, as at
-    /// startup; otherwise the windows come forward.
+    /// last one closes): with no window left, the Start screen opens, as at startup; otherwise
+    /// the windows come forward.
     pub fn reopen(&mut self) {
-        if self.session.documents().is_empty() {
+        self.start();
+        self.bring_forward = true;
+    }
+
+    /// Starts with nothing to open: the Start screen (File › Home), with no workbook behind it
+    /// until one is chosen there; or a blank workbook when the preference turns that screen off.
+    /// With a workbook open, does nothing.
+    pub fn start(&mut self) {
+        if !self.session.documents().is_empty() {
+            return;
+        }
+        if self.ui.start_screen && self.chrome.file_tab {
+            self.starting = true;
+            self.keep_start_screen();
+        } else {
             self.session.new_workbook();
             self.after_engine();
-            if self.ui.start_screen {
-                self.run_or_alert("ui.backstage", json!({"page": "home"}));
-            }
         }
-        self.bring_forward = true;
+    }
+
+    /// Whether the window shows the Start screen with no workbook open.
+    pub fn on_start_screen(&self) -> bool {
+        self.starting && self.session.documents().is_empty()
+    }
+
+    /// Closes the Start screen's window without choosing a workbook.
+    pub fn leave_start_screen(&mut self) {
+        self.starting = false;
+        self.backstage = None;
+    }
+
+    /// The Start screen lasts until a workbook opens: there is no sheet to go back to, so what
+    /// closes the File view (a password question, a script) brings File › Home back.
+    pub(crate) fn keep_start_screen(&mut self) {
+        if !self.session.documents().is_empty() {
+            self.starting = false;
+        } else if self.starting && self.backstage.is_none() {
+            self.backstage = Some(crate::backstage::Backstage::new(crate::backstage::Page::Home));
+        }
     }
 
     /// What follows a successful `file.open`: the workbook shows (not the Backstage), the Recent
