@@ -159,9 +159,11 @@ pub fn note_failure(app: &mut SheetApp, title: &str, id: &str, e: &str) {
 }
 
 /// A workbook just opened: asks whether its event procedures may run on their own, when it has any
-/// (nothing happens otherwise), and with a yes runs `Workbook_Open`.
+/// (nothing happens otherwise), and with a yes runs `Workbook_Open`. One that already has a macro
+/// waiting for an answer keeps them off.
 pub fn ask_about_events(app: &mut SheetApp) {
-    if app.session.active().is_some_and(|d| d.wb.vba_project.is_some()) {
+    let has_code = app.session.active().is_some_and(|d| d.wb.vba_project.is_some());
+    if has_code && app.session.vba_question().is_none() {
         call(app, "Celdas", "vba.enableEvents", json!({}));
     }
 }

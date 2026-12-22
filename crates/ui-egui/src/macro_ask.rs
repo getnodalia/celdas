@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! What a running VBA macro says and asks: its `MsgBox` messages one at a time, and the boxes for
 //! `MsgBox` with a choice, `InputBox`, `Application.InputBox` (cells can be picked on the sheet
-//! meanwhile), `GetOpenFilename`, `GetSaveAsFilename` and `FileDialog`.
+//! meanwhile), `GetOpenFilename`, `GetSaveAsFilename` and `FileDialog`. A UserForm has its own
+//! window (`macro_form`).
 //!
 //! The engine holds the question ([`celdas_engine::Session::vba_question`]); each button answers
 //! it with `vba.answer`, which also gives back what the macro's own command would have.
@@ -51,6 +52,8 @@ struct Open {
     seen: String,
     /// The keyboard was given to the box.
     focused: bool,
+    /// What a UserForm keeps while it is filled in.
+    form: crate::macro_form::FormUi,
 }
 
 /// Whether a macro waits for an answer (its box has the keyboard).
@@ -119,7 +122,8 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
         };
         let messages = question["messages"].as_array().cloned().unwrap_or_default();
         let seen = selection(app);
-        app.macros.asks.open = Some(Open { question, entry, problem: None, seen, focused: false });
+        let form = crate::macro_form::FormUi::of(&question);
+        app.macros.asks.open = Some(Open { question, entry, problem: None, seen, focused: false, form });
         say(app, messages);
     }
     if app.message.is_some() {
@@ -129,6 +133,10 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
     let kind = open.question["kind"].as_str().unwrap_or_default().to_string();
     let picked = match kind.as_str() {
         "message" => message(ctx, &open.question),
+        "form" => crate::macro_form::show(app, ctx, &open.question, &mut open.form).map(|did| match did {
+            crate::macro_form::Did::Answer(a) => Picked::Answer(a),
+            crate::macro_form::Did::Stop => Picked::Stop,
+        }),
         "openFile" | "saveFile" | "folder" if app.services.pick_files.is_some() => {
             let picked = app.services.pick_files.as_ref().and_then(|pick| pick(&open.question));
             Some(Picked::Answer(match picked {

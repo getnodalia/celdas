@@ -583,9 +583,29 @@ classes, not on Excel objects; a call through an interface finds the public memb
 first; `Range.Value` of a currency cell reads as a Double. The behaviour follows the public language
 specification and is checked by tests, not by comparing with Excel.
 
-Not covered: UserForms (the form designer, `UserForm` modules and `Load`/`Show`: a form in a file
-is kept byte for byte when the project is saved but cannot be opened or run), ActiveX and
-form-control events, PivotTables and most built-in Excel
+### UserForms
+
+A form that a workbook brings is read from its designer streams (MS-OFORMS) and shown in a window
+of its own by `Show`: labels, text boxes, combo and list boxes, check boxes, options, toggles,
+buttons, frames, tab strips, pages, scroll bars, spin buttons and pictures, with their place, font,
+colours and Tab order. Its code runs with `Initialize`, `Activate`, `QueryClose`, `Terminate`,
+`Click`, `DblClick`, `Change`, `Enter`, `Exit`, `BeforeUpdate`, `AfterUpdate`, `KeyDown`,
+`KeyPress`, `KeyUp`, `SpinUp`, `SpinDown` and `Scroll`; `Load`, `Unload`, `Hide`, `UserForms`,
+`Controls.Add`, `RowSource` and `ControlSource` work too. Enter is the default button and Escape the
+cancel one.
+
+`vba.run {"ask": true}` gives a form as `asking` with `kind: "form"` and its controls, and
+`vba.answer` takes what was done in it: one action or a list of `{"set": name, "value": …}`,
+`{"click": name}`, `{"dblclick": name}`, `{"focus": name}`, `{"spin": name, "up": true}`, keys, and
+`{"close": true}`. Without `ask`, a macro that shows a form fails and changes nothing.
+
+Limits: Celdas has no form designer, so a form is made in Excel and only its code is edited here;
+its design is kept byte for byte. A modeless form (`vbModeless`) keeps the workbook locked while it
+is open. The code can't cancel a key in `KeyDown` (it can in `KeyPress`). Accelerator keys, special
+effects and zoom are kept and not drawn, and ActiveX controls from other makers show as an empty
+box. The order of events follows the documentation and was not compared with Excel.
+
+Not covered: ActiveX and form-control events on the sheet, PivotTables and most built-in Excel
 dialogs. A procedure that uses one fails with an error naming it, and changes nothing. The
 project a new workbook gets is written by Celdas and has not been checked against a copy of Excel
 here; Excel may offer to repair a project it does not like, and the code in it is kept.
@@ -608,11 +628,12 @@ unsupported names, now partly closed: the `xl*` constants (about 330 added), `Ra
 `Hidden` getter, unqualified `WorksheetFunction`/`Evaluate`/`Calculation`, `Public a, b As T`, and
 undeclared variables in modules without `Option Explicit`. A 49-idiom probe of common macro
 patterns went from 30 to the idioms listed in `crates/engine/src/vba/tests.rs`. Still missing:
-UserForms, CommandBars,
+CommandBars,
 `PivotCaches` and Excel 4 macro sheets. Full 1:1 VBA is
 not reached. Since 0.21.0 `Application.Run "Name", args` (also `Module.Name` and `'Book.xlsm'!Name`) calls a
 procedure of the project by name and returns its value. Since 0.22.0 events, `Union`/`Intersect`/`Areas`,
 `Names` and R1C1 formulas work, and the built-in constants of `MsgBox`, `Weekday` and `VarType` have
 Excel's values (`vbYes` is 6; some were wrong before, so `If MsgBox(…) = vbYes` never held). Since
 0.26.0 added conditional formats, validation, sorting, chart objects and more events. 0.25.0 `ListObjects`, filters with criteria, `SpecialCells`, sheet copying and protection, RegExp and
-FileSystemObject work. Since 0.28.0 `MsgBox`, `InputBox` and the file dialogs ask in the window.
+FileSystemObject work. Since 0.28.0 `MsgBox`, `InputBox` and the file dialogs ask in the window,
+and UserForms open and run.
