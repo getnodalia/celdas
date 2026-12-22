@@ -334,6 +334,7 @@ The inventory carried over from the 2026-10-07 ROADMAP.md, updated for what land
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | File fidelity: unedited shapes and text boxes keep their formatting, chart axis formats with quotes save as readable XML (no score change: not opened in Excel) |
 | 2026-12-22 | minor | Automation: the rest of the VBA language, class modules with events and interfaces, financial functions (no score change: nothing re-measured against Excel) |
 | 2026-12-22 | minor | Automation: VBA `MsgBox`, `InputBox` and file dialogs ask in the window, lasting module variables, change events on undo, redo, insert and delete (no score change: nothing re-measured against Excel) |
 | 2026-12-22 | minor | Automation: VBA conditional formats, validation, sorting, chart objects, goal seek and more events (no score change: nothing re-measured against Excel) |

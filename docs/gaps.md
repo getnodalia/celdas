@@ -164,6 +164,8 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
 ### 17. Insert objects (F)
 - Ink strokes now survive XLSX save/reopen as editable polylines. Inserted icons still lose their
   identity/artwork on save (#551); native Office InkML import is not implemented.
+- Shapes from Excel keep their formatting on save while unedited; grouped shapes, cell links (`textlink`)
+  and the extra formatting of shapes with hyperlinks or picture fills are still lost.
 - SmartArt, signature line, objects, 3-D models, screenshot; 8 shape kinds vs ~170;
   pictures in cells (#61, PR #105). Equations exist (LaTeX source with a live preview, Office Math in xlsx); there is
   no structured (WYSIWYG) equation editing and no ink equations. **Estimate:** 25–40 h.
@@ -202,6 +204,7 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | §17: formatting of unedited shapes and text boxes kept on save; what is still lost listed |
 | 2026-12-22 | minor | §21: VBA class modules and the rest of the language done; what is left of it listed |
 | 2026-12-22 | minor | §21: VBA questions in the window, lasting variables and change events on undo, redo, insert and delete done; class modules listed |
 | 2026-12-22 | minor | §21: VBA conditional formats, validation, sorting, chart objects, goal seek and the remaining events done |

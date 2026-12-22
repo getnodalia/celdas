@@ -800,6 +800,43 @@ pub struct Shape {
     /// file writes (`[0]!`). Empty when the shape runs nothing.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub macro_name: String,
+    /// The XML the shape came from, for a save that leaves an unedited shape as it was.
+    #[serde(skip)]
+    pub source: ShapeSource,
+}
+
+/// The XML of a shape read from a file, beside the shape as it was read. It lets a save write back
+/// what the model doesn't hold (each paragraph's alignment, effects, locks…) while nobody edited
+/// the shape. Never saved in the JSON format, and ignored when shapes are compared.
+#[derive(Clone, Debug, Default)]
+pub struct ShapeSource(Option<std::sync::Arc<(String, Shape)>>);
+
+impl PartialEq for ShapeSource {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+impl Shape {
+    /// Remembers `xml` as what this shape was read from.
+    pub fn keep_source(&mut self, xml: String) {
+        let read = Shape { source: ShapeSource::default(), math: EquationCache::default(), ..self.clone() };
+        self.source = ShapeSource(Some(std::sync::Arc::new((xml, read))));
+    }
+
+    /// The XML the shape was read from, while the shape is still as it was read. Its place, size and
+    /// number may have changed: those are written around the XML.
+    pub fn unedited_source(&self) -> Option<&str> {
+        let (xml, read) = &**self.source.0.as_ref()?;
+        let same = self.kind == read.kind
+            && self.fill == read.fill
+            && self.line == read.line
+            && self.text == read.text
+            && self.format == read.format
+            && self.name == read.name
+            && self.macro_name == read.macro_name;
+        same.then_some(xml.as_str())
+    }
 }
 
 /// The laid-out form of an equation's LaTeX source. It is derived data: rebuilt by

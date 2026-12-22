@@ -363,6 +363,7 @@ fn sample() -> Workbook {
     });
     s.shapes.push(Shape {
         math: Default::default(),
+        source: Default::default(),
         name: String::new(),
         macro_name: String::new(),
         id: 11,
@@ -375,6 +376,7 @@ fn sample() -> Workbook {
     });
     s.shapes.push(Shape {
         math: Default::default(),
+        source: Default::default(),
         name: String::new(),
         macro_name: String::new(),
         id: 12,
@@ -387,6 +389,7 @@ fn sample() -> Workbook {
     });
     s.shapes.push(Shape {
         math: Default::default(),
+        source: Default::default(),
         name: String::new(),
         macro_name: String::new(),
         id: 13,

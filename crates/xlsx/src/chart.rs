@@ -10,8 +10,8 @@ use celdas_model::{
     TrendlineKind, Workbook,
 };
 
-use crate::drawing::{dml_color, srgb};
-use crate::xml::{El, esc, num};
+use crate::drawing::{color_xml, dml_color};
+use crate::xml::{El, esc, esc_attr, num};
 
 // ---------------------------------------------------------------- reading
 
@@ -614,7 +614,7 @@ fn series_xml(s: &Series, idx: usize, g: G, wb: &Workbook, si: usize) -> String 
             let _ = write!(x, "<c:tx><c:v>{}</c:v></c:tx>", esc(lit));
         }
     }
-    let color = s.color.as_ref().and_then(|c: &Color| srgb(c, &wb.theme));
+    let color = s.color.as_ref().and_then(|c: &Color| color_xml(c, &wb.theme));
     let line_like = matches!(g, G::Line { .. } | G::Radar | G::Scatter { lines: true, .. });
     match (&color, line_like) {
         (Some(c), true) => {
@@ -726,7 +726,7 @@ fn trendline_xml(t: &Trendline, wb: &Workbook) -> String {
     if let Some(n) = &t.name {
         let _ = write!(x, "<c:name>{}</c:name>", esc(n));
     }
-    let color = t.color.as_ref().and_then(|c| srgb(c, &wb.theme));
+    let color = t.color.as_ref().and_then(|c| color_xml(c, &wb.theme));
     if color.is_some() || t.width.is_some() || t.dash.is_some() {
         x.push_str("<c:spPr><a:ln");
         if let Some(w) = t.width.filter(|w| w.is_finite()) {
@@ -865,7 +865,7 @@ fn axis_xml(a: &Ax<'_>) -> String {
     }
     match opts.and_then(|o| o.number_format.as_deref()).filter(|c| !c.trim().is_empty()) {
         Some(code) => {
-            let _ = write!(s, "<c:numFmt formatCode=\"{}\" sourceLinked=\"0\"/>", esc(code));
+            let _ = write!(s, "<c:numFmt formatCode=\"{}\" sourceLinked=\"0\"/>", esc_attr(code));
         }
         None => s.push_str("<c:numFmt formatCode=\"General\" sourceLinked=\"1\"/>"),
     }

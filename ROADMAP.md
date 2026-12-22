@@ -135,6 +135,7 @@ Ranked; estimates in Opus 5.5 agent-hours. Detail and the full beta-gate list in
 
 | Date | What landed |
 |---|---|
+| 2026-12-22 | 0.28.0: shapes and text boxes from real files keep their formatting on save, and chart axis formats with quotes no longer break the chart ([file-format-parity.md](docs/file-format-parity.md)) |
 | 2026-12-22 | 0.28.0: the VBA language is covered: class modules with events and interfaces, `Type`, `GoSub`, `Resume`, arguments by reference, the financial functions ([macros.md](docs/macros.md#vba-macros)); not compared with Excel |
 | 2026-12-22 | 0.28.0: VBA macros ask in the window (`MsgBox`, `InputBox`, range picking, file dialogs), module variables last between runs, and change events run on undo, redo and inserting or deleting ([macros.md](docs/macros.md#vba-macros)); not compared with Excel |
 | 2026-12-22 | 0.26.0: VBA reaches colours, conditional formats, validation, goal seek, sorting (`Sort`, `SortFields`), chart objects, and the close, print, after-save, click and calculate events ([macros.md](docs/macros.md#vba-macros)); not compared with Excel |

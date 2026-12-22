@@ -213,7 +213,50 @@ pub fn json_bytes(wb: &Workbook) -> crate::Result<Vec<u8>> {
     for m in &wb.macros {
         check(m).map_err(crate::EngineError::Other)?;
     }
+    // Text many cells share is written once per cell, so a small xlsx file can need more memory
+    // than there is: measured as it grows, never allocated past the limit.
+    let bytes = bounded_json(wb, MAX_JSON_BYTES)?;
+    if wb.macros_unread.is_empty() {
+        return Ok(bytes);
+    }
+    drop(bytes);
     nodalia_celdas_format::write_with_kept(wb, "macros", &wb.macros_unread).map_err(|e| crate::EngineError::Other(e.to_string()))
+}
+
+/// The largest JSON workbook written.
+const MAX_JSON_BYTES: usize = 1024 * 1024 * 1024;
+
+/// Bytes that refuse to grow past `max`, or past the memory there is.
+struct Bounded {
+    out: Vec<u8>,
+    max: usize,
+    full: bool,
+}
+
+impl std::io::Write for Bounded {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        if self.out.len().saturating_add(buf.len()) > self.max || self.out.try_reserve(buf.len()).is_err() {
+            self.full = true;
+            return Err(std::io::ErrorKind::OutOfMemory.into());
+        }
+        self.out.extend_from_slice(buf);
+        Ok(buf.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+/// `wb` as [`nodalia_celdas_format::write`] writes it, or an error when it needs more than `max` bytes.
+fn bounded_json(wb: &Workbook, max: usize) -> crate::Result<Vec<u8>> {
+    let mut to = Bounded { out: Vec::new(), max, full: false };
+    match serde_json::to_writer_pretty(&mut to, wb) {
+        Ok(()) => Ok(to.out),
+        Err(_) if to.full => Err(crate::EngineError::Other(
+            "This workbook is too large for the JSON format: its text is repeated in every cell that shows it. Save it as .xlsx instead.".into(),
+        )),
+        Err(e) => Err(crate::EngineError::Other(e.to_string())),
+    }
 }
 
 /// Whether `v` is a macro in a newer format than this build reads.
