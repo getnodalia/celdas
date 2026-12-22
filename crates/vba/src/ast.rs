@@ -258,6 +258,8 @@ pub struct Proc {
     pub display: String,
     pub kind: ProcKind,
     pub public: bool,
+    /// `Static Sub`: its variables keep their values between calls.
+    pub is_static: bool,
     pub params: Vec<Param>,
     pub returns: VType,
     pub body: Vec<Stmt>,
@@ -276,6 +278,8 @@ pub struct Module {
     pub name: String,
     pub procs: Vec<Proc>,
     pub decls: Vec<Decl>,
+    /// The names in `decls` that other modules see too.
+    pub shared: Vec<Name>,
     /// `Option Explicit` is on: a name that is not declared is an error, not an empty Variant.
     pub explicit: bool,
 }

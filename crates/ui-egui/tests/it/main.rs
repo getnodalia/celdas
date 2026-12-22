@@ -71,6 +71,7 @@ mod keyboard_shortcuts;
 mod keytips_generated;
 mod legacy_keytips;
 mod macro_editor;
+mod macro_questions;
 mod macros_ui;
 mod menu_hover;
 mod merge_center_label;

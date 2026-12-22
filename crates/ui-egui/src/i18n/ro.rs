@@ -1566,6 +1566,17 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "inserează",
         "true" => "adevărat",
         "false" => "fals",
+        "Yes" => "Da",
+        "No" => "Nu",
+        "Retry" => "Reîncercare",
+        "Abort" => "Abandonare",
+        "Ignore" => "Ignorare",
+        "Stop Macro" => "Oprire macrocomandă",
+        "The macro was stopped." => "Macrocomanda a fost oprită.",
+        "File name:" => "Nume fișier:",
+        "The number is not valid." => "Numărul nu este valid.",
+        "The reference is not valid." => "Referința nu este validă.",
+        "The entry is not valid." => "Valoarea introdusă nu este validă.",
         _ => return None,
     })
 }

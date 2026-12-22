@@ -1569,6 +1569,17 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "einfügen",
         "true" => "wahr",
         "false" => "falsch",
+        "Yes" => "Ja",
+        "No" => "Nein",
+        "Retry" => "Wiederholen",
+        "Abort" => "Abbruch",
+        "Ignore" => "Ignorieren",
+        "Stop Macro" => "Makro beenden",
+        "The macro was stopped." => "Das Makro wurde beendet.",
+        "File name:" => "Dateiname:",
+        "The number is not valid." => "Die Zahl ist ungültig.",
+        "The reference is not valid." => "Der Bezug ist ungültig.",
+        "The entry is not valid." => "Die Eingabe ist ungültig.",
         _ => return None,
     })
 }

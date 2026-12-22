@@ -1551,6 +1551,17 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "umetni",
         "true" => "tačno",
         "false" => "netačno",
+        "Yes" => "Da",
+        "No" => "Ne",
+        "Retry" => "Pokušaj ponovo",
+        "Abort" => "Prekini",
+        "Ignore" => "Zanemari",
+        "Stop Macro" => "Zaustavi makro",
+        "The macro was stopped." => "Makro je zaustavljen.",
+        "File name:" => "Ime datoteke:",
+        "The number is not valid." => "Broj nije važeći.",
+        "The reference is not valid." => "Referenca nije važeća.",
+        "The entry is not valid." => "Unos nije važeći.",
         _ => return None,
     })
 }

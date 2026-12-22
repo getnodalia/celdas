@@ -406,7 +406,7 @@ fn message_boxes_are_collected_and_application_settings_remembered() {
         "Sub Avisa()\nApplication.ScreenUpdating = False\nApplication.DisplayAlerts = False\nIf Application.ScreenUpdating Then MsgBox \"mal\"\nMsgBox \"Listo \" & 3, vbInformation, \"Titulo\"\nApplication.ScreenUpdating = True\nEnd Sub\n",
     );
     let r = run(&mut s, "Avisa");
-    assert_eq!(r["messages"], json!([{"title": "Titulo", "text": "Listo 3"}]));
+    assert_eq!(r["messages"], json!([{"title": "Titulo", "text": "Listo 3", "icon": "information"}]));
 }
 
 #[test]

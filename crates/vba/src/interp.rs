@@ -6,9 +6,10 @@ use std::rc::Rc;
 #[allow(clippy::wildcard_imports)]
 use crate::ast::*;
 use crate::host::{CallArg, EventCall, Host};
+use crate::memory::Memory;
 use crate::native::{Collection, DebugObject, Dictionary, ErrObject};
 use crate::ops;
-use crate::project::Project;
+use crate::project::{ModuleKind, Project};
 use crate::regexp_objects::{self, RegExp};
 use crate::value::{Obj, Result, VArray, Value, VbError};
 
@@ -24,6 +25,11 @@ const MAX_NESTED_EVENTS: u32 = 10_000;
 pub const DEFAULT_MAX_STEPS: u64 = 400_000_000;
 /// The error number of `End`: it unwinds every procedure and cannot be caught.
 const END_SIGNAL: i32 = -1;
+
+/// Whether an error number is one of the signals that unwind a run past every handler.
+fn is_signal(number: i32) -> bool {
+    matches!(number, END_SIGNAL | crate::debug::PAUSE_SIGNAL | crate::host::HOLD_SIGNAL)
+}
 
 #[derive(Clone)]
 pub(crate) struct Var {
@@ -49,11 +55,23 @@ pub(crate) struct Frame {
     with: Vec<Value>,
     on_error: OnErr,
     pub(crate) module: usize,
+    /// The procedure that runs in it, and its `Static` variables.
+    pub(crate) procedure: Name,
+    pub(crate) statics: Vec<Name>,
+    all_static: bool,
 }
 
 impl Frame {
     fn new(module: usize) -> Frame {
-        Frame { vars: HashMap::new(), with: Vec::new(), on_error: OnErr::Off, module }
+        Frame {
+            vars: HashMap::new(),
+            with: Vec::new(),
+            on_error: OnErr::Off,
+            module,
+            procedure: Rc::from(""),
+            statics: Vec::new(),
+            all_static: false,
+        }
     }
 }
 
@@ -74,7 +92,7 @@ pub(crate) struct ErrState {
 pub struct Vm<'a> {
     pub(crate) host: &'a mut dyn Host,
     pub(crate) project: &'a Project,
-    globals: HashMap<Name, Var>,
+    pub(crate) memory: Memory,
     pub(crate) err: ErrState,
     /// What `Debug.Print` wrote.
     pub debug: Vec<String>,
@@ -90,8 +108,6 @@ pub struct Vm<'a> {
     nested_events: u32,
     /// File numbers currently open.
     pub(crate) files: Vec<i32>,
-    pub(crate) rng: u64,
-    pub(crate) last_rnd: f64,
     /// The procedure and line that raised the error that ended the run.
     site: Option<ErrorSite>,
     current: Vec<(usize, Name)>,
@@ -106,7 +122,7 @@ impl<'a> Vm<'a> {
         Vm {
             host,
             project,
-            globals: HashMap::new(),
+            memory: Memory::default(),
             err: ErrState::default(),
             debug: Vec::new(),
             debug_open: false,
@@ -117,8 +133,6 @@ impl<'a> Vm<'a> {
             event_depth: 0,
             nested_events: 0,
             files: Vec::new(),
-            rng: 0x2545_F491_4F6C_DD1D,
-            last_rnd: 0.5,
             site: None,
             current: Vec::new(),
             dbg: None,
@@ -139,8 +153,19 @@ impl<'a> Vm<'a> {
         self.steps
     }
 
+    /// Starts from what earlier runs of the same project left ([`Vm::into_memory`]).
+    pub fn remember(&mut self, memory: Memory) {
+        self.memory = memory;
+    }
+
+    /// What the project remembers after this run.
+    pub fn into_memory(self) -> Memory {
+        self.memory
+    }
+
+    /// The module-level variables, as a module of the project sees them.
     pub(crate) fn globals_iter(&self) -> impl Iterator<Item = (&Name, &Var)> {
-        self.globals.iter()
+        self.memory.modules.iter().flatten()
     }
 
     /// Runs the procedure `name` (`Proc` or `Module.Proc`) with `args`.
@@ -175,16 +200,30 @@ impl<'a> Vm<'a> {
         let argv = args.into_iter().map(CallArg::positional).collect();
         match self.call_proc(mi, p, argv) {
             Ok(done) => Ok(done),
-            Err(e) if e.number == END_SIGNAL => Ok((Value::Empty, Vec::new())),
+            Err(e) if e.number == END_SIGNAL => {
+                // `End` clears every variable of the project.
+                self.memory = Memory::default();
+                Ok((Value::Empty, Vec::new()))
+            }
             Err(e) => Err(e),
         }
     }
 
     fn init_globals(&mut self) -> Result<()> {
-        if !self.globals.is_empty() {
+        let project = self.project;
+        // A module added since (the Immediate window's own) has no variables yet.
+        if self.memory.modules.len() < project.modules.len() {
+            self.memory.modules.resize_with(project.modules.len(), HashMap::new);
+        }
+        if self.memory.ready {
             return Ok(());
         }
-        let project = self.project;
+        // Public names first: a constant may be written with one of a later module.
+        for (mi, m) in project.modules.iter().enumerate().filter(|(_, m)| m.kind == ModuleKind::Standard) {
+            for n in m.parsed.iter().flat_map(|p| &p.shared) {
+                self.memory.public.entry(n.clone()).or_insert(mi);
+            }
+        }
         for (mi, m) in project.modules.iter().enumerate() {
             let Ok(parsed) = &m.parsed else { continue };
             let mut f = Frame::new(mi);
@@ -192,18 +231,23 @@ impl<'a> Vm<'a> {
                 match d {
                     Decl::Const(n, e) => {
                         let v = self.eval_r(&mut f, e)?;
-                        self.globals.entry(n.clone()).or_insert(Var { value: v, ty: VType::Variant });
+                        self.keep(mi, n, Var { value: v, ty: VType::Variant });
                     }
                     Decl::Var(item) => {
                         let var = self.declare(&mut f, item)?;
-                        self.globals.entry(item.name.clone()).or_insert(var);
+                        self.keep(mi, &item.name, var);
                     }
                 }
             }
         }
-        // A marker so a project without declarations is not initialised twice.
-        self.globals.entry(Rc::from("")).or_insert(Var { value: Value::Empty, ty: VType::Variant });
+        self.memory.ready = true;
         Ok(())
+    }
+
+    fn keep(&mut self, module: usize, name: &Name, var: Var) {
+        if let Some(m) = self.memory.modules.get_mut(module) {
+            m.entry(name.clone()).or_insert(var);
+        }
     }
 
     // ---- procedures ----
@@ -213,6 +257,8 @@ impl<'a> Vm<'a> {
             return Err(VbError::new(28, "Out of stack space"));
         }
         let mut f = Frame::new(module);
+        f.procedure = p.name.clone();
+        f.all_static = p.is_static;
         self.bind_params(&mut f, p, args)?;
         if p.kind == ProcKind::Function {
             f.vars.insert(p.name.clone(), Var { value: ops::default_value(&p.returns), ty: p.returns.clone() });
@@ -339,7 +385,7 @@ impl<'a> Vm<'a> {
     }
 
     fn on_error(&mut self, f: &mut Frame, s: &Stmt, e: VbError) -> Result<Flow> {
-        if e.number == END_SIGNAL || e.number == crate::debug::PAUSE_SIGNAL {
+        if is_signal(e.number) {
             return Err(e);
         }
         self.err = ErrState { number: e.number, description: e.description.clone() };
@@ -397,8 +443,12 @@ impl<'a> Vm<'a> {
 
     fn exec_simple(&mut self, f: &mut Frame, kind: &'a StmtKind) -> Result<()> {
         match kind {
-            StmtKind::Dim { items, .. } => {
+            StmtKind::Dim { items, is_static } => {
                 for item in items {
+                    if *is_static || f.all_static {
+                        self.declare_static(f, item)?;
+                        continue;
+                    }
                     if let Some(existing) = f.vars.get_mut(&item.name) {
                         existing.ty = item.ty.clone();
                         continue;
@@ -778,11 +828,41 @@ impl<'a> Vm<'a> {
     }
 
     fn var_mut<'x>(&'x mut self, f: &'x mut Frame, n: &Name) -> Option<&'x mut Var> {
-        if f.vars.contains_key(n) { f.vars.get_mut(n) } else { self.globals.get_mut(n) }
+        if f.vars.contains_key(n) {
+            return f.vars.get_mut(n);
+        }
+        if f.statics.contains(n) {
+            return self.memory.statics.get_mut(&(f.module, f.procedure.clone(), n.clone()));
+        }
+        self.memory.get_mut(f.module, n)
+    }
+
+    /// The variable `n` as code in `f` sees it: a local one, a `Static` one or the module's.
+    fn var<'x>(&'x self, f: &'x Frame, n: &Name) -> Option<&'x Var> {
+        if let Some(v) = f.vars.get(n) {
+            return Some(v);
+        }
+        if f.statics.contains(n) {
+            return self.memory.statics.get(&(f.module, f.procedure.clone(), n.clone()));
+        }
+        self.memory.get(f.module, n)
+    }
+
+    /// `Static n`: declared the first time the procedure gets here, and kept from then on.
+    fn declare_static(&mut self, f: &mut Frame, item: &DimItem) -> Result<()> {
+        let key = (f.module, f.procedure.clone(), item.name.clone());
+        if !self.memory.statics.contains_key(&key) {
+            let var = self.declare(f, item)?;
+            self.memory.statics.insert(key, var);
+        }
+        if !f.statics.contains(&item.name) {
+            f.statics.push(item.name.clone());
+        }
+        Ok(())
     }
 
     fn var_exists(&self, f: &Frame, n: &Name) -> bool {
-        f.vars.contains_key(n) || self.globals.contains_key(n)
+        self.var(f, n).is_some()
     }
 
     fn assign_var(&mut self, f: &mut Frame, n: &Name, value: Value) -> Result<()> {
@@ -958,7 +1038,7 @@ impl<'a> Vm<'a> {
     }
 
     fn eval_name(&mut self, f: &mut Frame, n: &Name) -> Result<Value> {
-        if let Some(v) = f.vars.get(n).or_else(|| self.globals.get(n)) {
+        if let Some(v) = self.var(f, n) {
             return Ok(v.value.clone());
         }
         match self.eval_free_name(f, n, &[]) {
@@ -1044,7 +1124,7 @@ impl<'a> Vm<'a> {
     fn call_name(&mut self, f: &mut Frame, n: &Name, args: &[Arg]) -> Result<Value> {
         // A variable that is not an array or an object cannot be indexed: a function calling
         // itself (`Fact = n * Fact(n - 1)`) names its own return variable.
-        let held = f.vars.get(n).or_else(|| self.globals.get(n)).map(|v| v.value.clone()).filter(|v| matches!(v, Value::Array(_) | Value::Object(_)));
+        let held = self.var(f, n).map(|v| v.value.clone()).filter(|v| matches!(v, Value::Array(_) | Value::Object(_)));
         if let Some(v) = held {
             let argv = self.eval_args(f, args)?;
             return self.index_value(v, &argv);

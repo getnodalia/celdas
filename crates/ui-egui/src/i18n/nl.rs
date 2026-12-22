@@ -1561,6 +1561,17 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "invoegen",
         "true" => "waar",
         "false" => "onwaar",
+        "Yes" => "Ja",
+        "No" => "Nee",
+        "Retry" => "Opnieuw",
+        "Abort" => "Afbreken",
+        "Ignore" => "Negeren",
+        "Stop Macro" => "Macro stoppen",
+        "The macro was stopped." => "De macro is gestopt.",
+        "File name:" => "Bestandsnaam:",
+        "The number is not valid." => "Het getal is ongeldig.",
+        "The reference is not valid." => "De verwijzing is ongeldig.",
+        "The entry is not valid." => "De invoer is ongeldig.",
         _ => return None,
     })
 }

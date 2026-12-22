@@ -1545,6 +1545,17 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "삽입",
         "true" => "참",
         "false" => "거짓",
+        "Yes" => "예",
+        "No" => "아니요",
+        "Retry" => "다시 시도",
+        "Abort" => "중단",
+        "Ignore" => "무시",
+        "Stop Macro" => "매크로 중지",
+        "The macro was stopped." => "매크로가 중지되었습니다.",
+        "File name:" => "파일 이름:",
+        "The number is not valid." => "숫자가 올바르지 않습니다.",
+        "The reference is not valid." => "참조가 올바르지 않습니다.",
+        "The entry is not valid." => "입력이 올바르지 않습니다.",
         _ => return None,
     })
 }

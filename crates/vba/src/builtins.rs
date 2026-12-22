@@ -192,7 +192,7 @@ impl Vm<'_> {
                 let title = opt(v, 1).map(Value::to_text).transpose().map(Option::unwrap_or_default);
                 let default = opt(v, 2).map(Value::to_text).transpose().map(Option::unwrap_or_default);
                 match (title, default) {
-                    (Ok(t), Ok(d)) => Ok(Value::string(self.host.input_box(&prompt, &t, &d).unwrap_or_default())),
+                    (Ok(t), Ok(d)) => self.host.input_box(&prompt, &t, &d).map(|t| Value::string(t.unwrap_or_default())),
                     (Err(e), _) | (_, Err(e)) => Err(e),
                 }
             }
@@ -213,16 +213,16 @@ impl Vm<'_> {
             "environ" | "environ$" => text(v, 0).map(|n| Value::string(self.host.environ(&n))),
             "doevents" | "chdir" | "chdrive" | "beep" | "randomize" => {
                 if name == "randomize" {
-                    self.rng ^= 0x9E37_79B9_7F4A_7C15 ^ self.host.now().to_bits();
+                    self.memory.rng ^= 0x9E37_79B9_7F4A_7C15 ^ self.host.now().to_bits();
                 }
                 Ok(Value::Empty)
             }
             "rnd" => {
-                self.rng ^= self.rng << 13;
-                self.rng ^= self.rng >> 7;
-                self.rng ^= self.rng << 17;
-                self.last_rnd = (self.rng >> 11) as f64 / (1u64 << 53) as f64;
-                Ok(Value::Single(self.last_rnd as f32))
+                self.memory.rng ^= self.memory.rng << 13;
+                self.memory.rng ^= self.memory.rng >> 7;
+                self.memory.rng ^= self.memory.rng << 17;
+                self.memory.last_rnd = (self.memory.rng >> 11) as f64 / (1u64 << 53) as f64;
+                Ok(Value::Single(self.memory.last_rnd as f32))
             }
             "timer" => {
                 let now = self.host.now();
@@ -239,7 +239,7 @@ impl Vm<'_> {
             Some(t) => t.to_text()?,
             None => String::new(),
         };
-        Ok(Value::Long(self.host.msg_box(&prompt, buttons, &title)))
+        self.host.msg_box(&prompt, buttons, &title).map(Value::Long)
     }
 }
 

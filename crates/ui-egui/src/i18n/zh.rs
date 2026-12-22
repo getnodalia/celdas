@@ -1523,6 +1523,17 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "插入",
         "true" => "真",
         "false" => "假",
+        "Yes" => "是",
+        "No" => "否",
+        "Retry" => "重试",
+        "Abort" => "中止",
+        "Ignore" => "忽略",
+        "Stop Macro" => "停止宏",
+        "The macro was stopped." => "宏已停止。",
+        "File name:" => "文件名:",
+        "The number is not valid." => "数字无效。",
+        "The reference is not valid." => "引用无效。",
+        "The entry is not valid." => "输入无效。",
         _ => return None,
     })
 }

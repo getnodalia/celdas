@@ -32,6 +32,11 @@ pub struct EventCall {
     pub args: Vec<Value>,
 }
 
+/// The error number a host answers with to hold the run: it unwinds every procedure and no
+/// `On Error` catches it. The host ran out of answers to what the macro asks (a `MsgBox` nobody
+/// has seen yet) and will run it again once it has one.
+pub const HOLD_SIGNAL: i32 = -3;
+
 fn unsupported(what: &str) -> VbError {
     VbError::new(70, format!("{what} is not available here"))
 }
@@ -71,15 +76,15 @@ pub trait Host {
     }
 
     /// `MsgBox`: the button pressed (`vbOK` is 1).
-    fn msg_box(&mut self, prompt: &str, buttons: i32, title: &str) -> i32 {
+    fn msg_box(&mut self, prompt: &str, buttons: i32, title: &str) -> Result<i32> {
         let _ = (prompt, buttons, title);
-        1
+        Ok(1)
     }
 
     /// `InputBox`: the text typed, or `None` when it was cancelled.
-    fn input_box(&mut self, prompt: &str, title: &str, default: &str) -> Option<String> {
+    fn input_box(&mut self, prompt: &str, title: &str, default: &str) -> Result<Option<String>> {
         let _ = (prompt, title);
-        Some(default.to_string())
+        Ok(Some(default.to_string()))
     }
 
     fn file_open(&mut self, path: &str, mode: FileMode, number: i32) -> Result<()> {
@@ -137,6 +142,9 @@ pub trait Host {
     fn tick(&mut self) -> Result<()> {
         Ok(())
     }
+
+    /// A debugged run is about to pause: what it runs from here on (the watches) is not part of it.
+    fn pausing(&mut self) {}
 
     /// The current local time as a serial number (the 1900 date system).
     fn now(&mut self) -> f64 {

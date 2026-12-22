@@ -43,6 +43,11 @@ pub use show::show;
 pub(crate) use sort_dialog::{grid_sense, refuse_sheet_change};
 use zoom::zoom_preset;
 
+/// A range as an absolute reference (`$A$1:$B$2`).
+pub(crate) fn absolute(r: &celdas_engine::core::RangeRef) -> String {
+    abs(r)
+}
+
 /// A form field. `Ref` is a range reference that can also be picked by selecting on the grid
 /// (a RefEdit box).
 #[derive(Clone, Debug, PartialEq)]

@@ -17,16 +17,18 @@ use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use celdas_core::{CellRef, RangeRef};
+use celdas_core::{CellRef, MAX_COLS, MAX_ROWS, RangeRef};
+use celdas_formula::adjust::{Axis, Edit};
 use celdas_model::Workbook;
-use celdas_vba::{EventCall, ModuleKind, Project, Value, Vm};
+use celdas_vba::{EventCall, ModuleKind, Project, Value};
 use serde_json::{Value as Json, json};
 
+use super::ask::{self, Calls, Then, Work};
 use super::host::ExcelHost;
 use super::objects::{RangeObj, Span, X, XObj};
 use crate::cmd::{bool_param, str_param};
 use crate::macros::run::content_differs;
-use crate::{EngineError, Result, Selection, Session, Trust, UiRequest};
+use crate::{EngineError, HistoryEntry, Result, Selection, Session, Trust, UiRequest};
 
 /// Statements the event procedures of one command may run: they start without being asked for, so
 /// a runaway one is stopped much sooner than a macro.
@@ -146,6 +148,9 @@ pub(super) enum Happened {
     },
 }
 
+/// The undo and redo history of a workbook.
+pub(super) type History = (Vec<HistoryEntry>, Vec<HistoryEntry>);
+
 /// The active workbook before a command, to see what the command did.
 pub(crate) struct Watch {
     doc: u64,
@@ -155,6 +160,10 @@ pub(crate) struct Watch {
     sheet: String,
     /// The log of written cells is this watch's to take back.
     logging: bool,
+    /// So is the log of the rows, columns and cells that were inserted or deleted.
+    shifting: bool,
+    /// The command is Undo or Redo, which write no cells: the workbooks are compared.
+    history: bool,
     /// Whether anything answers to a calculation, which takes looking at every formula it changed.
     calculates: bool,
 }
@@ -164,13 +173,18 @@ fn active_name(wb: &Workbook) -> String {
 }
 
 impl Watch {
-    pub(super) fn start(s: &mut Session, h: &Handlers) -> Option<Watch> {
+    pub(super) fn start(s: &mut Session, h: &Handlers, history: bool) -> Option<Watch> {
         let d = s.active_mut()?;
         let logging = d.touched.is_none();
         if logging {
             d.touched = Some(Vec::new());
         }
-        Some(Watch { doc: d.uid, wb: d.wb.clone(), selection: d.selection.clone(), sheet: active_name(&d.wb), logging, calculates: h.calculates() })
+        let shifting = d.edits.is_none();
+        if shifting {
+            d.edits = Some(Vec::new());
+        }
+        let (wb, selection, sheet) = (d.wb.clone(), d.selection.clone(), active_name(&d.wb));
+        Some(Watch { doc: d.uid, wb, selection, sheet, logging, shifting, history, calculates: h.calculates() })
     }
 
     /// What happened since the watch started, in the order Excel tells it.
@@ -178,6 +192,7 @@ impl Watch {
         let active = s.active().map(|d| d.uid);
         let Some(d) = s.docs.iter_mut().find(|d| d.uid == self.doc) else { return Vec::new() };
         let log = if self.logging { d.touched.take() } else { None };
+        let edits = if self.shifting { d.edits.take().unwrap_or_default() } else { Vec::new() };
         // Another workbook came to the front: this one's sheets were left as they are.
         if active != Some(self.doc) {
             return Vec::new();
@@ -185,8 +200,8 @@ impl Watch {
         let (before, after) = (&self.wb, &d.wb);
         let mut out = Vec::new();
         if !Arc::ptr_eq(before, after) {
-            let log = log.filter(|l| l.len() < crate::cmd::TOUCH_LOG_LIMIT);
-            out.extend(changes(before, after, log.as_deref()));
+            let log = log.filter(|l| !self.history && l.len() < crate::cmd::TOUCH_LOG_LIMIT);
+            out.extend(changes(before, after, log.as_deref(), &edits));
             if self.calculates {
                 out.extend(calculated(before, after));
             }
@@ -226,9 +241,24 @@ fn calculated(before: &Workbook, after: &Workbook) -> Vec<Happened> {
         .collect()
 }
 
+/// The rows, columns or cells a structural edit put in or took out.
+fn shifted(e: &Edit) -> Option<RangeRef> {
+    match e {
+        Edit::Insert { axis, at, count } | Edit::Delete { axis, at, count } => {
+            let last = at.checked_add(count.checked_sub(1)?)?;
+            Some(match axis {
+                Axis::Rows => RangeRef::rows(*at, last.min(MAX_ROWS - 1)),
+                Axis::Cols => RangeRef::cols(*at, last.min(MAX_COLS - 1)),
+            })
+        }
+        Edit::InsertCells { range, .. } | Edit::DeleteCells { range, .. } => Some(*range),
+        _ => None,
+    }
+}
+
 /// The cells a command wrote, one [`Happened::Change`] per sheet. A formula that only calculated
 /// again, or a cell that only changed its format, has not changed.
-fn changes(before: &Workbook, after: &Workbook, log: Option<&[(String, CellRef)]>) -> Vec<Happened> {
+fn changes(before: &Workbook, after: &Workbook, log: Option<&[(String, CellRef)]>, edits: &[(String, Edit)]) -> Vec<Happened> {
     let mut out = Vec::new();
     for sh in &after.sheets {
         let Some(old) = before.sheet_index(&sh.name).and_then(|i| before.sheets.get(i)) else { continue };
@@ -258,7 +288,14 @@ fn changes(before: &Workbook, after: &Workbook, log: Option<&[(String, CellRef)]
         };
         cells.sort_unstable_by_key(|c| (c.row, c.col));
         cells.dedup();
-        let areas = areas_of(&cells);
+        // Moving cells opens and closes a gap for them: only what moved counts then.
+        let on_sheet = || edits.iter().filter(|(n, _)| *n == sh.name).map(|(_, e)| e);
+        let mut areas: Vec<RangeRef> =
+            if on_sheet().any(|e| matches!(e, Edit::Move { .. })) { Vec::new() } else { on_sheet().filter_map(shifted).collect() };
+        areas.sort_unstable_by_key(|r| (r.start.row, r.start.col));
+        areas.truncate(MAX_TARGET_AREAS);
+        cells.retain(|c| !areas.iter().any(|r| r.contains(*c)));
+        areas.extend(areas_of(&cells));
         if !areas.is_empty() {
             out.push(Happened::Change(sh.name.clone(), areas));
         }
@@ -361,87 +398,22 @@ mod vba_result {
     pub type Result<T> = std::result::Result<T, celdas_vba::VbError>;
 }
 
-/// What a run of event procedures did.
-#[derive(Default)]
-struct Ran {
-    procedures: Vec<String>,
-    messages: Vec<Json>,
-    /// What each procedure left in its last parameter: `Cancel`, in the events that have one.
-    last: Vec<Option<Value>>,
-}
-
-impl Ran {
-    /// Whether a procedure said `Cancel = True`.
-    fn cancelled(&self) -> bool {
-        self.last.iter().flatten().any(|v| v.to_bool().unwrap_or(false))
-    }
-}
-
-/// Runs event procedures as one undo step of the active workbook: the calls `queue` puts in the
-/// host's queue, and those they set off. When one fails, what they all changed is put back.
-fn run_events(s: &mut Session, queue: impl FnOnce(&mut ExcelHost)) -> Result<Ran> {
-    let Some((project, _)) = super::project_of(s)? else { return Ok(Ran::default()) };
-    // Nested, so that the commands the procedures run set off nothing here a second time.
-    s.depth = s.depth.saturating_add(1);
-    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        s.grouped("Run VBA: events", |s| {
-            let mut host = ExcelHost::new(s);
-            queue(&mut host);
-            let calls: Vec<EventCall> = host.events.drain(..).collect();
-            let mut ran = Ran::default();
-            let (result, site) = {
-                let mut vm = Vm::new(&project, &mut host);
-                vm.set_max_steps(MAX_STEPS);
-                let mut result = Ok(());
-                for c in calls {
-                    match vm.run_by_ref(&c.procedure, c.args) {
-                        Ok((_, finals)) => {
-                            ran.procedures.push(c.procedure);
-                            ran.last.push(finals.into_iter().next_back());
-                        }
-                        Err(e) => {
-                            result = Err(e);
-                            break;
-                        }
-                    }
-                }
-                (result, vm.error_site().cloned())
-            };
-            if let Err(e) = result {
-                let at = site.map(|x| super::debug::site_text(&project, &x)).unwrap_or_default();
-                return Err(EngineError::Other(format!("{e}{at}")));
-            }
-            host.finish().map_err(|e| EngineError::Other(e.to_string()))?;
-            ran.messages = host.messages.iter().map(|m| json!({"title": m.title, "text": m.text})).collect();
-            Ok(ran)
-        })
-    }));
-    s.depth = s.depth.saturating_sub(1);
-    if s.depth == 0 {
-        s.trim_history();
-        s.group_step = None;
-    }
-    result.unwrap_or_else(|_| Err(EngineError::Internal("vba events".into(), "panic".into())))
-}
-
-/// Shows what the procedures said with `MsgBox`.
-fn show(s: &mut Session, messages: &[Json]) {
-    let texts: Vec<&str> = messages.iter().filter_map(|m| m["text"].as_str()).collect();
-    if !texts.is_empty() {
-        s.ui_requests.push(UiRequest::Message(texts.join("\n\n")));
-    }
+/// The run of the event procedures of `calls`, as one undo step of the active workbook. When one
+/// fails, what they all changed is put back.
+fn work(calls: Calls, then: Then) -> Work {
+    Work { max_steps: Some(MAX_STEPS), ..Work::new("Run VBA: events", calls, then) }
 }
 
 /// Whether what command `id` does can set off event procedures: the VBA commands run their own,
-/// and undoing or opening a file is not an edit.
+/// and opening a file is not an edit.
 fn sets_off(id: &str) -> bool {
-    !(id.starts_with("vba.") || id.starts_with("file.") || matches!(id, "edit.undo" | "edit.redo" | "macro.debug"))
+    !(id.starts_with("vba.") || id.starts_with("file.") || id == "macro.debug")
 }
 
 /// Whether event procedures may run around a top-level command.
 fn ready(s: &mut Session) -> Option<Arc<Handlers>> {
     let doc = s.active()?.uid;
-    if s.vba_events_off || s.vba_debug.is_some() || s.in_group(doc) {
+    if s.vba_events_off || s.vba_debug.is_some() || s.vba_asking.is_some() || s.in_group(doc) {
         return None;
     }
     active(s)
@@ -454,18 +426,28 @@ pub(crate) fn begin(s: &mut Session, id: &str) -> Option<(Watch, Arc<Handlers>)>
         return None;
     }
     let h = ready(s)?;
-    Some((Watch::start(s, &h)?, h))
+    s.moved_macro_step = false;
+    Some((Watch::start(s, &h, matches!(id, "edit.undo" | "edit.redo"))?, h))
+}
+
+/// Stops watching a command that failed.
+pub(crate) fn drop_watch(s: &mut Session, (watch, _): (Watch, Arc<Handlers>)) {
+    let _ = watch.finish(s);
 }
 
 /// Runs what a finished top-level command set off. Its answer tells about it in `vbaEvents`. The
 /// command stands whatever happens here; the procedures' changes are undone with it.
 pub(crate) fn after(s: &mut Session, (watch, h): (Watch, Arc<Handlers>), answer: &mut Json) {
-    let (doc, before) = (watch.doc, watch.wb.clone());
-    let happened = watch.finish(s);
+    let (doc, before, undoing) = (watch.doc, watch.wb.clone(), watch.history);
+    let mut happened = watch.finish(s);
+    // A step that holds what the procedures did brings that back too: they don't run again.
+    if undoing && s.moved_macro_step {
+        happened.retain(|x| !matches!(x, Happened::Change(..)));
+    }
     if happened.is_empty() || s.in_group(doc) {
         return;
     }
-    let result = {
+    {
         // Most commands set nothing off; only then is the project read again.
         let mut host = ExcelHost::new(s);
         host.handlers = Some(h);
@@ -473,26 +455,19 @@ pub(crate) fn after(s: &mut Session, (watch, h): (Watch, Arc<Handlers>), answer:
         if host.events.is_empty() {
             return;
         }
-        run_events(s, |host| host.queue_events(happened))
-    };
-    let told = match result {
-        Ok(ran) => {
-            show(s, &ran.messages);
-            join_steps(s, doc, &before);
-            json!({"ran": ran.procedures, "messages": ran.messages})
-        }
-        Err(e) => {
-            s.ui_requests.push(UiRequest::Message(e.to_string()));
-            json!({"error": e.to_string()})
-        }
-    };
+    }
+    // What a procedure changes after an Undo is no step of its own: Redo still works, and the next
+    // Undo goes further back.
+    let history = s.docs.iter().find(|d| undoing && d.uid == doc).map(|d| Box::new((d.undo.clone(), d.redo.clone())));
+    let told =
+        ask::go(s, work(Calls::Happened(happened), Then::After { doc, before, history }), None).unwrap_or_else(|e| json!({"error": e.to_string()}));
     if let Some(o) = answer.as_object_mut() {
         o.insert("vbaEvents".into(), told);
     }
 }
 
 /// Makes the step the procedures left part of the command's own, so one Undo takes both back.
-fn join_steps(s: &mut Session, doc: u64, before: &Arc<Workbook>) {
+pub(super) fn join_steps(s: &mut Session, doc: u64, before: &Arc<Workbook>) {
     let Some(d) = s.docs.iter_mut().find(|d| d.uid == doc) else { return };
     let Some(at) = d.undo.len().checked_sub(2) else { return };
     // The command's step is the one before the procedures' and starts where the command did.
@@ -500,6 +475,7 @@ fn join_steps(s: &mut Session, doc: u64, before: &Arc<Workbook>) {
         d.undo.truncate(at + 1);
         if let Some(e) = d.undo.pop() {
             crate::push_entry(&mut d.undo, e.label, e.wb, &d.wb, e.selection);
+            crate::mark_by_macro(&mut d.undo, true);
         }
     }
 }
@@ -511,33 +487,39 @@ fn of_workbook(s: &mut Session, procedure: &str) -> Option<String> {
     h.find(Some(&module), procedure)
 }
 
-/// Runs a procedure of ThisWorkbook that comes before something, and says whether it lets it go on.
-fn goes_on(s: &mut Session, procedure: String, args: Vec<Value>) -> Result<bool> {
-    let ran = run_events(s, |host| host.events.push_back(EventCall { procedure, args }))?;
-    show(s, &ran.messages);
-    Ok(!ran.cancelled())
-}
-
-fn stopped(what: &str, event: &str) -> EngineError {
-    EngineError::Other(format!("{what}: its {event} macro cancelled it."))
+/// Runs a procedure of ThisWorkbook that comes before `command`: an error when it cancels it, or
+/// when it waits for an answer.
+fn comes_before(
+    s: &mut Session,
+    (procedure, args): (String, Vec<bool>),
+    command: Option<(String, Json)>,
+    refusal: (&'static str, &'static str),
+    closing: Option<u64>,
+) -> Result<()> {
+    let told = ask::go(s, work(Calls::Named(vec![(procedure, args)]), Then::Before { command, refusal, closing }), None)?;
+    if told.get("asking").is_some() { Err(EngineError::Asking) } else { Ok(()) }
 }
 
 /// The procedures that come before a command that saves, prints or closes. Their changes stand;
 /// `Cancel = True`, or an error in one, stops the command.
 pub(crate) fn before(s: &mut Session, id: &str, params: &Json) -> Result<()> {
+    if crate::find_command(id).is_none_or(|c| !c.journal && !c.undoable) {
+        return Ok(());
+    }
+    // The procedure already ran, asked something and let this command go on.
+    if s.vba_pass.take().is_some_and(|pass| pass == id) {
+        return Ok(());
+    }
+    let command = || Some((id.to_string(), params.clone()));
     match id {
         "file.save" | "file.saveAs" if saves(s, id, params) => {
             let Some(procedure) = of_workbook(s, "workbook_beforesave") else { return Ok(()) };
-            let args = vec![Value::Bool(id == "file.saveAs"), Value::Bool(false)];
-            if goes_on(s, procedure, args)? { Ok(()) } else { Err(stopped("The workbook was not saved", "Workbook_BeforeSave")) }
+            let args = vec![id == "file.saveAs", false];
+            comes_before(s, (procedure, args), command(), ("The workbook was not saved", "Workbook_BeforeSave"), None)
         }
         "file.print" => {
             let Some(procedure) = of_workbook(s, "workbook_beforeprint") else { return Ok(()) };
-            if goes_on(s, procedure, vec![Value::Bool(false)])? {
-                Ok(())
-            } else {
-                Err(stopped("The workbook was not printed", "Workbook_BeforePrint"))
-            }
+            comes_before(s, (procedure, vec![false]), command(), ("The workbook was not printed", "Workbook_BeforePrint"), None)
         }
         "file.close" | "window.close" => {
             let Some(doc) = closes(s, id, params) else { return Ok(()) };
@@ -545,7 +527,7 @@ pub(crate) fn before(s: &mut Session, id: &str, params: &Json) -> Result<()> {
             if bool_param(params, "force") != Some(true) {
                 s.vba_closing.remove(&doc);
             }
-            before_close(s, doc)
+            before_close(s, doc, command())
         }
         _ => Ok(()),
     }
@@ -568,7 +550,7 @@ fn closes(s: &Session, id: &str, params: &Json) -> Option<u64> {
 }
 
 /// `Workbook_BeforeClose(Cancel)` of an open workbook, once for each time it is about to close.
-pub(crate) fn before_close(s: &mut Session, doc: u64) -> Result<()> {
+pub(crate) fn before_close(s: &mut Session, doc: u64, command: Option<(String, Json)>) -> Result<()> {
     if s.vba_closing.contains(&doc) {
         return Ok(());
     }
@@ -583,10 +565,7 @@ pub(crate) fn before_close(s: &mut Session, doc: u64) -> Result<()> {
         restore_front(s, front);
         return Ok(());
     };
-    if !goes_on(s, procedure, vec![Value::Bool(false)])? {
-        return Err(stopped("The workbook was not closed", "Workbook_BeforeClose"));
-    }
-    s.vba_closing.insert(doc);
+    comes_before(s, (procedure, vec![false]), command, ("The workbook was not closed", "Workbook_BeforeClose"), Some(doc))?;
     restore_front(s, front);
     Ok(())
 }
@@ -604,7 +583,7 @@ pub(crate) fn after_save(s: &mut Session, id: &str, params: &Json, success: bool
     }
     let Some(procedure) = of_workbook(s, "workbook_aftersave") else { return };
     // The file is written whatever happens here.
-    if let Err(e) = goes_on(s, procedure, vec![Value::Bool(success)]) {
+    if let Err(e) = ask::go(s, work(Calls::Named(vec![(procedure, vec![success])]), Then::AfterSave), None) {
         s.ui_requests.push(UiRequest::Message(e.to_string()));
     }
 }
@@ -641,15 +620,13 @@ pub(super) fn cell_click(s: &mut Session, p: &Json) -> Result<Json> {
         (sh.name.clone(), area)
     };
     let happened = vec![Happened::Click { sheet, right, areas: vec![area] }];
-    let Some(h) = active(s).filter(|_| !s.vba_events_off && s.vba_debug.is_none()) else {
+    let Some(h) = active(s).filter(|_| !s.vba_events_off && s.vba_debug.is_none() && s.vba_asking.is_none()) else {
         return Ok(json!({"ran": [], "cancel": false, "messages": []}));
     };
     if !h.any(click_procedures(right)) {
         return Ok(json!({"ran": [], "cancel": false, "messages": []}));
     }
-    let ran = run_events(s, |host| host.queue_events(happened))?;
-    show(s, &ran.messages);
-    Ok(json!({"ran": ran.procedures, "cancel": ran.cancelled(), "messages": ran.messages}))
+    ask::go(s, work(Calls::Happened(happened), Then::Click { right }), bool_param(p, "ask"))
 }
 
 /// `vba.enableEvents`.
@@ -673,10 +650,6 @@ pub(super) fn enable(s: &mut Session, p: &Json) -> Result<Json> {
     if !first || opening.is_empty() || s.vba_events_off {
         return Ok(json!({"handlers": h.names, "ran": [], "messages": []}));
     }
-    let result = run_events(s, |host| host.events.extend(opening.into_iter().map(|procedure| EventCall { procedure, args: Vec::new() })));
-    // The macros stay on when one of them fails; the answer says what went wrong.
-    Ok(match result {
-        Ok(ran) => json!({"handlers": h.names, "ran": ran.procedures, "messages": ran.messages}),
-        Err(e) => json!({"handlers": h.names, "ran": [], "messages": [], "error": e.to_string()}),
-    })
+    let calls = Calls::Named(opening.into_iter().map(|procedure| (procedure, Vec::new())).collect());
+    ask::go(s, work(calls, Then::Enable { handlers: h.names.clone() }), bool_param(p, "ask"))
 }

@@ -21,6 +21,15 @@ pub fn parse_module(name: &str, src: &str) -> PResult<Module> {
     Ok(module)
 }
 
+/// Lets the other modules see what `m` declares from its `from`th declaration on.
+fn share(m: &mut Module, from: usize) {
+    let names = m.decls.iter().skip(from).map(|d| match d {
+        Decl::Var(item) => item.name.clone(),
+        Decl::Const(name, _) => name.clone(),
+    });
+    m.shared.extend(names);
+}
+
 /// Statements typed on their own (the Immediate window), numbered from line 1.
 pub(crate) fn parse_snippet(src: &str) -> PResult<Vec<Stmt>> {
     let mut p = Parser::new(lex(src)?);
@@ -204,17 +213,16 @@ impl Parser {
 
     fn declaration(&mut self, m: &mut Module) -> PResult<()> {
         let mut public = true;
-        let mut is_static = false;
+        let (mut is_static, mut shared) = (false, false);
         loop {
             match self.word() {
-                Some("public" | "global") => public = true,
+                Some("public" | "global") => (public, shared) = (true, true),
                 Some("private" | "friend") => public = false,
                 Some("static") => is_static = true,
                 _ => break,
             }
             self.advance();
         }
-        let _ = is_static;
         match self.word() {
             Some("option") => {
                 if self.word_at(1) == Some("explicit") {
@@ -228,13 +236,20 @@ impl Parser {
                 Ok(())
             }
             Some("sub" | "function" | "property") => {
-                let p = self.procedure(public)?;
+                let p = self.procedure(public, is_static)?;
                 m.procs.push(p);
                 Ok(())
             }
-            Some("dim") | Some("const") => self.module_decl(m),
+            Some("dim") | Some("const") => self.module_decl(m, shared),
             Some("type") => self.skip_until_end("type"),
-            Some("enum") => self.enumeration(m),
+            Some("enum") => {
+                let from = m.decls.len();
+                self.enumeration(m)?;
+                if public {
+                    share(m, from);
+                }
+                Ok(())
+            }
             Some(_)
                 if self.word_at(1).is_some()
                     || self.peek_at(1) == Some(&Tok::P("("))
@@ -242,7 +257,7 @@ impl Parser {
                     || self.peek_at(1) == Some(&Tok::P(",")) =>
             {
                 // `Public x As Long` after the modifier was taken.
-                self.module_decl(m)
+                self.module_decl(m, shared)
             }
             _ => self.err("a statement outside of any procedure"),
         }
@@ -291,7 +306,8 @@ impl Parser {
         }
     }
 
-    fn module_decl(&mut self, m: &mut Module) -> PResult<()> {
+    fn module_decl(&mut self, m: &mut Module, shared: bool) -> PResult<()> {
+        let from = m.decls.len();
         if self.accept_word("const") {
             for (n, e) in self.const_items()? {
                 m.decls.push(Decl::Const(n, e));
@@ -302,10 +318,13 @@ impl Parser {
                 m.decls.push(Decl::Var(item));
             }
         }
+        if shared {
+            share(m, from);
+        }
         self.end_of_statement()
     }
 
-    fn procedure(&mut self, public: bool) -> PResult<Proc> {
+    fn procedure(&mut self, public: bool, is_static: bool) -> PResult<Proc> {
         let line = self.line();
         let kind = match self.word() {
             Some("sub") => ProcKind::Sub,
@@ -335,7 +354,7 @@ impl Parser {
             return self.err(format!("`End {}` is missing", if kind == ProcKind::Sub { "Sub" } else { "Function" }));
         }
         self.skip_line();
-        Ok(Proc { name, display, kind, public, params, returns, body, line })
+        Ok(Proc { name, display, kind, public, is_static, params, returns, body, line })
     }
 
     fn params(&mut self) -> PResult<Vec<Param>> {

@@ -1573,6 +1573,17 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "εισαγωγή",
         "true" => "αληθές",
         "false" => "ψευδές",
+        "Yes" => "Ναι",
+        "No" => "Όχι",
+        "Retry" => "Επανάληψη",
+        "Abort" => "Ματαίωση",
+        "Ignore" => "Παράβλεψη",
+        "Stop Macro" => "Διακοπή μακροεντολής",
+        "The macro was stopped." => "Η μακροεντολή διακόπηκε.",
+        "File name:" => "Όνομα αρχείου:",
+        "The number is not valid." => "Ο αριθμός δεν είναι έγκυρος.",
+        "The reference is not valid." => "Η αναφορά δεν είναι έγκυρη.",
+        "The entry is not valid." => "Η καταχώρηση δεν είναι έγκυρη.",
         _ => return None,
     })
 }

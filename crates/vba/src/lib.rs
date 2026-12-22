@@ -16,6 +16,7 @@ pub mod host;
 pub mod ide;
 mod interp;
 mod lexer;
+mod memory;
 mod native;
 mod ops;
 mod parser;
@@ -25,8 +26,9 @@ mod regexp_objects;
 mod rewrite;
 pub mod value;
 
-pub use host::{CallArg, EventCall, Host, NoHost, arg};
+pub use host::{CallArg, EventCall, HOLD_SIGNAL, Host, NoHost, arg};
 pub use interp::{DEFAULT_MAX_STEPS, ErrorSite, Vm};
+pub use memory::Memory;
 pub use project::{ModuleKind, ProcInfo, Project, SourceModule};
 pub use rewrite::rewrite_bin;
 pub use value::{HostObject, Obj, VArray, Value, VbError};

@@ -1,6 +1,6 @@
 # Macros
 
-> **Last updated:** 2026-12-22 · **Change:** minor (VBA colours, conditional formats, validation, sorting, charts and more events; earlier: VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: VBA events, defined names, multi-area ranges and R1C1 formulas; earlier: form buttons run macros, `macro.run` takes `output`, and a button action kept in a hidden name comes back on reopen only while the file still agrees with it; earlier: a close that waits on the step editor's question runs in the editor's window, and a further close asked meanwhile waits for the answer or is refused; earlier: closing a workbook or quitting asks about the step editor's unsaved draft first; recording macros and the management commands; Record Macro takes a name, shortcut and description; the macro interface: Automate › Macros, the Macros and Record Macro dialogs, the step editor, shortcuts)
+> **Last updated:** 2026-12-22 · **Change:** minor (VBA macros that ask, variables that stay, change events on undo and on inserting or deleting; earlier: VBA colours, conditional formats, validation, sorting, charts and more events; earlier: VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: VBA events, defined names, multi-area ranges and R1C1 formulas; earlier: form buttons run macros, `macro.run` takes `output`, and a button action kept in a hidden name comes back on reopen only while the file still agrees with it; earlier: a close that waits on the step editor's question runs in the editor's window, and a further close asked meanwhile waits for the answer or is refused; earlier: closing a workbook or quitting asks about the step editor's unsaved draft first; recording macros and the management commands; Record Macro takes a name, shortcut and description; the macro interface: Automate › Macros, the Macros and Record Macro dialogs, the step editor, shortcuts)
 
 Celdas macros are typed, declarative lists of commands, not VBA. Every step runs a Celdas
 command (the same ids the ribbon, CLI and MCP use) or one of three bounded control steps. A macro
@@ -482,7 +482,8 @@ the text. In `Debug.Print` a `,` is a tab, and numbers have the space for their 
 | `Workbook_NewSheet(Sh)` | a sheet is added |
 
 A write inside a macro runs its handler before the macro's next statement, and
-`Application.EnableEvents = False` stops them until a macro sets it back. A formula that only
+`Application.EnableEvents = False` stops them until a macro sets it back. Undo, Redo and inserting or
+deleting rows, columns and cells run `Worksheet_Change` too. A formula that only
 recalculates, and a change of format, are not changes. What the handlers of a command do joins the
 command's undo step; the command's answer says which ran and what `MsgBox` said (`vbaEvents`).
 When a handler fails, everything the handlers of that command changed is put back, the command's
@@ -542,19 +543,33 @@ and hover cards, and the messages of the syntax checks (`Syntax error: …`, "Bl
 not defined"…) come out in Spanish when the interface is Spanish; the code, the names of the
 object model and the commands stay in English, as in Excel's editor.
 
+**Macros that ask** (since 0.28.0). In the window `MsgBox`, `InputBox`, `Application.InputBox`,
+`GetOpenFilename`, `GetSaveAsFilename` and `FileDialog` put a box on the screen, and the macro goes
+on with what the person answers: a macro can delete rows only after "Yes", or ask for a range that
+is picked on the sheet. While it waits, the sheet shows what the macro has done so far. **Stop
+Macro** ends it and puts everything back.
+
+- `vba.run {ask: true}` does the same without a window. The result is
+  `{asking: {kind, title, text, buttons, default…}}` when the macro waits; `vba.answer {answer}` or
+  `vba.answer {stop: true}` answers it. Without `ask`, the CLI, MCP and the control channel take
+  the default answer at once, as before, so an unattended run never waits.
+- To go on, Celdas puts back what the macro did and runs it again from its first statement with the
+  answers given so far. The clock, `Rnd` and what it read from files are remembered, so it reaches the
+  same point. The whole run is still one undo step.
+
+**Variables that stay.** Module and `Static` variables keep their value between one macro and the
+next, and between events, until the code changes, `End` runs, a macro fails or the workbook closes.
+
 Not covered: UserForms (the form designer, `UserForm` modules and `Load`/`Show`: a form in a file
 is kept byte for byte when the project is saved but cannot be opened or run), ActiveX and
-form-control events, the other workbook and sheet events (`BeforeClose`, `BeforePrint`,
-`BeforeDoubleClick`, `BeforeRightClick`, `Calculate`…, which are read and can be run by name but
-nothing starts them), PivotTables and most dialogs. `Worksheet_Change` does not run for Undo, Redo or
-inserting and deleting rows, columns and cells, and module variables start afresh in each event
-instead of living as long as the workbook. A procedure that uses one fails with an error naming it, and changes nothing. The
+form-control events, `New` on a class module of the project, PivotTables and most built-in Excel
+dialogs. A procedure that uses one fails with an error naming it, and changes nothing. The
 project a new workbook gets is written by Celdas and has not been checked against a copy of Excel
 here; Excel may offer to repair a project it does not like, and the code in it is kept.
 
 In the window, **Macros** lists the public `Sub`s without arguments beside Celdas macros and
-scripts (marked "VBA"); Run asks for approval when the workbook came from a file, shows what
-`MsgBox` said, and a click on a shape with a macro assigned runs it (Ctrl/Cmd+click selects the
+scripts (marked "VBA"); Run asks for approval when the workbook came from a file, shows
+`MsgBox` and the other questions, and a click on a shape with a macro assigned runs it (Ctrl/Cmd+click selects the
 shape instead).
 
 `CELDAS_TURBO_XLSM=/path/book.xlsm cargo test -p celdas-engine --lib a_real_workbook` runs a real
@@ -571,11 +586,10 @@ unsupported names, now partly closed: the `xl*` constants (about 330 added), `Ra
 undeclared variables in modules without `Option Explicit`. A 49-idiom probe of common macro
 patterns went from 30 to the idioms listed in `crates/engine/src/vba/tests.rs`. Still missing:
 UserForms, CommandBars,
-`ChartObjects`, `PivotCaches`, validation and conditional-format objects,
-`GoalSeek` and Excel 4 macro sheets. Full 1:1 VBA is
+`PivotCaches` and Excel 4 macro sheets. Full 1:1 VBA is
 not reached. Since 0.21.0 `Application.Run "Name", args` (also `Module.Name` and `'Book.xlsm'!Name`) calls a
 procedure of the project by name and returns its value. Since 0.22.0 events, `Union`/`Intersect`/`Areas`,
 `Names` and R1C1 formulas work, and the built-in constants of `MsgBox`, `Weekday` and `VarType` have
 Excel's values (`vbYes` is 6; some were wrong before, so `If MsgBox(…) = vbYes` never held). Since
 0.26.0 added conditional formats, validation, sorting, chart objects and more events. 0.25.0 `ListObjects`, filters with criteria, `SpecialCells`, sheet copying and protection, RegExp and
-FileSystemObject work.
+FileSystemObject work. Since 0.28.0 `MsgBox`, `InputBox` and the file dialogs ask in the window.

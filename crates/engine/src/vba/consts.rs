@@ -4,6 +4,10 @@
 /// The value of the Excel constant `name` (lower case), if it is one.
 pub fn excel_constant(name: &str) -> Option<i32> {
     Some(match name {
+        "msofiledialogopen" => 1,
+        "msofiledialogsaveas" => 2,
+        "msofiledialogfilepicker" => 3,
+        "msofiledialogfolderpicker" => 4,
         // Filters, cells and tables.
         "xland" => 1,
         "xlor" => 2,

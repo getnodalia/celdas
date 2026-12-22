@@ -37,6 +37,10 @@ impl ExcelHost<'_> {
             "intersect" => self.intersect(args),
             "names" => self.names_or_item(self.active_book, None, args),
             "activechart" => self.active_chart(),
+            "inputbox" => self.input_value(args),
+            "getopenfilename" => self.open_file_name(args),
+            "getsaveasfilename" => self.save_file_name(args),
+            "filedialog" => self.file_dialog(args),
             "enableevents" => match assign {
                 Some(v) => {
                     self.events_on = v.to_bool()?;

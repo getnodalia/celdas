@@ -2156,6 +2156,18 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Text to Columns…" => "Texto en columnas…",
         "Settings…" => "Ajustes…",
         "Quit Celdas" => "Salir de Celdas",
+        "Yes" => "Sí",
+        "No" => "No",
+        "Retry" => "Reintentar",
+        "Abort" => "Anular",
+        "Ignore" => "Omitir",
+        "Stop Macro" => "Detener macro",
+        "The macro was stopped." => "La macro se ha detenido.",
+        "File name:" => "Nombre de archivo:",
+        "The number is not valid." => "El número no es válido.",
+        "The reference is not valid." => "La referencia no es válida.",
+        "The entry is not valid." => "La entrada no es válida.",
+        "Answer Macro Question" => "Responder a la pregunta de la macro",
         _ => return None,
     })
 }

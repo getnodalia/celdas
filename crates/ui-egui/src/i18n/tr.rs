@@ -1558,6 +1558,17 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "ekle",
         "true" => "doğru",
         "false" => "yanlış",
+        "Yes" => "Evet",
+        "No" => "Hayır",
+        "Retry" => "Yeniden Dene",
+        "Abort" => "Durdur",
+        "Ignore" => "Yoksay",
+        "Stop Macro" => "Makroyu Durdur",
+        "The macro was stopped." => "Makro durduruldu.",
+        "File name:" => "Dosya adı:",
+        "The number is not valid." => "Sayı geçerli değil.",
+        "The reference is not valid." => "Başvuru geçerli değil.",
+        "The entry is not valid." => "Giriş geçerli değil.",
         _ => return None,
     })
 }

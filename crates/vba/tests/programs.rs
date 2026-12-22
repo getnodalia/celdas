@@ -315,3 +315,54 @@ fn debug_print_joins_and_spaces_its_items() {
         [" 1  2  3 ", "ab-2 c", "a\t5", "x   y  z", "7", "si!", "4"]
     );
 }
+
+/// Runs `calls` one after another on the same project, keeping its variables, and gives what they
+/// printed.
+fn in_turn(p: &Project, calls: &[&str]) -> Vec<String> {
+    let mut memory = celdas_vba::Memory::default();
+    let mut out = Vec::new();
+    for c in calls {
+        let mut host = NoHost;
+        let mut vm = Vm::new(p, &mut host);
+        vm.remember(memory);
+        vm.run(c, Vec::new()).unwrap_or_else(|e| panic!("{e}"));
+        out.append(&mut vm.debug);
+        memory = vm.into_memory();
+    }
+    out
+}
+
+#[test]
+fn module_and_static_variables_last_between_calls() {
+    let p = project(
+        "Dim n As Long\nSub A()\nStatic k As Long\nk = k + 1: n = n + k\nDebug.Print n; k\nEnd Sub\n\
+         Static Sub B()\nDim z As Long\nz = z + 5\nDebug.Print z\nEnd Sub\nSub C()\nEnd\nEnd Sub",
+    );
+    assert_eq!(in_turn(&p, &["A", "A", "B", "B", "C", "A", "B"]), [" 1  1 ", " 3  2 ", "5", "10", " 1  1 ", "5"]);
+}
+
+#[test]
+fn a_private_name_belongs_to_its_module_and_a_public_one_to_all() {
+    let module = |name: &str, source: &str| SourceModule { name: name.into(), kind: ModuleKind::Standard, source: source.into() };
+    let p = Project::from_sources(vec![
+        module("M1", "Dim x As Long\nPublic y As Long\nSub A()\nx = 1: y = 1\nEnd Sub\nSub Show1()\nDebug.Print x; y\nEnd Sub"),
+        module("M2", "Dim x As Long\nSub B()\nx = 2: y = y + 2\nEnd Sub\nSub Show2()\nDebug.Print x; y\nEnd Sub"),
+    ]);
+    assert_eq!(in_turn(&p, &["A", "B", "Show1", "Show2"]), [" 1  3 ", " 2  3 "]);
+}
+
+#[test]
+fn a_snapshot_of_the_variables_is_its_own() {
+    let p = project("Dim v(1 To 2) As Long\nSub A()\nv(1) = v(1) + 1\nDebug.Print v(1)\nEnd Sub");
+    let mut host = NoHost;
+    let mut vm = Vm::new(&p, &mut host);
+    vm.run("A", Vec::new()).unwrap();
+    let kept = vm.into_memory();
+    for memory in [kept.snapshot(), kept] {
+        let mut host = NoHost;
+        let mut vm = Vm::new(&p, &mut host);
+        vm.remember(memory);
+        vm.run("A", Vec::new()).unwrap();
+        assert_eq!(vm.debug, ["2"]);
+    }
+}

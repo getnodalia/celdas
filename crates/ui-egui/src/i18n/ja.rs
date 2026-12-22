@@ -1201,6 +1201,17 @@ pub(super) const DIALOGS: &[(&str, &str)] = &[
 /// Portuguese catalog has no entry for them either). Kept apart so the two catalogs above keep the
 /// same key set; it never overlaps them.
 pub(super) const EXTRA: &[(&str, &str)] = &[
+    ("Yes", "はい"),
+    ("No", "いいえ"),
+    ("Retry", "再試行"),
+    ("Abort", "中止"),
+    ("Ignore", "無視"),
+    ("Stop Macro", "マクロを停止"),
+    ("The macro was stopped.", "マクロを停止しました。"),
+    ("File name:", "ファイル名:"),
+    ("The number is not valid.", "数値が正しくありません。"),
+    ("The reference is not valid.", "参照が正しくありません。"),
+    ("The entry is not valid.", "入力が正しくありません。"),
     ("Cut (⌘X)", "切り取り (⌘X)"),
     ("Copy (⌘C)", "コピー (⌘C)"),
     ("Bold (⌘B)", "太字 (⌘B)"),

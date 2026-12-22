@@ -1554,6 +1554,17 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "vložit",
         "true" => "pravda",
         "false" => "nepravda",
+        "Yes" => "Ano",
+        "No" => "Ne",
+        "Retry" => "Opakovat",
+        "Abort" => "Přerušit",
+        "Ignore" => "Ignorovat",
+        "Stop Macro" => "Zastavit makro",
+        "The macro was stopped." => "Makro bylo zastaveno.",
+        "File name:" => "Název souboru:",
+        "The number is not valid." => "Číslo není platné.",
+        "The reference is not valid." => "Odkaz není platný.",
+        "The entry is not valid." => "Zadání není platné.",
         _ => return None,
     })
 }

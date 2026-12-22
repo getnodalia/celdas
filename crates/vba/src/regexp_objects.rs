@@ -23,6 +23,19 @@ pub struct RegExp {
     compiled: RefCell<Option<Rc<Regex>>>,
 }
 
+impl RegExp {
+    /// Another object with the same pattern and switches.
+    pub(crate) fn copy(&self) -> RegExp {
+        RegExp {
+            pattern: self.pattern.clone(),
+            global: self.global.clone(),
+            ignore_case: self.ignore_case.clone(),
+            multiline: self.multiline.clone(),
+            compiled: self.compiled.clone(),
+        }
+    }
+}
+
 /// One match: what it is, where, and its groups (`Empty` for one that took no part).
 #[derive(Debug)]
 struct Match {

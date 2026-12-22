@@ -156,6 +156,10 @@ impl SheetApp {
     pub(super) fn alert(&mut self, e: String) {
         // Shown in the window the user ends up in, also after a command that switched windows.
         self.follow_active_window();
+        // The macro's box says it all, and the command goes on once it is answered.
+        if e == celdas_engine::EngineError::Asking.to_string() {
+            return;
+        }
         if e.contains("is not available right now") {
             self.toast = Some((e, now_ms()));
         } else {
@@ -377,6 +381,7 @@ impl SheetApp {
             match req {
                 UiRequest::Dialog(name, params) => self.open_dialog(&name, params),
                 UiRequest::Message(m) => self.message = Some(("Celdas".into(), m)),
+                UiRequest::Said(m) => crate::macro_ask::say(self, [m]),
                 UiRequest::EditCell(text) => {
                     let text = text.map(|text| {
                         self.session

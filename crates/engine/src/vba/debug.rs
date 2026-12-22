@@ -19,8 +19,9 @@ use celdas_vba::ide;
 use celdas_vba::{Project, Vm};
 use serde_json::{Value as Json, json};
 
+use super::tape::Tape;
 use super::{ExcelHost, project_of, split_attributes, target};
-use crate::cmd::str_param;
+use crate::cmd::{bool_param, str_param};
 use crate::{EngineError, GroupToken, Result, Session};
 
 /// The most breakpoints one call sets.
@@ -53,6 +54,12 @@ pub struct Debugger {
     watches: Vec<String>,
     /// The answer to the last call that paused, for `state`.
     last: Json,
+    /// What the macro was answered and found out, for the next replay.
+    tape: Tape,
+    /// What it asks; the run waits for `vba.answer`.
+    question: Option<Json>,
+    /// `Application.EnableEvents` before the session.
+    events_off: bool,
 }
 
 impl Debugger {
@@ -65,11 +72,15 @@ impl Debugger {
     pub fn running(&self) -> bool {
         self.running
     }
+
+    pub(super) fn question(&self) -> Option<&Json> {
+        self.question.as_ref()
+    }
 }
 
 /// Whether command `id` (a query when `query`) runs on a workbook this debugger locks.
 pub fn runs_while_locked(id: &str, query: bool) -> bool {
-    query || id == "vba.debug" || crate::macros::debug::LOOKS_AROUND.contains(&id)
+    query || matches!(id, "vba.debug" | "vba.answer") || crate::macros::debug::LOOKS_AROUND.contains(&id)
 }
 
 /// Ends a session whose undo group is no longer open (something else closed it).
@@ -141,6 +152,9 @@ pub fn debug(s: &mut Session, p: &Json) -> Result<Json> {
             d.watches = w;
         }
     }
+    if matches!(action.as_str(), "step" | "immediate") && s.vba_debug.as_ref().is_some_and(|d| d.question.is_some()) {
+        return Err(EngineError::Asking);
+    }
     match action.as_str() {
         "step" => {
             let step = match str_param(p, "kind").unwrap_or("into") {
@@ -163,7 +177,7 @@ pub fn debug(s: &mut Session, p: &Json) -> Result<Json> {
             replay(s)
         }
         "stop" => stop(s, p.get("keep").and_then(Json::as_bool).unwrap_or(true)),
-        _ if watches_changed => replay(s),
+        _ if watches_changed && s.vba_debug.as_ref().is_some_and(|d| d.question.is_none()) => replay(s),
         _ => {
             let mut out = s.vba_debug.as_ref().map(|d| d.last.clone()).ok_or_else(not_debugging)?;
             out["breakpoints"] = listed_breakpoints(s);
@@ -235,8 +249,32 @@ fn start(s: &mut Session, p: &Json) -> Result<Json> {
         return Err(EngineError::Other(format!("'{name}' takes arguments; call it from a macro without them to debug it.")));
     }
     let doc = s.doc()?.uid;
-    s.vba_debug = Some(Debugger { doc, procedure: name, token: None, running: false, script: Vec::new(), breakpoints, watches, last: Json::Null });
+    let asks = bool_param(p, "ask").unwrap_or(s.vba_interactive) && !s.in_group(doc);
+    s.vba_debug = Some(Debugger {
+        doc,
+        procedure: name,
+        token: None,
+        running: false,
+        script: Vec::new(),
+        breakpoints,
+        watches,
+        last: Json::Null,
+        tape: Tape::new(asks, true),
+        question: None,
+        events_off: s.vba_events_off,
+    });
     replay(s)
+}
+
+/// The macro being debugged got its answer, or (`None`) is stopped there and taken back.
+pub(super) fn answered(s: &mut Session, answer: Option<Json>) -> Result<Json> {
+    let Some(answer) = answer else { return stop(s, false) };
+    let d = s.vba_debug.as_mut().ok_or_else(not_debugging)?;
+    d.question = None;
+    d.tape.answers.push(answer);
+    let mut out = replay(s)?;
+    out["command"] = json!("vba.debug");
+    Ok(out)
 }
 
 /// Ends the session without keeping anything: its group is rolled back.
@@ -252,11 +290,13 @@ fn abandon(s: &mut Session, why: EngineError) -> EngineError {
 /// Runs the macro again from the start with every answer so far, on the workbook as it was when the
 /// session began, and says where it paused or how it ended.
 fn replay(s: &mut Session) -> Result<Json> {
-    let (acts, procedure, watches, old) = {
+    let (acts, procedure, watches, old, mut tape, events_off) = {
         let d = s.vba_debug.as_mut().ok_or_else(not_debugging)?;
         d.running = true;
-        (d.script.clone(), d.procedure.clone(), d.watches.clone(), d.token.take())
+        (d.script.clone(), d.procedure.clone(), d.watches.clone(), d.token.take(), std::mem::take(&mut d.tape), d.events_off)
     };
+    tape.rewind();
+    s.vba_events_off = events_off;
     if let Some(token) = old
         && let Err(e) = s.group_rollback(token)
     {
@@ -269,30 +309,61 @@ fn replay(s: &mut Session) -> Result<Json> {
     if let Some(d) = s.vba_debug.as_mut() {
         d.token = Some(token);
     }
-    let project = match project_of(s) {
-        Ok(Some((p, _))) => p,
+    let (project, fingerprint) = match project_of(s) {
+        Ok(Some(p)) => p,
         Ok(None) => return Err(abandon(s, EngineError::Other("The workbook has no VBA project.".into()))),
         Err(e) => return Err(abandon(s, e)),
     };
     let offsets = header_lines(&project);
     let plan = Plan { script: acts.iter().map(|a| command(a, &offsets)).collect(), watches };
-    let (outcome, site, messages, written) = {
+    let doc = s.doc()?.uid;
+    let start = super::ask::recall(s, doc, fingerprint, true);
+    let (outcome, site, messages, written, left) = {
         let mut host = ExcelHost::new(s);
-        let (outcome, site, output) = {
+        host.tape = tape;
+        let memory = host.start_from(start);
+        let (outcome, site, output, memory) = {
             let mut vm = Vm::new(&project, &mut host);
+            vm.remember(memory);
             let outcome = vm.run_debug(&procedure, Vec::new(), plan);
-            (outcome, vm.error_site().cloned(), vm.debug.clone())
+            let (site, output) = (vm.error_site().cloned(), vm.debug.clone());
+            (outcome, site, output, vm.into_memory())
         };
+        let asks = host.tape.question.is_some();
         // A paused run's open files are dropped unwritten: only a run that ends writes them.
         let landed = match &outcome {
             Outcome::Finished(Ok(_)) => host.finish(),
             Outcome::Paused(_) => host.flush(),
+            Outcome::Finished(Err(_)) if asks => {
+                let _ = host.flush();
+                Ok(())
+            }
             Outcome::Finished(Err(_)) => Ok(()),
         };
         let landed = landed.map_err(|e| e.to_string());
-        (outcome, (site, landed, output), host.messages.clone(), host.written.clone())
+        let used = host.used();
+        let tape = std::mem::take(&mut host.tape);
+        (outcome, (site, landed, output), host.messages.clone(), host.written.clone(), (tape, (memory, used.0, used.1)))
     };
     let (site, landed, output) = site;
+    let (mut tape, left) = left;
+    let question = tape.question.take();
+    // A dialog says what the macro told so far only once.
+    let news = message_list(messages.get(tape.shown..).unwrap_or(&[]));
+    if let Some(d) = s.vba_debug.as_mut() {
+        d.tape = tape;
+    }
+    if let Some(mut q) = question {
+        q["messages"] = news;
+        q["command"] = json!("vba.debug");
+        let out = json!({"state": "asking", "procedure": procedure, "asking": q, "output": output, "breakpoints": listed_breakpoints(s)});
+        if let Some(d) = s.vba_debug.as_mut() {
+            d.running = false;
+            d.question = Some(q);
+            d.last = out.clone();
+        }
+        return Ok(out);
+    }
     match (outcome, landed) {
         (Outcome::Paused(pause), Ok(())) => {
             let out = paused_json(s, &project, &offsets, &procedure, &pause, &messages);
@@ -302,11 +373,15 @@ fn replay(s: &mut Session) -> Result<Json> {
             }
             Ok(out)
         }
-        (Outcome::Finished(Ok(_)), Ok(())) => end(
-            s,
-            true,
-            json!({"state": "finished", "procedure": procedure, "messages": message_list(&messages), "files": written, "output": output}),
-        ),
+        (Outcome::Finished(Ok(_)), Ok(())) => {
+            let out = end(
+                s,
+                true,
+                json!({"state": "finished", "procedure": procedure, "messages": message_list(&messages), "news": news, "files": written, "output": output}),
+            )?;
+            super::ask::keep(s, doc, fingerprint, left);
+            Ok(out)
+        }
         (Outcome::Finished(Err(e)), _) => {
             let at = site.map(|x| {
                 let line = x.line.saturating_sub(offset_of(&offsets, &x.module));
@@ -335,6 +410,9 @@ fn end(s: &mut Session, keep: bool, mut out: Json) -> Result<Json> {
     if !ended {
         return Err(EngineError::Other(already_ended(&d.procedure)));
     }
+    // Stopping, or an error nobody handled, clears the project's variables; a run that finished
+    // leaves its own.
+    s.vba_kept.remove(&d.doc);
     out["kept"] = json!(keep);
     Ok(out)
 }
@@ -345,7 +423,7 @@ fn stop(s: &mut Session, keep: bool) -> Result<Json> {
 }
 
 fn message_list(messages: &[super::Message]) -> Json {
-    Json::Array(messages.iter().map(|m| json!({"title": m.title, "text": m.text})).collect())
+    Json::Array(messages.iter().map(|m| m.json()).collect())
 }
 
 /// How many lines of the header each module's source starts with, by lower-case module name.

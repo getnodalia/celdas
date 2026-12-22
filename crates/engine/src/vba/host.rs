@@ -11,14 +11,16 @@ use std::rc::Rc;
 
 use celdas_core::{CellError, CellRef, RangeRef, Value as Cv};
 use celdas_vba::ast::FileMode;
-use celdas_vba::{CallArg, EventCall, Host, Obj, Value, VbError, arg};
+use celdas_vba::{CallArg, EventCall, Host, Memory, Obj, Value, VbError, arg};
 use serde_json::{Value as Json, json};
 
 use super::consts::excel_constant;
+use super::dialogs::Dialog;
 use super::events::Handlers;
 use super::files::Files;
 use super::fso::Streams;
 use super::objects::{RangeObj, ShapeKey, SortId, Span, X, XObj};
+use super::tape::Tape;
 use crate::{EngineError, Session};
 
 type Result<T> = std::result::Result<T, VbError>;
@@ -28,6 +30,14 @@ type Result<T> = std::result::Result<T, VbError>;
 pub struct Message {
     pub title: String,
     pub text: String,
+    /// `stop`, `question`, `exclamation` or `information`.
+    pub icon: Option<&'static str>,
+}
+
+impl Message {
+    pub fn json(&self) -> Json {
+        json!({"title": self.title, "text": self.text, "icon": self.icon})
+    }
 }
 
 /// Most cells a macro may hold in its write buffer before it goes into the workbook.
@@ -73,6 +83,10 @@ pub struct ExcelHost<'a> {
     pub(super) handlers: Option<std::sync::Arc<Handlers>>,
     /// Event procedures to run after the current statement.
     pub(super) events: VecDeque<EventCall>,
+    /// What the run was answered and found out, when it may be run again ([`super::ask`]).
+    pub(super) tape: Tape,
+    /// `Application.FileDialog`, by type.
+    pub(super) dialogs: HashMap<i32, Dialog>,
 }
 
 pub(super) fn engine_err(e: EngineError) -> VbError {
@@ -180,7 +194,22 @@ impl<'a> ExcelHost<'a> {
             events_on,
             handlers,
             events: VecDeque::new(),
+            tape: Tape::default(),
+            dialogs: HashMap::new(),
         }
+    }
+
+    /// Takes over the variables of earlier runs, with what those used up: the workbooks they made
+    /// are closed.
+    pub(super) fn start_from(&mut self, (memory, books, streams): (Memory, usize, u32)) -> Memory {
+        self.books.resize_with(books, || None);
+        self.streams.next = streams;
+        memory
+    }
+
+    /// How many workbooks were made and how many streams were opened, up to now.
+    pub(super) fn used(&self) -> (usize, u32) {
+        (self.books.len(), self.streams.next)
     }
 
     pub(super) fn session(&mut self, book: usize) -> Result<&mut Session> {
@@ -202,7 +231,7 @@ impl<'a> ExcelHost<'a> {
         self.flush()?;
         // Only the workbook the macro lives in has event procedures to set off.
         let watch = match &self.handlers {
-            Some(h) if book == 0 && self.events_on => super::events::Watch::start(self.s, h),
+            Some(h) if book == 0 && self.events_on => super::events::Watch::start(self.s, h, false),
             _ => None,
         };
         // What the macro may change anyway (`Protect UserInterfaceOnly:=True`) is open while its
@@ -217,6 +246,20 @@ impl<'a> ExcelHost<'a> {
             }
         }
         result
+    }
+
+    /// Does something with the disk that a run that starts again must not do, or see, a second time.
+    /// What opens a stream (`opens`) runs again: the parts of it that reach the disk are kept apart.
+    fn on_disk<T: Clone + 'static>(&mut self, opens: bool, f: impl FnOnce(&mut Self) -> Result<T>) -> Result<T> {
+        if opens {
+            return f(self);
+        }
+        if let Some(known) = self.tape.recall("files") {
+            return known;
+        }
+        let r = f(self);
+        self.tape.record("files", &r);
+        r
     }
 
     /// `args` with each object as its value: a cell's value, a file's or folder's path.
@@ -326,7 +369,7 @@ impl<'a> ExcelHost<'a> {
         self.flush()?;
         self.order_rules()?;
         self.s.vba_events_off = !self.events_on;
-        let files = self.files.close_all(&mut self.written).map_err(|e| VbError::new(75, e));
+        let files = self.files.close_all(&mut self.tape, &mut self.written).map_err(|e| VbError::new(75, e));
         files.and(self.close_streams())
     }
 
@@ -423,19 +466,24 @@ impl Host for ExcelHost<'_> {
             XObj::WorksheetFunction => self.function_member(name, args),
             XObj::Workbooks => self.workbooks_member(name, args),
             XObj::Shell => self.shell_member(name, args),
+            XObj::FileDialog(kind) => self.file_dialog_member(kind, name, args, assign),
+            XObj::FileFilters(kind) => self.file_filters_member(kind, name, args),
+            XObj::SelectedItems(kind) => self.selected_items_member(kind, name, args),
             XObj::FileSystem => {
                 let args = self.plain_args(args)?;
-                self.fso_member(name, &args)
+                let opens = matches!(name, "createtextfile" | "opentextfile");
+                self.on_disk(opens, |h| h.fso_member(name, &args))
             }
             XObj::File(_) | XObj::Folder(_) | XObj::Entries(..) | XObj::TextStream(_) => {
                 let args = self.plain_args(args)?;
-                match x {
-                    XObj::File(p) => self.entry_member(&p, false, name, &args, assign),
-                    XObj::Folder(p) => self.entry_member(&p, true, name, &args, assign),
-                    XObj::Entries(p, folders) => self.entries_member(&p, folders, name, &args),
-                    XObj::TextStream(id) => self.stream_member(id, name, &args),
+                let opens = matches!(x, XObj::TextStream(_)) || matches!(name, "createtextfile" | "openastextstream");
+                self.on_disk(opens, |h| match x {
+                    XObj::File(p) => h.entry_member(&p, false, name, &args, assign),
+                    XObj::Folder(p) => h.entry_member(&p, true, name, &args, assign),
+                    XObj::Entries(p, folders) => h.entries_member(&p, folders, name, &args),
+                    XObj::TextStream(id) => h.stream_member(id, name, &args),
                     _ => Err(VbError::no_member(name)),
-                }
+                })
             }
             XObj::Workbook(b) => self.workbook_member(b, name, args, assign),
             XObj::Sheets(b) => self.sheets_member(b, name, args),
@@ -552,7 +600,8 @@ impl Host for ExcelHost<'_> {
             XObj::ListObjects(b, n) => Ok(self.table_ids(b, &n)?.into_iter().map(|id| X::value(XObj::ListObject(b, id))).collect()),
             XObj::ListColumns(b, id) => Ok((0..self.table(b, id, |_, t| t.range.width())?).map(|i| X::value(XObj::ListColumn(b, id, i))).collect()),
             XObj::ListRows(b, id) => Ok((0..self.table_rows(b, id)?).map(|i| X::value(XObj::ListRow(b, id, i))).collect()),
-            XObj::Entries(p, folders) => super::fso::entry_list(&p, folders),
+            XObj::Entries(p, folders) => self.on_disk(false, |_| super::fso::entry_list(&p, folders)),
+            XObj::SelectedItems(kind) => Ok(self.selected_items(kind)),
             XObj::Workbooks => Ok(std::iter::once(0)
                 .chain(self.books.iter().enumerate().filter(|(_, s)| s.is_some()).map(|(i, _)| i + 1))
                 .map(|b| X::value(XObj::Workbook(b)))
@@ -569,27 +618,26 @@ impl Host for ExcelHost<'_> {
         }
     }
 
-    fn msg_box(&mut self, prompt: &str, buttons: i32, title: &str) -> i32 {
-        self.messages.push(Message { title: title.to_string(), text: prompt.to_string() });
-        // A question answers with its default button; a macro cannot wait for a person here.
-        let answers: &[i32] = match buttons & 0xF {
-            1 => &[1, 2],
-            2 => &[3, 4, 5],
-            3 => &[6, 7, 2],
-            4 => &[6, 7],
-            5 => &[4, 2],
-            _ => &[1],
-        };
-        let default = usize::try_from((buttons >> 8) & 3).unwrap_or(0);
-        answers.get(default).or(answers.first()).copied().unwrap_or(1)
+    fn msg_box(&mut self, prompt: &str, buttons: i32, title: &str) -> Result<i32> {
+        self.message_box(prompt, buttons, title)
     }
 
-    fn input_box(&mut self, _prompt: &str, _title: &str, default: &str) -> Option<String> {
-        Some(default.to_string())
+    fn input_box(&mut self, prompt: &str, title: &str, default: &str) -> Result<Option<String>> {
+        let question = json!({"kind": "input", "text": prompt, "title": title, "default": default});
+        let answer = self.ask(question, || Json::String(default.to_string()))?;
+        Ok(answer.as_str().map(str::to_string))
+    }
+
+    fn now(&mut self) -> f64 {
+        self.tape.now()
+    }
+
+    fn pausing(&mut self) {
+        self.tape.pause();
     }
 
     fn file_open(&mut self, path: &str, mode: FileMode, number: i32) -> Result<()> {
-        self.files.open(path, mode, number).map_err(|e| VbError::new(76, e))
+        self.files.open(&mut self.tape, path, mode, number).map_err(|e| VbError::new(76, e))
     }
 
     fn file_write(&mut self, number: i32, text: &str) -> Result<()> {
@@ -606,22 +654,22 @@ impl Host for ExcelHost<'_> {
 
     fn file_close(&mut self, number: Option<i32>) -> Result<()> {
         let r = match number {
-            Some(n) => self.files.close(n, &mut self.written),
-            None => self.files.close_all(&mut self.written),
+            Some(n) => self.files.close(&mut self.tape, n, &mut self.written),
+            None => self.files.close_all(&mut self.tape, &mut self.written),
         };
         r.map_err(|e| VbError::new(52, e))
     }
 
     fn dir(&mut self, pattern: &str, attributes: i32) -> Result<String> {
-        self.files.dir(pattern, attributes).map_err(|e| VbError::new(52, e))
+        self.files.dir(&mut self.tape, pattern, attributes).map_err(|e| VbError::new(52, e))
     }
 
     fn make_dir(&mut self, path: &str) -> Result<()> {
-        super::files::make_dir(path).map_err(|e| VbError::new(75, e))
+        self.tape.fact("mkdir", || super::files::make_dir(path)).map_err(|e| VbError::new(75, e))
     }
 
     fn remove_file(&mut self, path: &str) -> Result<()> {
-        super::files::remove_file(path).map_err(|e| VbError::new(53, e))
+        self.tape.fact("kill", || super::files::remove_file(path)).map_err(|e| VbError::new(53, e))
     }
 
     fn environ(&mut self, name: &str) -> String {

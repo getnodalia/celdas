@@ -1546,6 +1546,17 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "chèn",
         "true" => "đúng",
         "false" => "sai",
+        "Yes" => "Có",
+        "No" => "Không",
+        "Retry" => "Thử lại",
+        "Abort" => "Hủy bỏ",
+        "Ignore" => "Bỏ qua",
+        "Stop Macro" => "Dừng macro",
+        "The macro was stopped." => "Macro đã bị dừng.",
+        "File name:" => "Tên tệp:",
+        "The number is not valid." => "Số không hợp lệ.",
+        "The reference is not valid." => "Tham chiếu không hợp lệ.",
+        "The entry is not valid." => "Mục nhập không hợp lệ.",
         _ => return None,
     })
 }

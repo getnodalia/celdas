@@ -233,6 +233,19 @@ impl ExcelHost<'_> {
         Ok(self.sub_range(r, RangeRef::cell(at), Span::Cells))
     }
 
+    fn insert_or_delete(&mut self, r: &RangeObj, insert: bool, args: &[CallArg]) -> Result<Value> {
+        let sheet = &*r.sheet;
+        let (id, params) = match r.span {
+            Span::Rows => (if insert { "home.insertRows" } else { "home.deleteRows" }, json!({"sheet": sheet, "rows": r.r.a1()})),
+            Span::Cols => (if insert { "home.insertColumns" } else { "home.deleteColumns" }, json!({"sheet": sheet, "cols": r.r.a1()})),
+            Span::Cells => {
+                let shift = Self::shift_of(args, if insert { "down" } else { "up" })?;
+                (if insert { "home.insertCells" } else { "home.deleteCells" }, json!({"sheet": sheet, "range": r.r.a1(), "shift": shift}))
+            }
+        };
+        self.run_value(r.book, id, params)
+    }
+
     pub(super) fn range_member(&mut self, r: &RangeObj, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Value> {
         if r.more.is_some() {
             return self.areas_range_member(r, name, args, assign);
@@ -491,22 +504,7 @@ impl ExcelHost<'_> {
                 self.run(r.book, "selection.set", json!({"range": r.r.a1(), "sheet": &*r.sheet}))?;
                 Ok(Value::Empty)
             }
-            "delete" => match r.span {
-                Span::Rows => self.run_value(r.book, "home.deleteRows", json!({"sheet": &*r.sheet, "rows": r.r.a1()})),
-                Span::Cols => self.run_value(r.book, "home.deleteColumns", json!({"sheet": &*r.sheet, "cols": r.r.a1()})),
-                Span::Cells => {
-                    let shift = Self::shift_of(args, "up")?;
-                    self.run_value(r.book, "home.deleteCells", json!({"sheet": &*r.sheet, "range": r.r.a1(), "shift": shift}))
-                }
-            },
-            "insert" => match r.span {
-                Span::Rows => self.run_value(r.book, "home.insertRows", json!({"sheet": &*r.sheet, "rows": r.r.a1()})),
-                Span::Cols => self.run_value(r.book, "home.insertColumns", json!({"sheet": &*r.sheet, "cols": r.r.a1()})),
-                Span::Cells => {
-                    let shift = Self::shift_of(args, "down")?;
-                    self.run_value(r.book, "home.insertCells", json!({"sheet": &*r.sheet, "range": r.r.a1(), "shift": shift}))
-                }
-            },
+            "delete" | "insert" => self.insert_or_delete(r, name == "insert", args),
             _ => match self.range_action(r, name, args, assign)? {
                 Some(v) => Ok(v),
                 None => Err(VbError::no_member(name)),
@@ -838,7 +836,18 @@ pub(super) fn address(r: &RangeRef, args: &[CallArg]) -> String {
     let row_abs = arg(args, 0, "rowabsolute").and_then(|v| v.to_bool().ok()).unwrap_or(true);
     let col_abs = arg(args, 1, "columnabsolute").and_then(|v| v.to_bool().ok()).unwrap_or(true);
     let cell = |c: CellRef| format!("{}{}{}{}", if col_abs { "$" } else { "" }, col_to_letters(c.col), if row_abs { "$" } else { "" }, c.row + 1);
-    if r.is_single() { cell(r.start) } else { format!("{}:{}", cell(r.start), cell(r.end)) }
+    let row = |n: u32| format!("{}{}", if row_abs { "$" } else { "" }, n + 1);
+    let col = |n: u32| format!("{}{}", if col_abs { "$" } else { "" }, col_to_letters(n));
+    // Whole rows and columns are named without the other half.
+    if r.is_full_rows() {
+        format!("{}:{}", row(r.start.row), row(r.end.row))
+    } else if r.is_full_cols() {
+        format!("{}:{}", col(r.start.col), col(r.end.col))
+    } else if r.is_single() {
+        cell(r.start)
+    } else {
+        format!("{}:{}", cell(r.start), cell(r.end))
+    }
 }
 
 /// `Range.End(direction)`: where Ctrl+Arrow lands from `start`.

@@ -226,7 +226,7 @@ fn before_save_can_change_the_workbook_or_stop_the_save() {
     let e = s.execute("file.saveAs", p.clone()).unwrap_err().to_string();
     assert!(e.contains("cancelled"), "{e}");
     assert!(!path.exists());
-    assert!(s.take_ui_requests().contains(&UiRequest::Message("Falta A1".into())));
+    assert!(s.take_ui_requests().iter().any(|r| matches!(r, UiRequest::Said(m) if m["text"] == "Falta A1")));
     set(&mut s, "A1", "x");
     s.execute("file.saveAs", p).unwrap();
     let (wb, _) = celdas_xlsx::read_xlsx(&std::fs::read(&path).unwrap()).unwrap();
@@ -342,4 +342,69 @@ fn print_and_save_have_their_procedures() {
     s.execute("file.saveAs", json!({"path": path.to_str().unwrap()})).unwrap();
     assert_eq!(text(&s, 0, "B1"), "TRUE");
     std::fs::remove_file(&path).unwrap();
+}
+
+const NOTE_CHANGES: &str = "Private Sub Worksheet_Change(ByVal Target As Range)\nNote Target.Address\nEnd Sub\n";
+
+#[test]
+fn rows_columns_and_cells_put_in_or_taken_out_are_changes() {
+    let mut s = workbook(&[("Module1", LOG), ("Sheet1", NOTE_CHANGES)]);
+    for (id, p) in [
+        ("home.insertRows", json!({"rows": "3:4"})),
+        ("home.deleteRows", json!({"rows": "2:2,7:8"})),
+        ("home.insertColumns", json!({"cols": "B:B"})),
+        ("home.deleteColumns", json!({"cols": "D:E"})),
+        ("home.insertCells", json!({"range": "B2:C3", "shift": "down"})),
+        ("home.deleteCells", json!({"range": "B2", "shift": "left"})),
+    ] {
+        s.execute(id, p).unwrap();
+    }
+    assert_eq!(log(&s), ["$3:$4", "$2:$2,$7:$8", "$B:$B", "$D:$E", "$B$2:$C$3", "$B$2"]);
+    // A command that fails leaves nothing behind for the next one.
+    assert!(s.execute("home.insertRows", json!({"rows": "1048576:1048576", "count": 9})).is_err());
+    set(&mut s, "A1", "1");
+    assert_eq!(log(&s).last().map(String::as_str), Some("$A$1"));
+}
+
+#[test]
+fn a_macro_that_inserts_rows_tells_the_sheet() {
+    let mut s = workbook(&[
+        ("Module1", &format!("{LOG}Sub Main()\nRows(3).Insert\nColumns(\"B:C\").Delete\nRange(\"A1:A2\").Insert\nEnd Sub\n")),
+        ("Sheet1", NOTE_CHANGES),
+    ]);
+    s.execute("vba.run", json!({"procedure": "Main"})).unwrap();
+    assert_eq!(log(&s), ["$3:$3", "$B:$C", "$A$1:$A$2"]);
+}
+
+#[test]
+fn undo_and_redo_are_changes_and_keep_the_history() {
+    let code = "Private Sub Worksheet_Change(ByVal Target As Range)\nApplication.EnableEvents = False\nRange(\"D1\").Value = Target.Address\nApplication.EnableEvents = True\nEnd Sub\n";
+    let mut s = workbook(&[]);
+    set(&mut s, "A1", "1");
+    s.execute("vba.save", json!({"module": "Sheet1", "code": code})).unwrap();
+    let lens = |s: &Session| (s.doc().unwrap().undo.len(), s.doc().unwrap().redo.len());
+    set(&mut s, "B5", "3");
+    assert_eq!(text(&s, 0, "D1"), "$B$5");
+    // This step holds what the procedure did, so it only goes back.
+    let r = s.execute("edit.undo", json!({})).unwrap();
+    assert_eq!((r.get("vbaEvents"), text(&s, 0, "D1")), (None, String::new()));
+    let r = s.execute("edit.redo", json!({})).unwrap();
+    assert_eq!((r.get("vbaEvents"), text(&s, 0, "D1")), (None, "$B$5".into()));
+
+    // Steps the procedures had no part in set them off.
+    let mut s = workbook(&[("Sheet1", code)]);
+    s.vba_events_off = true;
+    set(&mut s, "A1", "1");
+    s.execute("home.insertRows", json!({"rows": "1:1"})).unwrap();
+    s.vba_events_off = false;
+    let before = lens(&s);
+    let r = s.execute("edit.undo", json!({})).unwrap();
+    assert_eq!(r["vbaEvents"]["ran"], json!(["sheet1.worksheet_change"]));
+    assert_eq!(text(&s, 0, "D1"), "$A$1:$A$2");
+    assert_eq!(lens(&s), (before.0 - 1, 1), "what the procedure wrote is no step");
+    s.execute("edit.undo", json!({})).unwrap();
+    // D1 goes back too: what the procedure wrote there was no part of this state.
+    assert_eq!((text(&s, 0, "A1"), text(&s, 0, "D1")), (String::new(), "$A$1,$D$1".into()));
+    s.execute("edit.redo", json!({"steps": 2})).unwrap();
+    assert_eq!((text(&s, 0, "A2"), lens(&s)), ("1".into(), before));
 }

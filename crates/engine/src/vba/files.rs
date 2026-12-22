@@ -6,6 +6,8 @@ use std::collections::{HashMap, VecDeque};
 
 use celdas_vba::ast::FileMode;
 
+use super::tape::Tape;
+
 /// The path as the platform spells it: a macro written on Windows uses backslashes.
 pub(super) fn norm(path: &str) -> String {
     if cfg!(windows) { path.to_string() } else { path.replace('\\', "/") }
@@ -39,7 +41,7 @@ pub(super) fn text_of(bytes: &[u8]) -> String {
 }
 
 impl Files {
-    pub fn open(&mut self, path: &str, mode: FileMode, number: i32) -> Result<(), String> {
+    pub fn open(&mut self, tape: &mut Tape, path: &str, mode: FileMode, number: i32) -> Result<(), String> {
         if self.open.contains_key(&number) {
             return Err("File already open".into());
         }
@@ -47,14 +49,14 @@ impl Files {
         let file = match mode {
             FileMode::Output => OpenFile::Out { path, text: String::new() },
             FileMode::Append => {
-                let text = match crate::io::read_file(&path) {
+                let text = match tape.read_file(&path) {
                     Ok(b) => text_of(&b),
                     Err(_) => String::new(),
                 };
                 OpenFile::Out { path, text }
             }
             FileMode::Input => {
-                let bytes = crate::io::read_file(&path).map_err(|e| format!("Bad file name or number: {e}"))?;
+                let bytes = tape.read_file(&path).map_err(|e| format!("Bad file name or number: {e}"))?;
                 let text = text_of(&bytes);
                 OpenFile::In { lines: text.lines().map(str::to_string).collect() }
             }
@@ -64,7 +66,7 @@ impl Files {
         if let OpenFile::Out { path, text } = &file
             && text.is_empty()
         {
-            crate::io::write_file(path, b"").map_err(|e| e.to_string())?;
+            tape.write_file(path, b"")?;
         }
         self.open.insert(number, file);
         Ok(())
@@ -100,10 +102,10 @@ impl Files {
         }
     }
 
-    pub fn close(&mut self, number: i32, written: &mut Vec<String>) -> Result<(), String> {
+    pub fn close(&mut self, tape: &mut Tape, number: i32, written: &mut Vec<String>) -> Result<(), String> {
         match self.open.remove(&number) {
             Some(OpenFile::Out { path, text }) => {
-                crate::io::write_file(&path, text.as_bytes()).map_err(|e| e.to_string())?;
+                tape.write_file(&path, text.as_bytes())?;
                 written.push(path);
                 Ok(())
             }
@@ -111,12 +113,12 @@ impl Files {
         }
     }
 
-    pub fn close_all(&mut self, written: &mut Vec<String>) -> Result<(), String> {
+    pub fn close_all(&mut self, tape: &mut Tape, written: &mut Vec<String>) -> Result<(), String> {
         let mut numbers: Vec<i32> = self.open.keys().copied().collect();
         numbers.sort_unstable();
         let mut first_error = None;
         for n in numbers {
-            if let Err(e) = self.close(n, written) {
+            if let Err(e) = self.close(tape, n, written) {
                 first_error.get_or_insert(e);
             }
         }
@@ -124,12 +126,12 @@ impl Files {
     }
 
     /// `Dir(pattern, attributes)`: the first match, or with no pattern the next one.
-    pub fn dir(&mut self, pattern: &str, attributes: i32) -> Result<String, String> {
+    pub fn dir(&mut self, tape: &mut Tape, pattern: &str, attributes: i32) -> Result<String, String> {
         if pattern.is_empty() {
             return Ok(self.listing.pop_front().unwrap_or_default());
         }
         allowed(pattern)?;
-        self.listing = list(&norm(pattern), attributes & 16 != 0).into();
+        self.listing = tape.fact("dir", || list(&norm(pattern), attributes & 16 != 0)).into();
         Ok(self.listing.pop_front().unwrap_or_default())
     }
 }
@@ -238,21 +240,21 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("celdas-vba-files-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let path = dir.join("out.txt").to_string_lossy().to_string();
-        let mut f = Files::default();
+        let (mut f, t) = (Files::default(), &mut Tape::default());
         let mut written = Vec::new();
-        f.open(&path, FileMode::Output, 1).unwrap();
+        f.open(t, &path, FileMode::Output, 1).unwrap();
         f.write(1, "a\r\n").unwrap();
         f.write(1, "b\r\n").unwrap();
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "");
-        f.close(1, &mut written).unwrap();
+        f.close(t, 1, &mut written).unwrap();
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "a\r\nb\r\n");
         assert_eq!(written, vec![path.clone()]);
-        f.open(&path, FileMode::Input, 2).unwrap();
+        f.open(t, &path, FileMode::Input, 2).unwrap();
         assert_eq!(f.read_line(2).unwrap().as_deref(), Some("a"));
         assert_eq!(f.read_line(2).unwrap().as_deref(), Some("b"));
         assert_eq!(f.read_line(2).unwrap(), None);
-        assert_eq!(f.dir(&format!("{}/*.txt", dir.to_string_lossy()), 0).unwrap(), "out.txt");
-        assert_eq!(f.dir("", 0).unwrap(), "");
+        assert_eq!(f.dir(t, &format!("{}/*.txt", dir.to_string_lossy()), 0).unwrap(), "out.txt");
+        assert_eq!(f.dir(t, "", 0).unwrap(), "");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -833,8 +833,10 @@ impl Machine {
         let file_step = matches!(macro_policy(id, &resolved, self.trust), Policy::NeedsPermission(_));
         let writes = writes_file(id, &resolved);
         self.last_params = Some(resolved.clone());
+        // Whoever watches the whole macro (`vba::events`) logs these edits too.
+        let mut outer = None;
         let prev = s.docs.iter_mut().find(|d| d.uid == self.doc).map(|d| {
-            d.edits = Some(Vec::new());
+            outer = d.edits.replace(Vec::new());
             d.wb.clone()
         });
         let queued = s.ui_requests.len();
@@ -843,7 +845,17 @@ impl Machine {
         let sandbox = (!file_step).then(crate::io::ScriptSandbox::enter);
         let r = s.execute(id, resolved);
         drop(sandbox);
-        let edits = s.docs.iter_mut().find(|d| d.uid == self.doc).and_then(|d| d.edits.take()).unwrap_or_default();
+        let edits = match s.docs.iter_mut().find(|d| d.uid == self.doc) {
+            Some(d) => {
+                let edits = d.edits.take().unwrap_or_default();
+                if let Some(mut log) = outer {
+                    log.extend(edits.iter().cloned());
+                    d.edits = Some(log);
+                }
+                edits
+            }
+            None => Vec::new(),
+        };
         // Macros never open dialogs or web pages, and never start editing a cell; messages for
         // the person stay queued.
         let mut blocked = None;
@@ -853,7 +865,7 @@ impl Machine {
                 UiRequest::Dialog(name, _) => blocked = Some(format!("{id} would open the {name} dialog; give the step the parameters it needs.")),
                 UiRequest::OpenUrl(_) => blocked = Some(format!("{id} would open a web page, which macros don't do.")),
                 UiRequest::EditCell(_) | UiRequest::InsertName(_) => {}
-                m @ UiRequest::Message(_) => s.ui_requests.push(m),
+                m @ (UiRequest::Message(_) | UiRequest::Said(_)) => s.ui_requests.push(m),
             }
         }
         r.map_err(|e| fail(e.to_string()))?;

@@ -1559,6 +1559,17 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "вставить",
         "true" => "истина",
         "false" => "ложь",
+        "Yes" => "Да",
+        "No" => "Нет",
+        "Retry" => "Повтор",
+        "Abort" => "Прервать",
+        "Ignore" => "Пропустить",
+        "Stop Macro" => "Остановить макрос",
+        "The macro was stopped." => "Макрос остановлен.",
+        "File name:" => "Имя файла:",
+        "The number is not valid." => "Недопустимое число.",
+        "The reference is not valid." => "Недопустимая ссылка.",
+        "The entry is not valid." => "Недопустимое значение.",
         _ => return None,
     })
 }

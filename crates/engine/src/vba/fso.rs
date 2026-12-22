@@ -11,6 +11,7 @@ use celdas_vba::{CallArg, Value, VbError, arg};
 use super::files::{MAX_FILE_BYTES, allowed, environ, glob, norm, text_of};
 use super::host::{ExcelHost, text_arg};
 use super::objects::{X, XObj};
+use super::tape::Tape;
 
 type Result<T> = std::result::Result<T, VbError>;
 
@@ -293,7 +294,8 @@ struct Stream {
 #[derive(Default)]
 pub struct Streams {
     open: BTreeMap<u32, Stream>,
-    next: u32,
+    /// The number of the last one opened.
+    pub(super) next: u32,
 }
 
 /// The text of a file and whether it is UTF-16: its byte order mark says so, or `Format` does.
@@ -368,7 +370,7 @@ impl ExcelHost<'_> {
     fn close_stream(&mut self, id: u32) -> Result<()> {
         let Some(s) = self.streams.open.remove(&id) else { return Ok(()) };
         if s.writing.is_some() {
-            crate::io::write_file(&s.path, &s.encoded()).map_err(|e| VbError::new(70, e.to_string()))?;
+            self.tape.write_file(&s.path, &s.encoded()).map_err(|e| VbError::new(70, e))?;
             self.written.push(s.path);
         }
         Ok(())
@@ -379,24 +381,25 @@ impl ExcelHost<'_> {
         if self.streams.open.len() >= MAX_STREAMS {
             return Err(VbError::new(67, "Too many files"));
         }
-        let there = is_file(path);
+        let there = self.tape.fact("is file", || is_file(path));
         if !there && (mode == 1 || !create) {
             return Err(no_file());
         }
-        let read = || -> Result<(String, bool)> {
-            let bytes = crate::io::read_file(path).map_err(|e| VbError::new(70, e.to_string()))?;
+        let tape = &mut self.tape;
+        let read = |tape: &mut Tape| -> Result<(String, bool)> {
+            let bytes = tape.read_file(path).map_err(|e| VbError::new(70, e))?;
             Ok(decode(&bytes, utf16))
         };
         let stream = match mode {
             1 => {
-                let (text, utf16) = read()?;
+                let (text, utf16) = read(tape)?;
                 Stream { path: path.into(), text: text.chars().collect(), at: 0, writing: None, utf16 }
             }
             2 | 8 => {
-                let (text, utf16) = if mode == 8 && there { read()? } else { (String::new(), utf16) };
+                let (text, utf16) = if mode == 8 && there { read(tape)? } else { (String::new(), utf16) };
                 if text.is_empty() {
                     // A write that can't land fails here, not when the macro ends.
-                    crate::io::write_file(path, b"")
+                    tape.write_file(path, b"")
                         .map_err(|_| if is_dir(parent(&absolute(path))) { VbError::new(70, "Permission denied") } else { no_path() })?;
                 }
                 let text: Vec<char> = text.chars().collect();
@@ -510,7 +513,7 @@ impl ExcelHost<'_> {
             }
             "createtextfile" => {
                 let p = path_arg(args, 0, &["filename"])?;
-                if !flag(args, 1, "overwrite", true)? && Path::new(&p).exists() {
+                if !flag(args, 1, "overwrite", true)? && self.tape.fact("exists", || Path::new(&p).exists()) {
                     return Err(exists_already());
                 }
                 self.open_stream(&p, 2, true, flag(args, 2, "unicode", false)?)
@@ -599,7 +602,7 @@ impl ExcelHost<'_> {
             "subfolders" if folder => Ok(X::value(XObj::Entries(path.clone(), true))),
             "createtextfile" if folder => {
                 let p = join(path, &path_arg(args, 0, &["filename"])?);
-                if !flag(args, 1, "overwrite", true)? && Path::new(&p).exists() {
+                if !flag(args, 1, "overwrite", true)? && self.tape.fact("exists", || Path::new(&p).exists()) {
                     return Err(exists_already());
                 }
                 self.open_stream(&p, 2, true, flag(args, 2, "unicode", false)?)

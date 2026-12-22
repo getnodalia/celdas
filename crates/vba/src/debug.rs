@@ -178,9 +178,14 @@ impl<'a> Vm<'a> {
         }
     }
 
-    pub(crate) fn variables(f: &Frame) -> Vec<Variable> {
-        let mut out: Vec<Variable> =
-            f.vars.iter().map(|(n, v)| Variable { name: n.to_string(), ty: type_label(&v.ty, &v.value), value: show(&v.value) }).collect();
+    pub(crate) fn variables(&self, f: &Frame) -> Vec<Variable> {
+        let kept = f.statics.iter().filter_map(|n| self.memory.statics.get(&(f.module, f.procedure.clone(), n.clone())).map(|v| (n, v)));
+        let mut out: Vec<Variable> = f
+            .vars
+            .iter()
+            .chain(kept)
+            .map(|(n, v)| Variable { name: n.to_string(), ty: type_label(&v.ty, &v.value), value: show(&v.value) })
+            .collect();
         out.sort_by(|a, b| a.name.cmp(&b.name));
         out
     }
@@ -246,6 +251,7 @@ impl<'a> Vm<'a> {
         } else {
             Reason::Step
         };
+        self.host.pausing();
         let watches: Vec<String> = self.dbg.as_ref().map(|st| st.plan.watches.clone()).unwrap_or_default();
         let watches = watches.into_iter().map(|w| self.watch(f, &w)).collect();
         let mut globals = self.global_variables();
@@ -261,10 +267,11 @@ impl<'a> Vm<'a> {
     /// Adds the procedure being left to the pause that is unwinding through it.
     pub(crate) fn debug_frame(&mut self, f: &Frame, procedure: &str) {
         let module = self.project.modules.get(f.module).map(|m| m.name.clone()).unwrap_or_default();
+        let locals = self.variables(f);
         let Some(st) = self.dbg.as_mut() else { return };
         let line = st.lines.last().copied().unwrap_or(0);
         if let Some(p) = st.pending.as_mut() {
-            p.frames.push(StackFrame { module, procedure: procedure.to_string(), line, locals: Vm::variables(f) });
+            p.frames.push(StackFrame { module, procedure: procedure.to_string(), line, locals });
         }
     }
 

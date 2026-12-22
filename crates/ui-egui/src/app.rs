@@ -27,7 +27,9 @@ mod view;
 
 impl SheetApp {
     /// Constructs a `SheetApp` with default UI, grid, printing, control and screenshot state and the caller's session and services.
-    pub fn new(session: Session, services: Services) -> SheetApp {
+    pub fn new(mut session: Session, services: Services) -> SheetApp {
+        // Somebody is here to answer what a macro asks.
+        session.vba_interactive = true;
         SheetApp {
             session,
             ui: UiState::default(),
@@ -290,6 +292,7 @@ impl SheetApp {
         crate::window_controls::resize_zones(self, ui);
         macro_ui::forget_closed_editor(self);
         macro_ui::question_box(self, &ctx);
+        crate::macro_ask::show(self, &ctx);
         vba_ide::flush(self);
         widgets::message_box(self, &ctx);
         widgets::toast(self, &ctx);

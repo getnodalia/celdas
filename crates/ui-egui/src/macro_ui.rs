@@ -33,11 +33,13 @@ pub struct MacroUi {
     /// What a VBA command (`vba.run`, `vba.debug`, `vba.immediate`) answered, or `{problem}` when
     /// it failed, for the VBA editor to take in on its next pass.
     pub vba_result: Option<(String, Json)>,
+    /// What macros say and ask.
+    pub asks: crate::macro_ask::Asks,
 }
 
 impl Default for MacroUi {
     fn default() -> Self {
-        MacroUi { relative: true, recent: vec![], question: None, editor: None, debug_result: None, vba_result: None }
+        MacroUi { relative: true, recent: vec![], question: None, editor: None, debug_result: None, vba_result: None, asks: Default::default() }
     }
 }
 
@@ -138,16 +140,21 @@ pub fn call(app: &mut SheetApp, title: &str, id: &str, params: Json) -> Option<J
             Some(v)
         }
         Err(e) => {
-            if ask(app, title, id, &params, &e) {
-                // The question is its own answer for now.
-            } else if is_vba_run(id) {
-                // The VBA editor shows the failure where it happened; with no editor it is a message.
-                app.macros.vba_result = Some((id.into(), json!({"problem": crate::clean_error(&e)})));
-            } else {
-                app.message = Some((title.into(), crate::clean_error(&e)));
+            // A question is its own answer for now.
+            if !ask(app, title, id, &params, &e) {
+                note_failure(app, title, id, &e);
             }
             None
         }
+    }
+}
+
+/// A macro command failed: the VBA editor shows it where it happened, anything else is a message.
+pub fn note_failure(app: &mut SheetApp, title: &str, id: &str, e: &str) {
+    if is_vba_run(id) {
+        app.macros.vba_result = Some((id.into(), json!({"problem": crate::clean_error(e)})));
+    } else {
+        app.message = Some((title.into(), crate::clean_error(e)));
     }
 }
 
@@ -203,6 +210,10 @@ pub fn ask(app: &mut SheetApp, title: &str, id: &str, params: &Json, e: &str) ->
 /// After a macro command ran (directly or from a prompt's button): remember the macro and say
 /// what it did.
 pub fn note_result(app: &mut SheetApp, id: &str, params: &Json, v: &Json) {
+    if v.get("asking").is_some() && id != "vba.debug" {
+        // The macro waits for its box to be answered (`macro_ask`), and tells the rest then.
+        return;
+    }
     if id == "macro.debug" {
         app.macros.debug_result = Some(v.clone());
         return;
@@ -242,15 +253,13 @@ pub fn note_result(app: &mut SheetApp, id: &str, params: &Json, v: &Json) {
     app.toast = Some((text, crate::now_ms()));
 }
 
-/// After a VBA procedure ran: what its `MsgBox` calls said (one message at the end, as the macro
-/// ran without stopping at each), or a note that it ran.
+/// After a VBA procedure ran: what its `MsgBox` calls said, one message at a time, or a note that
+/// it ran.
 pub fn note_vba_result(app: &mut SheetApp, v: &Json) {
     let name = v["procedure"].as_str().unwrap_or_default();
-    let messages: Vec<&Json> = v["messages"].as_array().map(|m| m.iter().collect()).unwrap_or_default();
+    let messages = v["messages"].as_array().cloned().unwrap_or_default();
     if !messages.is_empty() {
-        let title = messages.iter().filter_map(|m| m["title"].as_str()).find(|t| !t.is_empty()).unwrap_or("Celdas");
-        let text = messages.iter().filter_map(|m| m["text"].as_str()).collect::<Vec<_>>().join("\n\n");
-        app.message = Some((title.to_string(), text));
+        crate::macro_ask::say(app, messages);
         return;
     }
     let steps = v["steps"].as_u64().unwrap_or(0);

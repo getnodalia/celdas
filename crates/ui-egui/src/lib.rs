@@ -38,6 +38,7 @@ pub mod i18n;
 pub mod icons;
 pub mod keymap;
 pub mod keytips;
+pub mod macro_ask;
 pub mod macro_editor;
 pub mod macro_ui;
 mod nodalia_fonts_policy;
