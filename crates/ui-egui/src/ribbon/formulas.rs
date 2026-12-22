@@ -170,7 +170,7 @@ pub(super) fn formulas(app: &mut SheetApp, ui: &mut Ui) {
         if __k.clicked() {
             act(app, "formulas.showFormulas", json!({}));
         }
-        let (ec, ec_arrow) = small_split_button(ui, Icon::Validation, "Error Checking", "Error Checking");
+        let (ec, ec_arrow) = small_split_button(ui, Icon::Warn, "Error Checking", "Error Checking");
         control_keytip(app, ui, &ec, "dialog:errorChecking");
         if ec.clicked() {
             app.open_dialog("errorChecking", json!({}));
@@ -202,17 +202,17 @@ pub(super) fn formulas(app: &mut SheetApp, ui: &mut Ui) {
                 });
             });
         });
-        let __k = small_button(ui, Icon::Calc, "Evaluate Formula", "Evaluate Formula", false);
+        let __k = small_button(ui, Icon::Step, "Evaluate Formula", "Evaluate Formula", false);
         control_keytip(app, ui, &__k, "dialog:evaluateFormula");
         if __k.clicked() {
             app.open_dialog("evaluateFormula", json!({}));
         }
     });
-    if big_button(ui, Icon::Search, "Watch\nWindow", "Watch Window", false).clicked() {
+    if big_button(ui, Icon::Watch, "Watch\nWindow", "Watch Window", false).clicked() {
         app.grid.pane = Some("watch".into());
     }
     sep(ui);
-    let co = big_button(ui, Icon::Calc, "Calculation\nOptions", "Calculation Options", true);
+    let co = big_button(ui, Icon::CalcOptions, "Calculation\nOptions", "Calculation Options", true);
     for sequence in keytip_table::group_extension(app.keytips.prefix().unwrap_or_default(), &["formulas.calculationOptions"]) {
         keytip(app, ui, sequence, co.rect.center_bottom());
     }

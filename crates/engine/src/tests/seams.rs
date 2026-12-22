@@ -1177,6 +1177,35 @@ fn a_template_chosen_on_the_start_screen_replaces_the_untouched_blank_workbook()
 }
 
 #[test]
+fn a_template_replaces_a_blank_workbook_that_was_only_looked_at() {
+    // Another zoom, no gridlines and a selection are steps to undo, but the workbook is still empty.
+    let mut s = s();
+    s.execute("view.gridlines", json!({"on": false})).unwrap();
+    s.execute("view.zoom", json!({"percent": 150})).unwrap();
+    s.execute("selection.set", json!({"range": "C5"})).unwrap();
+    assert!(!s.active().unwrap().undo.is_empty() || s.active().unwrap().is_dirty(), "touched");
+    s.execute("file.new", json!({"sample": "budget"})).unwrap();
+    assert_eq!(s.documents().len(), 1, "one workbook, not the template beside a blank one");
+}
+
+#[test]
+fn a_template_never_replaces_a_workbook_something_was_done_in() {
+    let kept = |act: &dyn Fn(&mut Session)| {
+        let mut s = s();
+        act(&mut s);
+        s.execute("file.new", json!({"sample": "budget"})).unwrap();
+        s.documents().len()
+    };
+    assert_eq!(kept(&|s| s.execute("insert.shape", json!({})).map(|_| ()).unwrap()), 2, "a shape on an empty sheet");
+    assert_eq!(kept(&|s| s.execute("sheet.rename", json!({"name": "Mine"})).map(|_| ()).unwrap()), 2, "a renamed sheet");
+    let typed_and_undone = |s: &mut Session| {
+        set(s, "A1", "x");
+        s.execute("edit.undo", json!({})).unwrap();
+    };
+    assert_eq!(kept(&typed_and_undone), 2, "Redo still holds what was typed");
+}
+
+#[test]
 fn a_blank_workbook_chosen_on_the_start_screen_reuses_the_untouched_one() {
     let mut s = s();
     let r = s.execute("file.new", json!({"reuseBlank": true})).unwrap();

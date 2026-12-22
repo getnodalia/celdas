@@ -374,22 +374,16 @@ fn main() -> eframe::Result<()> {
     app.start_update_check();
     let control_port = control_port;
     load_prefs(&mut app);
-    // Stamp the startup workbook's author from the persisted user name.
-    if app.session.documents().is_empty() {
-        app.session.new_workbook();
-    }
     app.after_engine(); // Show warnings from the sample.
     // Files named on the command line (a double-click on Windows and Linux) open as File › Open
     // opens them: a password-protected one asks for its password, and errors are shown, not
-    // only logged. Each replaces the untouched blank Book1, as a file opened from Finder does.
+    // only logged.
     for f in &files {
         app.open_path(f);
     }
-    // Started with nothing to open: File › Home, as every Nodalia office app starts; Esc or Back
-    // leaves it for the blank workbook behind it.
-    if files.is_empty() && sample.is_none() && app.ui.start_screen {
-        app.run_or_alert("ui.backstage", json!({"page": "home"}));
-    }
+    // Nothing to open, or nothing that did: File › Home, as every Nodalia office app starts, or
+    // a blank workbook when Preferences turn that screen off.
+    app.start();
     let mut viewport = egui::ViewportBuilder::default()
         .with_title("Celdas")
         .with_inner_size([1440.0, 900.0])
