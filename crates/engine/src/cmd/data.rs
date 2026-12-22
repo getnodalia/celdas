@@ -65,12 +65,12 @@ pub fn specs() -> Vec<CommandSpec> {
             "Filter Column",
             [],
             None,
-            "{column: \"B\" (or 0-based offset), values?: [..], blanks?: bool, custom?: {op: \">\", value: \"10\", op2?, value2?, and?}, top?: {count, bottom?, percent?}, aboveAverage?: bool, clear?: bool}",
+            "{sheet?, range?: the range to filter when it isn't the sheet's filter already, column: \"B\" (or 0-based offset) | field: 1-based column of the filter, values?: [..], blanks?: bool, custom?: {op: \">\", value: \"10\", op2?, value2?, and?}, top?: {count, bottom?, percent?}, aboveAverage?: bool, fillColor?: \"#FFFF00\", fontColor?: \"#FF0000\", clear?: bool}",
             has_doc,
             filter_by
         ),
-        cmd!("data.clearFilter", "Clear", ["Data", "Sort & Filter"], None, "{}", has_doc, clear_filter),
-        cmd!("data.reapply", "Reapply", ["Data", "Sort & Filter"], None, "{}", has_doc, reapply),
+        cmd!("data.clearFilter", "Clear", ["Data", "Sort & Filter"], None, "{sheet?}", has_doc, clear_filter),
+        cmd!("data.reapply", "Reapply", ["Data", "Sort & Filter"], None, "{sheet?}", has_doc, reapply),
         cmd!(
             "data.removeDuplicates",
             "Remove Duplicates",

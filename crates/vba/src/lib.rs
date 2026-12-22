@@ -20,6 +20,8 @@ mod native;
 mod ops;
 mod parser;
 pub mod project;
+mod regexp;
+mod regexp_objects;
 mod rewrite;
 pub mod value;
 

@@ -1,7 +1,7 @@
 use super::sort::sort_key;
 use super::{
     AutoFilter, CellRef, EngineError, FilterCriterion, Json, Ordering, RangeRef, Result, Session, Sheet, Value, Workbook, bad, bool_param, col_param,
-    current_region, data_target, edit, json,
+    current_region, data_target, edit, json, target_range, target_sheet,
 };
 
 // ---------------------------------------------------------------- filter
@@ -28,14 +28,9 @@ pub(super) fn toggle_filter(s: &mut Session, p: &Json) -> Result<Json> {
     if has {
         return edit(s, |cx| {
             let sh = cx.sheet_mut(sheet)?;
-            // Reveal only rows the filter hid; rows hidden by hand or by a collapsed group stay hidden.
-            let filtered: Vec<u32> = sh.rows.keys().copied().filter(|r| sh.is_row_filtered(*r)).collect();
+            // Rows hidden by hand or by a collapsed group stay hidden.
+            reveal_filtered(sh);
             sh.autofilter = None;
-            for r in filtered {
-                if let Some(info) = sh.rows.get_mut(&r) {
-                    info.hidden = false;
-                }
-            }
             cx.structural = true;
             Ok(json!({"filter": false}))
         });
@@ -61,25 +56,59 @@ fn install_filter(s: &mut Session, p: &Json) -> Result<Json> {
     })
 }
 
+/// Shows the rows the sheet's filter hides, and only those.
+fn reveal_filtered(sh: &mut Sheet) {
+    let filtered: Vec<u32> = sh.rows.keys().copied().filter(|r| sh.is_row_filtered(*r)).collect();
+    for r in filtered {
+        if let Some(info) = sh.rows.get_mut(&r) {
+            info.hidden = false;
+        }
+    }
+}
+
+/// Filters one column. With a `range` the sheet's filter doesn't touch, that range becomes the
+/// filter first, all in one undo step.
 pub(super) fn filter_by(s: &mut Session, p: &Json) -> Result<Json> {
-    let sheet = s.doc()?.wb.active_sheet();
+    s.grouped("Filter Column", |s| filter_column(s, p))
+}
+
+fn filter_column(s: &mut Session, p: &Json) -> Result<Json> {
+    let sheet = target_sheet(s, p)?;
     crate::cmd::refuse_unless_allowed(s, sheet, "Filtering", |p| p.autofilter)?;
     let Some(sh) = s.doc()?.wb.sheet(sheet) else { return Err(EngineError::NoDocument) };
+    let wanted = p.get("range").map(|_| target_range(s, p)).transpose()?;
     let af = match &sh.autofilter {
-        Some(a) => a.clone(),
-        None => {
-            install_filter(s, &json!({}))?;
+        Some(a) if wanted.is_none_or(|r| r.intersects(&a.range)) => a.clone(),
+        _ => {
+            edit(s, |cx| {
+                let sh = cx.sheet_mut(sheet)?;
+                reveal_filtered(sh);
+                sh.autofilter = None;
+                cx.structural = true;
+                Ok(Json::Null)
+            })?;
+            let target = match wanted {
+                Some(r) => json!({"sheet": sheet, "range": r.a1()}),
+                None => json!({"sheet": sheet}),
+            };
+            install_filter(s, &target)?;
             s.doc()?.wb.sheet(sheet).and_then(|sh| sh.autofilter.clone()).ok_or_else(|| EngineError::Other("no filter".into()))?
         }
     };
-    let col = match col_param(p.get("column"), af.range.start.col) {
-        Some(c) => c,
-        // A number too large to be a column is outside the filter range, not a missing parameter.
-        None if p.get("column").is_some_and(|v| v.as_u64().is_some()) => return Err(bad("data.filterBy", "column outside the filter range")),
-        None => return Err(bad("data.filterBy", "missing `column`")),
+    let outside = || bad("data.filterBy", "column outside the filter range");
+    let col = if let Some(n) = p.get("field").and_then(Json::as_u64) {
+        let off = n.checked_sub(1).and_then(|n| u32::try_from(n).ok()).ok_or_else(outside)?;
+        af.range.start.col.checked_add(off).ok_or_else(outside)?
+    } else {
+        match col_param(p.get("column"), af.range.start.col) {
+            Some(c) => c,
+            // A number too large to be a column is outside the filter range, not a missing parameter.
+            None if p.get("column").is_some_and(|v| v.as_u64().is_some()) => return Err(outside()),
+            None => return Err(bad("data.filterBy", "missing `column` or `field`")),
+        }
     };
     if col < af.range.start.col || col > af.range.end.col {
-        return Err(bad("data.filterBy", "column outside the filter range"));
+        return Err(outside());
     }
     let off = col - af.range.start.col;
     let crit = if bool_param(p, "clear").unwrap_or(false) {
@@ -101,6 +130,10 @@ pub(super) fn filter_by(s: &mut Session, p: &Json) -> Result<Json> {
             percent: t.get("percent").and_then(Json::as_bool).unwrap_or(false),
             count: t.get("count").and_then(Json::as_u64).unwrap_or(10) as u32,
         })
+    } else if let Some(c) = crate::cmd::format::color_param(p.get("fillColor")) {
+        Some(FilterCriterion::FillColor(c))
+    } else if let Some(c) = crate::cmd::format::color_param(p.get("fontColor")) {
+        Some(FilterCriterion::FontColor(c))
     } else {
         bool_param(p, "aboveAverage").map(FilterCriterion::AboveAverage)
     };
@@ -181,6 +214,11 @@ pub(crate) fn grow_autofilter(sh: &mut Sheet, at: CellRef) {
     }
 }
 
+/// Whether two colours look the same: a theme colour matches the same colour given as RGB.
+fn same_color(wb: &Workbook, a: celdas_model::Color, b: celdas_model::Color) -> bool {
+    a == b || a.resolve(&wb.theme).is_some_and(|x| b.resolve(&wb.theme) == Some(x))
+}
+
 /// Hides rows of the autofilter range that fail any criterion.
 pub(crate) fn apply_filter(wb: &mut Workbook, sheet: usize) {
     let Some(sh) = wb.sheet(sheet) else { return };
@@ -248,8 +286,8 @@ pub(crate) fn apply_filter(wb: &mut Workbook, sheet: usize) {
                     }
                     _ => false,
                 },
-                FilterCriterion::FillColor(col) => wb.styles.get(sh.style_id(c)).fill.fg == *col,
-                FilterCriterion::FontColor(col) => wb.styles.get(sh.style_id(c)).font.color == *col,
+                FilterCriterion::FillColor(col) => same_color(wb, wb.styles.get(sh.style_id(c)).fill.fg, *col),
+                FilterCriterion::FontColor(col) => same_color(wb, wb.styles.get(sh.style_id(c)).font.color, *col),
                 // Icons are not evaluated here: the row keeps its current visibility.
                 FilterCriterion::Icon { .. } => !sh.is_row_hidden(row),
             };
@@ -270,8 +308,8 @@ pub(crate) fn apply_filter(wb: &mut Workbook, sheet: usize) {
     }
 }
 
-pub(super) fn clear_filter(s: &mut Session, _: &Json) -> Result<Json> {
-    let sheet = s.doc()?.wb.active_sheet();
+pub(super) fn clear_filter(s: &mut Session, p: &Json) -> Result<Json> {
+    let sheet = target_sheet(s, p)?;
     crate::cmd::refuse_unless_allowed(s, sheet, "Filtering", |p| p.autofilter)?;
     edit(s, |cx| {
         let sh = cx.sheet_mut(sheet)?;
@@ -284,8 +322,8 @@ pub(super) fn clear_filter(s: &mut Session, _: &Json) -> Result<Json> {
     })
 }
 
-pub(super) fn reapply(s: &mut Session, _: &Json) -> Result<Json> {
-    let sheet = s.doc()?.wb.active_sheet();
+pub(super) fn reapply(s: &mut Session, p: &Json) -> Result<Json> {
+    let sheet = target_sheet(s, p)?;
     crate::cmd::refuse_unless_allowed(s, sheet, "Filtering", |p| p.autofilter)?;
     edit(s, |cx| {
         apply_filter(&mut cx.wb, sheet);

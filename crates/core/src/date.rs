@@ -59,6 +59,27 @@ pub fn unix_now_ms() -> Option<f64> {
     }
 }
 
+/// Milliseconds the clock on the wall was ahead of UTC (behind, when negative) at a Unix time.
+fn local_offset_ms(ms: f64) -> f64 {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        use chrono::{Offset, TimeZone};
+        // A float cast saturates, and a time chrono has no date for has no offset either.
+        let offset = chrono::Local.timestamp_millis_opt(ms as i64).single().map_or(0, |t| t.offset().fix().local_minus_utc());
+        f64::from(offset) * 1000.0
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let minutes = js_sys::Date::new(&js_sys::Number::from(ms)).get_timezone_offset();
+        if minutes.is_finite() { -minutes * 60_000.0 } else { 0.0 }
+    }
+}
+
+/// Date serial (1900 system, with fraction) of a Unix time as the clock on the wall shows it.
+pub fn local_serial_from_unix_ms(ms: f64) -> f64 {
+    serial_from_unix_ms(ms + local_offset_ms(ms))
+}
+
 /// Date serial (1900 system, with fraction) for a Unix time in milliseconds.
 pub fn serial_from_unix_ms(ms: f64) -> f64 {
     25569.0 + ms / 86_400_000.0
@@ -221,6 +242,16 @@ pub const WEEKDAYS: [&str; 7] = ["Sunday", "Monday", "Tuesday", "Wednesday", "Th
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_clock_reads_local_time() {
+        // A winter and a summer instant, so a zone with daylight saving shows both offsets.
+        for ms in [1_736_942_400_000_i64, 1_752_580_800_000] {
+            let wall = chrono::DateTime::from_timestamp_millis(ms).unwrap().with_timezone(&chrono::Local).naive_local();
+            let expected = serial_from_unix_ms(wall.and_utc().timestamp_millis() as f64);
+            assert!((local_serial_from_unix_ms(ms as f64) - expected).abs() < 1e-9);
+        }
+    }
 
     #[test]
     fn serial_rounding_into_next_day_past_max_is_none() {

@@ -347,6 +347,22 @@ End Sub
 }
 
 #[test]
+fn print_to_a_file_keeps_its_zones_and_spaces() {
+    let dir = temp_dir("zones");
+    let d = dir.to_string_lossy().replace('\\', "/");
+    let mut s = session(&format!(
+        "Sub M()\nOpen \"{d}/a.txt\" For Output As #1\nPrint #1, \"ab\", 5; -3; \"x\"\nPrint #1, \"uno\";\nPrint #1, Tab(6); \"dos\"; Spc(2); True\n\
+         Print #1,\nPrint #1, \"largo\"; Tab(3); \"b\"\nWrite #1, \"a\", 2, True\nClose #1\nEnd Sub\n"
+    ));
+    run(&mut s, "M");
+    assert_eq!(
+        std::fs::read_to_string(dir.join("a.txt")).unwrap(),
+        "ab             5 -3 x\r\nuno  dos  True\r\n\r\nlargo\r\n  b\r\n\"a\",2,#TRUE#\r\n"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn a_failed_macro_leaves_no_half_written_file() {
     let dir = temp_dir("atomic");
     let d = dir.to_string_lossy().replace('\\', "/");

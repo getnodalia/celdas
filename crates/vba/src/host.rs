@@ -138,9 +138,9 @@ pub trait Host {
         Ok(())
     }
 
-    /// The current time as a serial number (the 1900 date system).
+    /// The current local time as a serial number (the 1900 date system).
     fn now(&mut self) -> f64 {
-        celdas_core::date::unix_now_ms().map_or(0.0, celdas_core::date::serial_from_unix_ms)
+        celdas_core::date::unix_now_ms().map_or(0.0, celdas_core::date::local_serial_from_unix_ms)
     }
 }
 
