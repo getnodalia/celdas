@@ -377,7 +377,7 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
 /// value the chart already has is not sent again.
 fn chart_slider(ui: &mut Ui, draft: egui::Id, value: u32, range: std::ops::RangeInclusive<u32>, label: &str) -> Option<u32> {
     let mut current = ui.data_mut(|d| d.get_temp::<u32>(draft)).unwrap_or(value);
-    let r = ui.add(egui::Slider::new(&mut current, range).text(label));
+    let r = ui.add(nodalia_theme::slider::Slider::new(&mut current, range).text(label));
     if r.drag_stopped() || r.clicked() || r.lost_focus() {
         ui.data_mut(|d| d.remove::<u32>(draft));
         if ui.input(|i| i.key_pressed(egui::Key::Escape)) || current == value { None } else { Some(current) }
