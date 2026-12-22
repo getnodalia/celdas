@@ -9,7 +9,8 @@ use crate::icons::{self, Icon};
 use crate::keytips::keytip_table;
 use crate::theme::{self, Cat, Tokens};
 use crate::widgets::{
-    big_button, big_split_button, color_palette, icon_button, small_button, small_split_button, small_toggle_button, split_button, toggle_button,
+    big_button, big_split_button, big_toggle_button, color_palette, icon_button, small_button, small_split_button, small_toggle_button, split_button,
+    toggle_button,
 };
 
 mod automate;
@@ -86,13 +87,7 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
                         if resp.hovered() && !active {
                             ui.painter().rect_filled(r.shrink2(vec2(2.0, 4.0)), 5.0, t.hover);
                         }
-                        let color = if contextual {
-                            t.accent_text
-                        } else if active {
-                            t.text
-                        } else {
-                            t.text_dim
-                        };
+                        let color = if contextual { t.accent_text } else { t.text };
                         ui.painter().text(r.center(), Align2::CENTER_CENTER, label, if active { theme::ui_bold(13.5) } else { font }, color);
                         if active {
                             let ul = Rect::from_center_size(pos2(r.center().x, r.bottom() - 3.0), vec2(tw.clamp(20.0, 40.0), 3.0));
@@ -257,7 +252,6 @@ fn scroll_arrows(ui: &mut Ui, t: &Tokens, tab: &str, scroll: egui::scroll_area::
         };
         let resp = ui.interact(r, ui.scope_id().with(("ribbon_scroll_arrow", left)), Sense::click());
         ui.painter().rect_filled(r, 4.0, if resp.hovered() { t.hover } else { t.ribbon });
-        ui.painter().rect_stroke(r, 4.0, Stroke::new(1.0, t.ribbon_border), StrokeKind::Inside);
         icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(14.0, 14.0)), if left { Icon::Left } else { Icon::Right }, t.text);
         let name = if left { "Scroll ribbon left" } else { "Scroll ribbon right" };
         let accessible_name = crate::i18n::current(ui.ctx()).tr(name);

@@ -39,7 +39,8 @@ struct Desk {
 }
 
 impl Desk {
-    fn new(quit_with_last_window: bool) -> Desk {
+    /// A context whose child windows run as nested passes, as in eframe.
+    fn context() -> Context {
         INFOS.with(|i| i.borrow_mut().clear());
         let ctx = Context::default();
         ctx.set_embed_viewports(false);
@@ -51,9 +52,24 @@ impl Desk {
             let mut cb = viewport.viewport_ui_cb;
             record(ctx.run_ui(input, |ui| cb(ui)));
         });
+        ctx
+    }
+
+    fn new(quit_with_last_window: bool) -> Desk {
+        let ctx = Desk::context();
         let mut session = Session::new();
         session.new_workbook();
-        let mut app = SheetApp::new(session, Default::default());
+        Desk::with_app(ctx, SheetApp::new(session, Default::default()), quit_with_last_window)
+    }
+
+    /// The app as it starts with nothing to open: on the Start screen.
+    fn start(quit_with_last_window: bool) -> Desk {
+        let mut app = SheetApp::new(Session::new(), Default::default());
+        app.start();
+        Desk::with_app(Desk::context(), app, quit_with_last_window)
+    }
+
+    fn with_app(ctx: Context, mut app: SheetApp, quit_with_last_window: bool) -> Desk {
         let windows = DocWindows::new(&mut app, egui::ViewportBuilder::default(), quit_with_last_window);
         let mut desk = Desk { ctx, app, windows };
         desk.frames(3);
@@ -574,4 +590,67 @@ fn quit_with_a_draft_in_one_window_and_unsaved_cells_in_another_asks_in_order_an
     assert_eq!(desk.app.dialog.as_ref().map(|d| d.name()), Some("macroEditor"), "no Save Changes question followed");
     assert_eq!(desk.app.session.documents().len(), 2);
     assert_eq!(desk.windows.shown_windows(), [w1, w2]);
+}
+
+/// The titles the app gave its root window in `sent`.
+fn root_titles(sent: &[(ViewportId, ViewportCommand)]) -> Vec<String> {
+    sent.iter()
+        .filter_map(|(id, c)| match c {
+            ViewportCommand::Title(t) if *id == ViewportId::ROOT => Some(t.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn the_app_starts_with_no_workbook_and_a_template_opens_in_the_only_window() {
+    let mut desk = Desk::start(true);
+    desk.frames(5);
+    assert!(desk.app.on_start_screen() && desk.app.backstage.is_some());
+    assert!(desk.app.session.documents().is_empty(), "no blank workbook behind the Start screen");
+    assert!(desk.windows.shown_windows().is_empty() && !desk.app.allow_close, "and the app stays open");
+
+    let mut sent = desk.frame_with(|app, _| app.run_or_alert("file.new", json!({"sample": "budget", "lang": "es"})));
+    sent.extend(desk.frames(3));
+    assert_eq!(desk.app.session.documents().len(), 1);
+    assert!(desk.app.backstage.is_none(), "the template shows");
+    let window = desk.window_of(0);
+    assert_eq!(desk.windows.shown_windows(), [window], "one window");
+    assert_eq!(desk.viewport(window), ViewportId::ROOT, "the one the Start screen was in");
+    assert_eq!(root_titles(&sent).last(), desk.app.session.window_title(window).as_ref());
+}
+
+#[test]
+fn the_start_screen_stays_until_a_workbook_opens() {
+    let mut desk = Desk::start(true);
+    desk.frames(2);
+    desk.key(egui::Key::Escape);
+    desk.frame_with(|app, _| app.run_or_alert("ui.backstage", json!({"page": "close"})));
+    desk.frames(2);
+    assert!(desk.app.on_start_screen() && desk.app.backstage.is_some(), "there is no sheet to go back to");
+    assert!(desk.app.session.documents().is_empty() && !desk.app.allow_close);
+    // A page about a workbook has nothing to show.
+    desk.frame_with(|app, _| app.run_or_alert("ui.backstage", json!({"page": "info"})));
+    desk.frames(2);
+    assert_eq!(desk.app.backstage.as_ref().map(|b| b.page), Some(celdas_ui_egui::backstage::Page::Home));
+}
+
+#[test]
+fn closing_the_start_screen_ends_the_app_or_hides_it_until_a_dock_click() {
+    let mut desk = Desk::start(true);
+    INFOS.with(|i| i.borrow_mut().entry(ViewportId::ROOT).or_default().events.push(ViewportEvent::Close));
+    let sent = desk.frames(1);
+    assert!(!sent_to(&sent, ViewportId::ROOT, &ViewportCommand::CancelClose), "the app ends with its window");
+
+    let mut mac = Desk::start(false);
+    INFOS.with(|i| i.borrow_mut().entry(ViewportId::ROOT).or_default().events.push(ViewportEvent::Close));
+    let sent = mac.frames(3);
+    assert!(sent_to(&sent, ViewportId::ROOT, &ViewportCommand::CancelClose));
+    assert!(sent_to(&sent, ViewportId::ROOT, &ViewportCommand::Visible(false)), "macOS keeps running without a window");
+    let sent = mac.frame_with(|app, _| app.reopen());
+    assert!(sent_to(&sent, ViewportId::ROOT, &ViewportCommand::Visible(true)));
+    assert!(mac.app.on_start_screen() && mac.app.session.documents().is_empty(), "the Start screen again, with no workbook");
+    // Cmd+W there closes the window too.
+    let sent = mac.frame_with(|app, _| app.run_or_alert("file.close", json!({})));
+    assert!(sent_to(&sent, ViewportId::ROOT, &ViewportCommand::Visible(false)));
 }

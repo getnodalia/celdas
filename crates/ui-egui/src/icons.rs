@@ -32,6 +32,35 @@ pub enum FnGlyph {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Icon {
+    /// A pen, drawn in the colour it writes with.
+    Ink(Color32),
+    /// A highlighter, drawn in its colour.
+    Marker(Color32),
+    CommentAdd,
+    CommentDelete,
+    CommentPrevious,
+    CommentNext,
+    Comments,
+    Accessibility,
+    Unlock,
+    Shield,
+    Window,
+    ArrangeWindows,
+    SwitchWindows,
+    ZoomActual,
+    ZoomSelection,
+    HeaderFooter,
+    Icons,
+    Map,
+    SelectObjects,
+    Watch,
+    Solver,
+    PrintTitles,
+    Journal,
+    Agent,
+    WhatIf,
+    Refresh,
+    CalcOptions,
     Paste,
     Cut,
     Copy,
@@ -361,6 +390,34 @@ fn paint_drawn(p: &Painter, r: Rect, side: f32, icon: Icon, c: Color32, pal: &Pa
     let purple = pal.cat(Cat::Purple);
     let yellow = pal.cat(Cat::Amber);
     match icon {
+        // Drawn by the shared set alone.
+        Icon::Ink(_)
+        | Icon::Marker(_)
+        | Icon::CommentAdd
+        | Icon::CommentDelete
+        | Icon::CommentPrevious
+        | Icon::CommentNext
+        | Icon::Comments
+        | Icon::Accessibility
+        | Icon::Unlock
+        | Icon::Shield
+        | Icon::Window
+        | Icon::ArrangeWindows
+        | Icon::SwitchWindows
+        | Icon::ZoomActual
+        | Icon::ZoomSelection
+        | Icon::HeaderFooter
+        | Icon::Icons
+        | Icon::Map
+        | Icon::SelectObjects
+        | Icon::Watch
+        | Icon::Solver
+        | Icon::PrintTitles
+        | Icon::Journal
+        | Icon::Agent
+        | Icon::WhatIf
+        | Icon::Refresh
+        | Icon::CalcOptions => {}
         Icon::Paste => {
             g.rect(3.0, 2.5, 9.0, 12.0, Some(yellow), None);
             g.rect(5.0, 1.5, 5.0, 2.5, Some(pal.cat(Cat::Slate)), None);
@@ -1041,6 +1098,33 @@ pub const LIBRARY: &[(&str, Icon)] = &[
 /// set, in its bold style.
 pub fn ndl_name(icon: Icon) -> &'static str {
     match icon {
+        Icon::Ink(_) => "pen",
+        Icon::Marker(_) => "highlight",
+        Icon::CommentAdd => "comment-add",
+        Icon::CommentDelete => "comment-delete",
+        Icon::CommentPrevious => "comment-previous",
+        Icon::CommentNext => "comment-next",
+        Icon::Comments => "comments",
+        Icon::Accessibility => "accessibility",
+        Icon::Unlock => "unlock",
+        Icon::Shield => "shield",
+        Icon::Window => "window",
+        Icon::ArrangeWindows => "arrange-windows",
+        Icon::SwitchWindows => "switch-windows",
+        Icon::ZoomActual => "zoom-actual",
+        Icon::ZoomSelection => "zoom-window",
+        Icon::HeaderFooter => "header-footer",
+        Icon::Icons => "insert-icon",
+        Icon::Map => "globe",
+        Icon::SelectObjects => "select-objects",
+        Icon::Watch => "view",
+        Icon::Solver => "solver",
+        Icon::PrintTitles => "repeat-header",
+        Icon::Journal => "history",
+        Icon::Agent => "sparkle",
+        Icon::WhatIf => "compare",
+        Icon::Refresh => "refresh",
+        Icon::CalcOptions => "settings",
         Icon::Paste => "paste",
         Icon::Cut => "cut",
         Icon::Copy => "copy",
@@ -1115,8 +1199,8 @@ pub fn ndl_name(icon: Icon) -> &'static str {
         Icon::Comment => "comment",
         Icon::Note => "note",
         Icon::TextBox => "text-box",
-        Icon::WordArt => "text-effects",
-        Icon::Symbol => "symbol",
+        Icon::WordArt => "word-art",
+        Icon::Symbol => "special-character",
         Icon::Equation => "equation",
         Icon::Sparkline => "sparkline",
         Icon::Checkbox => "check-square",
@@ -1201,6 +1285,9 @@ pub fn ndl_name(icon: Icon) -> &'static str {
 
 /// Paints `icon` from the Nodalia set in `ink`. False when the set cannot draw it.
 fn paint_ndl(p: &Painter, rect: Rect, icon: Icon, ink: Color32) -> bool {
+    if let Icon::Ink(color) | Icon::Marker(color) = icon {
+        return nodalia_theme::icons::composed::paint_tinted(p, rect, ndl_name(icon), color, ink);
+    }
     let Some(ndl) = nodalia_theme::icons::get(ndl_name(icon)) else { return false };
     nodalia_theme::icons::office::paint_office(p, rect, ndl, ink, true)
 }
@@ -1244,6 +1331,37 @@ fn paint_alignment(g: &G<'_>, icon: Icon, c: Color32, light: Color32, blue: Colo
         }
         if icon == Icon::IndentDec {
             g.poly(&[(5.0, 6.0), (2.0, 8.0), (5.0, 10.0)], blue);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Letra, Celdas and Lámina draw the same command with the same icon. This table is the same in
+    /// the three apps: change it in all of them or in none.
+    #[test]
+    fn commands_shared_by_the_office_apps_use_the_suite_icons() {
+        for (ndl, icon) in [
+            ("comment-add", Icon::CommentAdd),
+            ("comment-delete", Icon::CommentDelete),
+            ("comment-previous", Icon::CommentPrevious),
+            ("comment-next", Icon::CommentNext),
+            ("comments", Icon::Comments),
+            ("accessibility", Icon::Accessibility),
+            ("window", Icon::Window),
+            ("replace", Icon::Replace),
+            ("word-art", Icon::WordArt),
+            ("special-character", Icon::Symbol),
+            ("zoom", Icon::Zoom),
+            ("eraser", Icon::Eraser),
+            ("macro", Icon::Macro),
+            ("insert-icon", Icon::Icons),
+            ("text-box", Icon::TextBox),
+            ("spellcheck", Icon::Spell),
+        ] {
+            assert_eq!(ndl_name(icon), ndl, "{icon:?}");
         }
     }
 }

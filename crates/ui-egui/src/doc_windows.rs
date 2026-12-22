@@ -15,6 +15,8 @@
 //! - When the root's window closes while others are open, another window moves into the root.
 //! - With no window left, the app quits, or (macOS) keeps running with its root hidden and the
 //!   menu bar showing until a workbook is created or opened.
+//! - At startup (and on a macOS Dock click with no window) the root shows the Start screen, with
+//!   no workbook open; the one chosen there takes over the root ([`SheetApp::start`]).
 //!
 //! [`Session::windows`]: celdas_engine::Session::windows
 
@@ -34,6 +36,8 @@ pub struct DocWindows {
     quit_with_last_window: bool,
     /// The root viewport is hidden because no window is open.
     root_hidden: bool,
+    /// The root viewport carries the Start screen's title.
+    start_titled: bool,
 }
 
 impl DocWindows {
@@ -41,7 +45,14 @@ impl DocWindows {
     pub fn new(app: &mut SheetApp, base: egui::ViewportBuilder, quit_with_last_window: bool) -> DocWindows {
         app.native_windows = true;
         // The root window keeps the desktop's frame, so every window does.
-        DocWindows { list: WindowList::new(), viewports: Viewports::new(Frame::Desktop), base, quit_with_last_window, root_hidden: false }
+        DocWindows {
+            list: WindowList::new(),
+            viewports: Viewports::new(Frame::Desktop),
+            base,
+            quit_with_last_window,
+            root_hidden: false,
+            start_titled: false,
+        }
     }
 
     /// The platform default for the last window closing: macOS keeps running, others quit.
@@ -136,6 +147,14 @@ impl DocWindows {
             let first = app.session.active_window().and_then(|w| self.find(w)).or_else(|| self.list.active());
             self.viewports.set_root(first);
         }
+        if self.list.is_empty() && app.on_start_screen() {
+            // The root shows the Start screen until a workbook opens in it.
+            self.show_root(ctx);
+            if std::mem::take(&mut app.bring_forward) {
+                bring_forward(ctx, egui::ViewportId::ROOT);
+            }
+            return;
+        }
         if self.list.is_empty() {
             if self.quit_with_last_window {
                 if !app.allow_close {
@@ -148,11 +167,7 @@ impl DocWindows {
             }
             return;
         }
-        if self.root_hidden {
-            self.root_hidden = false;
-            ctx.send_viewport_cmd_to(egui::ViewportId::ROOT, egui::ViewportCommand::Visible(true));
-            ctx.send_viewport_cmd_to(egui::ViewportId::ROOT, egui::ViewportCommand::Focus);
-        }
+        self.show_root(ctx);
         // A command or script activated another window: bring its native window forward.
         if let Some(id) = app.session.active_window().and_then(|w| self.find(w))
             && self.list.active() != Some(id)
@@ -160,15 +175,35 @@ impl DocWindows {
             self.list.focus(id);
             self.viewports.focus(ctx, id);
         }
-        // macOS ignores Focus for a minimized window or a hidden app, so restore and show first.
         if std::mem::take(&mut app.bring_forward)
             && let Some(id) = self.list.active()
         {
-            let vp = self.viewports.viewport_id(id);
-            ctx.send_viewport_cmd_to(vp, egui::ViewportCommand::Visible(true));
-            ctx.send_viewport_cmd_to(vp, egui::ViewportCommand::Minimized(false));
-            ctx.send_viewport_cmd_to(vp, egui::ViewportCommand::Focus);
+            bring_forward(ctx, self.viewports.viewport_id(id));
         }
+    }
+
+    /// Shows the root viewport again if it was hidden for having no window.
+    fn show_root(&mut self, ctx: &egui::Context) {
+        if self.root_hidden {
+            self.root_hidden = false;
+            ctx.send_viewport_cmd_to(egui::ViewportId::ROOT, egui::ViewportCommand::Visible(true));
+            ctx.send_viewport_cmd_to(egui::ViewportId::ROOT, egui::ViewportCommand::Focus);
+        }
+    }
+
+    /// Draws the Start screen in the root viewport, with no workbook open. Its close button ends
+    /// the app or, on macOS, only closes the window.
+    fn show_start_screen(&mut self, app: &mut SheetApp, ui: &mut egui::Ui) {
+        let ctx = ui.ctx().clone();
+        if !std::mem::replace(&mut self.start_titled, true) {
+            ctx.send_viewport_cmd_to(egui::ViewportId::ROOT, egui::ViewportCommand::Title("Celdas".into()));
+        }
+        app.ui(ui);
+        if ctx.input(|i| i.viewport().close_requested()) && !self.quit_with_last_window && !app.allow_close {
+            ctx.send_viewport_cmd_to(egui::ViewportId::ROOT, egui::ViewportCommand::CancelClose);
+            app.leave_start_screen();
+        }
+        self.sync(app, &ctx);
     }
 
     /// Draws every window. Call from the root viewport's UI each frame, in place of
@@ -176,6 +211,11 @@ impl DocWindows {
     pub fn show(&mut self, app: &mut SheetApp, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         self.sync(app, &ctx);
+        if self.list.is_empty() && app.on_start_screen() {
+            self.show_start_screen(app, ui);
+            return;
+        }
+        self.start_titled = false;
         let focused = self.list.active().and_then(|id| self.list.get(id).copied());
         let titles: std::collections::HashMap<u64, String> = self.list.iter().map(|(_, w)| (*w, window_title(app, *w))).collect();
         let base = &self.base;
@@ -243,6 +283,14 @@ impl DocWindows {
         app.run_or_alert("window.close", json!({"window": window}));
         app.session.active_window()
     }
+}
+
+/// Brings a native window to the front. macOS ignores Focus for a minimized window or a hidden
+/// app, so it is shown and restored first.
+fn bring_forward(ctx: &egui::Context, vp: egui::ViewportId) {
+    ctx.send_viewport_cmd_to(vp, egui::ViewportCommand::Visible(true));
+    ctx.send_viewport_cmd_to(vp, egui::ViewportCommand::Minimized(false));
+    ctx.send_viewport_cmd_to(vp, egui::ViewportCommand::Focus);
 }
 
 /// The windows that get a native window: every window not hidden (View › Hide), or the active one
