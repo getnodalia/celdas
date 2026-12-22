@@ -1,6 +1,6 @@
 # Macros
 
-> **Last updated:** 2026-12-22 · **Change:** minor (VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: VBA events, defined names, multi-area ranges and R1C1 formulas; earlier: form buttons run macros, `macro.run` takes `output`, and a button action kept in a hidden name comes back on reopen only while the file still agrees with it; earlier: a close that waits on the step editor's question runs in the editor's window, and a further close asked meanwhile waits for the answer or is refused; earlier: closing a workbook or quitting asks about the step editor's unsaved draft first; recording macros and the management commands; Record Macro takes a name, shortcut and description; the macro interface: Automate › Macros, the Macros and Record Macro dialogs, the step editor, shortcuts)
+> **Last updated:** 2026-12-22 · **Change:** minor (VBA colours, conditional formats, validation, sorting, charts and more events; earlier: VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: VBA events, defined names, multi-area ranges and R1C1 formulas; earlier: form buttons run macros, `macro.run` takes `output`, and a button action kept in a hidden name comes back on reopen only while the file still agrees with it; earlier: a close that waits on the step editor's question runs in the editor's window, and a further close asked meanwhile waits for the answer or is refused; earlier: closing a workbook or quitting asks about the step editor's unsaved draft first; recording macros and the management commands; Record Macro takes a name, shortcut and description; the macro interface: Automate › Macros, the Macros and Record Macro dialogs, the step editor, shortcuts)
 
 Celdas macros are typed, declarative lists of commands, not VBA. Every step runs a Celdas
 command (the same ids the ribbon, CLI and MCP use) or one of three bounded control steps. A macro
@@ -425,6 +425,22 @@ axes), text files (`Open … For Input/Output/Append`, `Print #`, `Line Input #`
 `MkDir`, `Kill`; a file is written whole when it is closed) and the `xl*` constants. A cell loop
 is turned into a few range writes, so a macro that fills thousands of cells one by one stays fast.
 
+**Looks, rules, sorting and charts** (since 0.26.0):
+
+- Colours: `Color`, `ColorIndex`, `ThemeColor` and `TintAndShade` of fonts, fills and sheet tabs, and
+  fill patterns. A tint on an RGB colour is written into the colour, as Celdas keeps no tint beside it.
+- `FormatConditions`: comparisons, formulas, text, dates, blanks, errors, top and bottom, averages,
+  duplicates, colour scales, data bars and icon sets, with their priority and `StopIfTrue`. Icon sets
+  18 to 20 (stars, triangles, boxes) are not supported.
+- `Validation` (`Add`, `Modify`, `Delete`, its messages and `Value`) and `Range.GoalSeek`.
+- `Sort` of a sheet, a table or a filtered list, with several `SortFields`, custom lists and colours,
+  and `Range.Sort` (whose first row is data unless `Header:=xlYes`, as in Excel). The sort fields
+  last as long as the macro's run.
+- `ChartObjects`, `ActiveChart`, `SetSourceData`, `PlotBy`, titles, axes and their scales, legend,
+  data labels (for the whole chart), series with their own type or second axis, and the fill and line
+  of series and shapes. 3-D and exploded types are drawn as the plain chart; a second axis can't be
+  edited, `ChartStyle` above 48 is ignored, and `AddChart2` does not take its data from the selection.
+
 **Tables, filters and sheets** (since 0.25.0):
 
 - `ListObjects`: `Add`, `Name`, `Range`, `DataBodyRange`, `HeaderRowRange`, `TotalsRowRange`,
@@ -456,7 +472,10 @@ the text. In `Debug.Print` a `,` is a tab, and numbers have the space for their 
 | Procedure | Runs when |
 |---|---|
 | `Workbook_Open`, then `Auto_Open` of a standard module | the workbook opens, once its events are allowed |
-| `Workbook_BeforeSave(SaveAsUI, Cancel)` | before Save and Save As; `Cancel = True` stops the save |
+| `Workbook_BeforeSave(SaveAsUI, Cancel)`, `Workbook_AfterSave(Success)` | before and after Save and Save As; `Cancel = True` stops the save |
+| `Workbook_BeforePrint(Cancel)`, `Workbook_BeforeClose(Cancel)` | before printing, and before the workbook closes or the app quits |
+| `Worksheet_BeforeDoubleClick(Target, Cancel)`, `Worksheet_BeforeRightClick` (and the `Workbook_SheetBefore…` forms) | a double or right click on a cell; `Cancel = True` stops the edit or the menu |
+| `Worksheet_Calculate`, `Workbook_SheetCalculate(Sh)` | a formula of the sheet has a new result |
 | `Worksheet_Change(Target)`, `Workbook_SheetChange(Sh, Target)` | cells are written, by a person, a command or a macro |
 | `Worksheet_SelectionChange`, `Workbook_SheetSelectionChange` | the selection moves |
 | `Worksheet_Activate`, `Worksheet_Deactivate`, `Workbook_SheetActivate`, `Workbook_SheetDeactivate` | another sheet becomes active |
@@ -470,6 +489,7 @@ When a handler fails, everything the handlers of that command changed is put bac
 own change stays, and the message names the line. Handlers that keep setting each other off stop
 with an error.
 
+- `vba.cellClick {range?, button?: double|right}` runs the click procedures, for the CLI and agents.
 - `vba.enableEvents {approve?}` lets the events of a workbook opened from a file run, and runs
   `Workbook_Open` and `Auto_Open` once. The window asks this when such a workbook has any event
   procedure (Enter doesn't answer it). It is an approval of its own: allowing one macro to run doesn't turn events on, and a
@@ -557,5 +577,5 @@ not reached. Since 0.21.0 `Application.Run "Name", args` (also `Module.Name` and
 procedure of the project by name and returns its value. Since 0.22.0 events, `Union`/`Intersect`/`Areas`,
 `Names` and R1C1 formulas work, and the built-in constants of `MsgBox`, `Weekday` and `VarType` have
 Excel's values (`vbYes` is 6; some were wrong before, so `If MsgBox(…) = vbYes` never held). Since
-0.25.0 `ListObjects`, filters with criteria, `SpecialCells`, sheet copying and protection, RegExp and
+0.26.0 added conditional formats, validation, sorting, chart objects and more events. 0.25.0 `ListObjects`, filters with criteria, `SpecialCells`, sheet copying and protection, RegExp and
 FileSystemObject work.

@@ -28,6 +28,7 @@ pub(super) use chart::update_data_table;
 pub use chart::{build_chart, chart_kind, recommend_charts, scatter_x_from_first, series_from_range};
 use chart::{chart_delete, chart_set, chart_switch, insert_chart};
 use cond_format::{add_cf, clear_cf, insert_icon, manage_cf};
+pub(crate) use cond_format::{check_cf_rule, comparison_value, rebase_cf_formulas};
 use links::{comment, delete_comment, insert_link, open_link, reply_comment, resolve_comment, show_note};
 use objects::{delete_object, insert_picture, insert_shape, insert_sparkline, move_object, set_anchor_mode, shape_set_text};
 pub(crate) use table::{find_table, retarget_table, write_totals};

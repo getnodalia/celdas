@@ -2,7 +2,7 @@
 //! The rest of `Range` a recorded macro uses: the clipboard (`Copy`, `Cut`, `PasteSpecial`), filling,
 //! sorting, filtering and hiding.
 
-use celdas_core::{CellRef, RangeRef, col_to_letters};
+use celdas_core::{CellRef, RangeRef};
 use celdas_vba::{CallArg, Value, VbError, arg};
 use serde_json::json;
 
@@ -133,26 +133,7 @@ impl ExcelHost<'_> {
                 self.run(r.book, "edit.pasteSpecial", json!({"what": what, "operation": operation, "skipBlanks": skip, "transpose": transpose}))?;
                 done
             }
-            "sort" => {
-                let mut keys = Vec::new();
-                for (key_at, order_at) in [(0, 1), (2, 4), (5, 6)] {
-                    let n = keys.len() + 1;
-                    let Some(k) = Self::range_arg(args, key_at, &format!("key{n}"))? else { continue };
-                    let desc = arg(args, order_at, &format!("order{n}")).map(Value::to_i32).transpose()?.unwrap_or(1) == 2;
-                    keys.push(json!({"column": col_to_letters(k.r.start.col), "order": if desc { "desc" } else { "asc" }}));
-                }
-                if keys.is_empty() {
-                    return Err(VbError::invalid_call());
-                }
-                // xlGuess (0, the default) lets the command see whether the first row is a header.
-                let header = arg(args, 7, "header").map(Value::to_i32).transpose()?.unwrap_or(0);
-                let mut p = json!({"sheet": &*r.sheet, "range": r.r.a1(), "keys": keys});
-                if header != 0 {
-                    p["header"] = json!(header == 1);
-                }
-                self.run(r.book, "data.sort", p)?;
-                done
-            }
+            "sort" => self.range_sort(r, args).map(Some),
             _ => Ok(None),
         }
     }

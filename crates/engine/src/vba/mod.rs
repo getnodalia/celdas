@@ -7,6 +7,9 @@
 
 mod app;
 mod areas;
+mod charts;
+mod checks;
+mod colors;
 mod consts;
 pub mod debug;
 #[cfg(test)]
@@ -16,6 +19,8 @@ mod event_tests;
 pub(crate) mod events;
 mod files;
 mod filters;
+#[cfg(test)]
+mod format_tests;
 mod fso;
 #[cfg(test)]
 mod fso_tests;
@@ -32,8 +37,10 @@ pub mod record;
 pub(crate) mod record_save;
 #[cfg(test)]
 mod record_tests;
+mod rules;
 mod shapes;
 mod sheets;
+mod sorting;
 #[cfg(test)]
 mod table_tests;
 mod tables;
@@ -100,9 +107,18 @@ pub fn specs() -> Vec<CommandSpec> {
             "Turn On Automatic Macros",
             [],
             None,
-            "{approve?: bool} lets the workbook's event procedures run on their own (Worksheet_Change, Worksheet_SelectionChange, Worksheet_Activate, Worksheet_Deactivate, their Workbook_Sheet… forms, Workbook_NewSheet, Workbook_BeforeSave) and runs Workbook_Open and Auto_Open now, once. A workbook opened from a file asks first (an approval), and asks again after its code changes; until then none of them run. In a workbook made here they run without asking → {handlers: [\"Sheet1.Worksheet_Change\"], ran: [\"ThisWorkbook.Workbook_Open\"], messages: [{title, text}], error?}",
+            "{approve?: bool} lets the workbook's event procedures run on their own (Worksheet_Change, Worksheet_SelectionChange, Worksheet_Activate, Worksheet_Deactivate, Worksheet_Calculate, Worksheet_BeforeDoubleClick, Worksheet_BeforeRightClick, their Workbook_Sheet… forms, Workbook_NewSheet, Workbook_BeforeSave, Workbook_AfterSave, Workbook_BeforePrint, Workbook_BeforeClose) and runs Workbook_Open and Auto_Open now, once. A workbook opened from a file asks first (an approval), and asks again after its code changes; until then none of them run. In a workbook made here they run without asking → {handlers: [\"Sheet1.Worksheet_Change\"], ran: [\"ThisWorkbook.Workbook_Open\"], messages: [{title, text}], error?}",
             has_doc,
             events::enable
+        ),
+        cmd!(
+            noundo "vba.cellClick",
+            "Run Click Macros",
+            [],
+            None,
+            "{range?: \"B2\" (default: the selection), button?: double|right} runs Worksheet_BeforeDoubleClick or Worksheet_BeforeRightClick (and the Workbook_SheetBefore… form) of the active sheet, as a click there does before it edits the cell or opens the menu → {ran: [\"Sheet1.Worksheet_BeforeDoubleClick\"], cancel: bool (a macro said Cancel = True: the click does nothing else), messages: [{title, text}]}. Runs nothing until the workbook's automatic macros are on (vba.enableEvents)",
+            has_doc,
+            events::cell_click
         ),
         cmd!(
             "vba.debug",

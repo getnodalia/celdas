@@ -3197,7 +3197,7 @@ fn removing_a_rules_top_left_cell_rewrites_its_formulas_for_the_new_one() {
     let dv = s.doc().unwrap().wb.active().unwrap().validations.iter().find(|d| d.ranges[0].a1() == "J2:J3").unwrap().f1.clone();
     assert_eq!(dv, "$B$1:$B$2");
 
-    // Conditional formats: Clear Rules on D2 drops the D2:D3 area, and D5:D6 keeps reading itself.
+    // Conditional formats: Clear Rules takes them off D2 alone, and what is left keeps reading itself.
     s.execute("range.setValues", json!({"range": "D2:D6", "values": [[1], [0], [0], [0], [1]]})).unwrap();
     s.execute("home.conditionalFormat", json!({"range": "D5:D6,D2:D3", "rule": {"type": "expression", "formula": "=D2>0", "preset": "greenFill"}}))
         .unwrap();
@@ -3210,12 +3210,16 @@ fn removing_a_rules_top_left_cell_rewrites_its_formulas_for_the_new_one() {
     .unwrap();
     s.execute("home.clearRules", json!({"range": "D2,E2"})).unwrap();
     let rules: Vec<celdas_model::CfRule> = s.doc().unwrap().wb.active().unwrap().cond_formats.iter().map(|c| c.rule.clone()).collect();
-    assert!(rules.iter().any(|r| matches!(r, celdas_model::CfRule::Expression { formula, .. } if formula == "D5>0")), "{rules:?}");
-    assert!(rules.iter().any(|r| matches!(r, celdas_model::CfRule::CellIs { a, .. } if a == "G5")), "{rules:?}");
+    assert!(rules.iter().any(|r| matches!(r, celdas_model::CfRule::Expression { formula, .. } if formula == "D3>0")), "{rules:?}");
+    assert!(rules.iter().any(|r| matches!(r, celdas_model::CfRule::CellIs { a, .. } if a == "G3")), "{rules:?}");
+    let areas: Vec<Vec<String>> =
+        s.doc().unwrap().wb.active().unwrap().cond_formats.iter().map(|c| c.ranges.iter().map(|r| r.a1()).collect()).collect();
+    assert!(areas.contains(&vec!["D5:D6".to_string(), "D3".to_string()]), "{areas:?}");
+    assert!(areas.contains(&vec!["E5:E6".to_string(), "E3".to_string()]), "{areas:?}");
     let wb = s.doc().unwrap().wb.clone();
     let mut cache = crate::cf::CfCache::new();
     let mut styled = |c: &str| cache.look(&wb, 0, CellRef::parse(c).unwrap()).and_then(|l| l.style).is_some();
-    assert_eq!([styled("D5"), styled("D6"), styled("E5"), styled("E6")], [false, true, false, true]);
+    assert_eq!(["D2", "D3", "D5", "D6", "E2", "E3", "E5", "E6"].map(&mut styled), [false, false, false, true, false, false, false, true]);
 }
 
 #[test]

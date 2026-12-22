@@ -19,6 +19,13 @@ impl SheetApp {
             crate::macro_editor::request_close(self, true);
             return;
         }
+        if !self.dialog.as_ref().is_some_and(|d| d.name() == "saveChanges") {
+            self.session.start_closing();
+        }
+        if !self.closing_macros() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            return;
+        }
         if !self.session.documents().iter().any(|d| d.is_dirty()) {
             return;
         }
@@ -32,9 +39,28 @@ impl SheetApp {
         }
     }
 
+    /// Runs the macros that answer to a workbook closing, of every open workbook, before the app
+    /// quits. Returns false when one kept its workbook open, with it in front and the reason shown.
+    fn closing_macros(&mut self) -> bool {
+        let open: Vec<u64> = self.session.documents().iter().map(|d| d.uid).collect();
+        for doc in open {
+            if let Err(e) = self.session.before_close(doc) {
+                self.follow_active_window();
+                self.after_engine();
+                self.alert(e.to_string());
+                return false;
+            }
+        }
+        self.after_engine();
+        true
+    }
+
     /// Asks about the next unsaved workbook before quitting, in its window, or closes the app
     /// once none is left.
     pub(crate) fn continue_quit(&mut self, ctx: &egui::Context) {
+        if !self.closing_macros() {
+            return;
+        }
         let dirty = self.session.documents().iter().find(|d| d.is_dirty()).map(|d| d.uid);
         match dirty.and_then(|uid| self.session.doc_window(uid)) {
             Some(window) => {

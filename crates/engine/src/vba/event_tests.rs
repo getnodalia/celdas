@@ -246,3 +246,100 @@ fn an_undo_group_and_a_recording_are_left_alone() {
     assert_eq!(rec.steps.len(), 1, "the handler's own commands are not recorded");
     assert_eq!(text(&s, 0, "B1"), "1");
 }
+
+#[test]
+fn a_formula_with_a_new_result_sets_calculate_off() {
+    let sheet = "Private Sub Worksheet_Calculate()\nApplication.EnableEvents = False\nRange(\"D1\").Value = Range(\"D1\").Value + 1\nApplication.EnableEvents = True\nEnd Sub\n";
+    let mut s = workbook(&[("Sheet1", sheet)]);
+    set(&mut s, "A1", "2");
+    assert_eq!(text(&s, 0, "D1"), "");
+    set(&mut s, "B1", "=A1*2");
+    assert_eq!(text(&s, 0, "D1"), "1");
+    set(&mut s, "A1", "3");
+    assert_eq!(text(&s, 0, "D1"), "2");
+    // Nothing depends on C1; the same result is no new result.
+    set(&mut s, "C1", "9");
+    set(&mut s, "A1", "3");
+    assert_eq!(text(&s, 0, "D1"), "2");
+}
+
+const CLICKS: &str = "Private Sub Worksheet_BeforeDoubleClick(ByVal Target As Range, Cancel As Boolean)\nTarget.Value = \"x\"\nCancel = Target.Column = 1\nEnd Sub\n\
+    Private Sub Worksheet_BeforeRightClick(ByVal Target As Range, Cancel As Boolean)\nRange(\"H1\").Value = Target.Address\nEnd Sub\n";
+
+#[test]
+fn a_click_runs_its_macro_and_can_be_cancelled() {
+    let book = "Private Sub Workbook_SheetBeforeDoubleClick(ByVal Sh As Object, ByVal Target As Range, Cancel As Boolean)\nRange(\"H2\").Value = Sh.Name & Target.Address\nEnd Sub\n";
+    let mut s = workbook(&[("Sheet1", CLICKS), ("ThisWorkbook", book)]);
+    assert!(s.answers_click(false) && s.answers_click(true));
+    let r = s.execute("vba.cellClick", json!({"range": "A2"})).unwrap();
+    assert_eq!((r["cancel"].as_bool(), r["ran"].as_array().map(Vec::len)), (Some(true), Some(2)));
+    assert_eq!((text(&s, 0, "A2").as_str(), text(&s, 0, "H2").as_str()), ("x", "Sheet1$A$2"));
+    assert_eq!(s.execute("vba.cellClick", json!({"range": "B2"})).unwrap()["cancel"], false);
+    s.execute("selection.set", json!({"range": "B2:C3"})).unwrap();
+    s.execute("vba.cellClick", json!({"button": "right"})).unwrap();
+    assert_eq!(text(&s, 0, "H1"), "$B$2:$C$3");
+    assert!(s.execute("vba.cellClick", json!({"button": "middle"})).is_err());
+    assert!(s.execute("vba.cellClick", json!({"range": "??"})).is_err());
+    s.execute("sheet.activate", json!({"sheet": "Ventas"})).unwrap();
+    s.execute("vba.cellClick", json!({"range": "A1", "button": "right"})).unwrap();
+    assert_eq!(text(&s, 1, "H1"), "");
+}
+
+#[test]
+fn a_workbook_from_a_file_answers_no_click_before_it_may() {
+    let mut s = workbook(&[("Sheet1", CLICKS)]);
+    s.active_mut().unwrap().trust = Trust::FromFile;
+    assert!(!s.answers_click(false));
+    assert_eq!(s.execute("vba.cellClick", json!({"range": "A2"})).unwrap()["ran"], json!([]));
+    assert_eq!(text(&s, 0, "A2"), "");
+}
+
+#[test]
+fn before_close_runs_once_and_can_keep_the_workbook_open() {
+    let book = "Private Sub Workbook_BeforeClose(Cancel As Boolean)\nRange(\"A1\").Value = Range(\"A1\").Value + 1\nIf Range(\"B1\").Value = \"\" Then Cancel = True\nEnd Sub\n";
+    let mut s = workbook(&[("ThisWorkbook", book)]);
+    for p in [json!({}), json!({"force": true})] {
+        let e = s.execute("file.close", p).unwrap_err().to_string();
+        assert!(e.contains("not closed"), "{e}");
+    }
+    assert_eq!((s.documents().len(), text(&s, 0, "A1").as_str()), (1, "2"));
+    set(&mut s, "B1", "x");
+    // The question about unsaved changes, and then closing for good, are one close.
+    assert_eq!(s.execute("file.close", json!({})).unwrap()["dirty"], true);
+    assert_eq!(text(&s, 0, "A1"), "3");
+    s.take_ui_requests();
+    let uid = s.documents()[0].uid;
+    s.before_close(uid).unwrap();
+    assert_eq!(text(&s, 0, "A1"), "3");
+    s.start_closing();
+    s.before_close(uid).unwrap();
+    assert_eq!(text(&s, 0, "A1"), "4");
+    s.execute("file.close", json!({"force": true})).unwrap();
+    assert!(s.documents().is_empty() || s.documents()[0].uid != uid);
+}
+
+#[test]
+fn a_workbook_behind_closes_with_its_own_macro() {
+    let book = "Private Sub Workbook_BeforeClose(Cancel As Boolean)\nRange(\"A1\").Value = 7\nCancel = True\nEnd Sub\n";
+    let mut s = workbook(&[("ThisWorkbook", book)]);
+    let uid = s.documents()[0].uid;
+    s.new_workbook();
+    assert!(s.before_close(uid).is_err());
+    // It comes to the front, so that the person sees which one stays open.
+    assert_eq!(s.active().unwrap().uid, uid);
+    assert_eq!(text(&s, 0, "A1"), "7");
+}
+
+#[test]
+fn print_and_save_have_their_procedures() {
+    let book = "Private Sub Workbook_BeforePrint(Cancel As Boolean)\nCancel = Range(\"A1\").Value = \"\"\nEnd Sub\n\
+        Private Sub Workbook_AfterSave(ByVal Success As Boolean)\nRange(\"B1\").Value = Success\nEnd Sub\n";
+    let mut s = workbook(&[("ThisWorkbook", book)]);
+    assert!(s.execute("file.print", json!({})).unwrap_err().to_string().contains("not printed"));
+    set(&mut s, "A1", "x");
+    s.execute("file.print", json!({})).unwrap();
+    let path = std::env::temp_dir().join(format!("celdas-after-save-{}.xlsm", std::process::id()));
+    s.execute("file.saveAs", json!({"path": path.to_str().unwrap()})).unwrap();
+    assert_eq!(text(&s, 0, "B1"), "TRUE");
+    std::fs::remove_file(&path).unwrap();
+}

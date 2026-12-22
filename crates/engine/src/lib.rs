@@ -546,6 +546,8 @@ pub struct Session {
     /// A VBA macro set `Application.EnableEvents = False` and left it so: no event procedure
     /// runs until one sets it back.
     pub(crate) vba_events_off: bool,
+    /// Workbooks whose `Workbook_BeforeClose` already ran for the close that is being asked about.
+    pub(crate) vba_closing: std::collections::HashSet<u64>,
     /// Where the macro recorder started (beside `recorder`, its buffer).
     pub macro_recording: Option<macros::recorder::RecordingStart>,
     /// Draw tab tool: "" (select), "pen" or "eraser"; pen colour and width.
@@ -678,6 +680,7 @@ impl Session {
         if i < self.docs.len() {
             let d = self.docs.remove(i);
             self.groups.retain(|g| g.doc != d.uid);
+            self.vba_closing.remove(&d.uid);
             // A macro being debugged in this workbook ends with it; its group just went.
             if self.macro_debug.as_ref().is_some_and(|m| m.doc == d.uid) {
                 self.macro_debug = None;
@@ -751,6 +754,24 @@ impl Session {
         self.recording = self.recording.map(|r| r.min(self.journal.len()));
     }
 
+    /// A new round of closing starts (the person asked to quit): each workbook's
+    /// `Workbook_BeforeClose` macro runs again.
+    pub fn start_closing(&mut self) {
+        self.vba_closing.clear();
+    }
+
+    /// Runs the `Workbook_BeforeClose` macro of an open workbook that is about to close with the
+    /// app, once per round. An error (`Cancel = True`, or the macro failed) keeps it open.
+    pub fn before_close(&mut self, doc: u64) -> Result<()> {
+        vba::events::before_close(self, doc)
+    }
+
+    /// Whether the active workbook has a macro for a double click (or a right click) on a cell
+    /// that may run now: `vba.cellClick` runs it.
+    pub fn answers_click(&mut self, right: bool) -> bool {
+        vba::events::answers_click(self, right)
+    }
+
     pub fn commands(&self) -> Vec<CommandInfo> {
         command_specs().iter().map(|c| c.info(self)).collect()
     }
@@ -765,9 +786,13 @@ impl Session {
         if self.depth != 0 {
             return self.execute_command(id, params);
         }
-        vba::events::before_save(self, id, &params)?;
+        vba::events::before(self, id, &params)?;
         let watch = vba::events::begin(self, id);
+        let saving = matches!(id, "file.save" | "file.saveAs").then(|| params.clone());
         let mut result = self.execute_command(id, params);
+        if let Some(params) = saving {
+            vba::events::after_save(self, id, &params, result.is_ok());
+        }
         if let (Some(watch), Ok(answer)) = (watch, &mut result) {
             vba::events::after(self, watch, answer);
         }

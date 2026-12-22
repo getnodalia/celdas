@@ -1,12 +1,13 @@
 //! `Range`: cells, their values and formulas, formatting, and the structural calls on them.
 
 use celdas_core::{CellRef, MAX_COLS, MAX_ROWS, RangeRef, Value as Cv, col_to_letters};
-use celdas_model::{BorderLine, BorderStyle, Color, Fill, HAlign, Style, Underline, VAlign};
+use celdas_model::{BorderLine, BorderStyle, HAlign, Style, Underline, VAlign};
 use celdas_vba::{CallArg, VArray, Value, VbError, arg};
 use serde_json::{Value as Json, json};
 
+use super::colors::{Paint, is_color, read_color};
 use super::host::{ExcelHost, WRITE_LIMIT, array_rows, engine_err, to_json, to_vba};
-use super::objects::{RangeObj, Span, X, XObj};
+use super::objects::{RangeObj, Span, Styled, X, XObj};
 
 type Result<T> = std::result::Result<T, VbError>;
 
@@ -15,18 +16,6 @@ const READ_LIMIT: u64 = 5_000_000;
 
 fn failed(what: &str) -> VbError {
     VbError::app(format!("{what} method of Range class failed"))
-}
-
-/// A colour as VBA holds it (`RGB(r, g, b)`: blue in the high byte).
-pub(super) fn color_of(v: i64) -> Color {
-    Color::rgb((v & 0xFF) as u8, ((v >> 8) & 0xFF) as u8, ((v >> 16) & 0xFF) as u8)
-}
-
-pub(super) fn vba_color(c: Color) -> Value {
-    match c {
-        Color::Rgb(v) => Value::Long((((v & 0xFF) << 16) | (v & 0xFF00) | ((v >> 16) & 0xFF)) as i32),
-        _ => Value::Long(0),
-    }
 }
 
 fn h_align(v: i32) -> Result<HAlign> {
@@ -157,14 +146,16 @@ fn line_mut(b: &mut celdas_model::Borders, side: Side) -> &mut BorderLine {
 enum Edit {
     Line(i32),
     Weight(i32),
-    Color(Color),
+    Color(Paint),
 }
 
 fn edited(old: BorderLine, e: Edit) -> BorderLine {
     match e {
         Edit::Line(l) => BorderLine { style: border_style(l, (old.style != BorderStyle::None).then_some(weight_value(old.style))), color: old.color },
         Edit::Weight(w) => BorderLine { style: border_style(line_style_value(old.style), Some(w)), color: old.color },
-        Edit::Color(c) => BorderLine { style: if old.style == BorderStyle::None { BorderStyle::Thin } else { old.style }, color: c },
+        Edit::Color(c) => {
+            BorderLine { style: if old.style == BorderStyle::None { BorderStyle::Thin } else { old.style }, color: c.apply(old.color, Some(1)) }
+        }
     }
 }
 
@@ -174,7 +165,7 @@ impl ExcelHost<'_> {
     }
 
     /// Applies `f` to the style of the cells of `r`.
-    fn restyle(&mut self, r: &RangeObj, f: impl Fn(&mut Style)) -> Result<()> {
+    pub(super) fn restyle(&mut self, r: &RangeObj, f: impl Fn(&mut Style)) -> Result<()> {
         self.flush()?;
         let p = Self::range_a1(r);
         let s = self.session(r.book)?;
@@ -183,7 +174,7 @@ impl ExcelHost<'_> {
     }
 
     /// The style of the first cell of `r`.
-    fn first_style(&mut self, r: &RangeObj) -> Result<Style> {
+    pub(super) fn first_style(&mut self, r: &RangeObj) -> Result<Style> {
         self.flush()?;
         let at = r.r.start;
         self.with_sheet(r.book, &r.sheet, |sh, wb| wb.styles.get(sh.style_id(at)).clone())
@@ -483,12 +474,17 @@ impl ExcelHost<'_> {
             "listobject" => self.table_at(r),
             "specialcells" => self.special_cells(r, args),
             "name" => self.range_name(r, assign),
-            "font" => Ok(X::value(XObj::Font(r.clone()))),
-            "interior" => Ok(X::value(XObj::Interior(r.clone()))),
+            "font" | "interior" => Ok(self.look(Styled::Cells(r.clone()), name)),
             "borders" => match arg(args, 0, "index") {
-                None => Ok(X::value(XObj::Borders(r.clone(), None))),
-                Some(v) => Ok(X::value(XObj::Borders(r.clone(), Some(v.to_i32()?)))),
+                None => Ok(self.look(Styled::Cells(r.clone()), name)),
+                Some(v) => Ok(X::value(XObj::Borders(Styled::Cells(r.clone()), Some(v.to_i32()?)))),
             },
+            "formatconditions" => match arg(args, 0, "index") {
+                None => Ok(X::value(XObj::Rules(r.clone()))),
+                Some(_) => self.rules_member(r, "item", args),
+            },
+            "validation" => Ok(X::value(XObj::Validation(r.clone()))),
+            "goalseek" => self.goal_seek(r, args),
             "worksheet" | "parent" => Ok(X::value(XObj::Sheet(r.book, r.sheet.clone()))),
             "select" | "activate" => {
                 self.run(r.book, "sheet.activate", json!({"sheet": &*r.sheet}))?;
@@ -619,31 +615,43 @@ impl ExcelHost<'_> {
 
     // ---- font, interior, borders
 
-    pub(super) fn font_member(&mut self, r: &RangeObj, name: &str, assign: Option<Value>) -> Result<Value> {
-        if r.more.is_some() {
-            return self.each_area(r, assign, |h, one, v| h.font_member(one, name, v));
+    pub(super) fn font_member(&mut self, of: &Styled, name: &str, assign: Option<Value>) -> Result<Value> {
+        if let Some(r) = of.several() {
+            return self.each_area(r, assign, |h, one, v| h.font_member(&Styled::Cells(one.clone()), name, v));
         }
         match name {
             "bold" => match assign {
                 Some(v) => {
-                    let on = v.to_bool()?;
-                    self.restyle(r, move |st| st.font.bold = on).map(|()| Value::Empty)
+                    let (on, says) = (v.to_bool()?, matches!(of, Styled::Rule(_)));
+                    self.restyle_any(of, move |st| {
+                        st.font.bold = on;
+                        st.dxf_stated.bold = says && !on;
+                    })
+                    .map(|()| Value::Empty)
                 }
-                None => Ok(Value::Bool(self.first_style(r)?.font.bold)),
+                None => Ok(Value::Bool(self.style_of(of)?.font.bold)),
             },
             "italic" => match assign {
                 Some(v) => {
-                    let on = v.to_bool()?;
-                    self.restyle(r, move |st| st.font.italic = on).map(|()| Value::Empty)
+                    let (on, says) = (v.to_bool()?, matches!(of, Styled::Rule(_)));
+                    self.restyle_any(of, move |st| {
+                        st.font.italic = on;
+                        st.dxf_stated.italic = says && !on;
+                    })
+                    .map(|()| Value::Empty)
                 }
-                None => Ok(Value::Bool(self.first_style(r)?.font.italic)),
+                None => Ok(Value::Bool(self.style_of(of)?.font.italic)),
             },
             "strikethrough" => match assign {
                 Some(v) => {
-                    let on = v.to_bool()?;
-                    self.restyle(r, move |st| st.font.strike = on).map(|()| Value::Empty)
+                    let (on, says) = (v.to_bool()?, matches!(of, Styled::Rule(_)));
+                    self.restyle_any(of, move |st| {
+                        st.font.strike = on;
+                        st.dxf_stated.strike = says && !on;
+                    })
+                    .map(|()| Value::Empty)
                 }
-                None => Ok(Value::Bool(self.first_style(r)?.font.strike)),
+                None => Ok(Value::Bool(self.style_of(of)?.font.strike)),
             },
             "underline" => match assign {
                 Some(v) => {
@@ -656,9 +664,9 @@ impl ExcelHost<'_> {
                         5 => Underline::DoubleAccounting,
                         _ => Underline::Single,
                     };
-                    self.restyle(r, move |st| st.font.underline = u).map(|()| Value::Empty)
+                    self.restyle_any(of, move |st| st.font.underline = u).map(|()| Value::Empty)
                 }
-                None => Ok(Value::Long(match self.first_style(r)?.font.underline {
+                None => Ok(Value::Long(match self.style_of(of)?.font.underline {
                     Underline::None => -4142,
                     Underline::Single => 2,
                     Underline::Double => -4119,
@@ -672,59 +680,18 @@ impl ExcelHost<'_> {
                     if !(1.0..=409.0).contains(&n) {
                         return Err(VbError::app("Unable to set the Size property of the Font class"));
                     }
-                    self.restyle(r, move |st| st.font.size = n as f32).map(|()| Value::Empty)
+                    self.restyle_any(of, move |st| st.font.size = n as f32).map(|()| Value::Empty)
                 }
-                None => Ok(Value::Double(f64::from(self.first_style(r)?.font.size))),
+                None => Ok(Value::Double(f64::from(self.style_of(of)?.font.size))),
             },
             "name" => match assign {
                 Some(v) => {
                     let n = v.to_text()?;
-                    self.restyle(r, move |st| st.font.name = n.clone()).map(|()| Value::Empty)
+                    self.restyle_any(of, move |st| st.font.name = n.clone()).map(|()| Value::Empty)
                 }
-                None => Ok(Value::string(self.first_style(r)?.font.name)),
+                None => Ok(Value::string(self.style_of(of)?.font.name)),
             },
-            "color" => match assign {
-                Some(v) => {
-                    let c = color_of(v.to_i64()?);
-                    self.restyle(r, move |st| st.font.color = c).map(|()| Value::Empty)
-                }
-                None => Ok(vba_color(self.first_style(r)?.font.color)),
-            },
-            // xlAutomatic (-4105) is the one index a macro sets: the font follows the theme again.
-            "colorindex" => match assign {
-                Some(v) if v.to_i32()? == -4105 => self.restyle(r, |st| st.font.color = Color::Auto).map(|()| Value::Empty),
-                Some(_) => Err(VbError::app("Unable to set the ColorIndex property of the Font class")),
-                None => Ok(Value::Long(if self.first_style(r)?.font.color == Color::Auto { -4105 } else { 1 })),
-            },
-            _ => Err(VbError::no_member(name)),
-        }
-    }
-
-    pub(super) fn interior_member(&mut self, r: &RangeObj, name: &str, assign: Option<Value>) -> Result<Value> {
-        if r.more.is_some() {
-            return self.each_area(r, assign, |h, one, v| h.interior_member(one, name, v));
-        }
-        match name {
-            "color" | "patterncolor" => match assign {
-                Some(v) => {
-                    let c = color_of(v.to_i64()?);
-                    self.restyle(r, move |st| st.fill = Fill::solid(c)).map(|()| Value::Empty)
-                }
-                None => Ok(vba_color(self.first_style(r)?.fill.fg)),
-            },
-            "colorindex" | "pattern" => match assign {
-                // xlNone (-4142) and xlColorIndexNone clear the fill; any other index keeps it.
-                Some(v) => {
-                    if v.to_i32()? == -4142 {
-                        self.restyle(r, |st| st.fill = Fill::default())?;
-                    }
-                    Ok(Value::Empty)
-                }
-                None => {
-                    let none = self.first_style(r)?.fill == Fill::default();
-                    Ok(Value::Long(if none { -4142 } else { 1 }))
-                }
-            },
+            _ if is_color(name) => self.font_color(of, name, assign),
             _ => Err(VbError::no_member(name)),
         }
     }
@@ -768,32 +735,64 @@ impl ExcelHost<'_> {
         Ok(out)
     }
 
-    pub(super) fn borders_member(&mut self, r: &RangeObj, index: Option<i32>, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Value> {
+    /// A border property as text of the line it is read from.
+    fn read_border(&mut self, book: usize, name: &str, line: BorderLine) -> Result<Value> {
+        Ok(match name {
+            "linestyle" => Value::Long(line_style_value(line.style)),
+            "weight" => Value::Long(weight_value(line.style)),
+            _ => {
+                let theme = self.theme(book)?;
+                let none = if line.style == BorderStyle::None { -4142 } else { -4105 };
+                read_color(name, line.color, &theme, (0, none))
+            }
+        })
+    }
+
+    pub(super) fn borders_member(&mut self, of: &Styled, index: Option<i32>, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Value> {
         // `Borders(xlEdgeLeft)` reached through the collection's default member.
         if name.is_empty() || name == "item" {
             let i = arg(args, 0, "index").ok_or_else(VbError::invalid_call)?.to_i32()?;
-            return Ok(X::value(XObj::Borders(r.clone(), Some(i))));
+            return Ok(X::value(XObj::Borders(of.clone(), Some(i))));
         }
-        if r.more.is_some() {
-            return self.each_area(r, assign, |h, one, v| h.borders_member(one, index, name, args, v));
+        if let Some(r) = of.several() {
+            return self.each_area(r, assign, |h, one, v| h.borders_member(&Styled::Cells(one.clone()), index, name, args, v));
         }
-        let e = match (name, &assign) {
-            ("linestyle", Some(v)) => Edit::Line(v.to_i32()?),
-            ("weight", Some(v)) => Edit::Weight(v.to_i32()?),
-            ("color", Some(v)) => Edit::Color(color_of(v.to_i64()?)),
-            ("colorindex", Some(_)) | ("tintandshade", Some(_)) | ("themecolor", Some(_)) => return Ok(Value::Empty),
-            ("linestyle" | "weight" | "color", None) => {
-                let strips = Self::border_strips(r, index)?;
-                let Some((_, side)) = strips.first().copied() else { return Ok(Value::Empty) };
-                let mut style = self.first_style(r)?;
-                let line = *line_mut(&mut style.borders, side);
-                return Ok(match name {
-                    "linestyle" => Value::Long(line_style_value(line.style)),
-                    "weight" => Value::Long(weight_value(line.style)),
-                    _ => vba_color(line.color),
-                });
+        // `Value` of the collection is its line style.
+        let name = if name == "value" { "linestyle" } else { name };
+        if !is_color(name) && name != "linestyle" && name != "weight" {
+            return Err(VbError::no_member(name));
+        }
+        let e = match &assign {
+            None => None,
+            Some(v) if name == "linestyle" => Some(Edit::Line(v.to_i32()?)),
+            Some(v) if name == "weight" => Some(Edit::Weight(v.to_i32()?)),
+            // Recorded macros say which line they mean by "automatic": the line stays, in the text's colour.
+            Some(v) => Some(Edit::Color(Paint::read(name, v)?)),
+        };
+        let r = match of {
+            Styled::Cells(r) => r,
+            Styled::Rule(_) => {
+                let sides = rule_sides(index)?;
+                let Some(e) = e else {
+                    let mut st = self.style_of(of)?;
+                    let line = sides.first().map(|s| *line_mut(&mut st.borders, *s)).unwrap_or_default();
+                    return self.read_border(of.book(), name, line);
+                };
+                self.restyle_any(of, |st| {
+                    for side in &sides {
+                        let l = line_mut(&mut st.borders, *side);
+                        *l = edited(*l, e);
+                    }
+                })?;
+                return Ok(Value::Empty);
             }
-            _ => return Err(VbError::no_member(name)),
+        };
+        let Some(e) = e else {
+            let strips = Self::border_strips(r, index)?;
+            let Some((_, side)) = strips.first().copied() else { return Ok(Value::Empty) };
+            let mut style = self.first_style(r)?;
+            let line = *line_mut(&mut style.borders, side);
+            return self.read_border(r.book, name, line);
         };
         for (area, side) in Self::border_strips(r, index)? {
             let sub = RangeObj { book: r.book, sheet: r.sheet.clone(), r: area, span: Span::Cells, more: None };
@@ -820,6 +819,18 @@ impl ExcelHost<'_> {
         }
         Ok(Value::Empty)
     }
+}
+
+/// The sides of a rule's border an index names (`xlLeft`… or `xlEdgeLeft`…).
+fn rule_sides(index: Option<i32>) -> Result<Vec<Side>> {
+    Ok(match index {
+        None => vec![Side::Left, Side::Right, Side::Top, Side::Bottom],
+        Some(-4131 | 7) => vec![Side::Left],
+        Some(-4152 | 10) => vec![Side::Right],
+        Some(-4160 | 8) => vec![Side::Top],
+        Some(-4107 | 9) => vec![Side::Bottom],
+        Some(_) => return Err(VbError::subscript()),
+    })
 }
 
 /// `A1`-style address of `r` as `Range.Address` writes it: absolute unless the arguments say not.
