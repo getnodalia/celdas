@@ -21,6 +21,10 @@ pub(super) const CORE: &[(&str, &str)] = &[
     ),
     ("What this means", "これが意味すること"),
     (
+        "Turn on the macros of '{name}' that run on their own? They can change this workbook and read and write files on this computer.",
+        "「{name}」の自動的に実行されるマクロを有効にしますか？このブックを変更したり、このコンピューター上のファイルを読み書きしたりできます。",
+    ),
+    (
         "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer.",
         "VBA マクロ「{name}」を実行しますか？このブックを変更したり、このコンピューター上のファイルを読み書きしたりできます。",
     ),

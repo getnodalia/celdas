@@ -51,6 +51,23 @@ pub(in super::super) fn go_to(s: &mut Session, p: &Json) -> Result<Json> {
     Ok(out)
 }
 
+/// The sheet and areas `text` names, seen from sheet `sheet`: addresses, defined names and table
+/// names, separated by commas. `None` when a part is not a reference, the parts are on different
+/// sheets or there are too many of them.
+pub(crate) fn reference_areas(wb: &celdas_model::Workbook, sheet: usize, text: &str) -> Option<(usize, Vec<RangeRef>)> {
+    let mut names = Resolver::new(wb);
+    let mut target: Option<usize> = None;
+    let mut areas = Vec::new();
+    for part in reference_parts(text) {
+        let (on, _, _) = names.target(sheet, part, 0, Some(&mut areas))?;
+        if target.is_some_and(|t| t != on) || areas.len() > GO_TO_MAX_AREAS {
+            return None;
+        }
+        target = Some(on);
+    }
+    target.map(|t| (t, areas))
+}
+
 /// The parts of a Go To reference, split at the commas outside quoted sheet names and
 /// parentheses: `Price, Type` or `B14:C22,F19:G30`. The parts are read one at a time, so a caller
 /// that stops at an invalid part or at `GO_TO_MAX_AREAS` does not split the rest of the text.

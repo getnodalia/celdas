@@ -148,6 +148,10 @@ fn main() {
                 {
                     app.ui.language = l;
                 }
+                if input.is_some() {
+                    // As the app does after opening a file.
+                    celdas_ui_egui::macro_ui::ask_about_events(&mut app);
+                }
                 if let Some(t) = tab {
                     app.ui.ribbon_tab = t;
                 }

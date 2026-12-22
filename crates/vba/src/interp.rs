@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 #[allow(clippy::wildcard_imports)]
 use crate::ast::*;
-use crate::host::{CallArg, Host};
+use crate::host::{CallArg, EventCall, Host};
 use crate::native::{Collection, DebugObject, Dictionary, ErrObject};
 use crate::ops;
 use crate::project::Project;
@@ -13,6 +13,12 @@ use crate::value::{Obj, Result, VArray, Value, VbError};
 
 /// Deepest nesting of procedure calls.
 const MAX_CALL_DEPTH: u32 = 80;
+/// Deepest nesting of event procedures: a `Worksheet_Change` that writes to its own sheet sets
+/// itself off again. Past this the events are dropped, so such a handler ends instead of failing.
+const MAX_EVENT_DEPTH: u32 = 24;
+/// Event procedures a run may start from inside others: one that writes two cells sets itself off
+/// twice each time, which the depth alone would not stop.
+const MAX_NESTED_EVENTS: u32 = 10_000;
 /// Statements a run may execute before it is stopped as runaway.
 pub const DEFAULT_MAX_STEPS: u64 = 400_000_000;
 /// The error number of `End`: it unwinds every procedure and cannot be caught.
@@ -74,6 +80,9 @@ pub struct Vm<'a> {
     steps: u64,
     max_steps: u64,
     pub(crate) depth: u32,
+    /// Event procedures running, one inside the other.
+    event_depth: u32,
+    nested_events: u32,
     /// File numbers currently open.
     pub(crate) files: Vec<i32>,
     pub(crate) rng: u64,
@@ -98,6 +107,8 @@ impl<'a> Vm<'a> {
             steps: 0,
             max_steps: DEFAULT_MAX_STEPS,
             depth: 0,
+            event_depth: 0,
+            nested_events: 0,
             files: Vec::new(),
             rng: 0x2545_F491_4F6C_DD1D,
             last_rnd: 0.5,
@@ -127,6 +138,12 @@ impl<'a> Vm<'a> {
 
     /// Runs the procedure `name` (`Proc` or `Module.Proc`) with `args`.
     pub fn run(&mut self, name: &str, args: Vec<Value>) -> Result<Value> {
+        self.run_by_ref(name, args).map(|(v, _)| v)
+    }
+
+    /// [`Vm::run`], also returning what the procedure left in each of its parameters (the `Cancel`
+    /// of `Workbook_BeforeSave`). A run that `End` stopped returns none.
+    pub fn run_by_ref(&mut self, name: &str, args: Vec<Value>) -> Result<(Value, Vec<Value>)> {
         self.site = None;
         let project = self.project;
         let (module_hint, proc_name) = match name.rsplit_once('.') {
@@ -150,8 +167,8 @@ impl<'a> Vm<'a> {
         self.init_globals()?;
         let argv = args.into_iter().map(CallArg::positional).collect();
         match self.call_proc(mi, p, argv) {
-            Ok((v, _)) => Ok(v),
-            Err(e) if e.number == END_SIGNAL => Ok(Value::Empty),
+            Ok(done) => Ok(done),
+            Err(e) if e.number == END_SIGNAL => Ok((Value::Empty, Vec::new())),
             Err(e) => Err(e),
         }
     }
@@ -225,8 +242,9 @@ impl<'a> Vm<'a> {
             let given = named.or_else(|| positional.next()).filter(|v| !matches!(v, Value::Missing));
             let value = match given {
                 Some(v) => {
-                    let v = if matches!(param.ty, VType::Object(_)) { v } else { self.rvalue(v)? };
-                    if matches!(v, Value::Array(_)) { v } else { ops::coerce(&param.ty, v)? }
+                    // An object given to a Variant stays the object (`Sub Mark(cell)`: `Mark Range("A1")`).
+                    let v = if matches!(param.ty, VType::Object(_) | VType::Variant) { v } else { self.rvalue(v)? };
+                    if matches!(v, Value::Array(_) | Value::Object(_)) { v } else { ops::coerce(&param.ty, v)? }
                 }
                 None => match &param.default {
                     Some(e) => {
@@ -272,10 +290,45 @@ impl<'a> Vm<'a> {
         {
             return Err(e);
         }
-        match self.exec_kind(f, s) {
+        match self.exec_kind(f, s).and_then(|flow| self.run_events().map(|()| flow)) {
             Ok(flow) => Ok(flow),
             Err(e) => self.on_error(f, s, e),
         }
+    }
+
+    /// Runs the event procedures the last statement set off. An error one of them doesn't handle
+    /// is an error of that statement.
+    fn run_events(&mut self) -> Result<()> {
+        while let Some(event) = self.host.next_event() {
+            if self.event_depth >= MAX_EVENT_DEPTH || self.depth >= MAX_CALL_DEPTH {
+                continue;
+            }
+            if self.event_depth > 1 {
+                self.nested_events += 1;
+                if self.nested_events > MAX_NESTED_EVENTS {
+                    return Err(VbError::new(
+                        28,
+                        "Out of stack space: an event procedure keeps setting itself off (Application.EnableEvents = False stops that)",
+                    ));
+                }
+            }
+            self.event_depth += 1;
+            let done = self.call_event(event);
+            self.event_depth -= 1;
+            done?;
+        }
+        Ok(())
+    }
+
+    fn call_event(&mut self, event: EventCall) -> Result<()> {
+        let project = self.project;
+        let Some((module, proc)) = event.procedure.rsplit_once('.') else { return Ok(()) };
+        let Some(mi) = project.module_index(module) else { return Ok(()) };
+        let Some((found, p)) = project.find_proc(&proc.to_lowercase(), Some(mi)) else { return Ok(()) };
+        if found != mi {
+            return Ok(());
+        }
+        self.call_proc(mi, p, event.args.into_iter().map(CallArg::positional).collect()).map(|_| ())
     }
 
     fn on_error(&mut self, f: &mut Frame, s: &Stmt, e: VbError) -> Result<Flow> {

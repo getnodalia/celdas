@@ -23,7 +23,7 @@ pub mod project;
 mod rewrite;
 pub mod value;
 
-pub use host::{CallArg, Host, NoHost, arg};
+pub use host::{CallArg, EventCall, Host, NoHost, arg};
 pub use interp::{DEFAULT_MAX_STEPS, ErrorSite, Vm};
 pub use project::{ModuleKind, ProcInfo, Project, SourceModule};
 pub use rewrite::rewrite_bin;

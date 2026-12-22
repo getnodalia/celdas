@@ -16,6 +16,9 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer." => {
             "VBA 매크로 '{name}'을(를) 실행할까요? 이 통합 문서를 변경하고 이 컴퓨터의 파일을 읽고 쓸 수 있습니다."
         }
+        "Turn on the macros of '{name}' that run on their own? They can change this workbook and read and write files on this computer." => {
+            "'{name}'에서 자동으로 실행되는 매크로를 켤까요? 이 통합 문서를 변경하고 이 컴퓨터의 파일을 읽고 쓸 수 있습니다."
+        }
         "Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer." => {
             "이 줄을 실행할까요? 이 통합 문서의 매크로를 호출할 수 있으며, 매크로는 통합 문서를 변경하고 이 컴퓨터의 파일을 읽고 쓸 수 있습니다."
         }
