@@ -10,9 +10,9 @@ use celdas_vba::{CallArg, Value, VbError, arg};
 use serde_json::{Value as Json, json};
 
 use super::areas::MAX_AREAS;
+use super::colors::color_of;
 use super::host::{ExcelHost, array_rows};
-use super::objects::{RangeObj, Span, X, XObj};
-use super::range::color_of;
+use super::objects::{RangeObj, SortId, SortOf, Span, X, XObj};
 
 type Result<T> = std::result::Result<T, VbError>;
 
@@ -277,6 +277,10 @@ impl ExcelHost<'_> {
             }
             "filtermode" => Ok(Value::Bool(self.is_filtering(book, sheet, table)?)),
             "showalldata" => self.show_all_data(book, sheet, table).map(|_| Value::Empty),
+            "sort" => {
+                let of = table.map_or(SortOf::Filter, SortOf::Table);
+                Ok(X::value(XObj::Sort(SortId { book, sheet: sheet.clone(), of })))
+            }
             "applyfilter" => self.run_value(book, "data.reapply", json!({"sheet": &**sheet})),
             "parent" => Ok(X::value(table.map_or_else(|| XObj::Sheet(book, sheet.clone()), |id| XObj::ListObject(book, id)))),
             _ => Err(VbError::no_member(name)),

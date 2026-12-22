@@ -5,14 +5,14 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use celdas_model::{Cell, SheetProtection, SheetUid, Visibility};
+use celdas_model::{Cell, Color, SheetProtection, SheetUid, Visibility};
 use celdas_vba::{CallArg, Value, VbError, arg};
 use serde_json::json;
 
 use super::app::object_of;
+use super::colors::{Paint, is_color, read_color};
 use super::host::{ExcelHost, engine_err, text_arg};
 use super::objects::{X, XObj};
-use super::range::{color_of, vba_color};
 use crate::{DocState, Session, Trust};
 
 type Result<T> = std::result::Result<T, VbError>;
@@ -119,17 +119,25 @@ impl ExcelHost<'_> {
 
     pub(super) fn tab_member(&mut self, book: usize, sheet: &Rc<str>, name: &str, assign: Option<Value>) -> Result<Value> {
         match (name, assign) {
-            ("color", None) => {
+            (_, None) if is_color(name) => {
                 let c = self.with_sheet(book, sheet, |sh, _| sh.tab_color)?;
-                Ok(c.map_or(Value::Bool(false), vba_color))
+                let theme = self.theme(book)?;
+                Ok(match (name, c) {
+                    ("color", None) => Value::Bool(false),
+                    _ => read_color(name, c.unwrap_or(Color::Auto), &theme, (0, -4142)),
+                })
             }
-            ("color", Some(v)) => {
-                let color = match (&v, color_of(v.to_f64()? as i64)) {
-                    (Value::Bool(false), _) => "none".to_string(),
-                    (_, celdas_model::Color::Rgb(rgb)) => format!("#{rgb:06X}"),
-                    _ => "none".to_string(),
+            (_, Some(v)) if is_color(name) => {
+                let paint = match v {
+                    Value::Bool(false) if name == "color" => Paint::Fixed(Color::Auto),
+                    v => Paint::read(name, &v)?,
                 };
-                self.run_value(book, "sheet.tabColor", json!({"sheet": &**sheet, "color": color}))
+                self.edit_sheet(book, sheet, |sh, _| {
+                    let to = paint.apply(sh.tab_color.unwrap_or(Color::Auto), None);
+                    sh.tab_color = (to != Color::Auto).then_some(to);
+                    Ok(())
+                })
+                .map(|()| Value::Empty)
             }
             ("parent", None) => Ok(X::value(XObj::Sheet(book, sheet.clone()))),
             _ => Err(VbError::no_member(name)),
