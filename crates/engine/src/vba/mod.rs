@@ -6,14 +6,22 @@
 //! stay as they were.
 
 mod app;
+mod areas;
 mod consts;
 pub mod debug;
 #[cfg(test)]
 mod document_tests;
+#[cfg(test)]
+mod event_tests;
+pub(crate) mod events;
 mod files;
 mod host;
 pub mod ide;
+#[cfg(test)]
+mod name_tests;
+mod names;
 mod objects;
+mod r1c1;
 mod range;
 mod range_ops;
 pub mod record;
@@ -39,7 +47,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "List VBA Procedures",
             [],
             None,
-            "{} → {present, modules: [{name, kind: standard|class, lines}], procedures: [{module, name, kind: sub|function, public, takesArguments}], errors: [{module, message}]}",
+            "{} → {present, modules: [{name, kind: standard|class, lines}], procedures: [{module, name, kind: sub|function, public, takesArguments}], errors: [{module, message}], events: {handlers: [\"Sheet1.Worksheet_Change\"], on: bool (they run on their own; see vba.enableEvents)}}",
             has_doc,
             list
         ),
@@ -78,6 +86,15 @@ pub fn specs() -> Vec<CommandSpec> {
             "{procedure: \"Name\" | \"Module.Name\", caller?: \"Shape 1\" (what Application.Caller answers: the shape that was clicked), approve?: bool} runs as one undo step; an error rolls it all back → {procedure, messages: [{title, text}], files: [paths], steps, output: [what Debug.Print wrote]}. A workbook opened from a file asks first (an approval) because a macro can write files",
             has_doc,
             run
+        ),
+        cmd!(
+            noundo "vba.enableEvents",
+            "Turn On Automatic Macros",
+            [],
+            None,
+            "{approve?: bool} lets the workbook's event procedures run on their own (Worksheet_Change, Worksheet_SelectionChange, Worksheet_Activate, Worksheet_Deactivate, their Workbook_Sheet… forms, Workbook_NewSheet, Workbook_BeforeSave) and runs Workbook_Open and Auto_Open now, once. A workbook opened from a file asks first (an approval), and asks again after its code changes; until then none of them run. In a workbook made here they run without asking → {handlers: [\"Sheet1.Worksheet_Change\"], ran: [\"ThisWorkbook.Workbook_Open\"], messages: [{title, text}], error?}",
+            has_doc,
+            events::enable
         ),
         cmd!(
             "vba.debug",
@@ -190,7 +207,8 @@ fn list(s: &mut Session, _: &Json) -> Result<Json> {
         .map(|p| json!({"module": p.module, "name": p.name, "kind": if p.is_function { "function" } else { "sub" }, "public": p.public, "takesArguments": p.has_params}))
         .collect();
     let errors: Vec<Json> = project.syntax_errors().into_iter().map(|(m, e)| json!({"module": m, "message": e.to_string()})).collect();
-    Ok(json!({"present": true, "modules": modules, "procedures": procedures, "errors": errors}))
+    let events = events::describe(s);
+    Ok(json!({"present": true, "modules": modules, "procedures": procedures, "errors": errors, "events": events}))
 }
 
 fn source(s: &mut Session, p: &Json) -> Result<Json> {

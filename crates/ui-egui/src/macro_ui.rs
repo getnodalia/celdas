@@ -151,6 +151,14 @@ pub fn call(app: &mut SheetApp, title: &str, id: &str, params: Json) -> Option<J
     }
 }
 
+/// A workbook just opened: asks whether its event procedures may run on their own, when it has any
+/// (nothing happens otherwise), and with a yes runs `Workbook_Open`.
+pub fn ask_about_events(app: &mut SheetApp) {
+    if app.session.active().is_some_and(|d| d.wb.vba_project.is_some()) {
+        call(app, "Celdas", "vba.enableEvents", json!({}));
+    }
+}
+
 /// The VBA commands whose answers the VBA editor takes in.
 fn is_vba_run(id: &str) -> bool {
     matches!(id, "vba.run" | "vba.debug" | "vba.immediate")
@@ -167,7 +175,8 @@ fn question_text(e: &str, prefix: &str) -> Option<String> {
 /// on data; OK (`overwrite: true`) for anything else. False when `e` is not a question.
 pub fn ask(app: &mut SheetApp, title: &str, id: &str, params: &Json, e: &str) -> bool {
     let (text, choices) = if let Some(q) = question_text(e, "approve: ") {
-        (q, vec![("Run".to_string(), json!({"approve": true}))])
+        let button = if id == "vba.enableEvents" { "OK" } else { "Run" };
+        (q, vec![(button.to_string(), json!({"approve": true}))])
     } else if let Some(q) = question_text(e, "confirm: ") {
         if id.starts_with("macro.") {
             // The engine's hint for programs ("run again with onConflict …") becomes the buttons.
@@ -201,6 +210,14 @@ pub fn note_result(app: &mut SheetApp, id: &str, params: &Json, v: &Json) {
     if is_vba_run(id) {
         app.macros.vba_result = Some((id.into(), v.clone()));
         if id == "vba.run" {
+            note_vba_result(app, v);
+        }
+        return;
+    }
+    if id == "vba.enableEvents" {
+        if let Some(e) = v["error"].as_str() {
+            app.message = Some(("Celdas".into(), e.to_string()));
+        } else if v["messages"].as_array().is_some_and(|m| !m.is_empty()) {
             note_vba_result(app, v);
         }
         return;
@@ -263,6 +280,8 @@ pub fn question_box(app: &mut SheetApp, ctx: &egui::Context) {
         return;
     }
     let Some(q) = app.macros.question.clone() else { return };
+    // Nobody asked for this question, it comes with the file: a stray Enter must not turn on its macros.
+    let enter_answers = q.command != "vba.enableEvents";
     let mut answer: Option<Option<Json>> = None;
     egui::Modal::new(egui::Id::unique("celdas.macro_question")).show(ctx, |ui| {
         ui.set_width(400.0);
@@ -278,7 +297,7 @@ pub fn question_box(app: &mut SheetApp, ctx: &egui::Context) {
             // and Enter picks it.
             for (k, (label, extra)) in q.choices.iter().enumerate().rev() {
                 if ui.add(egui::Button::new(lang.tr(label)).min_size(vec2(72.0, 0.0))).clicked()
-                    || (k == 0 && ui.input(|i| i.key_pressed(egui::Key::Enter)))
+                    || (k == 0 && enter_answers && ui.input(|i| i.key_pressed(egui::Key::Enter)))
                 {
                     answer = Some(Some(extra.clone()));
                 }
@@ -911,6 +930,54 @@ mod tests {
         assert_eq!(v["procedures"][0]["name"], "Hola");
         // The macros of steps are untouched, so the Macros dialog lists the procedure only once.
         assert_eq!(app.run("macro.list", json!({})).unwrap().as_array().map(Vec::len), Some(0));
+    }
+
+    #[test]
+    fn opening_a_workbook_with_event_macros_asks_once_whether_they_may_run() {
+        use celdas_engine::Session;
+        let dir = std::env::temp_dir().join(format!("celdas-event-question-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = |name: &str| dir.join(name).to_string_lossy().into_owned();
+        let write = |file: &str, module: &str, code: &str| {
+            let mut session = Session::new();
+            session.new_workbook();
+            session.execute("vba.create", json!({"code": ""})).unwrap();
+            session.execute("vba.save", json!({"module": module, "code": code})).unwrap();
+            session.execute("file.saveAs", json!({"path": path(file)})).unwrap();
+        };
+        write("plain.xlsm", "Module1", "Sub Hola()\nRange(\"A1\").Value = 1\nEnd Sub\n");
+        write("events.xlsm", "ThisWorkbook", "Private Sub Workbook_Open()\nRange(\"A1\").Value = \"abierto\"\nMsgBox \"Buenas\"\nEnd Sub\n");
+        let mut app = SheetApp::new(Session::new(), Default::default());
+        app.open_path(&path("plain.xlsm"));
+        assert!(app.macros.question.is_none(), "macros that only run by hand ask when they are run");
+        app.open_path(&path("events.xlsm"));
+        app.after_engine();
+        assert!(app.message.is_none(), "no message box before the question: {:?}", app.message);
+        // Enter doesn't turn the macros on; the question stays.
+        let mut input = egui::RawInput::default();
+        input.events.push(egui::Event::Key {
+            key: egui::Key::Enter,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: Default::default(),
+        });
+        let ctx = egui::Context::default();
+        ctx.run_ui(input, |ui| question_box(&mut app, &ui.ctx().clone())).textures_delta.clear();
+        let q = app.macros.question.take().expect("a question");
+        assert_eq!((q.command.as_str(), q.choices[0].0.as_str()), ("vba.enableEvents", "OK"));
+        let a1 = |app: &mut SheetApp| app.run("cell.get", json!({"cell": "A1"})).unwrap()["text"].clone();
+        assert_eq!(a1(&mut app), "", "nothing ran before the answer");
+        call(&mut app, &q.title, &q.command, q.choices[0].1.clone());
+        assert_eq!(a1(&mut app), "abierto");
+        assert!(app.message.take().is_some_and(|(_, text)| text.contains("Buenas")));
+        assert!(app.macros.question.is_none());
+        // A file dropped on the window, or picked in the browser, asks too.
+        let bytes = std::fs::read(path("events.xlsm")).unwrap();
+        app.services.inbox = Some(std::sync::Arc::new(std::sync::Mutex::new(vec![("events.xlsm".to_string(), bytes)])));
+        ctx.run_ui(Default::default(), |ui| app.logic(&ui.ctx().clone())).textures_delta.clear();
+        assert!(app.macros.question.is_some());
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]

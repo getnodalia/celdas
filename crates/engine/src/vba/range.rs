@@ -205,12 +205,32 @@ impl ExcelHost<'_> {
     }
 
     pub(super) fn range_member(&mut self, r: &RangeObj, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Value> {
+        if r.more.is_some() {
+            return self.areas_range_member(r, name, args, assign);
+        }
         match name {
             "" | "value" | "value2" => match assign {
                 Some(v) => self.set_values(r, &v).map(|()| Value::Empty),
                 None => self.read_values(r, args),
             },
-            "formula" | "formular1c1" | "formulalocal" | "formulaarray" => match assign {
+            "formular1c1" | "formular1c1local" => {
+                let at = r.r.start;
+                match assign {
+                    Some(v) => {
+                        let text = super::r1c1::to_a1(&v.to_text()?, at)?;
+                        self.set_formula(r, &Value::string(text)).map(|()| Value::Empty)
+                    }
+                    None => {
+                        self.flush()?;
+                        let t = self.with_sheet(r.book, &r.sheet, |sh, wb| {
+                            let expr = sh.cell(at).and_then(|c| c.formula.as_ref()).and_then(|f| f.expr());
+                            expr.map_or_else(|| crate::display::edit_text(wb, sh, at), |e| format!("={}", celdas_formula::print_r1c1(&e, at)))
+                        })?;
+                        Ok(Value::string(t))
+                    }
+                }
+            }
+            "formula" | "formulalocal" | "formulaarray" => match assign {
                 Some(v) => self.set_formula(r, &v).map(|()| Value::Empty),
                 None => {
                     self.flush()?;
@@ -324,7 +344,7 @@ impl ExcelHost<'_> {
                 Ok(self.sub_range(r, RangeRef::new(r.r.start, end), Span::Cells))
             }
             "range" => {
-                let inner = self.range_from_args(r.book, &r.sheet, args)?;
+                let inner = self.range_from_args(r.book, &r.sheet, args)?.r;
                 let origin = r.r.start;
                 let a = origin.offset(i64::from(inner.start.row), i64::from(inner.start.col));
                 let b = origin.offset(i64::from(inner.end.row), i64::from(inner.end.col));
@@ -430,6 +450,8 @@ impl ExcelHost<'_> {
                 }
                 None => Ok(Value::Long(i32::from(self.first_style(r)?.align.indent))),
             },
+            "areas" => self.areas_member(r, "item_or_all", args),
+            "name" => self.range_name(r, assign),
             "font" => Ok(X::value(XObj::Font(r.clone()))),
             "interior" => Ok(X::value(XObj::Interior(r.clone()))),
             "borders" => match arg(args, 0, "index") {
@@ -477,11 +499,12 @@ impl ExcelHost<'_> {
 
     /// The cells of `r` as a list, row by row (what `For Each` visits).
     pub(super) fn range_cells(&mut self, r: &RangeObj) -> Result<Vec<Value>> {
-        let n = r.r.count();
+        let areas = r.areas();
+        let n = areas.iter().fold(0u64, |n, a| n.saturating_add(a.count()));
         if n > READ_LIMIT {
             return Err(VbError::new(7, "Out of memory"));
         }
-        Ok(r.r.iter().map(|c| self.range_obj(r.book, r.sheet.clone(), RangeRef::cell(c), Span::Cells)).collect())
+        Ok(areas.iter().flat_map(RangeRef::iter).map(|c| self.range_obj(r.book, r.sheet.clone(), RangeRef::cell(c), Span::Cells)).collect())
     }
 
     fn read_values(&mut self, r: &RangeObj, args: &[CallArg]) -> Result<Value> {
@@ -540,7 +563,7 @@ impl ExcelHost<'_> {
                     self.queue_write(r.book, &r.sheet, at, to_json(cell)?)?;
                 }
             }
-            return Ok(());
+            return self.wrote(r);
         }
         let j = to_json(v)?;
         if r.r.count() > WRITE_LIMIT {
@@ -549,22 +572,26 @@ impl ExcelHost<'_> {
         for at in r.r.iter() {
             self.queue_write(r.book, &r.sheet, at, j.clone())?;
         }
-        Ok(())
+        self.wrote(r)
     }
 
     fn set_formula(&mut self, r: &RangeObj, v: &Value) -> Result<()> {
         let text = v.to_text()?;
         if r.r.is_single() {
-            return self.queue_write(r.book, &r.sheet, r.r.start, Json::String(text));
+            self.queue_write(r.book, &r.sheet, r.r.start, Json::String(text))?;
+            return self.wrote(r);
         }
         self.flush()?;
-        self.run(r.book, "range.fill", json!({"sheet": &*r.sheet, "range": r.r.a1(), "input": text}))?;
+        self.run(r.book, "range.fill", json!({"sheet": &*r.sheet, "range": r.r.a1(), "input": text, "origin": r.r.start.a1()}))?;
         Ok(())
     }
 
     // ---- font, interior, borders
 
     pub(super) fn font_member(&mut self, r: &RangeObj, name: &str, assign: Option<Value>) -> Result<Value> {
+        if r.more.is_some() {
+            return self.each_area(r, assign, |h, one, v| h.font_member(one, name, v));
+        }
         match name {
             "bold" => match assign {
                 Some(v) => {
@@ -643,6 +670,9 @@ impl ExcelHost<'_> {
     }
 
     pub(super) fn interior_member(&mut self, r: &RangeObj, name: &str, assign: Option<Value>) -> Result<Value> {
+        if r.more.is_some() {
+            return self.each_area(r, assign, |h, one, v| h.interior_member(one, name, v));
+        }
         match name {
             "color" | "patterncolor" => match assign {
                 Some(v) => {
@@ -713,6 +743,9 @@ impl ExcelHost<'_> {
             let i = arg(args, 0, "index").ok_or_else(VbError::invalid_call)?.to_i32()?;
             return Ok(X::value(XObj::Borders(r.clone(), Some(i))));
         }
+        if r.more.is_some() {
+            return self.each_area(r, assign, |h, one, v| h.borders_member(one, index, name, args, v));
+        }
         let e = match (name, &assign) {
             ("linestyle", Some(v)) => Edit::Line(v.to_i32()?),
             ("weight", Some(v)) => Edit::Weight(v.to_i32()?),
@@ -732,7 +765,7 @@ impl ExcelHost<'_> {
             _ => return Err(VbError::no_member(name)),
         };
         for (area, side) in Self::border_strips(r, index)? {
-            let sub = RangeObj { book: r.book, sheet: r.sheet.clone(), r: area, span: Span::Cells };
+            let sub = RangeObj { book: r.book, sheet: r.sheet.clone(), r: area, span: Span::Cells, more: None };
             self.restyle(&sub, move |st| {
                 let l = line_mut(&mut st.borders, side);
                 *l = edited(*l, e);
@@ -749,7 +782,7 @@ impl ExcelHost<'_> {
                 };
                 let (a, b) = (area.start.offset(dr, dc).filter(|c| c.is_valid()), area.end.offset(dr, dc).filter(|c| c.is_valid()));
                 if let (Some(a), Some(b)) = (a, b) {
-                    let next = RangeObj { book: r.book, sheet: r.sheet.clone(), r: RangeRef::new(a, b), span: Span::Cells };
+                    let next = RangeObj { book: r.book, sheet: r.sheet.clone(), r: RangeRef::new(a, b), span: Span::Cells, more: None };
                     self.restyle(&next, move |st| *line_mut(&mut st.borders, facing) = BorderLine::default())?;
                 }
             }
@@ -759,7 +792,7 @@ impl ExcelHost<'_> {
 }
 
 /// `A1`-style address of `r` as `Range.Address` writes it: absolute unless the arguments say not.
-fn address(r: &RangeRef, args: &[CallArg]) -> String {
+pub(super) fn address(r: &RangeRef, args: &[CallArg]) -> String {
     let row_abs = arg(args, 0, "rowabsolute").and_then(|v| v.to_bool().ok()).unwrap_or(true);
     let col_abs = arg(args, 1, "columnabsolute").and_then(|v| v.to_bool().ok()).unwrap_or(true);
     let cell = |c: CellRef| format!("{}{}{}{}", if col_abs { "$" } else { "" }, col_to_letters(c.col), if row_abs { "$" } else { "" }, c.row + 1);

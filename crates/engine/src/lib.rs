@@ -570,6 +570,11 @@ pub struct Session {
     pub macro_debug: Option<macros::debug::Debugger>,
     /// A VBA macro being debugged (`vba.debug`), like `macro_debug`.
     pub vba_debug: Option<vba::debug::Debugger>,
+    /// The event procedures of the workbook's VBA project, as last read ([`vba::events`]).
+    vba_handlers: Option<vba::events::Cached>,
+    /// A VBA macro set `Application.EnableEvents = False` and left it so: no event procedure
+    /// runs until one sets it back.
+    pub(crate) vba_events_off: bool,
     /// Where the macro recorder started (beside `recorder`, its buffer).
     pub macro_recording: Option<macros::recorder::RecordingStart>,
     /// Draw tab tool: "" (select), "pen" or "eraser"; pen colour and width.
@@ -783,7 +788,23 @@ impl Session {
     /// Runs a command by id. Undoable commands record a history step when the workbook changed,
     /// unless an undo group is open on the document (the group then makes the step).
     /// Panics inside commands are caught and reported; the workbook is restored.
+    ///
+    /// A top-level command then sets off the event procedures of the workbook's VBA project
+    /// ([`vba::events`]), when it has any that may run.
     pub fn execute(&mut self, id: &str, params: Json) -> Result<Json> {
+        if self.depth != 0 {
+            return self.execute_command(id, params);
+        }
+        vba::events::before_save(self, id, &params)?;
+        let watch = vba::events::begin(self, id);
+        let mut result = self.execute_command(id, params);
+        if let (Some(watch), Ok(answer)) = (watch, &mut result) {
+            vba::events::after(self, watch, answer);
+        }
+        result
+    }
+
+    fn execute_command(&mut self, id: &str, params: Json) -> Result<Json> {
         let spec = find_command(id).ok_or_else(|| EngineError::UnknownCommand(id.to_string()))?;
         if let Err(why) = (spec.enabled)(self) {
             return Err(EngineError::Disabled(id.to_string(), why));

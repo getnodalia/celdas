@@ -318,7 +318,10 @@ pub(super) fn range_fill(s: &mut Session, p: &Json) -> Result<Json> {
     let sheet = target_sheet(s, p)?;
     let ranges = target_ranges(s, p)?;
     let input = str_param(p, "input").unwrap_or("").to_string();
-    let origin = s.doc()?.selection.active;
+    let origin = match str_param(p, "origin") {
+        Some(a1) => CellRef::parse(a1).ok_or_else(|| bad("range.fill", "`origin` is not a cell"))?,
+        None => s.doc()?.selection.active,
+    };
     edit(s, |cx| {
         // Each cell gets what typing the input there gives: the automatic number format where
         // it's General, its own format otherwise, text where it's Text. That depends only on

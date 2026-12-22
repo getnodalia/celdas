@@ -34,6 +34,7 @@ impl SheetApp {
             self.ui.remember(path);
         }
         self.show_open_warnings(r);
+        crate::macro_ui::ask_about_events(self);
     }
 
     /// Turns the `warnings` a `file.open` result carries into an info-bar notice, choosing the
@@ -106,10 +107,7 @@ impl SheetApp {
             let b64 = celdas_engine::io::base64_encode(&bytes);
             match self.run("file.open", json!({"name": &name, "base64": &b64})) {
                 // A file picked from File › Open (web) arrives here: show it, not the Backstage.
-                Ok(r) => {
-                    self.backstage = None;
-                    self.show_open_warnings(&r);
-                }
+                Ok(r) => self.after_open(None, &r),
                 Err(e) if e.contains(celdas_engine::io::PASSWORD_REQUIRED) => {
                     self.backstage = None;
                     self.open_dialog("openPassword", json!({"name": name, "base64": b64}));
