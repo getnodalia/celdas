@@ -15,6 +15,10 @@ mod document_tests;
 mod event_tests;
 pub(crate) mod events;
 mod files;
+mod filters;
+mod fso;
+#[cfg(test)]
+mod fso_tests;
 mod host;
 pub mod ide;
 #[cfg(test)]
@@ -29,6 +33,10 @@ pub(crate) mod record_save;
 #[cfg(test)]
 mod record_tests;
 mod shapes;
+mod sheets;
+#[cfg(test)]
+mod table_tests;
+mod tables;
 
 use std::hash::{Hash, Hasher};
 

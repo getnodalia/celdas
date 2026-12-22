@@ -63,12 +63,31 @@ pub enum XObj {
     WorksheetFunction,
     Workbooks,
     Shell,
+    /// `Scripting.FileSystemObject`, and a file, a folder, the files or folders in one (`true` for
+    /// folders) and an open text stream.
+    FileSystem,
+    File(Rc<str>),
+    Folder(Rc<str>),
+    Entries(Rc<str>, bool),
+    TextStream(u32),
     Workbook(usize),
     Sheets(usize),
     Sheet(usize, Rc<str>),
     Range(RangeObj),
     /// `Range.Areas`.
     Areas(RangeObj),
+    /// The filter of a sheet, or of the table with this id on it.
+    AutoFilter(usize, Rc<str>, Option<u32>),
+    /// A sheet's tab.
+    Tab(usize, Rc<str>),
+    /// The tables of a sheet; a table (its workbook and id), its columns and rows, and one of them
+    /// by its place, from 0.
+    ListObjects(usize, Rc<str>),
+    ListObject(usize, u32),
+    ListColumns(usize, u32),
+    ListColumn(usize, u32, u32),
+    ListRows(usize, u32),
+    ListRow(usize, u32, u32),
     /// The defined names of a workbook, or of one sheet of it.
     Names(usize, Option<Rc<str>>),
     /// A defined name: its workbook, the sheet it belongs to (`None` for the workbook) and its name.
@@ -104,11 +123,25 @@ impl HostObject for X {
             XObj::WorksheetFunction => "WorksheetFunction",
             XObj::Workbooks => "Workbooks",
             XObj::Shell => "IWshShell3",
+            XObj::FileSystem => "FileSystemObject",
+            XObj::File(_) => "File",
+            XObj::Folder(_) => "Folder",
+            XObj::Entries(_, false) => "Files",
+            XObj::Entries(_, true) => "Folders",
+            XObj::TextStream(_) => "TextStream",
             XObj::Workbook(_) => "Workbook",
             XObj::Sheets(_) => "Sheets",
             XObj::Sheet(..) => "Worksheet",
             XObj::Range(_) => "Range",
             XObj::Areas(_) => "Areas",
+            XObj::AutoFilter(..) => "AutoFilter",
+            XObj::Tab(..) => "Tab",
+            XObj::ListObjects(..) => "ListObjects",
+            XObj::ListObject(..) => "ListObject",
+            XObj::ListColumns(..) => "ListColumns",
+            XObj::ListColumn(..) => "ListColumn",
+            XObj::ListRows(..) => "ListRows",
+            XObj::ListRow(..) => "ListRow",
             XObj::Names(..) => "Names",
             XObj::Name(..) => "Name",
             XObj::Font(_) => "Font",

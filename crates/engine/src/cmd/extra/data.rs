@@ -2,30 +2,35 @@ use super::{CellRef, EngineError, Json, RangeRef, Result, Session, TableColumn, 
 
 pub(super) fn table_resize(s: &mut Session, p: &Json) -> Result<Json> {
     let r = str_param(p, "range").and_then(RangeRef::parse).ok_or_else(|| bad("table.resize", "missing `range`"))?;
-    let d = s.doc()?;
-    let si = d.wb.active_sheet();
-    let sh = d.wb.sheet(si).ok_or(EngineError::NoDocument)?;
-    let ti = match str_param(p, "table") {
-        Some(n) => sh.tables.iter().position(|t| t.name.eq_ignore_ascii_case(n)),
-        None => sh.tables.iter().position(|t| t.range.contains(d.selection.active)),
-    }
-    .ok_or_else(|| bad("table.resize", "select a cell in a table"))?;
+    let (si, ti) = crate::cmd::insert::find_table(s, p)?;
     edit(s, |cx| {
         let sheet = cx.sheet_mut(si)?;
         let headers: Vec<String> = (r.start.col..=r.end.col).map(|c| sheet.value(CellRef::new(r.start.row, c)).display()).collect();
         if sheet.tables.iter().enumerate().any(|(i, o)| i != ti && o.range.intersects(&r)) {
             return Err(EngineError::Other("A table can't overlap another table.".into()));
         }
-        let t = sheet.tables.get_mut(ti).ok_or_else(|| bad("table", "gone"))?;
+        let t = sheet.tables.get(ti).cloned().ok_or_else(|| bad("table", "gone"))?;
         if r.start.row != t.range.start.row || !r.intersects(&t.range) {
             return Err(EngineError::Other(
                 "The headers must remain in the same row, and the resulting table range must overlap the original table range.".into(),
             ));
         }
-        let mut cols = Vec::new();
+        // The total row goes along to the new last row.
+        let moves_totals = t.totals_row && r.end.row != t.range.end.row;
+        if moves_totals {
+            let last = |row: u32| RangeRef::new(CellRef::new(row, r.start.col), CellRef::new(row, r.end.col));
+            if r.height() < 3 || (r.end.row > t.range.end.row && sheet.cells.iter_range(last(r.end.row)).any(|(_, c)| c.has_content())) {
+                return Err(EngineError::Other("There's no room for the total row in the last row of that range.".into()));
+            }
+            sheet.take_cells(RangeRef::new(CellRef::new(t.range.end.row, t.range.start.col), t.range.end));
+        }
+        let mut cols: Vec<TableColumn> = Vec::new();
         for (i, h) in headers.iter().enumerate() {
             let name = if h.is_empty() { format!("Column{}", i + 1) } else { h.clone() };
-            let existing = t.columns.iter().find(|c| c.name.eq_ignore_ascii_case(&name)).cloned();
+            // A repeated header is a new column, with a name of its own once the headers are written.
+            let repeated = cols.iter().any(|c| c.name.eq_ignore_ascii_case(&name));
+            let existing = t.columns.iter().find(|c| !repeated && c.name.eq_ignore_ascii_case(&name)).cloned();
+            let name = if repeated { format!("{name}\u{1}{i}") } else { name };
             cols.push(existing.unwrap_or(TableColumn {
                 name,
                 totals: TotalsFn::None,
@@ -35,8 +40,13 @@ pub(super) fn table_resize(s: &mut Session, p: &Json) -> Result<Json> {
                 xml: None,
             }));
         }
-        t.columns = cols;
-        t.range = r;
+        if let Some(t) = sheet.tables.get_mut(ti) {
+            t.columns = cols;
+            t.range = r;
+        }
+        if moves_totals {
+            crate::cmd::insert::write_totals(sheet, ti);
+        }
         cx.structural = true;
         Ok(Json::Null)
     })

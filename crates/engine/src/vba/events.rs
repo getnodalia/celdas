@@ -262,6 +262,10 @@ fn areas_of(cells: &[CellRef]) -> Vec<RangeRef> {
 impl ExcelHost<'_> {
     /// A macro assigned the cells of `r`: what `Worksheet_Change` answers to.
     pub(super) fn wrote(&mut self, r: &RangeObj) -> vba_result::Result<()> {
+        // A protected sheet refuses at the assignment, where `On Error` looks.
+        if self.with_sheet(r.book, &r.sheet, |sh, _| sh.protection.is_some())? {
+            self.flush()?;
+        }
         if r.book == 0 && self.events_on && self.handlers.is_some() {
             self.queue_events(vec![Happened::Change(r.sheet.to_string(), r.areas())]);
         }

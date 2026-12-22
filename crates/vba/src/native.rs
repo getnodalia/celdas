@@ -85,6 +85,10 @@ impl Collection {
                         n => (n.to_i32()?.max(1) as usize).saturating_sub(1).min(items.len()),
                     };
                     items.insert(at, (key, item));
+                } else if let Some(after) = arg(args, 3, "after") {
+                    drop(items);
+                    let at = self.position(after)?;
+                    self.items.borrow_mut().insert(at + 1, (key, item));
                 } else {
                     items.push((key, item));
                 }
