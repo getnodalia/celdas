@@ -16,6 +16,9 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer." => {
             "Uruchomić makro VBA „{name}”? Może zmieniać ten skoroszyt oraz odczytywać i zapisywać pliki na tym komputerze."
         }
+        "Turn on the macros of '{name}' that run on their own? They can change this workbook and read and write files on this computer." => {
+            "Włączyć makra skoroszytu „{name}”, które uruchamiają się same? Mogą zmieniać ten skoroszyt oraz odczytywać i zapisywać pliki na tym komputerze."
+        }
         "Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer." => {
             "Uruchomić ten wiersz? Może wywoływać makra tego skoroszytu, które mogą go zmieniać oraz odczytywać i zapisywać pliki na tym komputerze."
         }

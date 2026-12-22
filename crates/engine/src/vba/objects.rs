@@ -26,6 +26,27 @@ pub struct RangeObj {
     pub sheet: Rc<str>,
     pub r: RangeRef,
     pub span: Span,
+    /// The areas after the first, for a range of several (`Union`, `Range("A1,C3")`).
+    pub more: Option<Rc<[RangeRef]>>,
+}
+
+impl RangeObj {
+    /// Every area, in the order the range was built.
+    pub fn areas(&self) -> Vec<RangeRef> {
+        std::iter::once(self.r).chain(self.more.iter().flat_map(|m| m.iter().copied())).collect()
+    }
+
+    /// The range over one of its areas.
+    pub fn area(&self, r: RangeRef) -> RangeObj {
+        RangeObj { book: self.book, sheet: self.sheet.clone(), r, span: self.span, more: None }
+    }
+
+    /// The same range over `areas`; `None` when there are none.
+    pub fn with_areas(&self, areas: Vec<RangeRef>) -> Option<RangeObj> {
+        let (first, rest) = areas.split_first()?;
+        let more = (!rest.is_empty()).then(|| Rc::from(rest));
+        Some(RangeObj { book: self.book, sheet: self.sheet.clone(), r: *first, span: self.span, more })
+    }
 }
 
 /// A shape or chart on a sheet (they share one id space in a workbook).
@@ -46,6 +67,12 @@ pub enum XObj {
     Sheets(usize),
     Sheet(usize, Rc<str>),
     Range(RangeObj),
+    /// `Range.Areas`.
+    Areas(RangeObj),
+    /// The defined names of a workbook, or of one sheet of it.
+    Names(usize, Option<Rc<str>>),
+    /// A defined name: its workbook, the sheet it belongs to (`None` for the workbook) and its name.
+    Name(usize, Option<Rc<str>>, Rc<str>),
     Font(RangeObj),
     Interior(RangeObj),
     /// The borders of a range: all of them, or the one with this `xlBordersIndex`.
@@ -81,6 +108,9 @@ impl HostObject for X {
             XObj::Sheets(_) => "Sheets",
             XObj::Sheet(..) => "Worksheet",
             XObj::Range(_) => "Range",
+            XObj::Areas(_) => "Areas",
+            XObj::Names(..) => "Names",
+            XObj::Name(..) => "Name",
             XObj::Font(_) => "Font",
             XObj::Interior(_) => "Interior",
             XObj::Borders(_, None) => "Borders",
