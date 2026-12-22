@@ -83,7 +83,7 @@ mod tests {
     use serde_json::json;
 
     fn colours(t: &Thumbnail) -> usize {
-        t.rgba.chunks_exact(4).collect::<std::collections::HashSet<_>>().len()
+        t.rgba.as_chunks::<4>().0.iter().collect::<std::collections::HashSet<_>>().len()
     }
 
     #[test]
@@ -101,7 +101,7 @@ mod tests {
         let drawn = render(&book, fonts.clone()).expect("a thumbnail");
         assert_eq!((drawn.width, drawn.height), (256, 160));
         assert!(colours(&drawn) > 20, "text and fills, not a blank page");
-        let red = drawn.rgba.chunks_exact(4).filter(|p| p[0] > 180 && p[1] < 60 && p[2] < 60).count();
+        let red = drawn.rgba.as_chunks::<4>().0.iter().filter(|p| p[0] > 180 && p[1] < 60 && p[2] < 60).count();
         assert!(red > 100, "the filled cells: {red}");
 
         let junk = dir.join("junk.xlsx");
