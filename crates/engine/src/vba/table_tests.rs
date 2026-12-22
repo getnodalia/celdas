@@ -8,7 +8,7 @@ use serde_json::json;
 use crate::Session;
 
 /// A workbook with a list in A1:C6 (Zona, Ventas, Coste) and a second sheet.
-fn list() -> Session {
+pub(super) fn list() -> Session {
     let mut s = Session::new();
     s.new_workbook();
     s.execute(
@@ -21,7 +21,7 @@ fn list() -> Session {
     s
 }
 
-fn run(s: &mut Session, body: &str) -> Result<Vec<String>, String> {
+pub(super) fn run(s: &mut Session, body: &str) -> Result<Vec<String>, String> {
     let code = format!("Sub M()\nDim t As Object, r As Object, x As Object, i As Long\n{body}\nEnd Sub\n");
     let again = s.doc().unwrap().wb.vba_project.is_some();
     s.execute(if again { "vba.save" } else { "vba.create" }, json!({"code": code, "module": "Module1"})).map_err(|e| e.to_string())?;

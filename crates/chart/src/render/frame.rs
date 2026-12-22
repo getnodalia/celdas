@@ -1,3 +1,5 @@
+use celdas_model::ChartKind;
+
 use super::{AXIS, AXIS_TITLE_SIZE, Chart, ChartData, Ctx, DARK_TEXT, Fmt, GRID, HAlign, LABEL_SIZE, PI, Prim, Rgba, Scale, TEXT, VAlign, WHITE};
 
 #[derive(Clone, Copy, Debug)]
@@ -42,12 +44,15 @@ pub(super) fn chart_title(chart: &Chart, data: &ChartData) -> Option<String> {
 
 pub(super) fn axis_titles(ctx: &mut Ctx, chart: &Chart, mut area: Bx) -> Bx {
     let lh = AXIS_TITLE_SIZE * 1.4 + 2.0;
-    if let Some(t) = chart.x_title.as_deref().map(str::trim).filter(|t| !t.is_empty()) {
+    // Bars lie on their side: their categories are at the left and their values along the bottom.
+    let lying = matches!(chart.kind, ChartKind::BarClustered | ChartKind::BarStacked | ChartKind::BarStacked100);
+    let (below, beside) = if lying { (&chart.y_title, &chart.x_title) } else { (&chart.x_title, &chart.y_title) };
+    if let Some(t) = below.as_deref().map(str::trim).filter(|t| !t.is_empty()) {
         let t = ctx.fit(t, AXIS_TITLE_SIZE, area.w);
         ctx.text(area.cx(), area.bottom(), &t, AXIS_TITLE_SIZE, TEXT, (HAlign::Center, VAlign::Bottom));
         area.h -= lh;
     }
-    if let Some(t) = chart.y_title.as_deref().map(str::trim).filter(|t| !t.is_empty()) {
+    if let Some(t) = beside.as_deref().map(str::trim).filter(|t| !t.is_empty()) {
         let t = ctx.fit(t, AXIS_TITLE_SIZE, area.h);
         if !t.is_empty() {
             ctx.out.push(Prim::Text {

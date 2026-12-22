@@ -10,7 +10,7 @@ use serde_json::json;
 
 use super::app::{Item, item_arg, object_of};
 use super::host::{ExcelHost, engine_err, text_arg};
-use super::objects::{RangeObj, Span, X, XObj};
+use super::objects::{RangeObj, SortId, SortOf, Span, X, XObj};
 use crate::cmd::insert::row_count;
 
 type Result<T> = std::result::Result<T, VbError>;
@@ -181,6 +181,10 @@ impl ExcelHost<'_> {
             "autofilter" => {
                 let (sheet, on) = self.table(book, id, |sh, t| (Rc::from(sh.name.as_str()), t.filter_button))?;
                 Ok(if on { X::value(XObj::AutoFilter(book, sheet, Some(id))) } else { Value::nothing() })
+            }
+            "sort" => {
+                let sheet = self.table(book, id, |sh, _| Rc::from(sh.name.as_str()))?;
+                Ok(X::value(XObj::Sort(SortId { book, sheet, of: SortOf::Table(id) })))
             }
             "resize" => match arg(args, 0, "range").and_then(object_of) {
                 Some(XObj::Range(r)) => {

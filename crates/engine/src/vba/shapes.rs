@@ -7,7 +7,7 @@ use celdas_model::{Anchor, Chart, ChartKind, LegendPos, ObjKind, ObjRef, Series,
 use celdas_vba::{CallArg, Value, VbError, arg};
 
 use super::host::{ExcelHost, engine_err, same_name};
-use super::objects::{ShapeKey, X, XObj};
+use super::objects::{PaintPart, ShapeKey, X, XObj};
 use crate::EngineError;
 
 type Result<T> = std::result::Result<T, VbError>;
@@ -19,7 +19,7 @@ fn other(msg: &str) -> EngineError {
 }
 
 /// The name VBA shows for a drawing nobody named.
-fn default_name(kind: Option<ShapeKind>, id: u32) -> String {
+pub(super) fn default_name(kind: Option<ShapeKind>, id: u32) -> String {
     let label = match kind {
         None => "Chart",
         Some(ShapeKind::TextBox) => "TextBox",
@@ -40,51 +40,66 @@ fn drawings(sh: &Sheet) -> Vec<(u32, String, Option<ShapeKind>)> {
     shapes.chain(charts).collect()
 }
 
+/// The chart types by their `xlChartType` number, and whether their lines are smooth. The first
+/// of a kind is the one it reads as.
+const CHART_KINDS: [(i32, ChartKind, bool); 46] = [
+    (51, ChartKind::ColumnClustered, false),
+    (52, ChartKind::ColumnStacked, false),
+    (53, ChartKind::ColumnStacked100, false),
+    (57, ChartKind::BarClustered, false),
+    (58, ChartKind::BarStacked, false),
+    (59, ChartKind::BarStacked100, false),
+    (4, ChartKind::Line, false),
+    (65, ChartKind::LineMarkers, false),
+    (63, ChartKind::LineStacked, false),
+    (66, ChartKind::LineStacked, false),
+    (5, ChartKind::Pie, false),
+    (-4120, ChartKind::Doughnut, false),
+    (1, ChartKind::Area, false),
+    (76, ChartKind::AreaStacked, false),
+    (77, ChartKind::AreaStacked100, false),
+    (-4169, ChartKind::Scatter, false),
+    (75, ChartKind::ScatterLines, false),
+    (74, ChartKind::ScatterLinesMarkers, false),
+    (73, ChartKind::ScatterLines, true),
+    (72, ChartKind::ScatterLinesMarkers, true),
+    (15, ChartKind::Bubble, false),
+    (-4151, ChartKind::Radar, false),
+    (88, ChartKind::Stock, false),
+    (118, ChartKind::Histogram, false),
+    (119, ChartKind::Waterfall, false),
+    (123, ChartKind::Funnel, false),
+    (117, ChartKind::Treemap, false),
+    (120, ChartKind::Sunburst, false),
+    (121, ChartKind::BoxWhisker, false),
+    // Three dimensions, exploded slices and markers are drawn as the plain chart.
+    (54, ChartKind::ColumnClustered, false),
+    (-4100, ChartKind::ColumnClustered, false),
+    (55, ChartKind::ColumnStacked, false),
+    (56, ChartKind::ColumnStacked100, false),
+    (60, ChartKind::BarClustered, false),
+    (61, ChartKind::BarStacked, false),
+    (62, ChartKind::BarStacked100, false),
+    (-4101, ChartKind::Line, false),
+    (-4102, ChartKind::Pie, false),
+    (69, ChartKind::Pie, false),
+    (70, ChartKind::Pie, false),
+    (80, ChartKind::Doughnut, false),
+    (-4098, ChartKind::Area, false),
+    (78, ChartKind::AreaStacked, false),
+    (79, ChartKind::AreaStacked100, false),
+    (81, ChartKind::Radar, false),
+    (87, ChartKind::Bubble, false),
+];
+
 /// The chart type a VBA `xlChartType` number is.
-fn chart_kind(xl: i32) -> (ChartKind, bool) {
-    match xl {
-        -4169 => (ChartKind::Scatter, false),
-        72 => (ChartKind::ScatterLinesMarkers, true),
-        73 => (ChartKind::ScatterLines, true),
-        74 => (ChartKind::ScatterLinesMarkers, false),
-        75 => (ChartKind::ScatterLines, false),
-        4 => (ChartKind::Line, false),
-        65 => (ChartKind::LineMarkers, false),
-        52 => (ChartKind::ColumnStacked, false),
-        53 => (ChartKind::ColumnStacked100, false),
-        57 => (ChartKind::BarClustered, false),
-        58 => (ChartKind::BarStacked, false),
-        59 => (ChartKind::BarStacked100, false),
-        5 => (ChartKind::Pie, false),
-        -4120 => (ChartKind::Doughnut, false),
-        1 => (ChartKind::Area, false),
-        76 => (ChartKind::AreaStacked, false),
-        -4151 => (ChartKind::Radar, false),
-        15 => (ChartKind::Bubble, false),
-        _ => (ChartKind::ColumnClustered, false),
-    }
+pub(super) fn chart_kind(xl: i32) -> Result<(ChartKind, bool)> {
+    let known = CHART_KINDS.iter().find(|(n, ..)| *n == xl).map(|(_, k, s)| (*k, *s));
+    known.ok_or_else(|| VbError::app(format!("Celdas doesn't have the chart type {xl} yet.")))
 }
 
-fn kind_number(k: ChartKind) -> i32 {
-    match k {
-        ChartKind::Scatter => -4169,
-        ChartKind::ScatterLines => 75,
-        ChartKind::ScatterLinesMarkers => 74,
-        ChartKind::Line => 4,
-        ChartKind::LineMarkers => 65,
-        ChartKind::ColumnStacked => 52,
-        ChartKind::ColumnStacked100 => 53,
-        ChartKind::BarClustered => 57,
-        ChartKind::BarStacked => 58,
-        ChartKind::BarStacked100 => 59,
-        ChartKind::Pie => 5,
-        ChartKind::Doughnut => -4120,
-        ChartKind::Area => 1,
-        ChartKind::AreaStacked => 76,
-        ChartKind::Radar => -4151,
-        ChartKind::Bubble => 15,
-        _ => 51,
-    }
+pub(super) fn kind_number(k: ChartKind) -> i32 {
+    CHART_KINDS.iter().find(|(_, x, _)| *x == k).map_or(51, |(n, ..)| *n)
 }
 
 fn anchor_for(sh: &Sheet, left: f64, top: f64, width: f64, height: f64) -> Anchor {
@@ -113,11 +128,18 @@ impl ExcelHost<'_> {
     }
 
     /// Changes sheet `sheet` of `book` as one edit; a protected sheet refuses.
-    fn edit_sheet<R>(&mut self, book: usize, sheet: &str, f: impl FnOnce(&mut Sheet, u32) -> std::result::Result<R, EngineError>) -> Result<R> {
+    pub(super) fn edit_sheet<R>(
+        &mut self,
+        book: usize,
+        sheet: &str,
+        f: impl FnOnce(&mut Sheet, u32) -> std::result::Result<R, EngineError>,
+    ) -> Result<R> {
         self.flush()?;
         let i = self.sheet_index(book, sheet)?;
+        // `Protect UserInterfaceOnly:=True` leaves the sheet open to the macro.
+        let open = self.open_for_macro(book)?;
         let s = self.session(book)?;
-        crate::cmd::edit(s, |cx| {
+        let done = crate::cmd::edit(s, |cx| {
             let next = cx.wb.next_object_id();
             let sh = cx.sheet_mut(i)?;
             if sh.is_protected() {
@@ -125,7 +147,9 @@ impl ExcelHost<'_> {
             }
             f(sh, next)
         })
-        .map_err(engine_err)
+        .map_err(engine_err);
+        self.close_again(book, open)?;
+        done
     }
 
     fn find_drawing(&mut self, k: &ShapeKey) -> Result<(String, Option<ShapeKind>)> {
@@ -167,7 +191,7 @@ impl ExcelHost<'_> {
                 let num = |i: usize, n: &str, d: f64| -> Result<f64> { Ok(arg(args, i, n).map(Value::to_f64).transpose()?.unwrap_or(d)) };
                 let (left, top) = (num(off + 1, "left", 0.0)?, num(off + 2, "top", 0.0)?);
                 let (width, height) = (num(off + 3, "width", 480.0)?, num(off + 4, "height", 288.0)?);
-                let (kind, smooth) = chart_kind(xl);
+                let (kind, smooth) = chart_kind(xl)?;
                 let id = self.edit_sheet(book, sheet, |sh, id| {
                     let anchor = anchor_for(sh, left, top, width, height);
                     sh.charts.push(Chart {
@@ -333,6 +357,13 @@ impl ExcelHost<'_> {
                 Ok(Value::Double(v))
             }
             "visible" => Ok(Value::Bool(true)),
+            "select" | "activate" if kind.is_none() => {
+                self.active_chart = Some(k.clone());
+                Ok(Value::Empty)
+            }
+            "fill" | "line" if kind.is_some() => {
+                Ok(X::value(XObj::Paint(k.clone(), None, if name == "fill" { PaintPart::Fill } else { PaintPart::Line })))
+            }
             "select" | "activate" | "bringtofront" | "sendtoback" | "zorder" => Ok(Value::Empty),
             _ => Err(VbError::no_member(name)),
         }
@@ -376,7 +407,7 @@ impl ExcelHost<'_> {
 
     // ---- charts
 
-    fn edit_chart<R>(&mut self, k: &ShapeKey, f: impl FnOnce(&mut Chart) -> std::result::Result<R, EngineError>) -> Result<R> {
+    pub(super) fn edit_chart<R>(&mut self, k: &ShapeKey, f: impl FnOnce(&mut Chart) -> std::result::Result<R, EngineError>) -> Result<R> {
         let id = k.id;
         self.edit_sheet(k.book, &k.sheet, |sh, _| {
             let c = sh.charts.iter_mut().find(|c| c.id == id).ok_or_else(|| other("The chart no longer exists."))?;
@@ -384,7 +415,7 @@ impl ExcelHost<'_> {
         })
     }
 
-    fn read_chart<R>(&mut self, k: &ShapeKey, f: impl FnOnce(&Chart) -> R) -> Result<R> {
+    pub(super) fn read_chart<R>(&mut self, k: &ShapeKey, f: impl FnOnce(&Chart) -> R) -> Result<R> {
         self.flush()?;
         let id = k.id;
         self.with_sheet(k.book, &k.sheet, |sh, _| sh.charts.iter().find(|c| c.id == id).map(f))?
@@ -398,15 +429,16 @@ impl ExcelHost<'_> {
                     let on = v.to_bool()?;
                     self.edit_chart(k, |c| {
                         if !on {
-                            c.title = None;
-                        } else if c.title.is_none() {
+                            // No title at all: `None` would show the name of a lone series.
+                            c.title = Some(String::new());
+                        } else if c.title.as_deref().is_none_or(str::is_empty) {
                             c.title = Some("Chart Title".into());
                         }
                         Ok(())
                     })?;
                     Ok(Value::Empty)
                 }
-                None => Ok(Value::Bool(self.read_chart(k, |c| c.title.is_some())?)),
+                None => Ok(Value::Bool(self.read_chart(k, |c| c.title.as_deref().map_or(c.series.len() == 1, |t| !t.is_empty()))?)),
             },
             "charttitle" => Ok(X::value(XObj::ChartTitle(k.clone()))),
             "haslegend" => match assign {
@@ -428,10 +460,12 @@ impl ExcelHost<'_> {
             },
             "charttype" => match assign {
                 Some(v) => {
-                    let (kind, smooth) = chart_kind(v.to_i32()?);
+                    let (kind, smooth) = chart_kind(v.to_i32()?)?;
                     self.edit_chart(k, |c| {
                         c.kind = kind;
                         for s in &mut c.series {
+                            s.kind = None;
+                            s.secondary = false;
                             s.smooth = smooth;
                         }
                         Ok(())
@@ -459,8 +493,12 @@ impl ExcelHost<'_> {
                 })?;
                 Ok(Value::Empty)
             }
-            "refresh" | "activate" | "select" => Ok(Value::Empty),
-            _ => Err(VbError::no_member(name)),
+            "activate" | "select" => {
+                self.active_chart = Some(k.clone());
+                Ok(Value::Empty)
+            }
+            "refresh" => Ok(Value::Empty),
+            _ => self.chart_extra(k, name, args, assign.as_ref())?.ok_or_else(|| VbError::no_member(name)),
         }
     }
 
@@ -507,18 +545,33 @@ impl ExcelHost<'_> {
     }
 
     /// What a range or text assigned to a series property becomes in the chart.
-    fn series_source(v: &Value) -> Result<String> {
+    pub(super) fn series_source(v: &Value) -> Result<String> {
         match v {
             Value::Object(Some(o)) => match o.downcast::<X>().map(|x| &x.0) {
                 Some(XObj::Range(r)) => Ok(abs_ref(&r.sheet, &r.r)),
                 _ => Err(VbError::type_mismatch()),
             },
-            Value::Str(s) => Ok(s.to_string()),
+            Value::Str(s) => Ok(s.strip_prefix('=').unwrap_or(s).to_string()),
+            // `Values = Array(1, 2, 3)`: the numbers themselves.
+            Value::Array(a) => {
+                let a = a.borrow();
+                if a.data.is_empty() || a.data.len() > 8192 {
+                    return Err(VbError::app("Unable to set the Values property of the Series class"));
+                }
+                let item = |v: &Value| match v {
+                    Value::Str(s) => Ok(format!("\"{}\"", s.replace('"', "\"\""))),
+                    v => v.to_f64().map(|n| n.to_string()),
+                };
+                Ok(format!("{{{}}}", a.data.iter().map(item).collect::<Result<Vec<_>>>()?.join(",")))
+            }
             _ => Err(VbError::type_mismatch()),
         }
     }
 
     pub(super) fn series_member(&mut self, k: &ShapeKey, i: usize, name: &str, assign: Option<Value>) -> Result<Value> {
+        if let Some(v) = self.series_extra(k, i, name, assign.as_ref())? {
+            return Ok(v);
+        }
         match name {
             "name" => match assign {
                 Some(v) => {
@@ -532,7 +585,7 @@ impl ExcelHost<'_> {
                     })?;
                     Ok(Value::Empty)
                 }
-                None => Ok(Value::string(self.read_chart(k, |c| c.series.get(i).and_then(|s| s.name.clone()))?.unwrap_or_default())),
+                None => Err(VbError::no_member(name)),
             },
             "xvalues" | "values" => match assign {
                 Some(v) => {
@@ -549,7 +602,7 @@ impl ExcelHost<'_> {
                     })?;
                     Ok(Value::Empty)
                 }
-                None => Err(VbError::app(format!("Reading the {name} of a series isn't supported here."))),
+                None => Err(VbError::no_member(name)),
             },
             "delete" => {
                 self.edit_chart(k, |c| {
@@ -582,6 +635,6 @@ impl ExcelHost<'_> {
     }
 }
 
-fn other_err(what: &str) -> EngineError {
+pub(super) fn other_err(what: &str) -> EngineError {
     EngineError::Other(format!("The {what} no longer exists."))
 }
