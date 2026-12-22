@@ -380,6 +380,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Show formula bar" => "Zobrazit řádek vzorců",
         "Highlight the active cell's row" => "Zvýraznit řádek aktivní buňky",
         "Show the Start screen when Celdas starts" => "Při spuštění Celdas zobrazit úvodní obrazovku",
+        "Show thumbnails of recent files" => "Zobrazovat miniatury posledních souborů",
+        "Clear thumbnail cache" => "Vymazat mezipaměť miniatur",
         "Display options for this workbook" => "Možnosti zobrazení pro tento sešit",
         "Show horizontal scroll bar" => "Zobrazit vodorovný posuvník",
         "Show vertical scroll bar" => "Zobrazit svislý posuvník",

@@ -72,6 +72,17 @@ fn general_pane(app: &mut SheetApp, ui: &mut Ui, lang: Language, look: &office::
     if office_prefs::toggle(ui, look, lang.tr("Show the Start screen when Celdas starts"), None, &mut start_screen) {
         app.run_or_alert("options.startScreen", json!({"on": start_screen}));
     }
+    let mut thumbnails = app.ui.recent_thumbnails;
+    if office_prefs::toggle(ui, look, lang.tr("Show thumbnails of recent files"), None, &mut thumbnails) {
+        app.run_or_alert("options.recentThumbnails", json!({"on": thumbnails}));
+    }
+    ui.add_space(6.0);
+    ui.horizontal(|ui| {
+        if ui.button(lang.tr("Clear thumbnail cache")).clicked() {
+            app.recent_thumbs.clear();
+        }
+        ui.weak(app.recent_thumbs.cache_size());
+    });
 }
 
 /// The interface sizes the dropdown offers, as (percent, label); 100 is the desktop's own size.

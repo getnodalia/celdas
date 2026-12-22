@@ -1139,6 +1139,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Show password" => "Afficher le mot de passe",
         "Show sheet tabs" => "Afficher les onglets de feuille",
         "Show the Start screen when Celdas starts" => "Afficher l'écran d'accueil au démarrage de Celdas",
+        "Show thumbnails of recent files" => "Afficher les miniatures des fichiers récents",
+        "Clear thumbnail cache" => "Vider le cache des miniatures",
         "Show vertical scroll bar" => "Afficher la barre de défilement verticale",
         "Shrink to fit" => "Ajuster",
         "Single" => "Simple",

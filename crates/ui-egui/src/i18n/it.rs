@@ -490,6 +490,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Show formula bar" => "Mostra barra della formula",
         "Highlight the active cell's row" => "Evidenzia la riga della cella attiva",
         "Show the Start screen when Celdas starts" => "Mostra la schermata iniziale all'avvio di Celdas",
+        "Show thumbnails of recent files" => "Mostra le miniature dei file recenti",
+        "Clear thumbnail cache" => "Svuota la cache delle miniature",
         "Enable AutoComplete for cell values" => "Abilita Completamento automatico per i valori delle celle",
         "Save .xlsx workbooks automatically after every change" => "Salva automaticamente le cartelle di lavoro .xlsx dopo ogni modifica",
         "Workbook calculation" => "Calcolo della cartella di lavoro",

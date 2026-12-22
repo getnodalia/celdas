@@ -1433,6 +1433,8 @@ pub(super) const EXTRA: &[(&str, &str)] = &[
     ("Show horizontal scroll bar", "水平スクロール バーを表示する"),
     ("Show sheet tabs", "シート見出しを表示する"),
     ("Show the Start screen when Celdas starts", "Celdas の起動時にスタート画面を表示する"),
+    ("Show thumbnails of recent files", "最近使ったファイルのサムネイルを表示する"),
+    ("Clear thumbnail cache", "サムネイルのキャッシュを消去"),
     ("Show vertical scroll bar", "垂直スクロール バーを表示する"),
     ("Source:", "元の値:"),
     ("Split tabs", "タブを分割"),

@@ -266,6 +266,10 @@ impl SheetApp {
                 self.ui.start_screen = p.get("on").and_then(Json::as_bool).unwrap_or(!self.ui.start_screen);
                 Ok(json!({"on": self.ui.start_screen}))
             }
+            "options.recentThumbnails" => {
+                self.ui.recent_thumbnails = p.get("on").and_then(Json::as_bool).unwrap_or(!self.ui.recent_thumbnails);
+                Ok(json!({"on": self.ui.recent_thumbnails}))
+            }
             "options.highlightActiveRow" => {
                 self.ui.highlight_active_row = p.get("on").and_then(Json::as_bool).unwrap_or(!self.ui.highlight_active_row);
                 Ok(json!({"on": self.ui.highlight_active_row}))
