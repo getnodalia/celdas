@@ -49,6 +49,63 @@ impl RangeObj {
     }
 }
 
+/// A conditional format: its sheet and its place in the sheet's list.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RuleKey {
+    pub book: usize,
+    pub sheet: Rc<str>,
+    pub at: usize,
+}
+
+/// What a font, a fill or borders belong to: cells, or what a conditional format puts on them.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Styled {
+    Cells(RangeObj),
+    Rule(RuleKey),
+}
+
+impl Styled {
+    pub fn book(&self) -> usize {
+        match self {
+            Styled::Cells(r) => r.book,
+            Styled::Rule(k) => k.book,
+        }
+    }
+
+    /// The range, when it has several areas.
+    pub fn several(&self) -> Option<&RangeObj> {
+        match self {
+            Styled::Cells(r) if r.more.is_some() => Some(r),
+            _ => None,
+        }
+    }
+}
+
+/// Which sort: the sheet's, its filter's or a table's.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct SortId {
+    pub book: usize,
+    pub sheet: Rc<str>,
+    pub of: SortOf,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum SortOf {
+    Sheet,
+    Filter,
+    Table(u32),
+}
+
+/// A step of `Format.Fill.ForeColor`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PaintPart {
+    Format,
+    Fill,
+    Line,
+    FillColor,
+    LineColor,
+}
+
 /// A shape or chart on a sheet (they share one id space in a workbook).
 #[derive(Clone, Debug, PartialEq)]
 pub struct ShapeKey {
@@ -92,10 +149,37 @@ pub enum XObj {
     Names(usize, Option<Rc<str>>),
     /// A defined name: its workbook, the sheet it belongs to (`None` for the workbook) and its name.
     Name(usize, Option<Rc<str>>, Rc<str>),
-    Font(RangeObj),
-    Interior(RangeObj),
+    Font(Styled),
+    Interior(Styled),
     /// The borders of a range: all of them, or the one with this `xlBordersIndex`.
-    Borders(RangeObj, Option<i32>),
+    Borders(Styled, Option<i32>),
+    /// The conditional formats of a range, one of them, the stops of its colour scale (or the ends
+    /// of its bar, or the steps of its icons) and one of those, from 0.
+    Rules(RangeObj),
+    Rule(RuleKey),
+    Stops(RuleKey),
+    Stop(RuleKey, usize),
+    /// The colour of a stop or of a data bar (`None`).
+    StopColor(RuleKey, Option<usize>),
+    /// `Workbook.IconSets` and one of them, by its place.
+    IconSets(usize),
+    IconSet(usize),
+    /// `Range.Validation`.
+    Validation(RangeObj),
+    /// The sort of a sheet, its filter or a table, its keys, one of them, and the colour it
+    /// puts first.
+    Sort(SortId),
+    SortFields(SortId),
+    SortField(SortId, usize),
+    SortOnValue(SortId, usize),
+    ChartObjects(usize, Rc<str>),
+    /// An axis of a chart: `true` for the category (X) one. Its title, its lines and its labels.
+    Axis(ShapeKey, bool),
+    AxisTitle(ShapeKey, bool),
+    TickLabels(ShapeKey, bool),
+    Legend(ShapeKey),
+    /// `Format` and its `Fill`, `Line` and their colour, of a series or a drawing.
+    Paint(ShapeKey, Option<usize>, PaintPart),
     Shapes(usize, Rc<str>),
     Shape(ShapeKey),
     TextFrame(ShapeKey),
@@ -148,6 +232,27 @@ impl HostObject for X {
             XObj::Interior(_) => "Interior",
             XObj::Borders(_, None) => "Borders",
             XObj::Borders(_, Some(_)) => "Border",
+            XObj::Rules(_) => "FormatConditions",
+            XObj::Rule(_) => "FormatCondition",
+            XObj::Stops(_) => "ColorScaleCriteria",
+            XObj::Stop(..) => "ColorScaleCriterion",
+            XObj::StopColor(..) => "FormatColor",
+            XObj::IconSets(_) => "IconSets",
+            XObj::IconSet(_) => "IconSet",
+            XObj::Validation(_) => "Validation",
+            XObj::Sort(_) => "Sort",
+            XObj::SortFields(_) => "SortFields",
+            XObj::SortField(..) => "SortField",
+            XObj::SortOnValue(..) => "SortOnValue",
+            XObj::ChartObjects(..) => "ChartObjects",
+            XObj::Axis(..) => "Axis",
+            XObj::AxisTitle(..) => "AxisTitle",
+            XObj::TickLabels(..) => "TickLabels",
+            XObj::Legend(_) => "Legend",
+            XObj::Paint(_, _, PaintPart::Format) => "ChartFormat",
+            XObj::Paint(_, _, PaintPart::Fill) => "FillFormat",
+            XObj::Paint(_, _, PaintPart::Line) => "LineFormat",
+            XObj::Paint(..) => "ColorFormat",
             XObj::Shapes(..) => "Shapes",
             XObj::Shape(_) => "Shape",
             XObj::TextFrame(_) => "TextFrame",

@@ -7,7 +7,7 @@ use celdas_vba::{CallArg, Value, VbError, arg};
 use serde_json::json;
 
 use super::host::{ExcelHost, array_rows, engine_err, text_arg, to_vba};
-use super::objects::{RangeObj, Span, X, XObj};
+use super::objects::{RangeObj, SortId, SortOf, Span, X, XObj};
 use crate::Session;
 
 type Result<T> = std::result::Result<T, VbError>;
@@ -36,6 +36,7 @@ impl ExcelHost<'_> {
             "union" => self.union(args),
             "intersect" => self.intersect(args),
             "names" => self.names_or_item(self.active_book, None, args),
+            "activechart" => self.active_chart(),
             "enableevents" => match assign {
                 Some(v) => {
                     self.events_on = v.to_bool()?;
@@ -234,6 +235,9 @@ impl ExcelHost<'_> {
             }
             "application" => Ok(X::value(XObj::Application)),
             "names" => self.names_or_item(book, None, args),
+            "iconsets" if args.is_empty() => Ok(X::value(XObj::IconSets(book))),
+            "iconsets" => self.icon_sets_member(book, "item", args),
+            "activechart" if book == self.active_book => self.active_chart(),
             "saved" => Ok(assign.map_or(Value::Bool(false), |_| Value::Empty)),
             "activate" => {
                 self.active_book = book;
@@ -348,6 +352,9 @@ impl ExcelHost<'_> {
                     self.shapes_member(book, sheet, "item", args)
                 }
             }
+            "chartobjects" if args.is_empty() => Ok(X::value(XObj::ChartObjects(book, sheet.clone()))),
+            "chartobjects" => self.chart_objects_member(book, sheet, "item", args),
+            "sort" => Ok(X::value(XObj::Sort(SortId { book, sheet: sheet.clone(), of: SortOf::Sheet }))),
             "evaluate" => {
                 let text = text_arg(args, 0, "name")?.ok_or_else(VbError::invalid_call)?;
                 self.evaluate(book, sheet, &text)

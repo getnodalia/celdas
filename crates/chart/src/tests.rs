@@ -1814,3 +1814,21 @@ fn volatile_defined_names_are_followed() {
     assert!(!has_volatile_series(&wb, 1, &with("=Dice")));
     assert!(has_volatile_series(&wb, 1, &with("=FreshClock")));
 }
+
+#[test]
+fn a_bar_chart_names_its_axes_where_they_lie() {
+    let (w, h) = (600.0, 400.0);
+    let at = |kind: ChartKind, title: &str| {
+        let prims = render(&chart(kind), &sample(kind), w, h, &ApproxMeasure);
+        prims.iter().find_map(|p| match p {
+            Prim::Text { x, y, text, .. } if text == title => Some((*x, *y)),
+            _ => None,
+        })
+    };
+    let (column, bar) = (ChartKind::ColumnClustered, ChartKind::BarClustered);
+    // The category title is under a column chart and at the left of a bar chart.
+    assert!(at(column, "Quarter").is_some_and(|(_, y)| y > h * 0.7));
+    assert!(at(column, "Revenue").is_some_and(|(x, _)| x < w * 0.2));
+    assert!(at(bar, "Quarter").is_some_and(|(x, _)| x < w * 0.2));
+    assert!(at(bar, "Revenue").is_some_and(|(_, y)| y > h * 0.7));
+}

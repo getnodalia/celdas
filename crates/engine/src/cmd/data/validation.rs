@@ -20,7 +20,7 @@ fn op_param(s: Option<&str>) -> CfOperator {
 
 /// Removes a set of cuts from one validation range in a row sweep, updating the result once
 /// instead of fragmenting it again for every cut.
-fn subtract_ranges(r: RangeRef, cuts: &[RangeRef]) -> Vec<RangeRef> {
+pub(crate) fn subtract_ranges(r: RangeRef, cuts: &[RangeRef]) -> Vec<RangeRef> {
     let mut events = std::collections::BTreeMap::<u64, Vec<((u32, u32), bool)>>::new();
     for cut in cuts {
         let Some(i) = r.intersection(cut) else { continue };
@@ -90,7 +90,7 @@ fn subtract_ranges(r: RangeRef, cuts: &[RangeRef]) -> Vec<RangeRef> {
 /// Removes the cells of `cuts` from every validation, keeping the rest of each rule's ranges.
 /// When the rule's top-left cell goes, its relative formulas are rewritten for the new top-left
 /// cell, so the cells left keep checking the same cells.
-pub(in super::super) fn remove_validation_cells(validations: &mut Vec<Validation>, cuts: &[RangeRef]) {
+pub(crate) fn remove_validation_cells(validations: &mut Vec<Validation>, cuts: &[RangeRef]) {
     for dv in validations.iter_mut() {
         let before = RangeRef::top_left(&dv.ranges);
         dv.ranges = dv.ranges.iter().flat_map(|r| subtract_ranges(*r, cuts)).collect();
@@ -192,7 +192,7 @@ fn is_literal_list(f: &str) -> bool {
 /// Source box (`Open,In progress,Closed`), becomes the quoted string Excel saves
 /// (`"Open,In progress,Closed"`, inner quotes doubled); unquoted, the file would read it as a
 /// formula. A formula (`=…`), a reference, a name or an already quoted list is kept as before.
-fn list_source(f: &str) -> String {
+pub(crate) fn list_source(f: &str) -> String {
     let t = f.trim();
     if t.is_empty() || t.starts_with('=') || t.starts_with('"') || !is_literal_list(t) {
         return f.trim_start_matches('=').to_string();
@@ -296,7 +296,7 @@ fn formula_at(f: &str, first: CellRef, at: CellRef) -> String {
 
 /// Moves the relative references of a rule formula written for `first` so it reads the same cells from `to`
 /// (pasting a rule); text without relative references (constants, literal lists) stays as typed.
-pub(in super::super) fn move_rule_formula(f: &str, first: CellRef, to: CellRef) -> String {
+pub(crate) fn move_rule_formula(f: &str, first: CellRef, to: CellRef) -> String {
     if first == to {
         return f.to_string();
     }

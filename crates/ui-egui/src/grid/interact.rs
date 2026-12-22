@@ -575,6 +575,10 @@ fn handle_cell_double_click(app: &mut SheetApp, input: &InteractionInput<'_>, c:
         && !mods.shift
     {
         app.grid.last_click = None;
+        // A macro of the workbook that answers to the double click goes first, and may be all it does.
+        if click_macro(app, false, RangeRef::cell(c)) {
+            return true;
+        }
         // A PivotTable's value cell shows its source records on a new sheet (Excel's Show
         // Details); its labels and headers still edit.
         if sh.pivots.iter().any(|pt| pt.last_range.is_some_and(|r| r.contains(c))) {
@@ -596,6 +600,21 @@ fn handle_cell_double_click(app: &mut SheetApp, input: &InteractionInput<'_>, c:
     false
 }
 
+/// Runs the workbook's macro for a double click (or a right click) on `range`, when it has one.
+/// Returns whether the click does nothing else: the macro said so, or failed.
+fn click_macro(app: &mut SheetApp, right: bool, range: RangeRef) -> bool {
+    if !app.session.answers_click(right) {
+        return false;
+    }
+    match app.run("vba.cellClick", json!({"range": range.a1(), "button": if right { "right" } else { "double" }})) {
+        Ok(r) => r["cancel"] == true,
+        Err(e) => {
+            app.message = Some(("Celdas".into(), crate::clean_error(&e)));
+            true
+        }
+    }
+}
+
 /// What a press at `p` lands on, for slicer tiles and the generic object handling alike, so the
 /// z-order decides once: the selected object's handle (handles reach a little past the frame and
 /// win over hit-testing), else the topmost object under `p` and its rect.
@@ -603,6 +622,12 @@ fn object_under(app: &SheetApp, geo: &Geo, sh: &Sheet, p: Pos2) -> Option<(ObjRe
     crate::chartview::selected_handle(app, geo, sh, p)
         .map(|(o, r, h)| (o, r, Some(h)))
         .or_else(|| crate::chartview::hit(app, geo, sh, p).map(|(o, r)| (o, r, None)))
+}
+
+/// The macro for a right click on what is selected now.
+fn right_click_macro(app: &mut SheetApp) -> bool {
+    let selected = app.session.active().map(|d| d.selection.current());
+    selected.is_some_and(|r| click_macro(app, true, r))
 }
 
 fn handle_context_menu_and_keyboard(app: &mut SheetApp, input: &InteractionInput<'_>) {
@@ -631,8 +656,10 @@ fn handle_context_menu_and_keyboard(app: &mut SheetApp, input: &InteractionInput
                 let range = if rows { RangeRef::rows(idx, idx) } else { RangeRef::cols(idx, idx) };
                 let _ = app.session.run("selection.set", json!({"range": range.a1()}));
             }
-            app.grid.header_menu = Some((geo.mirror_pos(p), rows));
-        } else {
+            if !right_click_macro(app) {
+                app.grid.header_menu = Some((geo.mirror_pos(p), rows));
+            }
+        } else if !(in_cells && right_click_macro(app)) {
             app.grid.context_menu = Some(geo.mirror_pos(p));
             app.grid.context_menu_frame = input.ui.ctx().cumulative_frame_nr();
         }
