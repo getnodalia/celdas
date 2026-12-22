@@ -1,0 +1,2057 @@
+# Arabic (ar) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+macros (VBA project) were kept	احتُفظ بوحدات الماكرو (مشروع VBA)
+macros (VBA project) reference a missing part and were dropped	أحالت وحدات الماكرو (مشروع VBA) إلى جزء مفقود، فحُذفت
+macros (VBA project) could not be read and were dropped: {error}	تعذّرت قراءة وحدات الماكرو (مشروع VBA) فحُذفت: {error}
+This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm.	يحتوي هذا المصنف على وحدات ماكرو VBA. يسأل Celdas قبل تشغيلها من الماكرو، ويحتفظ بها عند الحفظ بصيغة .xlsm.
+This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file.	تعذّر تحميل وحدات ماكرو VBA الخاصة بهذا المصنف فحُذفت، ولن تكون في الملف المحفوظ. احتفظ بالملف الأصلي.
+What this means	ماذا يعني هذا
+Run VBA macro '{name}'? It can change this workbook and read and write files on this computer.	هل تريد تشغيل ماكرو VBA “{name}”؟ يمكنه تغيير هذا المصنف، وقراءة الملفات على هذا الحاسوب وكتابتها.
+Turn on the macros of '{name}' that run on their own? They can change this workbook and read and write files on this computer.	هل تريد تفعيل ماكروات “{name}” التي تعمل تلقائياً؟ يمكنها تغيير هذا المصنف، وقراءة الملفات على هذا الحاسوب وكتابتها.
+Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer.	هل تريد تشغيل هذا السطر؟ يمكنه استدعاء وحدات ماكرو هذا المصنف، وهي قادرة على تغييره وقراءة الملفات على هذا الحاسوب وكتابتها.
+Run macro '{name}'? It {asks}.	هل تريد تشغيل الماكرو “{name}”؟ ‏{asks}.
+Run {command} from '{name}'? It {why}.	هل تريد تشغيل {command} من “{name}”؟ ‏{why}.
+{list} and {last}	{list} و{last}
+came with a workbook you opened	جاء مع مصنف فتحته
+writes a file	يكتب ملفاً
+reads a file	يقرأ ملفاً
+runs {command}, which {what}	يشغّل {command}، وهو {what}
+{n} items in this file were handled differently. First: {first}	عُولج {n} عنصر في هذا الملف بطريقة مختلفة. الأول: {first}
+links to external workbooks were kept; they are not followed or refreshed	احتُفظ بالروابط إلى المصنفات الخارجية؛ لا تُتبع ولا تُحدَّث
+no styles part	لا يوجد جزء للأنماط
+the workbook has no worksheets; added an empty sheet	المصنف لا يحتوي على أوراق عمل؛ أُضيفت ورقة فارغة
+missing part {part}	الجزء المفقود {part}
+skipped {part}: {error}	تم تخطي {part}: {error}
+sheet "{name}" has no part; skipped	ورقة العمل “{name}” لا تحتوي على جزء؛ تم تخطيها
+sheet "{name}" could not be read: {error}	تعذّرت قراءة ورقة العمل “{name}”: {error}
+PivotTables on sheet "{name}" could not be read: {error}	تعذّرت قراءة الجداول المحورية في ورقة العمل “{name}”: {error}
+a linked (not embedded) picture was skipped	تم تخطي صورة مرتبطة (غير مضمّنة)
+missing picture {target}	الصورة المفقودة {target}
+chart {target} has no supported plot and was skipped	المخطط {target} لا يحتوي على رسم بياني مدعوم، فتم تخطيه
+some cells refer to missing shared strings	بعض الخلايا تشير إلى سلاسل نصية مشتركة مفقودة
+some date cells could not be read	تعذّرت قراءة بعض خلايا التاريخ
+some numeric cells could not be read	تعذّرت قراءة بعض الخلايا الرقمية
+what-if data tables are not supported; kept their values	جداول بيانات “ماذا لو” غير مدعومة؛ احتُفظ بقيمها
+some Excel 2010 conditional format extensions were skipped	تم تخطي بعض امتدادات التنسيق الشرطي من Excel 2010
+date filters in AutoFilters are not supported	مرشحات التاريخ في المرشحات التلقائية غير مدعومة
+a shared formula refers to a missing master cell; kept the cached value	تشير صيغة مشتركة إلى خلية رئيسية مفقودة؛ احتُفظ بالقيمة المخزنة
+Record as:	سجّل باسم:
+Steps	الخطوات
+Saved as the procedure {name}	حُفظ كإجراء باسم {name}
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	سُجّل “{name}” بلغة Visual Basic في {module} ({steps} أمر)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	سُجّل “{name}” بلغة Visual Basic في {module} ({steps} أمراً)
+{count} could not be written as code and are comments	{count} لم يُكتب كشيفرة وأصبح تعليقات
+Check VBA Code	فحص شيفرة VBA
+Complete VBA Code	إكمال شيفرة VBA
+Create VBA Project	إنشاء مشروع VBA
+Debug VBA Macro	تصحيح ماكرو VBA
+Run Click Macros	تشغيل ماكروات النقر
+Turn On Automatic Macros	تفعيل وحدات الماكرو التلقائية
+Describe VBA Name	وصف اسم VBA
+Find VBA Name Uses	البحث عن استخدامات اسم VBA
+Format VBA Code	تنسيق شيفرة VBA
+Run Immediate VBA	تشغيل نافذة التنفيذ الفوري لـ VBA
+Back to the workbook	العودة إلى المصنف
+Format Module	تنسيق الوحدة
+Start Debugging	بدء التصحيح
+Step Over	تخطي
+Step Out	الخروج
+Show or Hide the Panel	إظهار الجزء أو إخفاؤه
+Add a watch: a variable or an expression	إضافة مراقبة: متغير أو تعبير
+Class	صنف
+Close panel	إغلاق اللوحة
+Create Macro Project	إنشاء مشروع ماكرو
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	أنشئ مشروع ماكرو لكتابة إجراءات تعمل على أوراقك، مع اقتراحات أثناء الكتابة ونقاط توقف وتصحيح خطوة بخطوة.
+Debugging stopped.	توقّف التصحيح.
+Formatted the module.	تم تنسيق الوحدة.
+Module name	اسم الوحدة
+Module-level variables	المتغيرات على مستوى الوحدة
+Next match	التطابق التالي
+No definition found here.	لا يوجد تعريف هنا.
+No problems found.	لم يُعثر على مشكلات.
+No results	لا نتائج
+Nothing printed yet. Debug.Print writes here.	لم تُطبع شيء بعد. يكتب Debug.Print هنا.
+OUTLINE	المخطط التفصيلي
+Open the macro in the editor	فتح الماكرو في المحرر
+Open the macro in the editor and stop before its first step	فتح الماكرو في المحرر والتوقف قبل خطوته الأولى
+PROJECT	المشروع
+Paused at {module}, line {line}	متوقف مؤقتاً عند {module}، السطر {line}
+Pick a module on the left to edit its code.	اختر وحدة من اليسار لتحرير شيفرتها.
+Previous match	التطابق السابق
+Put the caret inside a Sub that takes no arguments to debug it.	ضع المؤشر داخل إجراء Sub لا يأخذ وسائط لتصحيحه.
+Put the caret inside a Sub that takes no arguments to run it.	ضع المؤشر داخل إجراء Sub لا يأخذ وسائط لتشغيله.
+Ran “{name}” ({steps} steps)	شُغّل “{name}” ({steps} خطوة)
+Read-only while debugging	للقراءة فقط أثناء التصحيح
+Record a Macro	تسجيل ماكرو
+Replace with	استبدال بـ
+Replaced {n} occurrences.	تم استبدال {n} مرة.
+Run-time error {number}: {message}	خطأ أثناء التشغيل {number}: {message}
+Runs in the paused procedure	يعمل في الإجراء المتوقف مؤقتاً
+Runs in this workbook, with the project's names	يعمل في هذا المصنف، بأسماء المشروع
+Show replace	إظهار الاستبدال
+Start the macro with F8 to see its variables here.	ابدأ الماكرو بالمفتاح F8 لترى متغيراته هنا.
+Stop debugging and keep the changes	أوقف التصحيح واحتفظ بالتغييرات
+The macro finished.	انتهى الماكرو.
+The module is already formatted.	الوحدة مُنسّقة بالفعل.
+This procedure has no variables yet.	لا يوجد متغيرات في هذا الإجراء حتى الآن.
+Type a statement, or ? followed by an expression, and press Enter.	اكتب عبارة، أو ؟ متبوعة بتعبير، ثم اضغط Enter.
+Watches show the value of an expression at every step.	تُظهر المراقبات قيمة تعبير عند كل خطوة.
+Whole word	كلمة كاملة
+Word	كلمة
+Write macros in Visual Basic	اكتب ماكروات بلغة Visual Basic
+{errors} errors, {warnings} warnings	{errors} خطأ، {warnings} تحذير
+{n} of {total}	{n} من {total}
+A module with that name exists.	توجد وحدة بهذا الاسم.
+Call Stack	مكدّس الاستدعاء
+Class Modules	وحدات الأصناف
+Immediate	فوري
+Locals	محلية
+New Module	وحدة جديدة
+Problems	المشكلات
+Standard Modules	الوحدات القياسية
+Use letters, digits and _, starting with a letter.	استخدم حروفاً وأرقاماً و_، وابدأ بحرف.
+Watch	مراقبة
+Workbook and Sheets	المصنف وأوراق العمل
+New VBA Macro	ماكرو VBA جديد
+Write a new macro in Visual Basic	اكتب ماكرو جديداً بلغة Visual Basic
+Script · 1 step	نص برمجي · خطوة واحدة
+Script · {n} steps	نص برمجي · {n} خطوة
+Debug Macro	تصحيح الماكرو
+Debug	تصحيح
+Block not closed: “{open}” needs “{close}”	كتلة غير مغلقة: “{open}” يحتاج إلى “{close}”
+“{name}” is not defined	“{name}” غير معرّف
+Variable “{name}” is never used	المتغير “{name}” لم يُستخدم أبداً
+“{close}” without a matching “{open}”	“{close}” بلا “{open}” مطابق
+“{word}” without a matching “{block}”	“{word}” بلا “{block}” مطابق
+“{exit}” is not valid here	“{exit}” غير صالح هنا
+Unbalanced parentheses	أقواس غير متوازنة
+Missing closing quote	علامة اقتباس الإغلاق مفقودة
+A procedure needs a name	الإجراء يحتاج إلى اسم
+Statements are not allowed outside a procedure	العبارات غير مسموح بها خارج إجراء
+This operation is not allowed. The operation is attempting to merge cells in a table.	هذه العملية غير مسموح بها. العملية تحاول دمج خلايا في جدول.
+Syntax error: {message}	خطأ في بناء الجملة: {message}
+This workbook contains VBA. Save as .xlsm or .xltm to keep it.	يحتوي هذا المصنف على VBA. احفظه بصيغة .xlsm أو .xltm للاحتفاظ به.
+Diagram	رسم تخطيطي
+Main menu	القائمة الرئيسية
+Preferences	التفضيلات
+Keyboard shortcuts	اختصارات لوحة المفاتيح
+Keyboard Shortcuts	اختصارات لوحة المفاتيح
+Check for updates…	التحقق من التحديثات…
+Quit	إنهاء
+Window controls	عناصر التحكم في النافذة
+Use the desktop's	استخدم
+Minimize	تصغير
+Maximize	تكبير
+Restore	استعادة
+Decorative Text	نص مزخرف
+Paste	لصق
+Paste Values	لصق القيم
+Paste Formulas	لصق الصيغ
+Paste Formatting	لصق التنسيق
+Transpose	تبديل
+Paste Link	لصق الارتباط
+Paste Special…	لصق خاص…
+Cut	قص
+Copy	نسخ
+Format Painter (double-click to keep it on)	أداة نسخ التنسيق (انقر مرتين للإبقاء عليها)
+Bold	غامق
+Italic	مائل
+Double Underline	تسطير مزدوج
+Strikethrough	يتوسطه خط
+Underline	تسطير
+Increase Font Size	تكبير حجم الخط
+Decrease Font Size	تصغير حجم الخط
+Wrap Text	التفاف النص
+Merge & Center	دمج وتوسيط
+Merge Cells	دمج الخلايا
+Merge Across	دمج عبر الصفوف
+Unmerge Cells	إلغاء دمج الخلايا
+Fill Color	لون التعبئة
+Font Color	لون الخط
+Borders	الحدود
+Top\nAlign	محاذاة\nعلوية
+Middle\nAlign	محاذاة\nوسطية
+Bottom\nAlign	محاذاة\nسفلية
+Left	يسار
+Right	يمين
+Center	توسيط
+Horizontal	أفقي
+Vertical Text	نص عمودي
+Decrease Indent	إنقاص المسافة البادئة
+Increase Indent	زيادة المسافة البادئة
+Orientation	الاتجاه
+Angle Counterclockwise	زاوية عكس اتجاه عقارب الساعة
+Angle Clockwise	زاوية مع اتجاه عقارب الساعة
+Rotate Text Up	تدوير النص لأعلى
+Rotate Text Down	تدوير النص لأسفل
+Accounting Number Format	تنسيق رقم محاسبي
+Percent Style	نمط النسبة المئوية
+Comma Style	نمط الفاصلة
+Increase Decimal	زيادة المنازل العشرية
+Decrease Decimal	إنقاص المنازل العشرية
+More Accounting Formats…	تنسيقات محاسبية إضافية…
+Conditional\nFormatting	التنسيق\nالشرطي
+Conditional Formatting	التنسيق الشرطي
+Format\nas Table	تنسيق\nكجدول
+Cell\nStyles	أنماط\nالخلايا
+Format Cells…	تنسيق الخلايا…
+Format Cell Alignment…	تنسيق محاذاة الخلية…
+Format\nPane	جزء\nالتنسيق
+Format	تنسيق
+Insert	إدراج
+Header Menu|Insert	إدراج
+Insert Cells…	إدراج خلايا…
+Delete	حذف
+Delete Cells…	حذف خلايا…
+Insert Sheet Rows	إدراج صفوف الورقة
+Insert Sheet Columns	إدراج أعمدة الورقة
+Delete Sheet Rows	حذف صفوف الورقة
+Delete Sheet Columns	حذف أعمدة الورقة
+Row Height…	ارتفاع الصف…
+AutoFit Row Height	ملاءمة ارتفاع الصف تلقائياً
+Column Width…	عرض العمود…
+AutoFit Column Width	ملاءمة عرض العمود تلقائياً
+Default Width…	العرض الافتراضي…
+Hide Rows	إخفاء الصفوف
+Unhide Rows	إظهار الصفوف
+Hide Columns	إخفاء الأعمدة
+Unhide Columns	إظهار الأعمدة
+Lock Cell	قفل الخلية
+Clear	مسح
+Clear All	مسح الكل
+Clear Formats	مسح التنسيقات
+Clear Contents	مسح المحتويات
+Clear Comments and Notes	مسح التعليقات والملاحظات
+Clear Hyperlinks	مسح الارتباطات التشعبية
+AutoSum	المجموع التلقائي
+Flash\nFill	التعبئة\nالسريعة
+Flash Fill	التعبئة السريعة
+Fill	تعبئة
+Clear Print Area	مسح منطقة الطباعة
+Find &\nSelect	بحث و\nتحديد
+Find…	بحث…
+Replace…	استبدال…
+Go To…	انتقال إلى…
+Go To Special…	الانتقال إلى خاص…
+PivotTable	جدول محوري
+Recommended\nCharts	مخططات\nموصى بها
+Table	جدول
+Pictures	الصور
+Shapes	الأشكال
+Icons	الأيقونات
+Text\nBox	مربع\nنص
+Comment	تعليق
+New\nComment	تعليق\nجديد
+New Note	ملاحظة جديدة
+Show/Hide Note	إظهار/إخفاء الملاحظة
+Header &\nFooter	رأس وتذييل\nالصفحة
+Text to\nColumns	نص إلى\nأعمدة
+Link	رابط
+Symbol	رمز
+Equation	معادلة
+Insert New Equation...	إدراج معادلة جديدة...
+Sparklines	الخطوط المصغّرة
+Header & Footer	الرأس والتذييل
+Draw with ink	الرسم بالحبر
+Eraser	ممحاة
+Ink to\nShape	تحويل الحبر\nإلى شكل
+Select\nObjects	تحديد\nالكائنات
+Themes	السمات
+Margins	الهوامش
+Left Margin	الهامش الأيسر
+Right Margin	الهامش الأيمن
+Top Margin	الهامش العلوي
+Bottom Margin	الهامش السفلي
+Header Margin	هامش الرأس
+Footer Margin	هامش التذييل
+Size	الحجم
+Print\nArea	منطقة\nالطباعة
+Set Print Area	تعيين منطقة الطباعة
+Breaks	الفواصل
+Insert Page Break	إدراج فاصل صفحة
+Remove Page Break	إزالة فاصل الصفحة
+Reset All Page Breaks	إعادة ضبط جميع فواصل الصفحات
+Print\nTitles	عناوين\nالطباعة
+Narrow	ضيق
+Wide	عريض
+Normal	عادي
+Portrait	عمودي
+Landscape	أفقي
+Custom Margins…	هوامش مخصصة…
+Insert\nFunction	إدراج\nدالة
+Name\nManager	مدير\nالأسماء
+Define Name	تعريف اسم
+Use in Formula	استخدام في الصيغة
+Create from Selection	إنشاء من التحديد
+Trace Precedents	تتبع السوابق
+Trace Dependents	تتبع التوابع
+Remove Arrows	إزالة الأسهم
+Show Formulas	إظهار الصيغ
+Error Checking	التحقق من الأخطاء
+Trace Error	تتبع الخطأ
+Circular References	المراجع الدائرية
+Python Mode	وضع Python
+Evaluate Formula	تقييم الصيغة
+Watch Window	نافذة المراقبة
+Calculation\nOptions	خيارات\nالحساب
+Calculate Now	احسب الآن
+Calculate Sheet	احسب الورقة
+Automatic	تلقائي
+Automatic Except for Data Tables	تلقائي باستثناء جداول البيانات
+Manual	يدوي
+Sort &\nFilter	فرز و\nتصفية
+Sort	فرز
+Sort A to Z	فرز من A إلى Z
+Sort Z to A	فرز من Z إلى A
+Custom Sort…	فرز مخصص…
+Filter	تصفية
+Reapply	إعادة التطبيق
+Get Data\n(Text/CSV)	الحصول على البيانات\n(نص/CSV)
+Remove\nDuplicates	إزالة\nالتكرارات
+Data\nValidation	التحقق من\nالصحة
+Data Validation	التحقق من الصحة
+Data Validation…	التحقق من الصحة…
+Circle Invalid Data	تحديد البيانات غير الصالحة
+Clear Validation	مسح التحقق من الصحة
+Group	تجميع
+Ungroup	فك التجميع
+Show Detail	إظهار التفاصيل
+Hide Detail	إخفاء التفاصيل
+Subtotal	المجموع الفرعي
+What-If\nAnalysis	تحليل\nماذا لو
+Data Table…	جدول البيانات…
+Scenario Manager…	مدير السيناريوهات…
+Goal Seek…	البحث عن الهدف…
+Spelling	التدقيق الإملائي
+Check\nAccessibility	فحص إمكانية\nالوصول
+Threaded Comments	التعليقات المترابطة
+Show\nComments	إظهار\nالتعليقات
+Protect\nWorkbook	حماية\nالمصنف
+Unprotect\nSheet	إلغاء حماية\nالورقة
+Protect Sheet…	حماية الورقة…
+Unprotect Sheet…	إلغاء حماية الورقة…
+Comments	التعليقات
+Notes	الملاحظات
+Page Break\nPreview	معاينة\nفواصل الصفحات
+Page\nLayout	تخطيط\nالصفحة
+Formula Bar	شريط الصيغ
+Name Box	مربع الاسم
+Cell Editor	محرر الخلية
+Font Size	حجم الخط
+Gridlines	خطوط الشبكة
+Headings	العناوين
+Zoom	التكبير
+Magnification	التكبير
+Fit selection	ملاءمة التحديد
+Forecast\nSheet	ورقة\nالتنبؤ
+Add footer	إضافة تذييل
+Add header	إضافة رأس
+Click to add data	انقر لإضافة بيانات
+Current Date	التاريخ الحالي
+Current\nDate	التاريخ\nالحالي
+Current\nTime	الوقت\nالحالي
+Current Time	الوقت الحالي
+File Name	اسم الملف
+File\nName	اسم\nالملف
+File\nPath	مسار\nالملف
+File Path	مسار الملف
+Footer	التذييل
+Different First Page	صفحة أولى مختلفة
+Different Odd & Even Pages	صفحات فردية وزوجية مختلفة
+Scale with Document	التدرج مع المستند
+Align with Page Margins	المحاذاة مع هوامش الصفحة
+Go to Footer	الانتقال إلى التذييل
+Go to Header	الانتقال إلى الرأس
+Go to\nFooter	الانتقال إلى\nالتذييل
+Go to\nHeader	الانتقال إلى\nالرأس
+Header	الرأس
+(none)	(لا شيء)
+Number\nof Pages	عدد\nالصفحات
+Number of Pages	عدد الصفحات
+Page\nNumber	رقم\nالصفحة
+Page Number	رقم الصفحة
+Ruler	المسطرة
+Sheet Name	اسم الورقة
+Sheet\nName	اسم\nالورقة
+Animations	الحركات
+Glide the selection outline to the cell you move to instead of jumping there	انزلق مخطط التحديد إلى الخلية التي تنتقل إليها بدلاً من القفز إليها
+Insert Table Row	إدراج صف في الجدول
+Insert Table Column	إدراج عمود في الجدول
+Delete Table Row	حذف صف من الجدول
+Delete Table Column	حذف عمود من الجدول
+Insert Copied Cells	إدراج الخلايا المنسوخة
+Insert Copied Cells…	إدراج الخلايا المنسوخة…
+Insert Cut Cells	إدراج الخلايا المقصوصة
+Insert Paste	إدراج اللصق
+Previous	السابق
+Next	التالي
+Previous Comment	التعليق السابق
+Next Comment	التعليق التالي
+Show All Notes	إظهار جميع الملاحظات
+Convert to Comments	تحويل إلى تعليقات
+Checkbox	مربع اختيار
+Insert checkboxes in the selected cells	إدراج مربعات اختيار في الخلايا المحددة
+Button	زر
+Slider	شريط منزلق
+Spin Button	زر تدوير
+Draw a button that runs a macro or a command	ارسم زراً يشغّل ماكرو أو أمراً
+Draw a slider that sets a whole number in a linked cell	ارسم شريطاً منزلقاً يضبط عدداً صحيحاً في خلية مرتبطة
+Draw a spin button that steps a whole number in a linked cell	ارسم زر تدوير يزيد عدداً صحيحاً أو ينقصه في خلية مرتبطة
+Edit Text	تحرير النص
+Assign Action…	تعيين إجراء…
+Format Control…	تنسيق عنصر التحكم…
+Sheet\nRight-to-Left	ورقة\nمن اليمين إلى اليسار
+Sheet Right-to-Left	الورقة من اليمين إلى اليسار
+Data\nAnalysis	تحليل\nالبيانات
+Data Analysis	تحليل البيانات
+Solver	Solver
+Allow Edit\nRanges	السماح بتحرير\nالنطاقات
+Allow Edit Ranges	السماح بتحرير النطاقات
+Drag to freeze columns	اسحب لتجميد الأعمدة
+Drag to freeze rows	اسحب لتجميد الصفوف
+Select\nData	تحديد\nالبيانات
+File	ملف
+Back	رجوع
+New	جديد
+Open	فتح
+Info	معلومات
+Save	حفظ
+Save As	حفظ باسم
+Export	تصدير
+Close	إغلاق
+Options	الخيارات
+Account	الحساب
+Product Information	معلومات المنتج
+About Celdas	حول Celdas
+Version	الإصدار
+The spreadsheet of Nodalia's office apps.	جدول البيانات لتطبيقات المكتب من Nodalia.
+Part of Nodalia	جزء من Nodalia
+Website	الموقع الإلكتروني
+Licence: MIT or Apache-2.0	الترخيص: MIT أو Apache-2.0
+Includes work by the ArtCraft Team and other open-source authors (see NOTICE).	يتضمّن أعمالاً من فريق ArtCraft ومؤلفين آخرين مفتوحي المصدر (انظر NOTICE).
+Platform	المنصة
+Licence	الترخيص
+Version, website and licence	الإصدار والموقع الإلكتروني والترخيص
+Blank workbook	مصنف فارغ
+Recent	الأخيرة
+No recent workbooks yet.	لا توجد مصنفات حديثة بعد.
+More templates	قوالب أخرى
+More workbooks	مصنفات أخرى
+Modified	تاريخ التعديل
+Not available	غير متاح
+Just now	الآن
+Yesterday	أمس
+{n} min ago	منذ {n} دقيقة
+{n} h ago	منذ {n} ساعة
+{n} days ago	منذ {n} يوماً
+{n} weeks ago	منذ {n} أسبوعاً
+{n} months ago	منذ {n} شهراً
+{n} years ago	منذ {n} سنة
+Browse…	استعراض…
+Not saved yet	لم يُحفظ بعد
+Location	الموقع
+Sheets	أوراق العمل
+Protect Workbook	حماية المصنف
+Sheet structure is locked: sheets can't be added, moved, renamed or deleted.	بنية الورقة مقفلة: لا يمكن إضافة أوراق أو نقلها أو إعادة تسميتها أو حذفها.
+Lock the sheet structure so sheets can't be added, moved, renamed or deleted.	اقفل بنية الورقة حتى لا يمكن إضافة أوراق أو نقلها أو إعادة تسميتها أو حذفها.
+Properties	الخصائص
+Title	العنوان
+Subject	الموضوع
+Author	المؤلف
+Company	الشركة
+Keywords	الكلمات المفتاحية
+Description	الوصف
+No workbook is open.	لا يوجد مصنف مفتوح.
+Save as type	حفظ بنوع
+Excel Workbook (*.xlsx)	مصنف Excel (*.xlsx)
+CSV UTF-8 (Comma delimited) (*.csv)	CSV بترميز UTF-8 (مفصول بفاصلة) (*.csv)
+Web Page (*.html)	صفحة ويب (*.html)
+PDF (*.pdf)	PDF (*.pdf)
+Download	تنزيل
+A CSV file, web page or PDF is a copy: the workbook keeps its own file.	ملف CSV أو صفحة الويب أو PDF نسخة: يحتفظ المصنف بملفه الخاص.
+Save the workbook under another name or in another folder.	احفظ المصنف باسم آخر أو في مجلد آخر.
+Print Active Sheets	طباعة أوراق العمل النشطة
+Print Entire Workbook	طباعة المصنف بأكمله
+Fit Sheet on One Page	ملاءمة الورقة في صفحة واحدة
+Page Setup…	إعداد الصفحة…
+Page {page} of {pages}	الصفحة {page} من {pages}
+Nothing to print.	لا يوجد ما يُطبع.
+Previous page	الصفحة السابقة
+Next page	الصفحة التالية
+Create PDF	إنشاء PDF
+Save the sheet as a PDF document that keeps its page layout.	احفظ الورقة كمستند PDF يحتفظ بتخطيط صفحاته.
+Change File Type	تغيير نوع الملف
+CSV (Comma delimited)	CSV (مفصول بفاصلة)
+Save the active sheet as comma-separated text.	احفظ الورقة النشطة كنص مفصول بفواصل.
+Web Page (.html)	صفحة ويب (.html)
+Save the workbook as a web page.	احفظ المصنف كصفحة ويب.
+Appearance	المظهر
+AI assistant	مساعد الذكاء الاصطناعي
+Animate the selection outline	تحريك مخطط التحديد
+The outline glides to a new selection. Off, it jumps.	ينزلق المخطط إلى التحديد الجديد. عند الإيقاف يقفز.
+Stay on the cell	البقاء في الخلية
+After pressing Enter, move selection	بعد الضغط على Enter، انقل التحديد
+Move selection after pressing Enter	نقل التحديد بعد الضغط على Enter
+Shift+Enter moves the other way.	‏Shift+Enter ينقل في الاتجاه المعاكس.
+Open a workbook to change how it calculates.	افتح مصنفاً لتغيير طريقة حسابه.
+The assistant is part of the desktop app.	المساعد جزء من تطبيق سطح المكتب.
+Options|General	عام
+Options|Save	حفظ
+Options|Editing	التحرير
+Cancel Copy	إلغاء النسخ
+Show formula bar	إظهار شريط الصيغ
+Highlight the active cell's row	تمييز صف الخلية النشطة
+Show the Start screen when Celdas starts	إظهار شاشة البداية عند بدء تشغيل Celdas
+Show thumbnails of recent files	إظهار الصور المصغرة للملفات الأخيرة
+Clear thumbnail cache	مسح ذاكرة التخزين المؤقت للصور المصغرة
+Display options for this workbook	خيارات العرض لهذا المصنف
+Show horizontal scroll bar	إظهار شريط التمرير الأفقي
+Show vertical scroll bar	إظهار شريط التمرير العمودي
+Show sheet tabs	إظهار علامات أوراق العمل
+Edit Hyperlink…	تحرير الارتباط التشعبي…
+Edit Hyperlink	تحرير الارتباط التشعبي
+Open Hyperlink	فتح الارتباط التشعبي
+Remove Hyperlink	إزالة الارتباط التشعبي
+Resize formula bar	تغيير حجم شريط الصيغ
+Enable AutoComplete for cell values	تفعيل الإكمال التلقائي لقيم الخلايا
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	السماح لـ TRANSLATE وDETECTLANGUAGE وCOPILOT بطلب النموذج من الذكاء الاصطناعي (يرسل نص الخلية إلى مزوّده)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	السماح لـ WEBSERVICE بجلب عناوين الويب (يُرسل العنوان إلى ذلك الخادم)
+Save .xlsx workbooks automatically after every change	حفظ مصنفات .xlsx تلقائياً بعد كل تغيير
+Workbook calculation	حساب المصنف
+Enable iterative calculation	تفعيل الحساب التكراري
+Maximum Iterations:	الحد الأقصى للتكرارات:
+Maximum Change:	الحد الأقصى للتغيير:
+Maximum Iterations must be a whole number from 1 to 32767.	يجب أن يكون الحد الأقصى للتكرارات عدداً صحيحاً من 1 إلى 32767.
+Maximum Change must be a number of 0 or more.	يجب أن يكون الحد الأقصى للتغيير عدداً أكبر من أو يساوي 0.
+Calculation settings are saved with the workbook.	تُحفظ إعدادات الحساب مع المصنف.
+Interface size	حجم الواجهة
+Auto	تلقائي
+100%	100%
+Zoom to\nSelection	تكبير إلى\nالتحديد
+Freeze\nPanes	تجميد\nالأجزاء
+Freeze Panes	تجميد الأجزاء
+Freeze Top Row	تجميد الصف العلوي
+Freeze First Column	تجميد العمود الأول
+Unfreeze Panes	إلغاء تجميد الأجزاء
+Dark Mode	الوضع الداكن
+Interface language	لغة الواجهة
+Command\nPalette	لوحة\nالأوامر
+Agent\nControl	التحكم\nبالوكيل
+Action\nJournal	سجل\nالإجراءات
+About\nCeldas	حول\nCeldas
+Share	مشاركة
+Add Chart\nElement	إضافة عنصر\nإلى المخطط
+Change\nChart Type	تغيير\nنوع المخطط
+Switch\nRow/Column	تبديل\nالصف/العمود
+Data Labels: None	تسميات البيانات: بلا
+Data Labels: Show	تسميات البيانات: إظهار
+Legend: None	وسيلة الإيضاح: بلا
+Legend: Bottom	وسيلة الإيضاح: أسفل
+Legend: Top	وسيلة الإيضاح: أعلى
+Legend: Right	وسيلة الإيضاح: يمين
+First slice angle	زاوية الشريحة الأولى
+Doughnut hole size	حجم فتحة الحلقة
+Axis Options	خيارات المحور
+Horizontal (X) axis	المحور الأفقي (X)
+Value (Y) axis	المحور الرأسي (Y) للقيم
+Axis minimum:	الحد الأدنى للمحور:
+Axis maximum:	الحد الأقصى للمحور:
+Axis major unit:	الوحدة الرئيسية للمحور:
+Axis number format:	تنسيق أرقام المحور:
+Logarithmic scale	مقياس لوغاريتمي
+Reset axis to automatic	إعادة ضبط المحور تلقائياً
+Error Bars	أشرطة الخطأ
+Show error bars	إظهار أشرطة الخطأ
+Error bar type:	نوع شريط الخطأ:
+Fixed value	قيمة ثابتة
+Percent of value	نسبة مئوية من القيمة
+Standard deviations	الانحرافات المعيارية
+Standard error	الخطأ المعياري
+Error amount:	مقدار الخطأ:
+Error bar direction:	اتجاه شريط الخطأ:
+Both directions	كلا الاتجاهين
+Plus only	الموجب فقط
+Minus only	السالب فقط
+Draw end caps	رسم نهايات الأشرطة
+Custom ranges	نطاقات مخصصة
+Gridlines: None	خطوط الشبكة: بلا
+Gridlines: Show	خطوط الشبكة: إظهار
+Chart\nTitle	عنوان\nالمخطط
+Delete\nChart	حذف\nالمخطط
+Convert\nto Range	تحويل\nإلى نطاق
+Table\nStyles	أنماط\nالجداول
+Top 10 Items	أعلى 10 عناصر
+Top 10%	أعلى 10%
+Bottom 10 Items	أدنى 10 عناصر
+Bottom 10%	أدنى 10%
+Above Average	أعلى من المتوسط
+Below Average	أدنى من المتوسط
+Clear Rules from Entire Sheet	مسح القواعد من الورقة كلها
+Clear Rules from Selected Cells	مسح القواعد من الخلايا المحددة
+Constants	ثوابت
+Data Bars	أشرطة البيانات
+Color Scales	مقاييس الألوان
+Icon Sets	مجموعات الأيقونات
+Home	الرئيسية
+Draw	رسم
+Page Layout	تخطيط الصفحة
+Formulas	الصيغ
+Data	البيانات
+Review	مراجعة
+View	عرض
+Automate	أتمتة
+Table Design	تصميم الجدول
+Chart Design	تصميم المخطط
+Ready	جاهز
+Enter	إدخال
+Edit	تحرير
+Point	نقطة
+Calculate	احسب
+Select destination and press Enter or choose Paste	حدّد الوجهة واضغط Enter أو اختر لصق
+General	عام
+Number	رقم
+Currency	عملة
+Accounting	محاسبة
+Date	تاريخ
+Time	وقت
+Percentage	نسبة مئوية
+Fraction	كسر
+Scientific	علمي
+Text	نص
+Special	خاص
+Custom	مخصص
+Short Date	تاريخ قصير
+Long Date	تاريخ طويل
+More Number Formats…	تنسيقات أرقام إضافية…
+Financial	مالية
+Recently Used	المستخدمة مؤخرًا
+Logical	منطقية
+Date & Time	التاريخ والوقت
+Lookup & Reference	البحث والمرجع
+Math & Trig	الرياضيات والمثلثات
+More Functions	دوال إضافية
+Page Layout|Orientation	الاتجاه
+Display theme	سمة العرض
+System	النظام
+Light	فاتح
+Dark	داكن
+Sheet Options|View	العرض
+Print	طباعة
+Print What	ما الذي تتم طباعته
+PivotTable Fields	حقول الجدول المحوري
+Choose fields to add to report:	اختر الحقول المراد إضافتها إلى التقرير:
+Use a field's menu to move it between areas:	استخدم قائمة الحقل لنقله بين المناطق:
+Filters	المرشحات
+Columns	الأعمدة
+Rows	الصفوف
+Values	القيم
+Move to Row Labels	نقل إلى تسميات الصفوف
+Move to Column Labels	نقل إلى تسميات الأعمدة
+Move to Report Filter	نقل إلى مرشح التقرير
+Move to Values	نقل إلى القيم
+Summarize by Sum	التلخيص حسب المجموع
+Summarize by Count	التلخيص حسب العدد
+Summarize by Average	التلخيص حسب المتوسط
+Summarize by Max	التلخيص حسب الأكبر
+Summarize by Min	التلخيص حسب الأصغر
+Show as No Calculation	العرض بلا حساب
+Show as % of Grand Total	العرض كنسبة من الإجمالي الكلي
+Show as Running Total	العرض كمجموع تراكمي
+Show as Rank	العرض كترتيب
+Group by Years	التجميع حسب السنوات
+Group by Quarters	التجميع حسب الأرباع
+Group by Months	التجميع حسب الأشهر
+Remove Field	إزالة الحقل
+Refresh	تحديث
+Calculated Field…	حقل محسوب…
+Report Layout	تخطيط التقرير
+Compact	مضغوط
+Outline	مخطط
+Tabular	جدولي
+Insert Sheet	إدراج ورقة
+Rename	إعادة تسمية
+Move or Copy…	نقل أو نسخ…
+Duplicate	تكرار
+Tab Color	لون علامة التبويب
+No Color	بلا لون
+Hide	إخفاء
+Unhide…	إظهار…
+Select All Sheets	تحديد جميع الأوراق
+AutoSave	الحفظ التلقائي
+AutoSave: save after every change (workbooks saved to a file)	الحفظ التلقائي: حفظ بعد كل تغيير (للمصنفات المحفوظة في ملف)
+Previous sheet	الورقة السابقة
+Next sheet	الورقة التالية
+All sheets	كل الأوراق
+New sheet (⇧F11)	ورقة جديدة (⇧F11)
+Text Box	مربع نص
+Macros	وحدات الماكرو
+Record Macro	تسجيل ماكرو
+Stop Recording	إيقاف التسجيل
+Use Relative References	استخدام المراجع النسبية
+Run\nMacro	تشغيل\nالماكرو
+Macros…	وحدات الماكرو…
+Recording	التسجيل
+Stop	إيقاف
+New Macro	ماكرو جديد
+Show	إظهار
+Collapse dialog	طي مربع الحوار
+Expand dialog	توسيع مربع الحوار
+OK	موافق
+Cancel	إلغاء
+None	لا شيء
+Font	الخط
+Sample	عيّنة
+Color:	اللون:
+Background Color:	لون الخلفية:
+Category:	الفئة:
+Type (custom format code):	النوع (رمز تنسيق مخصص):
+Indent	مسافة بادئة
+Vertical	عمودي
+Wrap text	التفاف النص
+Shrink to fit	تصغير لتلائم
+Reading direction	اتجاه القراءة
+Orientation (degrees)	الاتجاه (بالدرجات)
+Subscript	منخفض
+Superscript	مرتفع
+Locked	مقفل
+Hidden	مخفي
+Locking cells or hiding formulas has no effect until you protect the worksheet (Review › Protect Sheet).	قفل الخلايا أو إخفاء الصيغ لا يكون له أثر إلا بعد حماية ورقة العمل (مراجعة › حماية الورقة).
+Auto Fill Options	خيارات التعبئة التلقائية
+Convert to Number	تحويل إلى رقم
+Number Stored as Text	رقم مخزّن كنص
+Error checking options	خيارات التحقق من الأخطاء
+Click to copy	انقر للنسخ
+Split tabs	تقسيم علامات التبويب
+Constraint Operator	عامل القيد
+Select a Solving Method:	اختر طريقة الحل:
+Insert Function…	إدراج دالة…
+More Functions…	دوال إضافية…
+No functions match.	لا توجد دوال مطابقة.
+Or select a category:	أو اختر فئة:
+Search:	بحث:
+e.g. lookup, average, date	مثل: بحث، متوسط، تاريخ
+No names defined	لا توجد أسماء معرّفة
+Paste List	لصق قائمة
+Paste Names…	لصق الأسماء…
+Paste name	لصق اسم
+Paste formulas that refer to the copied cells	لصق الصيغ التي تشير إلى الخلايا المنسوخة
+Reference:	المرجع:
+Show password	إظهار كلمة المرور
+Sort On	الفرز حسب
+ (password)	(كلمة المرور)
+ (password, unlocked)	(كلمة المرور، غير مقفل)
+$ English (United States)	$ الإنجليزية (الولايات المتحدة)
+'{file}' is protected.	“{file}” محمي.
+(No suggestions)	(لا توجد اقتراحات)
+(unnamed)	(بلا اسم)
+100% Stacked Area	مساحة مكدّسة 100%
+100% Stacked Bar	أشرطة مكدّسة 100%
+100% Stacked Column	أعمدة مكدّسة 100%
+20% - Accent1	20% - التمييز 1
+20% - Accent2	20% - التمييز 2
+20% - Accent3	20% - التمييز 3
+20% - Accent4	20% - التمييز 4
+20% - Accent5	20% - التمييز 5
+20% - Accent6	20% - التمييز 6
+3 Arrows	3 أسهم
+3 Symbols	3 رموز
+3 Traffic Lights	3 إشارات مرور
+4 Ratings	4 تقييمات
+40% - Accent1	40% - التمييز 1
+40% - Accent2	40% - التمييز 2
+40% - Accent3	40% - التمييز 3
+40% - Accent4	40% - التمييز 4
+40% - Accent5	40% - التمييز 5
+40% - Accent6	40% - التمييز 6
+5 Arrows	5 أسهم
+5 Quarters	5 أرباع
+60% - Accent1	60% - التمييز 1
+60% - Accent2	60% - التمييز 2
+60% - Accent3	60% - التمييز 3
+60% - Accent4	60% - التمييز 4
+60% - Accent5	60% - التمييز 5
+60% - Accent6	60% - التمييز 6
+A Date Occurring…	تاريخ يقع…
+A to Z	من A إلى Z
+About	حول
+Accent1	التمييز 1
+Accent2	التمييز 2
+Accent3	التمييز 3
+Accent4	التمييز 4
+Accent5	التمييز 5
+Accent6	التمييز 6
+Accessibility	إمكانية الوصول
+Action	إجراء
+Action Journal	سجل الإجراءات
+Add	إضافة
+Add Chart Element	إضافة عنصر مخطط
+Add subtotal to (columns, e.g. C,D):	أضف المجموع الفرعي إلى (الأعمدة، مثل C,D):
+Add to Dictionary	إضافة إلى القاموس
+Add-in and Automation	الوظائف الإضافية والأتمتة
+Agent Control	التحكم بالوكيل
+Aggregate duplicates using	تجميع التكرارات باستخدام
+Align Left	محاذاة لليسار
+Align Right	محاذاة لليمين
+Alignment	المحاذاة
+All	الكل
+All Borders	كل الحدود
+All Charts	كل المخططات
+All done. We made {count} replacements.	تم كل شيء. أجرينا {count} استبدالاً.
+All except borders	كل شيء ما عدا الحدود
+Allow	السماح
+Allow all users of this sheet to:	السماح لجميع مستخدمي هذه الورقة بـ:
+Alpha:	ألفا:
+Analysis Tools	أدوات التحليل
+Anova: Single Factor	تحليل التباين: عامل واحد
+Any value	أي قيمة
+Apply	تطبيق
+Area	المساحة
+Arrow	سهم
+At each change in (column letter):	عند كل تغيير في (حرف العمود):
+AutoSum (⌘⇧T)	المجموع التلقائي (⌘⇧T)
+Average	المتوسط
+Bad	سيئ
+Bar	شريط
+Before sheet (position, 0 = first):	قبل الورقة (الموضع، 0 = الأولى):
+Between…	بين…
+Bin Range (blank for automatic bins):	نطاق الفئات (فارغ للفئات التلقائية):
+Blanks	الفراغات
+Blue	أزرق
+Blue - White - Red	أزرق - أبيض - أحمر
+Bold (⌘B)	غامق (⌘B)
+Border	حد
+Bottom	أسفل
+Bottom Align	محاذاة سفلية
+Bottom Border	الحد السفلي
+Bottom Double Border	حد سفلي مزدوج
+Bottom margin (in):	الهامش السفلي (بوصة):
+Box & Whisker	مخطط الصندوق والشوارب
+Bubble	فقاعي
+By Changing Variable Cells:	بتغيير الخلايا المتغيرة:
+By changing cell:	بتغيير الخلية:
+Calculate Now (F9)	احسب الآن (F9)
+Calculate Sheet (⇧F9)	احسب الورقة (⇧F9)
+Calculation	الحساب
+Calculation Options	خيارات الحساب
+Cell Color	لون الخلية
+Cell Styles	أنماط الخلايا
+Cell Values	قيم الخلايا
+Center Across Selection	توسيط عبر التحديد
+Change	تغيير
+Change All	تغيير الكل
+Change Chart Type	تغيير نوع المخطط
+Chart	مخطط
+Chart Title	عنوان المخطط
+Chart data range:	نطاق بيانات المخطط:
+Check Accessibility	فحص إمكانية الوصول
+Check Workbook	فحص المصنف
+Check Cell	فحص الخلية
+Choose a PNG or JPEG no larger than 16 MB.	اختر ملف PNG أو JPEG لا يتجاوز 16 ميغابايت.
+Clear Filter	مسح التصفية
+Clear Rules	مسح القواعد
+Clustered Bar	شريطي متجمع
+Clustered Column	عمودي متجمع
+Column	عمود
+Column Width	عرض العمود
+Column chart	مخطط أعمدة
+Column or Bar	أعمدة أو أشرطة
+Column width (characters):	عرض العمود (حروف):
+Column widths	عروض الأعمدة
+Columns (blank = all, e.g. A,C):	الأعمدة (فارغ = الكل، مثل A,C):
+Combo	مركّب
+Comma	فاصلة
+Comma [0]	فاصلة [0]
+Comment:	تعليق:
+Comments and notes (C)	التعليقات والملاحظات (C)
+Comments pane	جزء التعليقات
+Compatibility	التوافق
+Conditional Formatting Rules Manager	مدير قواعد التنسيق الشرطي
+Conditional formats	التنسيقات الشرطية
+Confidence Level (%):	مستوى الثقة (%):
+Confidence Level for Mean (%), blank for none:	مستوى الثقة للمتوسط (%)، فارغ لعدم الاستخدام:
+Confidence interval	فترة الثقة
+Confidence level (%):	مستوى الثقة (%):
+Constant is Zero	الثابت يساوي صفراً
+Contributors	المساهمون
+Convert Text to Columns	تحويل النص إلى أعمدة
+Convert the last ink stroke to a shape	تحويل آخر خط حبر إلى شكل
+Convert to Range	تحويل إلى نطاق
+Copies	النسخ
+Copy (⌘C)	نسخ (⌘C)
+Correlation	الارتباط
+Count	العدد
+CountA	عدّ القيم غير الفارغة
+Covariance	التغاير
+Create Forecast Worksheet	إنشاء ورقة تنبؤ
+Create Sparklines	إنشاء خطوط مصغّرة
+Create a copy	إنشاء نسخة
+Cube	مكعب
+Cumulative Percentage	النسبة المئوية التراكمية
+Currency [0]	عملة [0]
+Current region	المنطقة الحالية
+Custom (%):	مخصص (%):
+Custom Sort	فرز مخصص
+Cut (⌘X)	قص (⌘X)
+Damping factor:	معامل التخميد:
+Data Range:	نطاق البيانات:
+Data and Model	البيانات والنموذج
+Data validation	التحقق من صحة البيانات
+Database	قاعدة البيانات
+Date unit	وحدة التاريخ
+Day	يوم
+Decimal	عشري
+Define Name…	تعريف اسم…
+Delete Comment	حذف التعليق
+Delete Sheet	حذف الورقة
+Delete chart	حذف المخطط
+Delete rows	حذف الصفوف
+Delete…	حذف…
+Description (optional):	الوصف (اختياري):
+Descriptive Statistics	الإحصاء الوصفي
+Destination:	الوجهة:
+Diagonal ↗	قطري ↗
+Diagonal ↘	قطري ↘
+Dismiss	تجاهل
+Display:	العرض:
+Distributed	موزّع
+Divide	قسمة
+Do you want to save the changes you made to {title}?	هل تريد حفظ التغييرات التي أجريتها على {title}؟
+Don't Save	عدم الحفظ
+Double	مزدوج
+Double Accounting	محاسبة مزدوجة
+Doughnut	دائري مجوّف
+Down	أسفل
+Down, then over	للأسفل ثم للجانب
+Drag to fill cells. Drag from inside a cell to select a range.	اسحب لتعبئة الخلايا. اسحب من داخل خلية لتحديد نطاق.
+Duplicate Values…	القيم المكررة…
+Edit Name	تحرير الاسم
+Edit chart title	تحرير عنوان المخطط
+Edit…	تحرير…
+End date:	تاريخ الانتهاء:
+Engineering	الهندسية
+Entire column	العمود بأكمله
+Entire row	الصف بأكمله
+Equal To…	يساوي…
+Erase ink strokes	محو خطوط الحبر
+Error message:	رسالة الخطأ:
+Error style	نمط الخطأ
+Errors	الأخطاء
+Every command run in this session (replayable)	كل أمر نُفّذ في هذه الجلسة (قابل لإعادة التشغيل)
+Expand formula bar	توسيع شريط الصيغ
+Explanatory Text	نص توضيحي
+Exponential Smoothing	التمهيد الأسي
+Export as CSV…	تصدير كـ CSV…
+Export as PDF…	تصدير كـ PDF…
+Export as Web Page (.html)…	تصدير كصفحة ويب (.html)…
+F-Test Two-Sample for Variances	اختبار F لعينتين للتباينات
+Fill missing points using	ملء النقاط المفقودة باستخدام
+Filter (⌘⇧F)	تصفية (⌘⇧F)
+Filter by Selected Cell's Value	تصفية حسب قيمة الخلية المحددة
+Find	بحث
+Find & Select	بحث وتحديد
+Find All	بحث عن الكل
+Find Next	بحث عن التالي
+Find and Replace	بحث واستبدال
+Find what:	بحث عن:
+Finding printers…	جارٍ البحث عن الطابعات…
+Fits inside the selected cell and moves with its content.	يتلاءم داخل الخلية المحددة ويتحرك مع محتواها.
+Flash Fill (⌘E)	التعبئة السريعة (⌘E)
+Footer (in):	التذييل (بوصة):
+Footer:	التذييل:
+Forecast Sheet	ورقة التنبؤ
+Forecast end (date or number; blank: a third of the history):	نهاية التنبؤ (تاريخ أو رقم؛ فارغ: ثلث السجل):
+Format Cells	تنسيق الخلايا
+Format Cells|Fill	التعبئة
+Format Chart Area…	تنسيق منطقة المخطط…
+Format Chart pane	جزء تنسيق المخطط
+Format as Table	تنسيق كجدول
+Format cells	تنسيق الخلايا
+Format cells that are (value):	تنسيق الخلايا التي تساوي (القيمة):
+Format cells that contain a date occurring:	تنسيق الخلايا التي تحتوي على تاريخ يقع:
+Format cells that contain the text:	تنسيق الخلايا التي تحتوي على النص:
+Format columns	تنسيق الأعمدة
+Format rows	تنسيق الصفوف
+Format values where this formula is true:	تنسيق القيم التي تكون فيها هذه الصيغة صحيحة:
+Formats (T)	التنسيقات (T)
+Formula:	الصيغة:
+Formulas (F)	الصيغ (F)
+Formulas and number formats	الصيغ وتنسيقات الأرقام
+Funnel	قمع
+GRG Nonlinear	GRG غير الخطي
+Go To	انتقال إلى
+Go To Special	الانتقال إلى خاص
+Goal Seek	البحث عن الهدف
+Goal Seeking found a solution: {value}	وجد البحث عن الهدف حلاً: {value}
+Good	جيد
+Good, Bad and Neutral	جيد وسيئ ومحايد
+Gradebook	سجل الدرجات
+Grayscale	تدرج الرمادي
+Greater Than…	أكبر من…
+Green	أخضر
+Green - White - Red	أخضر - أبيض - أحمر
+Green - Yellow - Red	أخضر - أصفر - أحمر
+Green Fill with Dark Green Text	تعبئة خضراء مع نص أخضر داكن
+Grouped By:	مجمّعة حسب:
+Growth	النمو
+Header (in):	الرأس (بوصة):
+Heading 1	عنوان 1
+Heading 2	عنوان 2
+Heading 3	عنوان 3
+Heading 4	العنوان 4
+Hex	سداسي عشري
+Hidden: {sheets}	مخفية: {sheets}
+Hide Sheet	إخفاء الورقة
+Hierarchy & more	التسلسل الهرمي والمزيد
+Highlight Cells Rules	قواعد تمييز الخلايا
+Highlighter	أداة التمييز
+Histogram	المدرج التكراري
+Horizontal (Category) Axis Labels:	تسميات المحور الأفقي (الفئات):
+Horizontal axis title:	عنوان المحور الأفقي:
+Household Budget	ميزانية الأسرة
+How agents drive Celdas (MCP / control channel)	كيف تشغّل الوكلاء Celdas (MCP / قناة التحكم)
+Hypothesized Mean Difference:	فرق المتوسط المفترض:
+Ignore Once	تجاهل مرة واحدة
+Ignore blank	تجاهل الفراغات
+Import a text or CSV file	استيراد ملف نصي أو CSV
+In the last 7 days	خلال آخر 7 أيام
+In-cell dropdown	قائمة منسدلة داخل الخلية
+Include forecast statistics	تضمين إحصاءات التنبؤ
+Information	معلومات
+Input	الإدخال
+Input Range:	نطاق الإدخال:
+Input X Range:	نطاق الإدخال X:
+Input Y Range:	نطاق الإدخال Y:
+Input message:	رسالة الإدخال:
+Insert Calculated Field	إدراج حقل محسوب
+Insert Chart	إدراج مخطط
+Insert Function	إدراج دالة
+Insert Function (⇧F3)	إدراج دالة (⇧F3)
+Insert Hyperlink	إدراج ارتباط تشعبي
+Insert Link	إدراج ارتباط
+Insert Link (⌘K)	إدراج ارتباط (⌘K)
+Insert Slicer	إدراج أداة تقسيم
+Insert a picture	إدراج صورة
+Insert a slicer to filter a table	إدراج أداة تقسيم لتصفية جدول
+Insert an icon	إدراج أيقونة
+Insert rows	إدراج صفوف
+Insert\nSlicer	إدراج\nأداة تقسيم
+Insert…	إدراج…
+Inside Borders	الحدود الداخلية
+Interpolation	الاستيفاء
+Interval:	الفاصل:
+Italic (⌘I)	مائل (⌘I)
+Justify	ضبط
+Keep	الاحتفاظ
+Keep Solver Solution	الاحتفاظ بحل Solver
+Kth Largest (blank for none):	الأكبر رقم k (فارغ للا شيء):
+Kth Smallest (blank for none):	الأصغر رقم k (فارغ للا شيء):
+Labels in first row	التسميات في الصف الأول
+Last cell	الخلية الأخيرة
+Last month	الشهر الماضي
+Last week	الأسبوع الماضي
+Left Border	الحد الأيسر
+Left margin (in):	الهامش الأيسر (بوصة):
+Legend Entries (Series)	عناصر وسيلة الإيضاح (السلاسل)
+Less Than…	أصغر من…
+Light Blue	أزرق فاتح
+Light Red Fill	تعبئة حمراء فاتحة
+Light Red Fill with Dark Red Text	تعبئة حمراء فاتحة مع نص أحمر داكن
+Line	خط
+Line chart	مخطط خطي
+Line or Area	خطي أو مساحي
+Line with Markers	خطي مع علامات
+Linear	خطي
+Link to (web address, e-mail or Sheet!A1):	ارتباط بـ (عنوان ويب أو بريد إلكتروني أو Sheet!A1):
+Linked Cell	الخلية المرتبطة
+Link…	ارتباط…
+List	قائمة
+Location Range:	نطاق الموقع:
+Macros and scripts in this workbook (Alt+F8)	وحدات الماكرو والنصوص البرمجية في هذا المصنف (Alt+F8)
+Make Unconstrained Variables Non-Negative	جعل المتغيرات غير المقيدة غير سالبة
+Manage Rules…	إدارة القواعد…
+Markers	العلامات
+Match case	مطابقة حالة الأحرف
+Match entire cell contents	مطابقة محتوى الخلية بأكمله
+Max	الأكبر
+Maximum:	الحد الأقصى:
+Median	الوسيط
+Middle Align	محاذاة وسطية
+Min	الأصغر
+Minimum / Source / Formula:	الحد الأدنى / المصدر / الصيغة:
+Models	النماذج
+Modify	تعديل
+Month	الشهر
+More Borders…	حدود إضافية…
+More Colors…	ألوان إضافية…
+More commands	أوامر إضافية
+Move or Copy	نقل أو نسخ
+Move or Copy Sheet…	نقل أو نسخ الورقة…
+Moving Average	المتوسط المتحرك
+Multiply	ضرب
+My data has headers	بياناتي تحتوي على رؤوس
+My list has headers	قائمتي تحتوي على رؤوس
+Name	الاسم
+Name Manager	مدير الأسماء
+Name:	الاسم:
+Neutral	محايد
+New Comment	تعليق جديد
+New Name	اسم جديد
+New Rule…	قاعدة جديدة…
+New Workbook	مصنف جديد
+New Worksheet Ply:	طبقة ورقة العمل الجديدة:
+New title (Modify):	العنوان الجديد (تعديل):
+New…	جديد…
+Next month	الشهر القادم
+Next week	الأسبوع القادم
+No Border	بلا حدود
+No Fill	بلا تعبئة
+No picture selected	لم يتم تحديد صورة
+No ranges yet.	لا توجد نطاقات بعد.
+Normal Probability	الاحتمال الطبيعي
+Not in Dictionary ({cell}):	غير موجود في القاموس ({cell}):
+Note	ملاحظة
+Note:	ملاحظة:
+Number Format	تنسيق الرقم
+Numbers	الأرقام
+One-sided	وجه واحد
+Open…	فتح…
+Operation	العملية
+Orange	برتقالي
+Other:	أخرى:
+Output	الإخراج
+Output Range:	نطاق الإخراج:
+Output options	خيارات الإخراج
+Outside Borders	الحدود الخارجية
+Oval	بيضاوي
+Over, then down	للجانب ثم للأسفل
+Page Break Preview	معاينة فواصل الصفحات
+Page Breaks	فواصل الصفحات
+Page Setup	إعداد الصفحة
+Page order	ترتيب الصفحات
+Paper Size	حجم الورق
+Pareto (sorted histogram)	باريتو (مدرج مرتب)
+Password	كلمة المرور
+Password (optional):	كلمة المرور (اختياري):
+Password:	كلمة المرور:
+Paste (⌘V)	لصق (⌘V)
+Paste Special	لصق خاص
+Pen\nBlack	قلم\nأسود
+Pen\nBlue	قلم\nأزرق
+Pen\nRed	قلم\nأحمر
+Percent	النسبة المئوية
+Pick From Drop-down List…	الاختيار من قائمة منسدلة…
+Pick From List	الاختيار من قائمة
+Picture file path (PNG or JPEG):	مسار ملف الصورة (PNG أو JPEG):
+Pie	دائري
+Pie or Doughnut	دائري أو حلقي
+Place Picture in Cell	وضع الصورة داخل الخلية
+Place Picture over Cells	وضع الصورة فوق الخلايا
+Place in Cell	الوضع داخل الخلية
+Place over Cells	الوضع فوق الخلايا
+Print Area	منطقة الطباعة
+Print Titles	عناوين الطباعة
+Print failed: the printing worker stopped.	فشلت الطباعة: توقفت عملية الطباعة.
+Print failed: {error}	فشلت الطباعة: {error}
+Print job submitted.	أُرسلت مهمة الطباعة.
+Print job submitted: {receipt}	أُرسلت مهمة الطباعة: {receipt}
+Printer	الطابعة
+Printer default	افتراضي الطابعة
+Printer discovery failed.	فشل البحث عن الطابعات.
+Print…	طباعة…
+Product	المنتج
+Protect Sheet	حماية الورقة
+Protect Structure and Windows	حماية البنية والنوافذ
+Protect Workbook structure	حماية بنية المصنف
+Protect\nSheet	حماية\nالورقة
+Protection	الحماية
+Purple	بنفسجي
+Quarterly Sales Dashboard	لوحة مبيعات ربع سنوية
+Radar	رادار
+Range password:	كلمة مرور النطاق:
+Ranges that stay editable when the sheet is protected:	النطاقات التي تبقى قابلة للتحرير عند حماية الورقة:
+Rank and Percentile	الرتبة والمئين
+Recent Colors	الألوان الأخيرة
+Recommended Charts	مخططات موصى بها
+Rectangle	مستطيل
+Red	أحمر
+Red - Yellow - Green	أحمر - أصفر - أخضر
+Red Border	حد أحمر
+Red Text	نص أحمر
+Redo	إعادة
+Redo (⌘Y)	إعادة (⌘Y)
+Refers To	يشير إلى
+Refers to cells:	يشير إلى الخلايا:
+Refers to:	يشير إلى:
+Refresh printers	تحديث الطابعات
+Regression	الانحدار
+Remove	إزالة
+Remove Duplicates	إزالة التكرارات
+Remove the password (Modify)	إزالة كلمة المرور (تعديل)
+Rename Sheet	إعادة تسمية الورقة
+Replace	استبدال
+Replace All	استبدال الكل
+Replace with:	استبدال بـ:
+Residuals	البواقي
+Restore Original Values	استعادة القيم الأصلية
+Right Border	الحد الأيمن
+Right margin (in):	الهامش الأيمن (بوصة):
+Rounded Rectangle	مستطيل بزوايا مدورة
+Row Height	ارتفاع الصف
+Row height (pixels):	ارتفاع الصف (بكسل):
+Save (⌘S)	حفظ (⌘S)
+Save As…	حفظ باسم…
+Save Changes?	حفظ التغييرات؟
+Save a Copy	حفظ نسخة
+Save a Copy as Excel Workbook (.xlsx)…	حفظ نسخة كمصنف Excel (.xlsx)…
+Save a copy as .{format}	حفظ نسخة بصيغة .{format}
+Scatter	مبعثر
+Scatter or Bubble	مبعثر أو فقاعي
+Scatter with Lines	مبعثر مع خطوط
+Scope	النطاق
+Scope (Workbook or sheet name):	النطاق (المصنف أو اسم الورقة):
+ScreenTip:	تلميح الشاشة:
+Search	بحث
+Search Commands	البحث في الأوامر
+Search and run any command	ابحث عن أي أمر وشغّله
+Search commands	البحث في الأوامر
+Search commands (⌘⇧Space)	البحث في الأوامر (⌘⇧Space)
+Seasonality (auto, 0 for none, or a season length):	الموسمية (تلقائي، 0 للا شيء، أو طول الموسم):
+Select	تحديد
+Select Data	تحديد البيانات
+Select Data Source	تحديد مصدر البيانات
+Select Data…	تحديد البيانات…
+Select a chart first.	حدّد مخططاً أولاً.
+Select a printer	اختر طابعة
+Select and move ink and shapes	تحديد الحبر والأشكال ونقلها
+Semicolon	فاصلة منقوطة
+Series	السلسلة
+Series in	السلاسل في
+Series{n}	السلسلة{n}
+Series…	السلاسل…
+Set Objective:	تعيين الهدف:
+Set cell:	تعيين الخلية:
+Share: export or save a copy	مشاركة: تصدير أو حفظ نسخة
+Sheets: {sheets}	الأوراق: {sheets}
+Shift cells down	إزاحة الخلايا للأسفل
+Shift cells left	إزاحة الخلايا لليسار
+Shift cells right	إزاحة الخلايا لليمين
+Shift cells up	إزاحة الخلايا للأعلى
+Show Formulas (⌃`)	إظهار الصيغ (⌃`)
+Single	مفرد
+Single Accounting	محاسبة مفردة
+Skip blanks	تخطي الفراغات
+Slicer	أداة التقسيم
+Solve	حل
+Solver Parameters	معلمات Solver
+Solver Results	نتائج Solver
+Sort & Filter	فرز وتصفية
+Sort Ascending	فرز تصاعدي
+Sort Descending	فرز تنازلي
+Sort by	فرز حسب
+Source:	المصدر:
+Space	مسافة
+Special…	خاص…
+Spelling (F7)	التدقيق الإملائي (F7)
+Stacked Area	مساحة مكدّسة
+Stacked Bar	شريطي مكدّس
+Stacked Column	عمودي مكدّس
+Stacked Line	خطي مكدّس
+Standard Colors	الألوان القياسية
+Standard Errors	الأخطاء المعيارية
+Standard Width	العرض القياسي
+Standard column width (pixels):	عرض العمود القياسي (بكسل):
+Standardized Residuals	البواقي المعيارية
+Start a conversation:	ابدأ محادثة:
+Start a new workbook	ابدأ مصنفاً جديداً
+Statistic	الإحصاء
+Statistical	الإحصائية
+Step value:	قيمة الخطوة:
+Stock	الأسهم
+Stop value:	قيمة الإيقاف:
+Subject to the Constraints:	مع مراعاة القيود:
+Submitting print job…	جارٍ إرسال مهمة الطباعة…
+Subtract	طرح
+Suggestions:	الاقتراحات:
+Sum	المجموع
+Summary statistics	الإحصاءات الموجزة
+Sunburst	الشمس المتفجرة
+Switch Row/Column	تبديل الصف/العمود
+Tab	علامة التبويب
+Table (⌘T)	جدول (⌘T)
+Table Styles	أنماط الجدول
+Tab|Insert	إدراج
+Text length	طول النص
+Text that Contains…	نص يحتوي على…
+Text to Columns	نص إلى أعمدة
+The output range already holds data. Replace it with the report?	نطاق الإخراج يحتوي على بيانات بالفعل. هل تريد استبدالها بالتقرير؟
+The spelling check is complete for the entire sheet.	اكتمل التدقيق الإملائي للورقة بأكملها.
+Theme Colors	ألوان السمة
+Themed Cell Styles	أنماط الخلايا وفق السمة
+Then by	ثم حسب
+There are no conditional formatting rules on this sheet.	لا توجد قواعد تنسيق شرطي في هذه الورقة.
+Thick Bottom Border	حد سفلي سميك
+Thick Outside Borders	حدود خارجية سميكة
+This month	هذا الشهر
+This week	هذا الأسبوع
+This workbook	هذا المصنف
+This workbook has no scripts or macros.	لا يحتوي هذا المصنف على نصوص برمجية أو وحدات ماكرو.
+Timeline range (blank: first column of the selection):	نطاق الجدول الزمني (فارغ: العمود الأول من التحديد):
+Title:	العنوان:
+Titles and Headings	العناوين والرؤوس
+To value:	إلى القيمة:
+To:	إلى:
+Today	اليوم
+Tomorrow	غداً
+Top	أعلى
+Top Align	محاذاة علوية
+Top Border	الحد العلوي
+Top and Bottom Border	حد علوي وسفلي
+Top and Double Bottom Border	حد علوي وسفلي مزدوج
+Top and Thick Bottom Border	حد علوي وسفلي سميك
+Top margin (in):	الهامش العلوي (بوصة):
+Top/Bottom Rules	قواعد الأعلى/الأدنى
+Total	الإجمالي
+Transpose (E)	تبديل (E)
+Treat consecutive delimiters as one	معاملة الفواصل المتتالية كفاصل واحد
+Treemap	خريطة الشجرة
+Triangle	مثلث
+Two-sided printing	الطباعة على الوجهين
+Two-sided: long edge	على الوجهين: الحافة الطويلة
+Two-sided: short edge	على الوجهين: الحافة القصيرة
+Type	النوع
+Type a command, e.g. freeze, chart, bold…	اكتب أمراً، مثل تجميد، مخطط، غامق…
+Type to filter…	اكتب للتصفية…
+Underline (⌘U)	تسطير (⌘U)
+Undo	تراجع
+Undo (⌘Z)	تراجع (⌘Z)
+Undo list	قائمة التراجع
+Unhide	إظهار
+Unhide Sheet…	إظهار الورقة…
+Unhide sheet:	إظهار الورقة:
+Unlock with password	إلغاء القفل بكلمة مرور
+Unprotect Sheet	إلغاء حماية الورقة
+Unprotect Workbook	إلغاء حماية المصنف
+Up	أعلى
+Use AutoFilter	استخدام التصفية التلقائية
+Use function	استخدام الدالة
+Validation	التحقق
+Value	القيمة
+Value Of:	قيمة:
+Values (V)	القيم (V)
+Values and number formats	القيم وتنسيقات الأرقام
+Values range (blank: second column of the selection):	نطاق القيم (فارغ: العمود الثاني من التحديد):
+Variable 1 Range:	نطاق المتغير 1:
+Variable 2 Range:	نطاق المتغير 2:
+Version {version}	الإصدار {version}
+Vertical axis title:	عنوان المحور الرأسي:
+Visible cells only	الخلايا المرئية فقط
+Warning	تحذير
+Warning Text	نص التحذير
+Watch\nWindow	نافذة\nالمراقبة
+Waterfall	شلالي
+Web	الويب
+Weekday	أيام الأسبوع
+What-If Analysis	تحليل ماذا لو
+White - Green	أبيض - أخضر
+White - Red	أبيض - أحمر
+Whole number	عدد صحيح
+Win/Loss	فوز/خسارة
+Within workbook	داخل المصنف
+Workbook	المصنف
+Workbook Statistics	إحصاءات المصنف
+Workbook\nStatistics	إحصاءات\nالمصنف
+Year	السنة
+Yellow Fill with Dark Yellow Text	تعبئة صفراء مع نص أصفر داكن
+Z to A	من Z إلى A
+Zeros	الأصفار
+Zoom In	تكبير
+Zoom Out	تصغير
+Zoom to 100%	تكبير إلى 100%
+Zoom to Selection	تكبير إلى التحديد
+Zoom…	التكبير…
+and:	و:
+applies to	ينطبق على
+between	بين
+dashed	متقطع
+dotted	منقط
+double	مزدوج
+equal to	يساوي
+greater than	أكبر من
+greater than or equal to	أكبر من أو يساوي
+less than	أصغر من
+less than or equal to	أصغر من أو يساوي
+medium	متوسط
+none	لا شيء
+not between	ليس بين
+not equal to	لا يساوي
+t-Test: Paired Two Sample for Means	اختبار t: عينتان مقترنتان للمتوسطات
+t-Test: Two-Sample Assuming Equal Variances	اختبار t: عينتان بتباينات متساوية
+t-Test: Two-Sample Assuming Unequal Variances	اختبار t: عينتان بتباينات غير متساوية
+thick	سميك
+thin	رفيع
+this workbook	هذا المصنف
+with	مع
+{count} cell(s) found	عُثر على {count} خلية
+£ English (United Kingdom)	£ الإنجليزية (المملكة المتحدة)
+¥ Japanese	¥ اليابانية
+— 1 step	— خطوة واحدة
+— VBA project (preserved, not run)	— مشروع VBA (محفوظ، غير مشغّل)
+— {steps} steps	— {steps} خطوة
+€ Euro	€ اليورو
+No printers found. Configure a system printer or export a PDF.	لم يُعثر على طابعات. اضبط طابعة في النظام أو صدّر ملف PDF.
+Protect workbook for: Structure (sheets can't be added, moved, renamed, hidden or deleted).	حماية المصنف من أجل: البنية (لا يمكن إضافة الأوراق أو نقلها أو إعادة تسميتها أو إخفاؤها أو حذفها).
+Forecast start (a date or number in the history; blank: after the last point):	بداية التنبؤ (تاريخ أو رقم في السجل؛ فارغ: بعد آخر نقطة):
+Header (&L left, &C center, &R right; &P page, &N pages, &D date, &A sheet):	الرأس (&L يساراً، &C وسطاً، &R يميناً؛ &P الصفحة، &N الصفحات، &D التاريخ، &A الورقة):
+Restore Down	استعادة الحجم
+Add Level	إضافة مستوى
+Delete Level	حذف مستوى
+Copy Level	نسخ مستوى
+Move Up	نقل لأعلى
+Move Down	نقل لأسفل
+Order	الترتيب
+Sort|Column	العمود
+Column {letters}	العمود {letters}
+Smallest to Largest	من الأصغر إلى الأكبر
+Largest to Smallest	من الأكبر إلى الأصغر
+Close the Sort dialog before switching or changing worksheets.	أغلق مربع حوار الفرز قبل التبديل بين أوراق العمل أو تغييرها.
+Return to the original worksheet to sort, or cancel.	ارجع إلى ورقة العمل الأصلية للفرز، أو ألغِ.
+Numerical Count	عدد القيم الرقمية
+Minimum	الحد الأدنى
+Maximum	الحد الأقصى
+Circular References: {cell}	مراجع دائرية: {cell}
+Width: {chars} ({pixels} pixels)	العرض: {chars} ({pixels} بكسل)
+Height: {points} ({pixels} pixels)	الارتفاع: {points} ({pixels} بكسل)
+Picture in cell	صورة داخل الخلية
+Picture: {alt}	صورة: {alt}
+Format Control: {name}	تنسيق عنصر التحكم: {name}
+Error at character {position}: {message}	خطأ في الحرف {position}: {message}
+Macro definitions are not supported in equations.	تعريفات الماكرو غير مدعومة في المعادلات.
+A % can't be combined with a link in an equation.	لا يمكن دمج % مع رابط في معادلة.
+Equations can nest at most 32 levels deep.	يمكن أن تتداخل المعادلات بعمق 32 مستوى كحد أقصى.
+An equation can be at most 4096 bytes long.	لا يمكن أن يتجاوز طول المعادلة 4096 بايت.
+An equation can have at most 2500 matrix cells (rows times the widest row).	يمكن أن تحتوي المعادلة على 2500 خلية مصفوفة كحد أقصى (عدد الصفوف × أعرض صف).
+This equation is too large to draw.	هذه المعادلة كبيرة جداً للرسم.
+This equation could not be laid out.	تعذّر تخطيط هذه المعادلة.
+Saved macro “{name}” ({steps} step)	حُفظ الماكرو “{name}” ({steps} خطوة)
+Saved macro “{name}” ({steps} steps)	حُفظ الماكرو “{name}” ({steps} خطوة)
+without {key}: another macro took it while recording	بدون {key}: أخذه ماكرو آخر أثناء التسجيل
+Recording stopped	توقف التسجيل
+Macro “{name}” stopped: {message}	توقف الماكرو “{name}”: {message}
+Ran macro “{name}” ({steps} step)	شغّل الماكرو “{name}” ({steps} خطوة)
+Ran macro “{name}” ({steps} steps)	شغّل الماكرو “{name}” ({steps} خطوة)
+Double superscript	أس مزدوج
+Double subscript	منخفض مزدوج
+Extra }	} زائدة
+Unexpected end of input in a macro argument	نهاية غير متوقعة للإدخال في وسيط الماكرو
+Expected \\right after \\left	متوقع \\right بعد \\left
+\\middle must be within \\left and \\right	يجب أن يقع \\middle بين \\left و\\right
+Invalid environment name	اسم بيئة غير صالح
+Expected \\end after environment body	متوقع \\end بعد نص البيئة
+Expected URL	متوقع عنوان URL
+\\tag requires an argument	يتطلب \\tag وسيطاً
+only one infix operator per group	مسموح بعامل infix واحد فقط في كل مجموعة
+Expected color token	متوقع رمز لون
+Expected size for \\raisebox	متوقع حجم لـ \\raisebox
+Expected size for \\rule width	متوقع حجم لعرض \\rule
+Expected size for \\rule height	متوقع حجم لارتفاع \\rule
+Cannot use both \\tag and \\nonumber in the same row	لا يمكن استخدام \\tag و\\nonumber معاً في الصف نفسه
+Multiple \\tag in a row	عدة \\tag في صف واحد
+\\tag must appear at the end of the row after the equation body	يجب أن يظهر \\tag في نهاية الصف بعد نص المعادلة
+Multiple \\nonumber in a row	عدة \\nonumber في صف واحد
+\\nonumber must appear at the end of the row	يجب أن يظهر \\nonumber في نهاية الصف
+Too many tab characters: &	عدد كبير جداً من محارف الجدولة: &
+Invalid column alignment for array	محاذاة أعمدة غير صالحة للمصفوفة
+Expected column alignment character	متوقع محرف محاذاة عمود
+Expected l or c or r	متوقع l أو c أو r
+Expected ]	متوقع ]
+Unexpected end of CD row after @	نهاية غير متوقعة لصف CD بعد @
+Invalid column alignment for subarray	محاذاة أعمدة غير صالحة للمصفوفة الفرعية
+{subarray} can contain only one column	{subarray} يمكن أن تحتوي على عمود واحد فقط
+prooftree has a \\LeftLabel or \\RightLabel without a following inference command	يحتوي prooftree على \\LeftLabel أو \\RightLabel دون أمر استدلال يليه
+Recursion limit exceeded	تم تجاوز حد التكرار الذاتي
+Too many expansions: infinite loop or need to increase maxExpand setting	توسعات كثيرة جداً: حلقة لا نهائية، أو يلزم زيادة إعداد maxExpand
+Expected raw style for \\htmlStyle	متوقع نمط خام لـ \\htmlStyle
+\\verb assertion failed	فشل تأكيد \\verb
+Undefined control sequence: {name}	تسلسل تحكم غير معرّف: {name}
+Expected '{expected}', got '{got}'	متوقع ‘{expected}’، وورد ‘{got}’
+Expected group after '{symbol}'	متوقع مجموعة بعد ‘{symbol}’
+Expected delimiter as argument to '{function}'	متوقع محدِّد وسيطاً للدالة ‘{function}’
+Expected group as argument to '{function}'	متوقع مجموعة وسيطاً للدالة ‘{function}’
+Got function '{function}' with no arguments as superscript	الدالة ‘{function}’ بلا وسيط كأس
+Got function '{function}' with no arguments as subscript	الدالة ‘{function}’ بلا وسيط كمنخفض
+Got function '{function}' with no arguments as argument to '{parent}'	الدالة ‘{function}’ بلا وسيط كوسيط للدالة ‘{parent}’
+Got function '{function}' with no arguments as \\tag	الدالة ‘{function}’ بلا وسيط كـ \\tag
+Can't use function '{function}' in text mode	لا يمكن استخدام الدالة ‘{function}’ في وضع النص
+Can't use function '{function}' in math mode	لا يمكن استخدام الدالة ‘{function}’ في وضع الرياضيات
+Invalid color: '{color}'	لون غير صالح: ‘{color}’
+Invalid size: '{size}'	حجم غير صالح: ‘{size}’
+Invalid unit: '{unit}'	وحدة غير صالحة: ‘{unit}’
+Invalid delimiter '{delimiter}' after '{function}'	محدِّد غير صالح ‘{delimiter}’ بعد ‘{function}’
+Invalid delimiter type '{type}' after '{function}'	نوع محدِّد غير صالح ‘{type}’ بعد ‘{function}’
+Invalid delimiter type '{type}'	نوع محدِّد غير صالح ‘{type}’
+No such environment: {name}	لا توجد بيئة بهذا الاسم: {name}
+Expected argument to \\begin{{name}}	متوقع وسيط لـ \\begin{{name}}
+Mismatch: \\begin{{begin}} matched by \\end{{end}}	عدم تطابق: \\begin{{begin}} يقابله \\end{{end}}
+{command} valid only within array environment	{command} صالحة فقط داخل بيئة المصفوفة
+Mismatched {command}	{command} غير متطابق
+Expected & or \\\\ or \\cr or \\end, got '{got}'	متوقع & أو \\\\ أو \\cr أو \\end، وورد ‘{got}’
+Unknown column alignment: {alignment}	محاذاة أعمدة غير معروفة: {alignment}
+Too many math in a row: expected {expected}, but got {got}	معادلات كثيرة جداً في صف واحد: المتوقع {expected}، والوارد {got}
+Unknown CD directive: @{directive}	توجيه CD غير معروف: @{directive}
+Expected argument for {command}	متوقع وسيط لـ {command}
+{command} needs {count} premise(s), but only {available} available	{command} يحتاج إلى {count} مقدمة/مقدمات، والمتاح {available} فقط
+{command} valid only as a supported bussproofs command within prooftree	{command} صالح فقط كأمر bussproofs مدعوم داخل prooftree
+prooftree ended with {count} proof stack item(s), expected 1	انتهى prooftree بـ {count} عنصر/عناصر في مكدس البرهان، والمتوقع 1
+\\@char has non-numeric argument {argument}	\\@char له وسيط غير رقمي {argument}
+\\@char with invalid code point {code}	\\@char برمز نقطة كود غير صالح {code}
+Invalid environment name character: {character}	محرف غير صالح في اسم البيئة: {character}
+VBA macros in this workbook	وحدات ماكرو VBA في هذا المصنف
+Reverse the order	عكس الترتيب
+Grab bag	حقيبة متنوعة
+No contributor data was built into this copy.	لم تُدمج بيانات المساهمين في هذه النسخة.
+No model credits were built into this copy.	لم تُدمج أرصدة النماذج في هذه النسخة.
+Run a macro	تشغيل ماكرو
+Run a command	تشغيل أمر
+Macro name:	اسم الماكرو:
+This workbook has no macros yet.	لا توجد وحدات ماكرو في هذا المصنف بعد.
+Run it on:	شغّله على:
+The selection when the button is pressed	التحديد عند الضغط على الزر
+Always this range:	هذا النطاق دائماً:
+Output to (optional):	الإخراج إلى (اختياري):
+Command:	الأمر:
+Parameters (JSON):	المعاملات (JSON):
+Text:	النص:
+Orientation:	الاتجاه:
+Debugging “{name}”	تصحيح “{name}”
+Open the macro in the step editor	فتح الماكرو في محرر الخطوات
+Stop recording and save the macro	إيقاف التسجيل وحفظ الماكرو
+Scripts in this workbook came from a file and are disabled.	النصوص البرمجية في هذا المصنف جاءت من ملف وهي معطّلة.
+Trust Scripts	الوثوق بالنصوص البرمجية
+Let this workbook's scripts run for the rest of this session	السماح بتشغيل نصوص هذا المصنف لبقية هذه الجلسة
+Run	تشغيل
+Step Into	الدخول
+Open the macro in the step editor and stop before its first step	فتح الماكرو في محرر الخطوات والتوقف قبل خطوته الأولى
+Create	إنشاء
+Write a new macro with this name	اكتب ماكرو جديداً بهذا الاسم
+Options…	الخيارات…
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	يحتوي هذا المصنف أيضاً على مشروع VBA. يشغّل Celdas وحدات الماكرو الخاصة به (ويسأل أولاً)، ويحتفظ بالمشروع عند الحفظ.
+Macro name: {name}	اسم الماكرو: {name}
+Shortcut key:	مفتاح الاختصار:
+Description:	الوصف:
+Preview	معاينة
+No comments on this sheet yet. Select a cell and choose New Comment.	لا توجد تعليقات في هذه الورقة بعد. حدّد خلية واختر تعليقاً جديداً.
+Resolved	محلول
+Send	إرسال
+Reply…	الرد…
+Add Watch (active cell)	إضافة مراقبة (الخلية النشطة)
+Cell	خلية
+Formula	صيغة
+There are no shapes, pictures or charts on this sheet.	لا توجد أشكال أو صور أو مخططات في هذه الورقة.
+Bring Forward	إحضار للأمام
+Send Backward	إرسال للخلف
+Select a chart to format it.	حدّد مخططاً لتنسيقه.
+The chart no longer exists.	لم يعد المخطط موجوداً.
+Chart Type	نوع المخطط
+Legend	وسيلة الإيضاح
+Elements	العناصر
+Data Labels	تسميات البيانات
+Data Table	جدول البيانات
+Available for column, bar, line, area and compatible combo charts.	متاح لمخططات الأعمدة والأشرطة والخطوط والمساحات والمخططات المركّبة المتوافقة.
+Fill…	تعبئة…
+Colors & Layout	الألوان والتخطيط
+Layout {n}	التخطيط {n}
+LaTeX:	LaTeX:
+⌘/Ctrl+Enter to {verb}	⌘/Ctrl+Enter لـ {verb}
+Macro: {name}{dirty}	الماكرو: {name}{dirty}
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	هذا الماكرو موجود في “{title}”. بدّل إليه لتحريره أو فحصه أو تشغيله.
+Stop debugging	إيقاف التصحيح
+Keep the changes the macro has made so far? They are one undo step either way.	هل تريد الاحتفاظ بالتغييرات التي أجراها الماكرو حتى الآن؟ وهي تشكّل خطوة تراجع واحدة في كل الأحوال.
+Undo Changes	التراجع عن التغييرات
+Keep Changes	الاحتفاظ بالتغييرات
+Save changes to macro “{name}”?	حفظ التغييرات في الماكرو “{name}”؟
+Runs with:	يعمل مع:
+Changed so far: {changes}	تغيّر حتى الآن: {changes}
+nothing	لا شيء
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	يعرض الفحص على الشبكة ما يقرؤه الماكرو ويكتبه. انقر هامش الخطوة لتعيين نقطة توقف.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	لا توجد خطوات بعد. تختار «إضافة خطوة» أمراً، أو تسجّل أحدها من أتمتة › تسجيل ماكرو.
+Breakpoint: the debugger stops before this step	نقطة توقف: يتوقف المصحِّح قبل هذه الخطوة
+Run this step (a disabled step is skipped)	تشغيل هذه الخطوة (تُتخطى الخطوة المعطّلة)
+Search commands, e.g. bold, sort, set…	ابحث عن الأوامر، مثل غامق، فرز، تعيين…
+No command matches.	لا يوجد أمر مطابق.
+Rel	نسبي
+Relative: a token that follows the input the macro runs on	نسبي: رمز يتبع الإدخال الذي يعمل عليه الماكرو
+Absolute: always these cells	مطلق: هذه الخلايا دائماً
+Tokens	الرموز
+= {cell} on the example	= {cell} في المثال
+Select a step to see its settings.	حدّد خطوة لعرض إعداداتها.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	تعمل الخطوات هنا عندما يكون الشرط «إذا» {state}. تضيف «إضافة خطوة» خطوة إلى هذا الفرع.
+Step {path} · {title}	الخطوة {path} · {title}
+Change…	تغيير…
+Enabled	ممكّن
+Breakpoint	نقطة توقف
+For each	لكل
+row	صف
+column	عمود
+of:	من:
+At most	على الأكثر
+times	مرة
+Inside, Row (or Column) stands for the current one, e.g. Row.right.	داخل الكتلة، يشير Row (أو Column) إلى الصف (أو العمود) الحالي، مثل Row.right.
+If cell	إذا كانت الخلية
+value	القيمة
+Message:	الرسالة:
+Undo what the macro did before stopping	التراجع عما فعله الماكرو قبل التوقف
+parameter	معامل
+The ranges the macro works on. Each is checked before the macro runs.	النطاقات التي يعمل عليها الماكرو. يُفحص كل منها قبل تشغيل الماكرو.
+No inputs: the macro works on fixed cells only.	لا توجد مدخلات: يعمل الماكرو على خلايا ثابتة فقط.
+Shape:	الشكل:
+range	نطاق
+single cell	خلية واحدة
+Data rows:	صفوف البيانات:
+Columns:	الأعمدة:
+First row holds column names	يحتوي الصف الأول على أسماء الأعمدة
+Every cell must hold something	يجب أن تحتوي كل خلية على قيمة
+Each column must hold:	يجب أن يحتوي كل عمود على:
+Example (what Check, Run and Debug use here):	مثال (ما تستخدمه الفحص والتشغيل والتصحيح هنا):
+Use current selection as example	استخدام التحديد الحالي كمثال
+Always run on this range	التشغيل دائماً على هذا النطاق
+Otherwise the macro runs on the selection	وإلا يعمل الماكرو على التحديد
+Output anchor (what the Output token stands for):	مرساة الإخراج (ما يمثله رمز الإخراج):
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	اتركها فارغة إذا لم تستخدم أي خطوة الإخراج. يحافظ رمز مثل Input.right على موقعها بجوار البيانات.
+When results would land on cells that hold data:	عند وصول النتائج إلى خلايا تحتوي على بيانات:
+Agents and other programs that run the macro get an error instead of the question.	يتلقى الوكلاء والبرامج الأخرى التي تشغّل الماكرو خطأً بدلاً من السؤال.
+May use files through: {list}	قد يستخدم الملفات عبر: {list}
+No macros in this workbook	لا توجد وحدات ماكرو في هذا المصنف
+Table Name:	اسم الجدول:
+Can't Undo	لا يمكن التراجع
+Undo {label}	تراجع عن {label}
+Require Bounds on Variables	اشتراط حدود للمتغيرات
+Reset All	إعادة تعيين الكل
+Load/Save	التحميل/الحفظ
+Model Range:	نطاق النموذج:
+Load	تحميل
+{range} already holds data. Replace it with the model?	يحتوي {range} على بيانات بالفعل. هل تريد استبداله بالنموذج؟
+Don't Replace	عدم الاستبدال
+Reports:	التقارير:
+{n}. {kind}  applies to {ranges}	{n}. {kind}  ينطبق على {ranges}
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	يمكن للوكلاء تشغيل Celdas بالكامل. كل عنصر قائمة وزر وإيماءة هو أمر:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	{count} أمراً من المحرك متاحة. انظر docs/mcp.md وdocs/control-protocol.md.
+↑  Sort Ascending	↑  فرز تصاعدي
+↓  Sort Descending	↓  فرز تنازلي
+apply	تطبيق
+insert	إدراج
+true	صحيح
+false	خطأ
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	عرض شيفرة VBA لهذا المصنف وتحريرها (Alt+F11)
+Modules	الوحدات
+Module	وحدة
+Class module	وحدة صنف
+The code behind a sheet or the workbook	الشيفرة الخلفية لورقة أو للمصنف
+Remove Module	إزالة الوحدة
+New module name	اسم الوحدة الجديدة
+Add Module	إضافة وحدة
+Add Class	إضافة صنف
+Revert	إرجاع
+Procedure	الإجراء
+Remove module “{name}”?	إزالة الوحدة “{name}”؟
+This can be undone with Undo until the workbook is closed.	يمكن التراجع عن هذا باستخدام تراجع حتى إغلاق المصنف.
+Save changes to the VBA code?	حفظ التغييرات في شيفرة VBA؟
+The active workbook has no VBA project.	المصنف النشط لا يحتوي على مشروع VBA.
+The project has no modules.	المشروع لا يحتوي على وحدات.
+Module added.	تمت إضافة الوحدة.
+Module removed.	تمت إزالة الوحدة.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	حُفظت شيفرة {n} وحدة. احتُفظ ببقية المشروع كما هي.
+All done. We made {n} replacements.	تم كل شيء. أجرينا {n} استبدالاً.
+Current value must be a whole number from 0 to {max}.	يجب أن تكون القيمة الحالية عدداً صحيحاً من 0 إلى {max}.
+Current value must be between {min} and {max}.	يجب أن تكون القيمة الحالية بين {min} و{max}.
+Do you want to delete macro “{name}”?	هل تريد حذف الماكرو “{name}”؟
+Do you want to delete script “{name}”?	هل تريد حذف النص البرمجي “{name}”؟
+Run macro '{name}'? It came with a workbook you opened.	هل تريد تشغيل الماكرو ‘{name}’؟ جاء مع مصنف فتحته.
+{what}. Overwrite them, or move the data out of the way?	{what}. هل تريد الكتابة فوقها، أم نقل البيانات بعيداً؟
+Ranges that stay editable when the sheet is protected:\n{summary}	النطاقات التي تبقى قابلة للتحرير عند حماية الورقة:\n{summary}
+The model was saved to {range}.	حُفظ النموذج في {range}.
+The parameters aren't valid JSON: {error}	المعاملات ليست JSON صالحاً: {error}
+The picture on the clipboard can't be pasted: {error}	تعذّر لصق الصورة الموجودة في الحافظة: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	كان السؤال عن “{book}”، وهو لم يعد المصنف النشط، فلم يُنفّذ شيء.
+{label} must be a whole number from 0 to {max}.	يجب أن يكون {label} عدداً صحيحاً من 0 إلى {max}.
+ · at a breakpoint	· عند نقطة توقف
+ · pass {at} of {of}	· المرور {at} من {of}
+, over no data	، فوق لا بيانات
+, {n} of them hold data (red)	، {n} منها تحتوي على بيانات (باللون الأحمر)
+. Later steps can't be previewed.	. لا يمكن معاينة الخطوات اللاحقة.
+Accent {n}	لون التمييز {n}
+Assign Action: {name}	تعيين إجراء: {name}
+Breakpoint {n}	نقطة توقف {n}
+Choose the cell to test.	اختر الخلية للاختبار.
+Choose the range to repeat over.	اختر النطاق الذي سيتكرر عليه.
+Column {n}	العمود {n}
+Height	الارتفاع
+Width	العرض
+If	إذا
+Repeat	تكرار
+If {cell} is empty	إذا كانت {cell} فارغة
+If {cell} isn't empty	إذا لم تكن {cell} فارغة
+If {cell} {op} {value}	إذا كانت {cell} {op} {value}
+contains	تحتوي على
+Insert {symbol}	إدراج {symbol}
+Needs approval before it can run: it {asks}.	يحتاج إلى موافقة قبل أن يعمل: {asks}.
+Paused before step {step} · {what}	متوقف مؤقتاً قبل الخطوة {step} · {what}
+Select {range}	تحديد {range}
+Series {n}	السلسلة {n}
+Set {cell} to {value}	تعيين {cell} إلى {value}
+Show Data Table	إظهار جدول البيانات
+Step {n}: {text}	الخطوة {n}: {text}
+Stop: {message}	توقف: {message}
+Stopped: {message}	توقف: {message}
+Stopped; the changes were undone.	توقف؛ وأُلغيت التغييرات.
+The macro failed; nothing was changed.	فشل الماكرو؛ ولم يتغيّر شيء.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	الماكرو “{name}” موجود في “{book}”. بدّل إليه لحفظ الماكرو أو فحصه أو تشغيله.
+There is no command “{id}”.	لا يوجد أمر باسم “{id}”.
+{id} can't run in a macro: {why}.	لا يمكن تشغيل {id} في ماكرو: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: يجب أن يدرجه الماكرو في أذوناته.
+Repeat for each row of {range}	كرّر لكل صف من {range}
+Repeat for each column of {range}	كرّر لكل عمود من {range}
+Check passed: writes {n} cell	نجح الفحص: يكتب {n} خلية
+Check passed: writes {n} cells	نجح الفحص: يكتب {n} خلية
+Ran {n} step.	شُغّلت خطوة {n}.
+Ran {n} steps.	شُغّلت {n} خطوة.
+Finished: {n} step ran, one undo step.	اكتمل: شُغّلت خطوة {n}، وهي خطوة تراجع واحدة.
+Finished: {n} steps ran, one undo step.	اكتمل: شُغّلت {n} خطوة، وهي خطوة تراجع واحدة.
+Stopped after {n} step; the changes were kept.	توقف بعد خطوة {n}؛ واحتُفظ بالتغييرات.
+Stopped after {n} steps; the changes were kept.	توقف بعد {n} خطوة؛ واحتُفظ بالتغييرات.
+Change the command	تغيير الأمر
+Add a step	إضافة خطوة
+{name} options	خيارات {name}
+Actions	الإجراءات
+Activate Sheet	تنشيط الورقة
+Active Field	الحقل النشط
+Add Field	إضافة حقل
+Add Scenario	إضافة سيناريو
+Add-ins	الوظائف الإضافية
+Advanced…	متقدم…
+Align	محاذاة
+All Scripts	كل النصوص البرمجية
+Allow Edit Ranges…	السماح بتحرير النطاقات…
+Analysis	التحليل
+Arrange	ترتيب
+Arrange All	ترتيب الكل
+Assign Action	تعيين إجراء
+AutoFill	التعبئة التلقائية
+Background	الخلفية
+Banded Columns	أعمدة مخططة
+Banded Rows	صفوف مخططة
+Calculated Field	الحقل المحسوب
+Calculations	الحسابات
+Cell Controls	عناصر تحكم الخلايا
+Cells	الخلايا
+Change Chart Type…	تغيير نوع المخطط…
+Change Colors	تغيير الألوان
+Change Control Value	تغيير قيمة عنصر التحكم
+Change Data Source	تغيير مصدر البيانات
+Chart Layouts	تخطيطات المخطط
+Chart Properties	خصائص المخطط
+Chart Recommendations	توصيات المخطط
+Chart Styles	أنماط المخطط
+Charts	المخططات
+Check Macro	فحص الماكرو
+Check Value Against Validation	فحص القيمة مقابل التحقق من الصحة
+Clear Slicer Filter	مسح مرشح أداة التقسيم
+Clipboard	الحافظة
+Close Window	إغلاق النافذة
+Colors	الألوان
+Consolidate…	توحيد…
+Controls	عناصر التحكم
+Convert	تحويل
+Current Selection	التحديد الحالي
+Custom Views…	طرق العرض المخصصة…
+Customize Status Bar	تخصيص شريط الحالة
+Data Analysis…	تحليل البيانات…
+Data Tools	أدوات البيانات
+Defined Names	الأسماء المعرّفة
+Delete Chart	حذف المخطط
+Delete Macro	حذف الماكرو
+Delete Name	حذف الاسم
+Delete Object	حذف الكائن
+Delete PivotTable	حذف الجدول المحوري
+Delete Scenario	حذف السيناريو
+Delete Script	حذف النص البرمجي
+Delete Slicer	حذف أداة التقسيم
+Drag and Drop	السحب والإفلات
+Draw Border	رسم حد
+Edit Cell	تحرير الخلية
+Edit Equation	تحرير المعادلة
+Edit Text Box	تحرير مربع النص
+Editing	التحرير
+Effects	التأثيرات
+Encode Workbook	ترميز المصنف
+Enter Cell	إدخال الخلية
+Evaluate	تقييم
+Expand/Collapse Field	توسيع/طي الحقل
+Export as CSV	تصدير كـ CSV
+Export as PDF	تصدير كـ PDF
+Field List	قائمة الحقول
+Fill Down	التعبئة للأسفل
+Fill Left	التعبئة لليسار
+Fill Range With Input	تعبئة النطاق بالإدخال
+Fill Right	التعبئة لليمين
+Fill Up	التعبئة للأعلى
+Filter Column	تصفية العمود
+Filter Items	تصفية العناصر
+First Column	العمود الأول
+Fonts	الخطوط
+Forecast	التنبؤ
+Form Controls	عناصر تحكم النماذج
+Format Control	تنسيق عنصر التحكم
+Format Painter	نسخ التنسيق
+Format Selection	تنسيق التحديد
+Formula Auditing	تدقيق الصيغ
+From Table/Range	من جدول/نطاق
+From Text/CSV	من نص/CSV
+Function Library	مكتبة الدوال
+Get & Transform Data	الحصول على البيانات وتحويلها
+Get Cell	الحصول على الخلية
+Get Data	الحصول على البيانات
+Get Macro	الحصول على الماكرو
+Grand Totals	الإجماليات الكلية
+Group Field	تجميع الحقل
+Header Row	صف الرأس
+Hide & Unhide	إخفاء وإظهار
+Illustrations	الرسومات التوضيحية
+Ink Stroke	خط الحبر
+Ink to Shape	تحويل الحبر إلى شكل
+Inspect Workbook	فحص المصنف
+Lasso Select	التحديد الحر
+Last Column	العمود الأخير
+Layout	التخطيط
+Links	الروابط
+List Commands	سرد الأوامر
+List Functions	سرد الدوال
+List Macros	سرد وحدات الماكرو
+List VBA Procedures	سرد إجراءات VBA
+Load Model	تحميل النموذج
+Move Chart…	نقل المخطط…
+Move Columns	نقل الأعمدة
+Move Field	نقل الحقل
+Move Object	نقل الكائن
+Move Selection	نقل التحديد
+New Cell Style…	نمط خلية جديد…
+New Script	نص برمجي جديد
+New Window	نافذة جديدة
+Next Cell in Selection	الخلية التالية في التحديد
+Next Corner of Selection	الزاوية التالية للتحديد
+Next Sheet	الورقة التالية
+Object Properties	خصائص الكائن
+Outline Settings	إعدادات المخطط التفصيلي
+Pen	قلم
+Picture	صورة
+PivotChart	مخطط محوري
+PivotTable Analyze	تحليل الجدول المحوري
+PivotTable Design	تصميم الجدول المحوري
+PivotTable Layout	تخطيط الجدول المحوري
+PivotTable Options	خيارات الجدول المحوري
+PivotTable Styles	أنماط الجدول المحوري
+PivotTables	الجداول المحورية
+Press Button	الضغط على الزر
+Previous Sheet	الورقة السابقة
+Print Gridlines	طباعة خطوط الشبكة
+Print Headings	طباعة العناوين
+Print Preview	معاينة الطباعة
+Proofing	التدقيق
+Protect	حماية
+Python Output	مخرجات Python
+Queries & Connections	الاستعلامات والاتصالات
+Quick Layout	تخطيط سريع
+Read Range	قراءة النطاق
+Recommended PivotTables	جداول محورية موصى بها
+Record Actions	تسجيل الإجراءات
+Refresh All	تحديث الكل
+Remove VBA Module	إزالة وحدة VBA
+Rename Macro	إعادة تسمية الماكرو
+Reply	رد
+Resize Table	تغيير حجم الجدول
+Resolve Thread	حل المحادثة
+Rotate	تدوير
+Run Macro	تشغيل الماكرو
+Run Script	تشغيل برنامج نصي
+Run VBA Macro	تشغيل ماكرو VBA
+Save Macro	حفظ الماكرو
+Save Model	حفظ النموذج
+Save VBA Module	حفظ وحدة VBA
+Save as Web Page	حفظ كصفحة ويب
+Scale to Fit	التدرج لتلائم
+Scenario Summary	ملخص السيناريو
+Scripting Tools	أدوات النصوص البرمجية
+Select All	تحديد الكل
+Select Current Region	تحديد المنطقة الحالية
+Select Dependents	تحديد التوابع
+Select Entire Column	تحديد العمود بأكمله
+Select Entire Row	تحديد الصف بأكمله
+Select Precedents	تحديد السوابق
+Selection Pane	جزء التحديد
+Selection Statistics	إحصاءات التحديد
+Set Python Code	تعيين شيفرة Python
+Set Values	تعيين القيم
+Shape Fill	تعبئة الشكل
+Shape Outline	حد الشكل الخارجي
+Shape Styles	أنماط الأشكال
+Sheet Options	خيارات الورقة
+Show Comments	إظهار التعليقات
+Show Details	إظهار التفاصيل
+Show Horizontal Scroll Bar	إظهار شريط التمرير الأفقي
+Show Objects	إظهار الكائنات
+Show Outline Levels	إظهار مستويات المخطط التفصيلي
+Show Outline Symbols	إظهار رموز المخطط التفصيلي
+Show Scenario	إظهار السيناريو
+Show Sheet Tabs	إظهار علامات أوراق العمل
+Show VBA Source	إظهار مصدر VBA
+Show Vertical Scroll Bar	إظهار شريط التمرير العمودي
+Show Zeros	إظهار الأصفار
+Shrink to Fit	تصغير لتلائم
+Solver Reports	تقارير Solver
+Solver…	Solver…
+Sort Field	حقل الفرز
+Sort…	فرز…
+Split	تقسيم
+Stop Action	إيقاف الإجراء
+Styles	الأنماط
+Subtotals	المجاميع الفرعية
+Summarize with PivotTable	التلخيص باستخدام جدول محوري
+Switch Window	تبديل النافذة
+Switch Windows	تبديل النوافذ
+Symbols	الرموز
+Table Name	اسم الجدول
+Table Style Options	خيارات نمط الجدول
+Tables	الجداول
+Thesaurus	قاموس المرادفات
+Toggle Checkbox	تبديل مربع الاختيار
+Toggle Slicer Value	تبديل قيمة أداة التقسيم
+Tools	الأدوات
+Total Row	صف الإجمالي
+Totals Function	دالة الإجماليات
+Undo History	سجل التراجع
+Value Field Settings	إعدادات حقل القيمة
+Window	نافذة
+Windows	النوافذ
+Workbook Views	طرق عرض المصنف
+Add Step	إضافة خطوة
+Advanced	متقدم
+Advanced Filter	مرشح متقدم
+Anova: Two-Factor With Replication	تحليل التباين: عاملان مع تكرار
+Anova: Two-Factor Without Replication	تحليل التباين: عاملان بلا تكرار
+Arrange Windows	ترتيب النوافذ
+Cascade	متتالية
+Check	فحص
+Check for Updates…	التحقق من وجود تحديثات…
+Code Editor	محرر الشيفرة
+Constraint Cell Reference	مرجع خلية القيد
+Constraint Value	قيمة القيد
+Continue	متابعة
+Copy matching rows elsewhere	نسخ الصفوف المطابقة إلى مكان آخر
+Criteria range (optional):	نطاق المعايير (اختياري):
+Delete columns	حذف الأعمدة
+Details	التفاصيل
+Fourier Analysis	تحليل فورييه
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG غير الخطي: أمثل محلي لنموذج سلس، انطلاقاً من القيم الحالية.
+Inputs	المدخلات
+Insert Equation	إدراج معادلة
+Insert columns	إدراج أعمدة
+List range:	نطاق القائمة:
+Most Recently Used	الأحدث استخداماً
+New range for the table:	النطاق الجديد للجدول:
+No dictionary is available on this system (Celdas uses the system word list).	لا يتوفر قاموس على هذا النظام (يستخدم Celdas قائمة كلمات النظام).
+Paste Name	لصق اسم
+Random Number Generation	توليد الأرقام العشوائية
+Range:	النطاق:
+Row height (points):	ارتفاع الصف (نقاط):
+Run to Here	التشغيل حتى هنا
+Sampling	أخذ العينات
+Select data for the chart first.	حدّد البيانات للمخطط أولاً.
+Select locked cells	تحديد الخلايا المقفلة
+Select unlocked cells	تحديد الخلايا غير المقفلة
+Settings	الإعدادات
+Show matching rows in place	إظهار الصفوف المطابقة في مكانها
+Step	خطوة
+Summary columns to right of detail	أعمدة الملخص إلى يمين التفاصيل
+Summary rows below detail	صفوف الملخص أسفل التفاصيل
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	يطلب هذا المصنف فتح العنوان أدناه. قد تقود الروابط إلى مواقع ضارة أو تشغّل برامج أخرى: افتحه فقط إذا كنت تثق بالمصنف.\n\n{url}
+Tiled	متجاورة
+Unique rows only	الصفوف الفريدة فقط
+Windows of active workbook	نوافذ المصنف النشط
+z-Test: Two Sample for Means	اختبار z: عينتان للمتوسطات
+Expense Report	تقرير المصروفات
+Invoice	فاتورة
+Loan Calculator	حاسبة القروض
+Project Tracker	متابعة المشروع
+Savings Goal	هدف الادخار
+Stock Inventory	جرد المخزون
+Weekly Planner	مخطط أسبوعي
+Weekly Timesheet	سجل الساعات الأسبوعي
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	لا يحتوي هذا المصنف على مشروع VBA. افتح مصنفاً بصيغة .xlsm (أو .xltm) لرؤية وحدات الماكرو الخاصة به وتحريرها.
+Arrange\nAll	ترتيب\nالكل
+New\nWindow	نافذة\nجديدة
+Check for\nUpdates…	البحث عن\nتحديثات…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Simplex LP: للنماذج الخطية؛ والقيود الصحيحة والثنائية بالتفرع والحد.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	تطوري: بحث جيني عن نماذج غير سلسة؛ تحتاج كل خلية متغيرة إلى حدود.
+Agent Control (MCP)…	التحكم بالوكيل (MCP)…
+Celdas on getnodalia.com	Celdas على getnodalia.com
+Cells…	الخلايا…
+Collapse Ribbon	طي الشريط
+Command Palette…	لوحة الأوامر…
+Conditional Formatting…	التنسيق الشرطي…
+Error Checking…	التحقق من الأخطاء…
+Evaluate Formula…	تقييم الصيغة…
+Function…	الدالة…
+Help	مساعدة
+Name…	الاسم…
+New from Sample…	جديد من عيّنة…
+Picture…	صورة…
+Preferences…	التفضيلات…
+Properties…	الخصائص…
+Remove Duplicates…	إزالة التكرارات…
+Rename Sheet…	إعادة تسمية الورقة…
+Save as Web Page…	حفظ كصفحة ويب…
+Sheet	الورقة
+Sparklines…	الخطوط المصغّرة…
+Spelling…	التدقيق الإملائي…
+Subtotal…	المجموع الفرعي…
+Text to Columns…	نص إلى أعمدة…
+Settings…	الإعدادات…
+Quit Celdas	إنهاء Celdas
+All Methods	كل الطرق
+Answer	الإجابة
+Ask (overwrite, shift down or shift right)	السؤال (الكتابة فوقها، أو الإزاحة للأسفل أو لليمين)
+Convergence:	التقارب:
+Current step	الخطوة الحالية
+Don't run	عدم التشغيل
+Evolutionary	التطوري
+Integer Optimality (%):	أمثلية الأعداد الصحيحة (%):
+Limits	الحدود
+Max Evaluations:	أقصى عدد للتقييمات:
+Maximum Generations without Improvement:	أقصى عدد من الأجيال دون تحسن:
+Mutation Rate:	معدل الطفرة:
+Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints.	يحتاج إلى Simplex LP أو GRG غير الخطي، وهدف أعظمي أو أدنى، ولا قيود أعداد صحيحة.
+Needs an optimal or converged solution: Solver stopped before reaching one.	يحتاج إلى حل أمثل أو متقارب: توقف Solver قبل الوصول إلى أيّ منهما.
+Overwrite the data	الكتابة فوق البيانات
+Population Size:	حجم المجتمع:
+Random Seed:	البذرة العشوائية:
+Sensitivity	الحساسية
+Shift the data down	إزاحة البيانات للأسفل
+Shift the data right	إزاحة البيانات لليمين
+Writes	يكتب
+Writes over data	يكتب فوق البيانات
+any	أي
+at least 	على الأقل
+at most 	على الأكثر
+doesn't equal	لا يساوي
+equals	يساوي
+is at least	على الأقل
+is at most	على الأكثر
+is empty	فارغة
+is greater than	أكبر من
+is less than	أصغر من
+isn't empty	ليست فارغة
+Macros preserved (not executed)	وحدات الماكرو محفوظة (غير مُنفّذة)
+blank translation for {english:?}	ترجمة فارغة لـ {english:?}
+empty translation for {english:?}	ترجمة فارغة لـ {english:?}

@@ -1,0 +1,524 @@
+# Dutch (nl) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+no styles part	Geen stijlonderdeel
+the workbook has no worksheets; added an empty sheet	De werkmap heeft geen werkbladen; er is een leeg blad toegevoegd
+missing part {part}	Ontbrekend onderdeel {part}
+skipped {part}: {error}	{part} overgeslagen: {error}
+sheet "{name}" has no part; skipped	Blad “{name}” heeft geen onderdeel; overgeslagen
+sheet "{name}" could not be read: {error}	Blad “{name}” kon niet worden gelezen: {error}
+PivotTables on sheet "{name}" could not be read: {error}	Draaitabellen op blad “{name}” konden niet worden gelezen: {error}
+a linked (not embedded) picture was skipped	Een gekoppelde (niet-ingesloten) afbeelding is overgeslagen
+missing picture {target}	Ontbrekende afbeelding {target}
+chart {target} has no supported plot and was skipped	Grafiek {target} heeft geen ondersteunde weergave en is overgeslagen
+some cells refer to missing shared strings	Sommige cellen verwijzen naar ontbrekende gedeelde tekenreeksen
+some date cells could not be read	Sommige datumcellen konden niet worden gelezen
+some numeric cells could not be read	Sommige getalcellen konden niet worden gelezen
+what-if data tables are not supported; kept their values	Wat-als-gegevenstabellen worden niet ondersteund; hun waarden zijn behouden
+some Excel 2010 conditional format extensions were skipped	Sommige uitbreidingen van voorwaardelijke opmaak uit Excel 2010 zijn overgeslagen
+date filters in AutoFilters are not supported	Datumfilters in AutoFilters worden niet ondersteund
+a shared formula refers to a missing master cell; kept the cached value	Een gedeelde formule verwijst naar een ontbrekende hoofdcel; de opgeslagen waarde is behouden
+Record as:	Opnemen als:
+Steps	Stappen
+Saved as the procedure {name}	Opgeslagen als procedure {name}
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	“{name}” opgenomen als Visual Basic in {module} ({steps} opdracht)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	“{name}” opgenomen als Visual Basic in {module} ({steps} opdrachten)
+{count} could not be written as code and are comments	{count} kon niet als code worden geschreven en is opgenomen als opmerkingen
+Check VBA Code	VBA-code controleren
+Complete VBA Code	VBA-code aanvullen
+Create VBA Project	VBA-project maken
+Debug VBA Macro	VBA-macro debuggen
+Run Click Macros	Klikmacro's uitvoeren
+Turn On Automatic Macros	Automatische macro's inschakelen
+Describe VBA Name	VBA-naam beschrijven
+Find VBA Name Uses	VBA-naamgebruik zoeken
+Format VBA Code	VBA-code opmaken
+Run Immediate VBA	Direct venster-VBA uitvoeren
+Back to the workbook	Terug naar de werkmap
+Format Module	Module opmaken
+Start Debugging	Foutopsporing starten
+Step Over	Stap over
+Step Out	Stap uit
+Show or Hide the Panel	Het deelvenster tonen of verbergen
+Add a watch: a variable or an expression	Een controle toevoegen: een variabele of expressie
+Class	Klasse
+Close panel	Deelvenster sluiten
+Create Macro Project	Macroproject maken
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	Maak een macroproject om procedures te schrijven die op je bladen werken, met suggesties tijdens het typen, onderbrekingspunten en stapsgewijs debuggen.
+Debugging stopped.	Foutopsporing gestopt.
+Formatted the module.	Module opgemaakt.
+Module name	Modulenaam
+Module-level variables	Variabelen op modulaniveau
+Next match	Volgende overeenkomst
+No definition found here.	Hier is geen definitie gevonden.
+No problems found.	Geen problemen gevonden.
+No results	Geen resultaten
+Nothing printed yet. Debug.Print writes here.	Nog niets afgedrukt. Debug.Print schrijft hier.
+OUTLINE	OVERZICHT
+Open the macro in the editor	De macro openen in de editor
+Open the macro in the editor and stop before its first step	De macro in de editor openen en stoppen voor de eerste stap
+PROJECT	PROJECT
+Paused at {module}, line {line}	Gepauzeerd in {module}, regel {line}
+Pick a module on the left to edit its code.	Kies links een module om de code te bewerken.
+Previous match	Vorige overeenkomst
+Put the caret inside a Sub that takes no arguments to debug it.	Plaats de cursor in een Sub zonder argumenten om die te debuggen.
+Put the caret inside a Sub that takes no arguments to run it.	Plaats de cursor in een Sub zonder argumenten om die uit te voeren.
+Ran “{name}” ({steps} steps)	“{name}” uitgevoerd ({steps} stappen)
+Read-only while debugging	Alleen-lezen tijdens foutopsporing
+Record a Macro	Een macro opnemen
+Replace with	Vervangen door
+Replaced {n} occurrences.	{n} voorkomens vervangen.
+Run-time error {number}: {message}	Fout tijdens uitvoering {number}: {message}
+Runs in the paused procedure	Wordt uitgevoerd in de onderbroken procedure
+Runs in this workbook, with the project's names	Wordt in deze werkmap uitgevoerd, met de namen van het project
+Show replace	Vervangen tonen
+Start the macro with F8 to see its variables here.	Start de macro met F8 om de variabelen hier te zien.
+Stop debugging and keep the changes	Foutopsporing stoppen en wijzigingen behouden
+The macro finished.	De macro is voltooid.
+The module is already formatted.	De module is al opgemaakt.
+This procedure has no variables yet.	Deze procedure heeft nog geen variabelen.
+Type a statement, or ? followed by an expression, and press Enter.	Typ een instructie of ? gevolgd door een expressie en druk op Enter.
+Watches show the value of an expression at every step.	Controles tonen bij elke stap de waarde van een expressie.
+Whole word	Hele woord
+Word	Woord
+Write macros in Visual Basic	Macro's schrijven in Visual Basic
+{errors} errors, {warnings} warnings	{errors} fouten, {warnings} waarschuwingen
+{n} of {total}	{n} van {total}
+A module with that name exists.	Er bestaat al een module met die naam.
+Call Stack	Aanroepstack
+Class Modules	Klassemodules
+Immediate	Direct
+Locals	Lokaal
+New Module	Nieuwe module
+Problems	Problemen
+Standard Modules	Standaardmodules
+Use letters, digits and _, starting with a letter.	Gebruik letters, cijfers en _, beginnend met een letter.
+Watch	Controle
+Workbook and Sheets	Werkmap en bladen
+New VBA Macro	Nieuwe VBA-macro
+Write a new macro in Visual Basic	Schrijf een nieuwe macro in Visual Basic
+Script · 1 step	Script · 1 stap
+Script · {n} steps	Script · {n} stappen
+Debug Macro	Macro debuggen
+Debug	Debuggen
+Block not closed: “{open}” needs “{close}”	Blok niet gesloten: “{open}” heeft “{close}” nodig
+“{name}” is not defined	“{name}” is niet gedefinieerd
+Variable “{name}” is never used	Variabele “{name}” wordt nooit gebruikt
+“{close}” without a matching “{open}”	“{close}” zonder bijbehorende “{open}”
+“{word}” without a matching “{block}”	“{word}” zonder bijbehorende “{block}”
+“{exit}” is not valid here	“{exit}” is hier niet geldig
+Unbalanced parentheses	Ongelijke haakjes
+Missing closing quote	Afsluitend aanhalingsteken ontbreekt
+A procedure needs a name	Een procedure heeft een naam nodig
+Statements are not allowed outside a procedure	Instructies zijn niet toegestaan buiten een procedure
+This operation is not allowed. The operation is attempting to merge cells in a table.	Deze bewerking is niet toegestaan. De bewerking probeert cellen in een tabel samen te voegen.
+Syntax error: {message}	Syntaxisfout: {message}
+Insert Table Row	Tabelrij invoegen
+Insert Table Column	Tabelkolom invoegen
+Delete Table Row	Tabelrij verwijderen
+Delete Table Column	Tabelkolom verwijderen
+Appearance	Weergave
+AI assistant	AI-assistent
+Animate the selection outline	Selectieomlijning animeren
+The outline glides to a new selection. Off, it jumps.	De omlijning schuift naar een nieuwe selectie. Uit: springt.
+Stay on the cell	Op de cel blijven
+After pressing Enter, move selection	Na Enter de selectie verplaatsen
+Move selection after pressing Enter	Selectie verplaatsen na Enter
+Shift+Enter moves the other way.	Shift+Enter gaat de andere kant op.
+Open a workbook to change how it calculates.	Open een werkmap om te wijzigen hoe deze berekent.
+The assistant is part of the desktop app.	De assistent maakt deel uit van de desktop-app.
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	TRANSLATE, DETECTLANGUAGE en COPILOT het AI-model laten raadplegen (stuurt de celtekst naar de aanbieder)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	WEBSERVICE webadressen laten ophalen (het adres wordt naar die server gestuurd)
+VBA macros in this workbook	VBA-macro's in deze werkmap
+Let this workbook's scripts run for the rest of this session	De scripts van deze werkmap de rest van deze sessie laten uitvoeren
+Open the macro in the step editor and stop before its first step	De macro in de stapeditor openen en stoppen voor de eerste stap
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	Deze werkmap heeft ook een VBA-project. Celdas voert de macro's uit (na vragen) en bewaart het project bij opslaan.
+No comments on this sheet yet. Select a cell and choose New Comment.	Nog geen opmerkingen op dit blad. Selecteer een cel en kies Nieuwe opmerking.
+Available for column, bar, line, area and compatible combo charts.	Beschikbaar voor kolom-, staaf-, lijn-, vlak- en compatibele combigrafieken.
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	Deze macro staat in “{title}”. Schakel daarheen om de macro te bewerken, controleren of uit te voeren.
+Keep the changes the macro has made so far? They are one undo step either way.	De wijzigingen die de macro tot nu toe heeft aangebracht behouden? Ze vormen in beide gevallen één ongedaan-stap.
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	Controleren toont op het raster wat de macro leest en schrijft. Klik op de goot van een stap om een onderbrekingspunt in te stellen.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	Nog geen stappen. Stap toevoegen kiest een opdracht, of neem er een op met Automatiseren › Macro opnemen.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	Stappen hier worden uitgevoerd wanneer de Als {state} is. Stap toevoegen zet een stap in deze tak.
+The ranges the macro works on. Each is checked before the macro runs.	De bereiken waarop de macro werkt. Elk wordt gecontroleerd voordat de macro draait.
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	Laat leeg als geen stap Uitvoer gebruikt. Een token zoals Input.right houdt het naast de gegevens.
+Agents and other programs that run the macro get an error instead of the question.	Agents en andere programma's die de macro uitvoeren krijgen een fout in plaats van de vraag.
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	Celdas kan volledig door agents worden aangestuurd. Elk menu-item, elke knop en elk gebaar is een opdracht:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	{count} engineopdrachten zijn beschikbaar. Zie docs/mcp.md en docs/control-protocol.md.
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	De VBA-code van deze werkmap bekijken en bewerken (Alt+F11)
+Modules	Modules
+Module	Module
+Class module	Klassemodule
+The code behind a sheet or the workbook	De code achter een blad of de werkmap
+Remove Module	Module verwijderen
+New module name	Nieuwe modulenaam
+Add Module	Module toevoegen
+Add Class	Klasse toevoegen
+Revert	Terugzetten
+Procedure	Procedure
+Remove module “{name}”?	Module “{name}” verwijderen?
+This can be undone with Undo until the workbook is closed.	Dit kan ongedaan gemaakt worden met Ongedaan maken tot de werkmap wordt gesloten.
+Save changes to the VBA code?	Wijzigingen in de VBA-code opslaan?
+The active workbook has no VBA project.	De actieve werkmap heeft geen VBA-project.
+The project has no modules.	Het project heeft geen modules.
+Module added.	Module toegevoegd.
+Module removed.	Module verwijderd.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	De code van {n} module(s) is opgeslagen. De rest van het project is ongewijzigd gebleven.
+All done. We made {n} replacements.	Klaar. We hebben {n} vervangingen gedaan.
+Current value must be a whole number from 0 to {max}.	De huidige waarde moet een geheel getal van 0 tot {max} zijn.
+Current value must be between {min} and {max}.	De huidige waarde moet tussen {min} en {max} liggen.
+Do you want to delete macro “{name}”?	Wilt u de macro “{name}” verwijderen?
+Do you want to delete script “{name}”?	Wilt u het script “{name}” verwijderen?
+Run macro '{name}'? It came with a workbook you opened.	Macro '{name}' uitvoeren? Die kwam mee met een werkmap die u hebt geopend.
+{what}. Overwrite them, or move the data out of the way?	{what}. Overschrijven, of de gegevens verplaatsen?
+Ranges that stay editable when the sheet is protected:\n{summary}	Bereiken die bewerkbaar blijven wanneer het blad is beveiligd:\n{summary}
+The model was saved to {range}.	Het model is opgeslagen in {range}.
+The parameters aren't valid JSON: {error}	De parameters zijn geen geldige JSON: {error}
+The picture on the clipboard can't be pasted: {error}	De afbeelding op het klembord kan niet worden geplakt: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	De vraag ging over “{book}”, die niet langer de actieve werkmap is; er is dus niets gedaan.
+{label} must be a whole number from 0 to {max}.	{label} moet een geheel getal van 0 tot {max} zijn.
+ · at a breakpoint	· bij een onderbrekingspunt
+ · pass {at} of {of}	· doorgang {at} van {of}
+, over no data	, over geen gegevens
+, {n} of them hold data (red)	, {n} daarvan bevatten gegevens (rood)
+. Later steps can't be previewed.	. Latere stappen kunnen niet vooraf worden bekeken.
+Accent {n}	Accent {n}
+Assign Action: {name}	Actie toewijzen: {name}
+Breakpoint {n}	Onderbrekingspunt {n}
+Choose the cell to test.	Kies de cel om te testen.
+Choose the range to repeat over.	Kies het bereik om over te herhalen.
+Column {n}	Kolom {n}
+Height	Hoogte
+Width	Breedte
+If	Als
+Repeat	Herhalen
+If {cell} is empty	Als {cell} leeg is
+If {cell} isn't empty	Als {cell} niet leeg is
+If {cell} {op} {value}	Als {cell} {op} {value}
+Insert {symbol}	{symbol} invoegen
+Needs approval before it can run: it {asks}.	Goedkeuring nodig voordat het kan worden uitgevoerd: het {asks}.
+Paused before step {step} · {what}	Gepauzeerd vóór stap {step} · {what}
+Select {range}	{range} selecteren
+Series {n}	Reeks {n}
+Set {cell} to {value}	{cell} instellen op {value}
+Show Data Table	Gegevenstabel tonen
+Step {n}: {text}	Stap {n}: {text}
+Stop: {message}	Stop: {message}
+Stopped: {message}	Gestopt: {message}
+Stopped; the changes were undone.	Gestopt; de wijzigingen zijn ongedaan gemaakt.
+The macro failed; nothing was changed.	De macro is mislukt; er is niets gewijzigd.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	De macro “{name}” staat in “{book}”. Schakel daarheen om de macro op te slaan, te controleren of uit te voeren.
+There is no command “{id}”.	Er is geen opdracht “{id}”.
+{id} can't run in a macro: {why}.	{id} kan niet in een macro worden uitgevoerd: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: de macro moet deze opnemen in zijn machtigingen.
+Repeat for each row of {range}	Herhalen voor elke rij van {range}
+Repeat for each column of {range}	Herhalen voor elke kolom van {range}
+Check passed: writes {n} cell	Controle geslaagd: schrijft {n} cel
+Check passed: writes {n} cells	Controle geslaagd: schrijft {n} cellen
+Ran {n} step.	{n} stap uitgevoerd.
+Ran {n} steps.	{n} stappen uitgevoerd.
+Finished: {n} step ran, one undo step.	Voltooid: {n} stap uitgevoerd, één ongedaan-stap.
+Finished: {n} steps ran, one undo step.	Voltooid: {n} stappen uitgevoerd, één ongedaan-stap.
+Stopped after {n} step; the changes were kept.	Gestopt na {n} stap; de wijzigingen zijn behouden.
+Stopped after {n} steps; the changes were kept.	Gestopt na {n} stappen; de wijzigingen zijn behouden.
+Change the command	De opdracht wijzigen
+Add a step	Stap toevoegen
+{name} options	Opties voor {name}
+Actions	Acties
+Activate Sheet	Blad activeren
+Active Field	Actief veld
+Add Field	Veld toevoegen
+Add Scenario	Scenario toevoegen
+Add-ins	Invoegtoepassingen
+Advanced…	Geavanceerd…
+Align	Uitlijnen
+All Scripts	Alle scripts
+Allow Edit Ranges…	Bewerkbare bereiken toestaan…
+Analysis	Analyse
+Arrange	Rangschikken
+Arrange All	Alles schikken
+Assign Action	Actie toewijzen
+AutoFill	Automatisch invullen
+Background	Achtergrond
+Banded Columns	Bandkolommen
+Banded Rows	Bandrijen
+Calculated Field	Berekend veld
+Calculations	Berekeningen
+Cell Controls	Celbesturingselementen
+Cells	Cellen
+Change Chart Type…	Grafiektype wijzigen…
+Change Colors	Kleuren wijzigen
+Change Control Value	Besturingselementwaarde wijzigen
+Change Data Source	Gegevensbron wijzigen
+Chart Layouts	Grafieklay-outs
+Chart Properties	Grafiekeigenschappen
+Chart Recommendations	Aanbevolen grafieken
+Chart Styles	Grafiekstijlen
+Charts	Grafieken
+Check Macro	Macro controleren
+Check Value Against Validation	Waarde controleren op validatie
+Clear Slicer Filter	Slicerfilter wissen
+Clipboard	Klembord
+Close Window	Venster sluiten
+Colors	Kleuren
+Consolidate…	Consolideren…
+Controls	Besturingselementen
+Convert	Converteren
+Current Selection	Huidige selectie
+Custom Views…	Aangepaste weergaven…
+Customize Status Bar	Statusbalk aanpassen
+Data Analysis…	Gegevensanalyse…
+Data Tools	Gegevenshulpmiddelen
+Defined Names	Gedefinieerde namen
+Delete Chart	Grafiek verwijderen
+Delete Macro	Macro verwijderen
+Delete Name	Naam verwijderen
+Delete Object	Object verwijderen
+Delete PivotTable	Draaitabel verwijderen
+Delete Scenario	Scenario verwijderen
+Delete Script	Script verwijderen
+Delete Slicer	Slicer verwijderen
+Drag and Drop	Slepen en neerzetten
+Draw Border	Rand tekenen
+Edit Cell	Cel bewerken
+Edit Equation	Vergelijking bewerken
+Edit Text Box	Tekstvak bewerken
+Editing	Bewerken
+Effects	Effecten
+Encode Workbook	Werkmap coderen
+Enter Cell	Cel invoeren
+Evaluate	Evalueren
+Expand/Collapse Field	Veld uitvouwen/samenvouwen
+Export as CSV	Exporteren als CSV
+Export as PDF	Exporteren als PDF
+Field List	Veldenlijst
+Fill Down	Omlaag doorvoeren
+Fill Left	Naar links doorvoeren
+Fill Range With Input	Bereik vullen met invoer
+Fill Right	Naar rechts doorvoeren
+Fill Up	Omhoog doorvoeren
+Filter Column	Kolom filteren
+Filter Items	Items filteren
+First Column	Eerste kolom
+Fonts	Lettertypen
+Forecast	Prognose
+Form Controls	Formulierbesturingselementen
+Format Control	Besturingselement opmaken
+Format Painter	Opmaakkwast
+Format Selection	Selectie opmaken
+Formula Auditing	Formulecontrole
+From Table/Range	Uit tabel/bereik
+From Text/CSV	Uit tekst/CSV
+Function Library	Functiebibliotheek
+Get & Transform Data	Gegevens ophalen en transformeren
+Get Cell	Cel ophalen
+Get Data	Gegevens ophalen
+Get Macro	Macro ophalen
+Grand Totals	Totaaltotalen
+Group Field	Veld groeperen
+Header Row	Kopregel
+Hide & Unhide	Verbergen en weergeven
+Illustrations	Illustraties
+Ink Stroke	Inktstreek
+Ink to Shape	Inkt naar vorm
+Inspect Workbook	Werkmap inspecteren
+Lasso Select	Lassoselectie
+Last Column	Laatste kolom
+Layout	Indeling
+Links	Koppelingen
+List Commands	Opdrachten weergeven
+List Functions	Functies weergeven
+List Macros	Macro's weergeven
+List VBA Procedures	VBA-procedures weergeven
+Load Model	Model laden
+Move Chart…	Grafiek verplaatsen…
+Move Columns	Kolommen verplaatsen
+Move Field	Veld verplaatsen
+Move Object	Object verplaatsen
+Move Selection	Selectie verplaatsen
+New Cell Style…	Nieuwe celstijl…
+New Script	Nieuw script
+New Window	Nieuw venster
+Next Cell in Selection	Volgende cel in selectie
+Next Corner of Selection	Volgende hoek van selectie
+Next Sheet	Volgend blad
+Object Properties	Objecteigenschappen
+Outline Settings	Overzichtsinstellingen
+Pen	Pen
+Picture	Afbeelding
+PivotChart	Draaigrafiek
+PivotTable Analyze	Draaitabel analyseren
+PivotTable Design	Draaitabelontwerp
+PivotTable Layout	Draaitabelindeling
+PivotTable Options	Draaitabelopties
+PivotTable Styles	Draaitabelstijlen
+PivotTables	Draaitabellen
+Press Button	Knop indrukken
+Previous Sheet	Vorig blad
+Print Gridlines	Rasterlijnen afdrukken
+Print Headings	Koppen afdrukken
+Print Preview	Afdrukvoorbeeld
+Proofing	Taalcontrole
+Protect	Beveiligen
+Python Output	Python-uitvoer
+Queries & Connections	Query's en verbindingen
+Quick Layout	Snelle indeling
+Read Range	Bereik lezen
+Recommended PivotTables	Aanbevolen draaitabellen
+Record Actions	Acties opnemen
+Refresh All	Alles vernieuwen
+Remove VBA Module	VBA-module verwijderen
+Rename Macro	Macro hernoemen
+Reply	Beantwoorden
+Resize Table	Tabel formaat wijzigen
+Resolve Thread	Thread oplossen
+Rotate	Draaien
+Run Macro	Macro uitvoeren
+Run Script	Script uitvoeren
+Run VBA Macro	VBA-macro uitvoeren
+Save Macro	Macro opslaan
+Save Model	Model opslaan
+Save VBA Module	VBA-module opslaan
+Save as Web Page	Opslaan als webpagina
+Scale to Fit	Schalen tot passend
+Scenario Summary	Scenariosamenvatting
+Scripting Tools	Scripthulpmiddelen
+Select All	Alles selecteren
+Select Current Region	Huidig gebied selecteren
+Select Dependents	Afhankelijke cellen selecteren
+Select Entire Column	Hele kolom selecteren
+Select Entire Row	Hele rij selecteren
+Select Precedents	Precedenten selecteren
+Selection Pane	Selectievenster
+Selection Statistics	Selectiestatistieken
+Set Python Code	Python-code instellen
+Set Values	Waarden instellen
+Shape Fill	Vormopvulling
+Shape Outline	Vormrand
+Shape Styles	Vormstijlen
+Sheet Options	Bladopties
+Show Comments	Opmerkingen tonen
+Show Details	Details tonen
+Show Horizontal Scroll Bar	Horizontale schuifbalk tonen
+Show Objects	Objecten tonen
+Show Outline Levels	Overzichtsniveaus tonen
+Show Outline Symbols	Overzichtssymbolen tonen
+Show Scenario	Scenario tonen
+Show Sheet Tabs	Bladtabs tonen
+Show VBA Source	VBA-bron tonen
+Show Vertical Scroll Bar	Verticale schuifbalk tonen
+Show Zeros	Nullen tonen
+Shrink to Fit	Verkleinen tot passend
+Solver Reports	Solver-rapporten
+Solver…	Solver…
+Sort Field	Veld sorteren
+Sort…	Sorteren…
+Split	Splitsen
+Stop Action	Actie stoppen
+Styles	Stijlen
+Subtotals	Subtotalen
+Summarize with PivotTable	Samenvatten met draaitabel
+Switch Window	Venster wisselen
+Switch Windows	Venster wisselen
+Symbols	Symbolen
+Table Name	Tabelnaam
+Table Style Options	Stijlopties voor tabel
+Tables	Tabellen
+Thesaurus	Thesaurus
+Toggle Checkbox	Selectievakje schakelen
+Toggle Slicer Value	Slicerwaarde schakelen
+Tools	Gereedschappen
+Total Row	Totalenrij
+Totals Function	Totaalfunctie
+Undo History	Geschiedenis van ongedaan maken
+Value Field Settings	Instellingen waardeveld
+Window	Venster
+Windows	Vensters
+Workbook Views	Werkmapweergaven
+Add Step	Stap toevoegen
+Advanced	Geavanceerd
+Advanced Filter	Geavanceerd filter
+Anova: Two-Factor With Replication	Anova: twee factoren met herhaling
+Anova: Two-Factor Without Replication	Anova: twee factoren zonder herhaling
+Arrange Windows	Vensters rangschikken
+Cascade	Cascade
+Check	Controleren
+Check for Updates…	Controleren op updates…
+Code Editor	Codeeditor
+Constraint Cell Reference	Verwijzing naar beperkingscel
+Constraint Value	Beperkingswaarde
+Continue	Doorgaan
+Copy matching rows elsewhere	Overeenkomende rijen elders kopiëren
+Criteria range (optional):	Criteriabereik (optioneel):
+Delete columns	Kolommen verwijderen
+Details	Details
+Fourier Analysis	Fourier-analyse
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG niet-lineair: een lokaal optimum van een vloeiend model, vanaf de huidige waarden.
+Insert Equation	Vergelijking invoegen
+Insert columns	Kolommen invoegen
+List range:	Lijstbereik:
+Most Recently Used	Recent gebruikt
+New range for the table:	Nieuw bereik voor de tabel:
+No dictionary is available on this system (Celdas uses the system word list).	Er is geen woordenboek beschikbaar op dit systeem (Celdas gebruikt de systeemwoordenlijst).
+Paste Name	Naam plakken
+Random Number Generation	Generator voor willekeurige getallen
+Range:	Bereik:
+Row height (points):	Rijhoogte (punten):
+Run to Here	Uitvoeren tot hier
+Sampling	Steekproef
+Select data for the chart first.	Selecteer eerst de gegevens voor de grafiek.
+Select locked cells	Vergrendelde cellen selecteren
+Select unlocked cells	Ontgrendelde cellen selecteren
+Settings	Instellingen
+Show matching rows in place	Overeenkomende rijen op hun plek tonen
+Step	Stap
+Summary columns to right of detail	Overzichtskolommen rechts van detail
+Summary rows below detail	Overzichtsrijen onder detail
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	Deze werkmap vraagt om het onderstaande adres te openen. Links kunnen naar schadelijke sites leiden of andere programma's starten: open het alleen als u de werkmap vertrouwt.\n\n{url}
+Tiled	Naast elkaar
+Unique rows only	Alleen unieke rijen
+Windows of active workbook	Vensters van actieve werkmap
+z-Test: Two Sample for Means	z-toets: twee steekproeven voor gemiddelden
+Expense Report	Onkostenrapport
+Invoice	Factuur
+Loan Calculator	Leningcalculator
+Project Tracker	Projectvolger
+Savings Goal	Spaardoel
+Stock Inventory	Voorraadlijst
+Weekly Planner	Weekplanner
+Weekly Timesheet	Wekelijkse urenregistratie
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	Deze werkmap heeft geen VBA-project. Open een .xlsm- (of .xltm-)werkmap om de macro's te bekijken en te bewerken.
+Arrange\nAll	Alles\nschikken
+New\nWindow	Nieuw\nvenster
+Check for\nUpdates…	Controleren op\nupdates…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Simplex LP: voor lineaire modellen; gehele en binaire beperkingen met branch and bound.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	Evolutionair: een genetische zoektocht naar modellen die niet vloeiend zijn; elke variabele cel heeft grenzen nodig.
+Agent Control (MCP)…	Agentbesturing (MCP)…
+Celdas on getnodalia.com	Celdas op getnodalia.com
+Cells…	Cellen…
+Collapse Ribbon	Lint samenvouwen
+Command Palette…	Opdrachtenpalet…
+Conditional Formatting…	Voorwaardelijke opmaak…
+Error Checking…	Foutcontrole…
+Evaluate Formula…	Formule evalueren…
+Function…	Functie…
+Help	Help
+Name…	Naam…
+New from Sample…	Nieuw uit voorbeeld…
+Picture…	Afbeelding…
+Preferences…	Voorkeuren…
+Properties…	Eigenschappen…
+Remove Duplicates…	Duplicaten verwijderen…
+Rename Sheet…	Blad hernoemen…
+Save as Web Page…	Opslaan als webpagina…
+Sheet	Blad
+Sparklines…	Sparklines…
+Spelling…	Spelling…
+Subtotal…	Subtotaal…
+Text to Columns…	Tekst naar kolommen…
+Settings…	Instellingen…
+Quit Celdas	Celdas afsluiten
+blank translation for {english:?}	lege vertaling voor {english:?}
+empty translation for {english:?}	lege vertaling voor {english:?}

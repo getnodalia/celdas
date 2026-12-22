@@ -1,0 +1,524 @@
+# German (de) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+no styles part	Teil für Formatvorlagen fehlt
+the workbook has no worksheets; added an empty sheet	Die Arbeitsmappe enthält keine Arbeitsblätter; ein leeres Blatt wurde hinzugefügt
+missing part {part}	Teil {part} fehlt
+skipped {part}: {error}	{part} übersprungen: {error}
+sheet "{name}" has no part; skipped	Blatt „{name}“ hat keinen Teil; übersprungen
+sheet "{name}" could not be read: {error}	Blatt „{name}“ konnte nicht gelesen werden: {error}
+PivotTables on sheet "{name}" could not be read: {error}	PivotTables auf Blatt „{name}“ konnten nicht gelesen werden: {error}
+a linked (not embedded) picture was skipped	Ein verknüpftes (nicht eingebettetes) Bild wurde übersprungen
+missing picture {target}	Bild {target} fehlt
+chart {target} has no supported plot and was skipped	Diagramm {target} hat keinen unterstützten Diagrammtyp und wurde übersprungen
+some cells refer to missing shared strings	Einige Zellen verweisen auf fehlende freigegebene Zeichenfolgen
+some date cells could not be read	Einige Datumszellen konnten nicht gelesen werden
+some numeric cells could not be read	Einige Zahlenzellen konnten nicht gelesen werden
+what-if data tables are not supported; kept their values	Datentabellen für Szenarioanalysen werden nicht unterstützt; ihre Werte wurden beibehalten
+some Excel 2010 conditional format extensions were skipped	Einige Erweiterungen bedingter Formatierungen aus Excel 2010 wurden übersprungen
+date filters in AutoFilters are not supported	Datumsfilter in AutoFiltern werden nicht unterstützt
+a shared formula refers to a missing master cell; kept the cached value	Eine gemeinsame Formel verweist auf eine fehlende Hauptzelle; der zwischengespeicherte Wert wurde beibehalten
+Record as:	Aufzeichnen als:
+Steps	Schritte
+Saved as the procedure {name}	Als Prozedur {name} gespeichert
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	„{name}“ als Visual Basic in {module} aufgezeichnet ({steps} Befehl)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	„{name}“ als Visual Basic in {module} aufgezeichnet ({steps} Befehle)
+{count} could not be written as code and are comments	{count} konnten nicht als Code geschrieben werden und sind Kommentare
+Check VBA Code	VBA-Code prüfen
+Complete VBA Code	VBA-Code vervollständigen
+Create VBA Project	VBA-Projekt erstellen
+Debug VBA Macro	VBA-Makro debuggen
+Run Click Macros	Klick-Makros ausführen
+Turn On Automatic Macros	Automatische Makros aktivieren
+Describe VBA Name	VBA-Namen beschreiben
+Find VBA Name Uses	VBA-Namensverwendungen suchen
+Format VBA Code	VBA-Code formatieren
+Run Immediate VBA	Direktbereich-VBA ausführen
+Back to the workbook	Zurück zur Arbeitsmappe
+Format Module	Modul formatieren
+Start Debugging	Debuggen starten
+Step Over	Prozedurschritt
+Step Out	Rücksprung
+Show or Hide the Panel	Bereich ein- oder ausblenden
+Add a watch: a variable or an expression	Überwachung hinzufügen: eine Variable oder ein Ausdruck
+Class	Klasse
+Close panel	Bereich schließen
+Create Macro Project	Makroprojekt erstellen
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	Erstellen Sie ein Makroprojekt, um Prozeduren zu schreiben, die mit Ihren Blättern arbeiten, mit Vorschlägen beim Tippen, Haltepunkten und schrittweisem Debuggen.
+Debugging stopped.	Debuggen beendet.
+Formatted the module.	Modul formatiert.
+Module name	Modulname
+Module-level variables	Modulvariablen
+Next match	Nächster Treffer
+No definition found here.	Hier wurde keine Definition gefunden.
+No problems found.	Keine Probleme gefunden.
+No results	Keine Ergebnisse
+Nothing printed yet. Debug.Print writes here.	Noch nichts ausgegeben. Debug.Print schreibt hierhin.
+OUTLINE	GLIEDERUNG
+Open the macro in the editor	Makro im Editor öffnen
+Open the macro in the editor and stop before its first step	Makro im Editor öffnen und vor dem ersten Schritt anhalten
+PROJECT	PROJEKT
+Paused at {module}, line {line}	Angehalten in {module}, Zeile {line}
+Pick a module on the left to edit its code.	Wählen Sie links ein Modul aus, um seinen Code zu bearbeiten.
+Previous match	Vorheriger Treffer
+Put the caret inside a Sub that takes no arguments to debug it.	Setzen Sie die Einfügemarke in eine Sub ohne Argumente, um sie zu debuggen.
+Put the caret inside a Sub that takes no arguments to run it.	Setzen Sie die Einfügemarke in eine Sub ohne Argumente, um sie auszuführen.
+Ran “{name}” ({steps} steps)	„{name}“ ausgeführt ({steps} Schritte)
+Read-only while debugging	Während des Debuggens schreibgeschützt
+Record a Macro	Makro aufzeichnen
+Replace with	Ersetzen durch
+Replaced {n} occurrences.	{n} Vorkommen ersetzt.
+Run-time error {number}: {message}	Laufzeitfehler {number}: {message}
+Runs in the paused procedure	Läuft in der angehaltenen Prozedur
+Runs in this workbook, with the project's names	Läuft in dieser Arbeitsmappe mit den Namen des Projekts
+Show replace	Ersetzen anzeigen
+Start the macro with F8 to see its variables here.	Starten Sie das Makro mit F8, um hier seine Variablen zu sehen.
+Stop debugging and keep the changes	Debuggen beenden und Änderungen behalten
+The macro finished.	Das Makro wurde beendet.
+The module is already formatted.	Das Modul ist bereits formatiert.
+This procedure has no variables yet.	Diese Prozedur hat noch keine Variablen.
+Type a statement, or ? followed by an expression, and press Enter.	Geben Sie eine Anweisung oder ? gefolgt von einem Ausdruck ein und drücken Sie die Eingabetaste.
+Watches show the value of an expression at every step.	Überwachungen zeigen bei jedem Schritt den Wert eines Ausdrucks.
+Whole word	Ganzes Wort
+Word	Wort
+Write macros in Visual Basic	Makros in Visual Basic schreiben
+{errors} errors, {warnings} warnings	{errors} Fehler, {warnings} Warnungen
+{n} of {total}	{n} von {total}
+A module with that name exists.	Ein Modul mit diesem Namen existiert bereits.
+Call Stack	Aufrufliste
+Class Modules	Klassenmodule
+Immediate	Direktbereich
+Locals	Lokal
+New Module	Neues Modul
+Problems	Probleme
+Standard Modules	Standardmodule
+Use letters, digits and _, starting with a letter.	Verwenden Sie Buchstaben, Ziffern und _, beginnend mit einem Buchstaben.
+Watch	Überwachung
+Workbook and Sheets	Arbeitsmappe und Blätter
+New VBA Macro	Neues VBA-Makro
+Write a new macro in Visual Basic	Neues Makro in Visual Basic schreiben
+Script · 1 step	Skript · 1 Schritt
+Script · {n} steps	Skript · {n} Schritte
+Debug Macro	Makro debuggen
+Debug	Debuggen
+Block not closed: “{open}” needs “{close}”	Block nicht geschlossen: „{open}“ benötigt „{close}“
+“{name}” is not defined	„{name}“ ist nicht definiert
+Variable “{name}” is never used	Variable „{name}“ wird nie verwendet
+“{close}” without a matching “{open}”	„{close}“ ohne passendes „{open}“
+“{word}” without a matching “{block}”	„{word}“ ohne passendes „{block}“
+“{exit}” is not valid here	„{exit}“ ist hier nicht gültig
+Unbalanced parentheses	Unausgeglichene Klammern
+Missing closing quote	Schließendes Anführungszeichen fehlt
+A procedure needs a name	Eine Prozedur benötigt einen Namen
+Statements are not allowed outside a procedure	Anweisungen sind außerhalb einer Prozedur nicht zulässig
+This operation is not allowed. The operation is attempting to merge cells in a table.	Dieser Vorgang ist nicht zulässig. Der Vorgang versucht, Zellen in einer Tabelle zu verbinden.
+Syntax error: {message}	Syntaxfehler: {message}
+Insert Table Row	Tabellenzeile einfügen
+Insert Table Column	Tabellenspalte einfügen
+Delete Table Row	Tabellenzeile löschen
+Delete Table Column	Tabellenspalte löschen
+Appearance	Darstellung
+AI assistant	KI-Assistent
+Animate the selection outline	Auswahlrahmen animieren
+The outline glides to a new selection. Off, it jumps.	Der Rahmen gleitet zu einer neuen Auswahl. Aus, springt er.
+Stay on the cell	In der Zelle bleiben
+After pressing Enter, move selection	Nach Eingabetaste Auswahl verschieben
+Move selection after pressing Enter	Auswahl nach Drücken der Eingabetaste verschieben
+Shift+Enter moves the other way.	Umschalt+Eingabe bewegt in die andere Richtung.
+Open a workbook to change how it calculates.	Öffnen Sie eine Arbeitsmappe, um ihre Berechnung zu ändern.
+The assistant is part of the desktop app.	Der Assistent ist Teil der Desktop-App.
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	TRANSLATE, DETECTLANGUAGE und COPILOT das KI-Modell abfragen lassen (sendet den Zelltext an den Anbieter)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	WEBSERVICE Webadressen abrufen lassen (die Adresse wird an diesen Server gesendet)
+VBA macros in this workbook	VBA-Makros in dieser Arbeitsmappe
+Let this workbook's scripts run for the rest of this session	Skripte dieser Arbeitsmappe für den Rest dieser Sitzung ausführen lassen
+Open the macro in the step editor and stop before its first step	Makro im Schritt-Editor öffnen und vor dem ersten Schritt anhalten
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	Diese Arbeitsmappe enthält außerdem ein VBA-Projekt. Celdas führt dessen Makros aus (nach Nachfrage) und behält das Projekt beim Speichern bei.
+No comments on this sheet yet. Select a cell and choose New Comment.	Auf diesem Blatt gibt es noch keine Kommentare. Wählen Sie eine Zelle und wählen Sie Neuer Kommentar.
+Available for column, bar, line, area and compatible combo charts.	Verfügbar für Säulen-, Balken-, Linien-, Flächen- und kompatible Kombinationsdiagramme.
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	Dieses Makro ist in „{title}“. Wechseln Sie zurück, um das Makro zu bearbeiten, zu prüfen oder auszuführen.
+Keep the changes the macro has made so far? They are one undo step either way.	Die bisherigen Änderungen des Makros behalten? Sie bilden in beiden Fällen einen Rückgängigschritt.
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	Prüfen zeigt im Raster, was das Makro liest und schreibt. Klicken Sie auf den Rand eines Schritts, um einen Haltepunkt zu setzen.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	Noch keine Schritte. Schritt hinzufügen wählt einen Befehl aus, oder zeichnen Sie einen auf über Automatisieren › Makro aufzeichnen.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	Schritte hier werden ausgeführt, wenn die Wenn-Bedingung {state} ist. Schritt hinzufügen fügt einen Schritt in diesen Zweig ein.
+The ranges the macro works on. Each is checked before the macro runs.	Die Bereiche, mit denen das Makro arbeitet. Jeder wird vor dem Ausführen des Makros geprüft.
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	Leer lassen, wenn kein Schritt Ausgabe verwendet. Ein Token wie Input.right hält sie neben den Daten.
+Agents and other programs that run the macro get an error instead of the question.	Agenten und andere Programme, die das Makro ausführen, erhalten einen Fehler statt der Rückfrage.
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	Celdas lässt sich vollständig von Agenten steuern. Jeder Menüpunkt, jede Schaltfläche und jede Geste ist ein Befehl:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	{count} Engine-Befehle sind verfügbar. Siehe docs/mcp.md und docs/control-protocol.md.
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	VBA-Code dieser Arbeitsmappe anzeigen und bearbeiten (Alt+F11)
+Modules	Module
+Module	Modul
+Class module	Klassenmodul
+The code behind a sheet or the workbook	Der Code hinter einem Blatt oder der Arbeitsmappe
+Remove Module	Modul entfernen
+New module name	Neuer Modulname
+Add Module	Modul hinzufügen
+Add Class	Klasse hinzufügen
+Revert	Zurücksetzen
+Procedure	Prozedur
+Remove module “{name}”?	Modul „{name}“ entfernen?
+This can be undone with Undo until the workbook is closed.	Dies lässt sich bis zum Schließen der Arbeitsmappe mit Rückgängig rückgängig machen.
+Save changes to the VBA code?	Änderungen am VBA-Code speichern?
+The active workbook has no VBA project.	Die aktive Arbeitsmappe hat kein VBA-Projekt.
+The project has no modules.	Das Projekt hat keine Module.
+Module added.	Modul hinzugefügt.
+Module removed.	Modul entfernt.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	Code von {n} Modul(en) gespeichert. Der Rest des Projekts blieb unverändert.
+All done. We made {n} replacements.	Fertig. Wir haben {n} Ersetzungen vorgenommen.
+Current value must be a whole number from 0 to {max}.	Der aktuelle Wert muss eine ganze Zahl von 0 bis {max} sein.
+Current value must be between {min} and {max}.	Der aktuelle Wert muss zwischen {min} und {max} liegen.
+Do you want to delete macro “{name}”?	Möchten Sie das Makro „{name}“ löschen?
+Do you want to delete script “{name}”?	Möchten Sie das Skript „{name}“ löschen?
+Run macro '{name}'? It came with a workbook you opened.	Makro '{name}' ausführen? Es stammt aus einer Arbeitsmappe, die Sie geöffnet haben.
+{what}. Overwrite them, or move the data out of the way?	{what}. Überschreiben oder die Daten aus dem Weg räumen?
+Ranges that stay editable when the sheet is protected:\n{summary}	Bereiche, die bei geschütztem Blatt bearbeitbar bleiben:\n{summary}
+The model was saved to {range}.	Das Modell wurde in {range} gespeichert.
+The parameters aren't valid JSON: {error}	Die Parameter sind kein gültiges JSON: {error}
+The picture on the clipboard can't be pasted: {error}	Das Bild in der Zwischenablage kann nicht eingefügt werden: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	Die Frage bezog sich auf „{book}“, das nicht mehr die aktive Arbeitsmappe ist, daher wurde nichts getan.
+{label} must be a whole number from 0 to {max}.	{label} muss eine ganze Zahl von 0 bis {max} sein.
+ · at a breakpoint	· an einem Haltepunkt
+ · pass {at} of {of}	· Durchlauf {at} von {of}
+, over no data	, über keine Daten
+, {n} of them hold data (red)	, davon {n} mit Daten (rot)
+. Later steps can't be previewed.	. Spätere Schritte können nicht in der Vorschau angezeigt werden.
+Accent {n}	Akzent {n}
+Assign Action: {name}	Aktion zuweisen: {name}
+Breakpoint {n}	Haltepunkt {n}
+Choose the cell to test.	Wählen Sie die zu prüfende Zelle.
+Choose the range to repeat over.	Wählen Sie den Bereich, über den wiederholt werden soll.
+Column {n}	Spalte {n}
+Height	Höhe
+Width	Breite
+If	Wenn
+Repeat	Wiederholen
+If {cell} is empty	Wenn {cell} leer ist
+If {cell} isn't empty	Wenn {cell} nicht leer ist
+If {cell} {op} {value}	Wenn {cell} {op} {value}
+Insert {symbol}	{symbol} einfügen
+Needs approval before it can run: it {asks}.	Vor dem Ausführen ist eine Freigabe nötig: es {asks}.
+Paused before step {step} · {what}	Angehalten vor Schritt {step} · {what}
+Select {range}	{range} auswählen
+Series {n}	Datenreihe {n}
+Set {cell} to {value}	{cell} auf {value} setzen
+Show Data Table	Datentabelle anzeigen
+Step {n}: {text}	Schritt {n}: {text}
+Stop: {message}	Stopp: {message}
+Stopped: {message}	Beendet: {message}
+Stopped; the changes were undone.	Beendet; die Änderungen wurden rückgängig gemacht.
+The macro failed; nothing was changed.	Das Makro ist fehlgeschlagen; es wurde nichts geändert.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	Das Makro „{name}“ ist in „{book}“. Wechseln Sie zurück, um das Makro zu speichern, zu prüfen oder auszuführen.
+There is no command “{id}”.	Es gibt keinen Befehl „{id}“.
+{id} can't run in a macro: {why}.	{id} kann nicht in einem Makro ausgeführt werden: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: Das Makro muss ihn in seinen Berechtigungen aufführen.
+Repeat for each row of {range}	Für jede Zeile von {range} wiederholen
+Repeat for each column of {range}	Für jede Spalte von {range} wiederholen
+Check passed: writes {n} cell	Prüfung bestanden: schreibt {n} Zelle
+Check passed: writes {n} cells	Prüfung bestanden: schreibt {n} Zellen
+Ran {n} step.	{n} Schritt ausgeführt.
+Ran {n} steps.	{n} Schritte ausgeführt.
+Finished: {n} step ran, one undo step.	Fertig: {n} Schritt ausgeführt, ein Rückgängigschritt.
+Finished: {n} steps ran, one undo step.	Fertig: {n} Schritte ausgeführt, ein Rückgängigschritt.
+Stopped after {n} step; the changes were kept.	Nach {n} Schritt beendet; die Änderungen wurden beibehalten.
+Stopped after {n} steps; the changes were kept.	Nach {n} Schritten beendet; die Änderungen wurden beibehalten.
+Change the command	Befehl ändern
+Add a step	Schritt hinzufügen
+{name} options	Optionen für {name}
+Actions	Aktionen
+Activate Sheet	Blatt aktivieren
+Active Field	Aktives Feld
+Add Field	Feld hinzufügen
+Add Scenario	Szenario hinzufügen
+Add-ins	Add-Ins
+Advanced…	Erweitert…
+Align	Ausrichten
+All Scripts	Alle Schriftsysteme
+Allow Edit Ranges…	Bearbeitungsbereiche zulassen…
+Analysis	Analyse
+Arrange	Anordnen
+Arrange All	Alle anordnen
+Assign Action	Aktion zuweisen
+AutoFill	AutoAusfüllen
+Background	Hintergrund
+Banded Columns	Gebänderte Spalten
+Banded Rows	Gebänderte Zeilen
+Calculated Field	Berechnetes Feld
+Calculations	Berechnungen
+Cell Controls	Zellsteuerelemente
+Cells	Zellen
+Change Chart Type…	Diagrammtyp ändern…
+Change Colors	Farben ändern
+Change Control Value	Steuerelementwert ändern
+Change Data Source	Datenquelle ändern
+Chart Layouts	Diagrammlayouts
+Chart Properties	Diagrammeigenschaften
+Chart Recommendations	Empfohlene Diagramme
+Chart Styles	Diagrammformatvorlagen
+Charts	Diagramme
+Check Macro	Makro prüfen
+Check Value Against Validation	Wert anhand der Datenüberprüfung prüfen
+Clear Slicer Filter	Slicer-Filter löschen
+Clipboard	Zwischenablage
+Close Window	Fenster schließen
+Colors	Farben
+Consolidate…	Konsolidieren…
+Controls	Steuerelemente
+Convert	Konvertieren
+Current Selection	Aktuelle Auswahl
+Custom Views…	Benutzeransichten…
+Customize Status Bar	Statusleiste anpassen
+Data Analysis…	Datenanalyse…
+Data Tools	Datentools
+Defined Names	Definierte Namen
+Delete Chart	Diagramm löschen
+Delete Macro	Makro löschen
+Delete Name	Namen löschen
+Delete Object	Objekt löschen
+Delete PivotTable	PivotTable löschen
+Delete Scenario	Szenario löschen
+Delete Script	Skript löschen
+Delete Slicer	Slicer löschen
+Drag and Drop	Ziehen und Ablegen
+Draw Border	Rahmen zeichnen
+Edit Cell	Zelle bearbeiten
+Edit Equation	Formel bearbeiten
+Edit Text Box	Textfeld bearbeiten
+Editing	Bearbeiten
+Effects	Effekte
+Encode Workbook	Arbeitsmappe verschlüsseln
+Enter Cell	Zelle eingeben
+Evaluate	Auswerten
+Expand/Collapse Field	Feld erweitern/reduzieren
+Export as CSV	Als CSV exportieren
+Export as PDF	Als PDF exportieren
+Field List	Feldliste
+Fill Down	Nach unten ausfüllen
+Fill Left	Nach links ausfüllen
+Fill Range With Input	Bereich mit Eingabe füllen
+Fill Right	Nach rechts ausfüllen
+Fill Up	Nach oben ausfüllen
+Filter Column	Spalte filtern
+Filter Items	Elemente filtern
+First Column	Erste Spalte
+Fonts	Schriftarten
+Forecast	Prognose
+Form Controls	Formularsteuerelemente
+Format Control	Steuerelement formatieren
+Format Painter	Format übertragen
+Format Selection	Auswahl formatieren
+Formula Auditing	Formelüberwachung
+From Table/Range	Aus Tabelle/Bereich
+From Text/CSV	Aus Text/CSV
+Function Library	Funktionsbibliothek
+Get & Transform Data	Daten abrufen und transformieren
+Get Cell	Zelle abrufen
+Get Data	Daten abrufen
+Get Macro	Makro abrufen
+Grand Totals	Gesamtergebnisse
+Group Field	Feld gruppieren
+Header Row	Kopfzeile
+Hide & Unhide	Ausblenden und Einblenden
+Illustrations	Illustrationen
+Ink Stroke	Tintenstrich
+Ink to Shape	Tinte in Form
+Inspect Workbook	Arbeitsmappe überprüfen
+Lasso Select	Lasso-Auswahl
+Last Column	Letzte Spalte
+Layout	Layout
+Links	Verknüpfungen
+List Commands	Befehle auflisten
+List Functions	Funktionen auflisten
+List Macros	Makros auflisten
+List VBA Procedures	VBA-Prozeduren auflisten
+Load Model	Modell laden
+Move Chart…	Diagramm verschieben…
+Move Columns	Spalten verschieben
+Move Field	Feld verschieben
+Move Object	Objekt verschieben
+Move Selection	Auswahl verschieben
+New Cell Style…	Neues Zellenformat …
+New Script	Neues Skript
+New Window	Neues Fenster
+Next Cell in Selection	Nächste Zelle in der Auswahl
+Next Corner of Selection	Nächste Ecke der Auswahl
+Next Sheet	Nächstes Blatt
+Object Properties	Objekteigenschaften
+Outline Settings	Gliederungseinstellungen
+Pen	Stift
+Picture	Bild
+PivotChart	PivotChart
+PivotTable Analyze	PivotTable-Analyse
+PivotTable Design	PivotTable-Entwurf
+PivotTable Layout	PivotTable-Layout
+PivotTable Options	PivotTable-Optionen
+PivotTable Styles	PivotTable-Formatvorlagen
+PivotTables	PivotTables
+Press Button	Schaltfläche drücken
+Previous Sheet	Vorheriges Blatt
+Print Gridlines	Gitternetzlinien drucken
+Print Headings	Zeilen- und Spaltenköpfe drucken
+Print Preview	Druckvorschau
+Proofing	Rechtschreibprüfung
+Protect	Schützen
+Python Output	Python-Ausgabe
+Queries & Connections	Abfragen und Verbindungen
+Quick Layout	Schnelllayout
+Read Range	Bereich lesen
+Recommended PivotTables	Empfohlene PivotTables
+Record Actions	Aktionen aufzeichnen
+Refresh All	Alle aktualisieren
+Remove VBA Module	VBA-Modul entfernen
+Rename Macro	Makro umbenennen
+Reply	Antworten
+Resize Table	Tabellengröße ändern
+Resolve Thread	Unterhaltung erledigen
+Rotate	Drehen
+Run Macro	Makro ausführen
+Run Script	Skript ausführen
+Run VBA Macro	VBA-Makro ausführen
+Save Macro	Makro speichern
+Save Model	Modell speichern
+Save VBA Module	VBA-Modul speichern
+Save as Web Page	Als Webseite speichern
+Scale to Fit	An Seite anpassen
+Scenario Summary	Szenario-Übersicht
+Scripting Tools	Skripttools
+Select All	Alles auswählen
+Select Current Region	Aktuellen Bereich auswählen
+Select Dependents	Abhängige auswählen
+Select Entire Column	Gesamte Spalte auswählen
+Select Entire Row	Gesamte Zeile auswählen
+Select Precedents	Vorgänger auswählen
+Selection Pane	Auswahlbereich
+Selection Statistics	Auswahlstatistik
+Set Python Code	Python-Code festlegen
+Set Values	Werte festlegen
+Shape Fill	Formfüllung
+Shape Outline	Formkontur
+Shape Styles	Formformate
+Sheet Options	Blattoptionen
+Show Comments	Kommentare einblenden
+Show Details	Details anzeigen
+Show Horizontal Scroll Bar	Horizontale Bildlaufleiste anzeigen
+Show Objects	Objekte anzeigen
+Show Outline Levels	Gliederungsebenen anzeigen
+Show Outline Symbols	Gliederungssymbole anzeigen
+Show Scenario	Szenario anzeigen
+Show Sheet Tabs	Blattregister anzeigen
+Show VBA Source	VBA-Quelle anzeigen
+Show Vertical Scroll Bar	Vertikale Bildlaufleiste anzeigen
+Show Zeros	Nullwerte anzeigen
+Shrink to Fit	Verkleinern, bis es passt
+Solver Reports	Solver-Berichte
+Solver…	Solver…
+Sort Field	Feld sortieren
+Sort…	Sortieren…
+Split	Teilen
+Stop Action	Aktion beenden
+Styles	Formatvorlagen
+Subtotals	Teilergebnisse
+Summarize with PivotTable	Mit PivotTable zusammenfassen
+Switch Window	Fenster wechseln
+Switch Windows	Fenster wechseln
+Symbols	Symbole
+Table Name	Tabellenname
+Table Style Options	Tabellenformatvorlagenoptionen
+Tables	Tabellen
+Thesaurus	Thesaurus
+Toggle Checkbox	Kontrollkästchen umschalten
+Toggle Slicer Value	Slicer-Wert umschalten
+Tools	Werkzeuge
+Total Row	Ergebniszeile
+Totals Function	Summenfunktion
+Undo History	Rückgängig-Verlauf
+Value Field Settings	Wertfeldeinstellungen
+Window	Fenster
+Windows	Windows
+Workbook Views	Arbeitsmappenansichten
+Add Step	Schritt hinzufügen
+Advanced	Erweitert
+Advanced Filter	Erweiterter Filter
+Anova: Two-Factor With Replication	Anova: Zwei-Faktor mit Wiederholung
+Anova: Two-Factor Without Replication	Anova: Zwei-Faktor ohne Wiederholung
+Arrange Windows	Fenster anordnen
+Cascade	Überlappend
+Check	Prüfen
+Check for Updates…	Nach Updates suchen…
+Code Editor	Code-Editor
+Constraint Cell Reference	Nebenbedingung Zellbezug
+Constraint Value	Nebenbedingungswert
+Continue	Fortsetzen
+Copy matching rows elsewhere	Passende Zeilen an anderer Stelle kopieren
+Criteria range (optional):	Kriterienbereich (optional):
+Delete columns	Spalten löschen
+Details	Details
+Fourier Analysis	Fourier-Analyse
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG nichtlinear: ein lokales Optimum eines glatten Modells, ausgehend von den aktuellen Werten.
+Insert Equation	Gleichung einfügen
+Insert columns	Spalten einfügen
+List range:	Listenbereich:
+Most Recently Used	Zuletzt verwendet
+New range for the table:	Neuer Bereich für die Tabelle:
+No dictionary is available on this system (Celdas uses the system word list).	Auf diesem System ist kein Wörterbuch verfügbar (Celdas verwendet die Systemwortliste).
+Paste Name	Namen einfügen
+Random Number Generation	Zufallszahlengenerierung
+Range:	Bereich:
+Row height (points):	Zeilenhöhe (Punkt):
+Run to Here	Bis hierher ausführen
+Sampling	Stichprobe
+Select data for the chart first.	Wählen Sie zuerst Daten für das Diagramm aus.
+Select locked cells	Gesperrte Zellen auswählen
+Select unlocked cells	Ungesperrte Zellen auswählen
+Settings	Einstellungen
+Show matching rows in place	Passende Zeilen an Ort und Stelle anzeigen
+Step	Stufe
+Summary columns to right of detail	Summenspalten rechts von den Details
+Summary rows below detail	Summenzeilen unterhalb der Details
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	Diese Arbeitsmappe möchte die unten stehende Adresse öffnen. Links können zu schädlichen Websites führen oder andere Programme starten: Öffnen Sie sie nur, wenn Sie der Arbeitsmappe vertrauen.\n\n{url}
+Tiled	Nebeneinander
+Unique rows only	Nur eindeutige Zeilen
+Windows of active workbook	Fenster der aktiven Arbeitsmappe
+z-Test: Two Sample for Means	z-Test: Zwei Stichproben für Mittelwerte
+Expense Report	Ausgabenbericht
+Invoice	Rechnung
+Loan Calculator	Kreditrechner
+Project Tracker	Projektübersicht
+Savings Goal	Sparziel
+Stock Inventory	Lagerbestand
+Weekly Planner	Wochenplaner
+Weekly Timesheet	Wöchentliche Zeiterfassung
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	Diese Arbeitsmappe hat kein VBA-Projekt. Öffnen Sie eine .xlsm- (oder .xltm-)Arbeitsmappe, um ihre Makros zu sehen und zu bearbeiten.
+Arrange\nAll	Alle\nanordnen
+New\nWindow	Neues\nFenster
+Check for\nUpdates…	Nach\nUpdates suchen…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Simplex LP: für lineare Modelle; ganzzahlige und binäre Nebenbedingungen per Branch and Bound.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	Evolutionär: eine genetische Suche für Modelle, die nicht glatt sind; jede Variablenzelle braucht Grenzen.
+Agent Control (MCP)…	Agentensteuerung (MCP)…
+Celdas on getnodalia.com	Celdas auf getnodalia.com
+Cells…	Zellen…
+Collapse Ribbon	Menüband reduzieren
+Command Palette…	Befehlspalette…
+Conditional Formatting…	Bedingte Formatierung…
+Error Checking…	Fehlerüberprüfung…
+Evaluate Formula…	Formel auswerten…
+Function…	Funktion…
+Help	Hilfe
+Name…	Name…
+New from Sample…	Neu aus Vorlage…
+Picture…	Bild…
+Preferences…	Einstellungen…
+Properties…	Eigenschaften…
+Remove Duplicates…	Duplikate entfernen…
+Rename Sheet…	Blatt umbenennen…
+Save as Web Page…	Als Webseite speichern…
+Sheet	Blatt
+Sparklines…	Sparklines…
+Spelling…	Rechtschreibung…
+Subtotal…	Teilergebnis…
+Text to Columns…	Text in Spalten…
+Settings…	Einstellungen…
+Quit Celdas	Celdas beenden
+blank translation for {english:?}	leere Übersetzung für {english:?}
+empty translation for {english:?}	leere Übersetzung für {english:?}

@@ -1,0 +1,524 @@
+# Turkish (tr) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+no styles part	stil bölümü yok
+the workbook has no worksheets; added an empty sheet	çalışma kitabında çalışma sayfası yok; boş bir sayfa eklendi
+missing part {part}	{part} bölümü eksik
+skipped {part}: {error}	{part} atlandı: {error}
+sheet "{name}" has no part; skipped	“{name}” sayfasında bölüm yok; atlandı
+sheet "{name}" could not be read: {error}	“{name}” sayfası okunamadı: {error}
+PivotTables on sheet "{name}" could not be read: {error}	“{name}” sayfasındaki özet tablolar okunamadı: {error}
+a linked (not embedded) picture was skipped	bağlantılı (gömülü olmayan) resim atlandı
+missing picture {target}	{target} resmi eksik
+chart {target} has no supported plot and was skipped	{target} grafiği desteklenen bir çizime sahip değil ve atlandı
+some cells refer to missing shared strings	bazı hücreler eksik paylaşılan dizelere başvuruyor
+some date cells could not be read	bazı tarih hücreleri okunamadı
+some numeric cells could not be read	bazı sayısal hücreler okunamadı
+what-if data tables are not supported; kept their values	Ne-olursa veri tabloları desteklenmiyor; değerleri korundu
+some Excel 2010 conditional format extensions were skipped	bazı Excel 2010 koşullu biçim uzantıları atlandı
+date filters in AutoFilters are not supported	Otomatik filtrelerdeki tarih filtreleri desteklenmiyor
+a shared formula refers to a missing master cell; kept the cached value	paylaşılan bir formül eksik ana hücreye başvuruyor; önbellekteki değer korundu
+Record as:	Şu şekilde kaydet:
+Steps	Adımlar
+Saved as the procedure {name}	{name} yordamı olarak kaydedildi
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	“{name}” {module} içinde Visual Basic olarak kaydedildi ({steps} komut)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	“{name}” {module} içinde Visual Basic olarak kaydedildi ({steps} komut)
+{count} could not be written as code and are comments	{count} kod olarak yazılamadı ve açıklama olarak bırakıldı
+Check VBA Code	VBA Kodunu Denetle
+Complete VBA Code	VBA Kodunu Tamamla
+Create VBA Project	VBA Projesi Oluştur
+Debug VBA Macro	VBA Makrosunda Hata Ayıkla
+Run Click Macros	Tıklama Makrolarını Çalıştır
+Turn On Automatic Macros	Otomatik Makroları Aç
+Describe VBA Name	VBA Adını Açıkla
+Find VBA Name Uses	VBA Adının Kullanımlarını Bul
+Format VBA Code	VBA Kodunu Biçimlendir
+Run Immediate VBA	VBA'yı Hemen Çalıştır
+Back to the workbook	Çalışma kitabına dön
+Format Module	Modülü Biçimlendir
+Start Debugging	Hata Ayıklamayı Başlat
+Step Over	Adımı Atla
+Step Out	Adımdan Çık
+Show or Hide the Panel	Paneli Göster veya Gizle
+Add a watch: a variable or an expression	İzleme ekle: bir değişken veya ifade
+Class	Sınıf
+Close panel	Paneli kapat
+Create Macro Project	Makro Projesi Oluştur
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	Sayfalarınızda çalışan yordamlar yazmak için makro projesi oluşturun; yazarken öneriler, kesme noktaları ve adım adım hata ayıklama ile.
+Debugging stopped.	Hata ayıklama durduruldu.
+Formatted the module.	Modül biçimlendirildi.
+Module name	Modül adı
+Module-level variables	Modül düzeyindeki değişkenler
+Next match	Sonraki eşleşme
+No definition found here.	Burada tanım bulunamadı.
+No problems found.	Sorun bulunamadı.
+No results	Sonuç yok
+Nothing printed yet. Debug.Print writes here.	Henüz bir şey yazdırılmadı. Debug.Print buraya yazar.
+OUTLINE	ANA HATLAR
+Open the macro in the editor	Makroyu düzenleyicide aç
+Open the macro in the editor and stop before its first step	Makroyu düzenleyicide aç ve ilk adımdan önce dur
+PROJECT	PROJE
+Paused at {module}, line {line}	{module} modülünde, {line}. satırda duraklatıldı
+Pick a module on the left to edit its code.	Kodunu düzenlemek için soldan bir modül seçin.
+Previous match	Önceki eşleşme
+Put the caret inside a Sub that takes no arguments to debug it.	Hata ayıklamak için bağımsız değişken almayan bir Sub yordamının içine imleci koyun.
+Put the caret inside a Sub that takes no arguments to run it.	Çalıştırmak için bağımsız değişken almayan bir Sub yordamının içine imleci koyun.
+Ran “{name}” ({steps} steps)	“{name}” çalıştırıldı ({steps} adım)
+Read-only while debugging	Hata ayıklama sırasında salt okunur
+Record a Macro	Makro Kaydet
+Replace with	Şununla değiştir
+Replaced {n} occurrences.	{n} oluşum değiştirildi.
+Run-time error {number}: {message}	Çalışma zamanı hatası {number}: {message}
+Runs in the paused procedure	Duraklatılmış yordamda çalışır
+Runs in this workbook, with the project's names	Bu çalışma kitabında, projenin adlarıyla çalışır
+Show replace	Değiştirmeyi göster
+Start the macro with F8 to see its variables here.	Değişkenlerini burada görmek için makroyu F8 ile başlatın.
+Stop debugging and keep the changes	Hata ayıklamayı durdur ve değişiklikleri koru
+The macro finished.	Makro tamamlandı.
+The module is already formatted.	Modül zaten biçimlendirilmiş.
+This procedure has no variables yet.	Bu yordamın henüz değişkeni yok.
+Type a statement, or ? followed by an expression, and press Enter.	Bir deyim yazın veya ? ardından bir ifade yazıp Enter'a basın.
+Watches show the value of an expression at every step.	İzlemeler, her adımda bir ifadenin değerini gösterir.
+Whole word	Tam sözcük
+Word	Sözcük
+Write macros in Visual Basic	Visual Basic ile makro yazın
+{errors} errors, {warnings} warnings	{errors} hata, {warnings} uyarı
+{n} of {total}	{n} / {total}
+A module with that name exists.	Bu adla bir modül zaten var.
+Call Stack	Çağrı Yığını
+Class Modules	Sınıf Modülleri
+Immediate	Hemen Çalıştır
+Locals	Yerel Değişkenler
+New Module	Yeni Modül
+Problems	Sorunlar
+Standard Modules	Standart Modüller
+Use letters, digits and _, starting with a letter.	Harf, rakam ve _ kullanın; harfle başlayın.
+Watch	İzleme
+Workbook and Sheets	Çalışma Kitabı ve Sayfalar
+New VBA Macro	Yeni VBA Makrosu
+Write a new macro in Visual Basic	Visual Basic ile yeni bir makro yazın
+Script · 1 step	Betik · 1 adım
+Script · {n} steps	Betik · {n} adım
+Debug Macro	Makroda Hata Ayıkla
+Debug	Hata Ayıkla
+Block not closed: “{open}” needs “{close}”	Blok kapatılmamış: “{open}” için “{close}” gerekli
+“{name}” is not defined	“{name}” tanımlı değil
+Variable “{name}” is never used	“{name}” değişkeni hiç kullanılmıyor
+“{close}” without a matching “{open}”	Eşleşen “{open}” olmadan “{close}”
+“{word}” without a matching “{block}”	Eşleşen “{block}” olmadan “{word}”
+“{exit}” is not valid here	“{exit}” burada geçerli değil
+Unbalanced parentheses	Parantezler dengesiz
+Missing closing quote	Kapanış tırnağı eksik
+A procedure needs a name	Bir yordamın adı olmalı
+Statements are not allowed outside a procedure	Yordamın dışında deyimlere izin verilmez
+This operation is not allowed. The operation is attempting to merge cells in a table.	Bu işleme izin verilmiyor. İşlem, bir tablodaki hücreleri birleştirmeye çalışıyor.
+Syntax error: {message}	Söz dizimi hatası: {message}
+Insert Table Row	Tablo Satırı Ekle
+Insert Table Column	Tablo Sütunu Ekle
+Delete Table Row	Tablo Satırını Sil
+Delete Table Column	Tablo Sütununu Sil
+Appearance	Görünüm
+AI assistant	Yapay zekâ asistanı
+Animate the selection outline	Seçim çerçevesini canlandır
+The outline glides to a new selection. Off, it jumps.	Çerçeve yeni bir seçime kayarak geçer. Kapalıyken atlar.
+Stay on the cell	Hücrede kal
+After pressing Enter, move selection	Enter'a basıldıktan sonra seçimi taşı
+Move selection after pressing Enter	Enter'a basınca seçimi taşı
+Shift+Enter moves the other way.	Shift+Enter ters yönde hareket eder.
+Open a workbook to change how it calculates.	Hesaplama biçimini değiştirmek için bir çalışma kitabı açın.
+The assistant is part of the desktop app.	Asistan masaüstü uygulamasının bir parçasıdır.
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	TRANSLATE, DETECTLANGUAGE ve COPILOT işlevlerinin yapay zekâ modeline sormasına izin ver (hücre metnini sağlayıcısına gönderir)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	WEBSERVICE işlevinin web adreslerini almasına izin ver (adres o sunucuya gönderilir)
+VBA macros in this workbook	Bu çalışma kitabındaki VBA makroları
+Let this workbook's scripts run for the rest of this session	Bu çalışma kitabının betiklerinin bu oturumun geri kalanında çalışmasına izin ver
+Open the macro in the step editor and stop before its first step	Makroyu adım düzenleyicisinde aç ve ilk adımdan önce dur
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	Bu çalışma kitabının bir VBA projesi de var. Celdas makrolarını çalıştırır (önce sorar) ve kaydettiğinizde projeyi korur.
+No comments on this sheet yet. Select a cell and choose New Comment.	Bu sayfada henüz açıklama yok. Bir hücre seçin ve Yeni Açıklama'yı seçin.
+Available for column, bar, line, area and compatible combo charts.	Sütun, çubuk, çizgi, alan ve uyumlu bileşik grafiklerde kullanılabilir.
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	Bu makro “{title}” içinde. Düzenlemek, denetlemek veya çalıştırmak için oraya geçin.
+Keep the changes the macro has made so far? They are one undo step either way.	Makronun şimdiye kadar yaptığı değişiklikler korunsun mu? Her durumda tek bir geri alma adımıdır.
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	Denetim, ızgarada makronun neyi okuyup yazdığını gösterir. Kesme noktası koymak için bir adımın kenar boşluğuna tıklayın.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	Henüz adım yok. Adım Ekle bir komut seçer veya Otomasyon › Makro Kaydet ile bir komut kaydedin.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	Buradaki adımlar If {state} olduğunda çalışır. Adım Ekle bu dala bir adım koyar.
+The ranges the macro works on. Each is checked before the macro runs.	Makronun üzerinde çalıştığı aralıklar. Her biri makro çalışmadan önce denetlenir.
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	Hiçbir adım Output kullanmıyorsa boş bırakın. Input.right gibi bir belirteç onu verinin yanında tutar.
+Agents and other programs that run the macro get an error instead of the question.	Makroyu çalıştıran aracılar ve diğer programlar soru yerine bir hata alır.
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	Celdas tamamen aracılar tarafından yönetilebilir. Her menü öğesi, düğme ve hareket bir komuttur:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	{count} motor komutu kullanılabilir. Bkz. docs/mcp.md ve docs/control-protocol.md.
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	Bu çalışma kitabının VBA kodunu görüntüle ve düzenle (Alt+F11)
+Modules	Modüller
+Module	Modül
+Class module	Sınıf modülü
+The code behind a sheet or the workbook	Bir sayfanın veya çalışma kitabının arkasındaki kod
+Remove Module	Modülü Kaldır
+New module name	Yeni modül adı
+Add Module	Modül Ekle
+Add Class	Sınıf Ekle
+Revert	Geri Döndür
+Procedure	Yordam
+Remove module “{name}”?	“{name}” modülü kaldırılsın mı?
+This can be undone with Undo until the workbook is closed.	Çalışma kitabı kapatılana kadar Geri Al ile geri alınabilir.
+Save changes to the VBA code?	VBA kodundaki değişiklikler kaydedilsin mi?
+The active workbook has no VBA project.	Etkin çalışma kitabının bir VBA projesi yok.
+The project has no modules.	Projede modül yok.
+Module added.	Modül eklendi.
+Module removed.	Modül kaldırıldı.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	{n} modülün kodu kaydedildi. Projenin geri kalanı olduğu gibi bırakıldı.
+All done. We made {n} replacements.	Tamamlandı. {n} değiştirme yaptık.
+Current value must be a whole number from 0 to {max}.	Geçerli değer 0 ile {max} arasında tam sayı olmalıdır.
+Current value must be between {min} and {max}.	Geçerli değer {min} ile {max} arasında olmalıdır.
+Do you want to delete macro “{name}”?	“{name}” makrosu silinsin mi?
+Do you want to delete script “{name}”?	“{name}” betiği silinsin mi?
+Run macro '{name}'? It came with a workbook you opened.	'{name}' makrosu çalıştırılsın mı? Açtığınız bir çalışma kitabıyla geldi.
+{what}. Overwrite them, or move the data out of the way?	{what}. Üzerine yazılsın mı, yoksa veriler kenara mı taşınsın?
+Ranges that stay editable when the sheet is protected:\n{summary}	Sayfa korumalıyken düzenlenebilir kalan aralıklar:\n{summary}
+The model was saved to {range}.	Model {range} aralığına kaydedildi.
+The parameters aren't valid JSON: {error}	Parametreler geçerli JSON değil: {error}
+The picture on the clipboard can't be pasted: {error}	Panodaki resim yapıştırılamıyor: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	Soru, artık etkin olmayan “{book}” çalışma kitabıyla ilgiliydi; bu yüzden hiçbir işlem yapılmadı.
+{label} must be a whole number from 0 to {max}.	{label} 0 ile {max} arasında tam sayı olmalıdır.
+ · at a breakpoint	· bir kesme noktasında
+ · pass {at} of {of}	· {of} içinde {at}. geçiş
+, over no data	, veri yok
+, {n} of them hold data (red)	, bunlardan {n} tanesi veri içeriyor (kırmızı)
+. Later steps can't be previewed.	. Sonraki adımlar önizlenemez.
+Accent {n}	Vurgu {n}
+Assign Action: {name}	Eylem ata: {name}
+Breakpoint {n}	Kesme noktası {n}
+Choose the cell to test.	Denenecek hücreyi seçin.
+Choose the range to repeat over.	Yinelenecek aralığı seçin.
+Column {n}	Sütun {n}
+Height	Yükseklik
+Width	Genişlik
+If	Eğer
+Repeat	Tekrarla
+If {cell} is empty	{cell} boşsa
+If {cell} isn't empty	{cell} boş değilse
+If {cell} {op} {value}	{cell} {op} {value} ise
+Insert {symbol}	{symbol} ekle
+Needs approval before it can run: it {asks}.	Çalışmadan önce onay gerekiyor: {asks}.
+Paused before step {step} · {what}	{step}. adımdan önce duraklatıldı · {what}
+Select {range}	{range} seç
+Series {n}	Seri {n}
+Set {cell} to {value}	{cell} hücresini {value} yap
+Show Data Table	Veri Tablosunu Göster
+Step {n}: {text}	Adım {n}: {text}
+Stop: {message}	Durak: {message}
+Stopped: {message}	Durduruldu: {message}
+Stopped; the changes were undone.	Durduruldu; değişiklikler geri alındı.
+The macro failed; nothing was changed.	Makro başarısız oldu; hiçbir şey değiştirilmedi.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	“{name}” makrosu “{book}” içinde. Kaydetmek, denetlemek veya çalıştırmak için oraya geçin.
+There is no command “{id}”.	“{id}” komutu yok.
+{id} can't run in a macro: {why}.	{id} bir makroda çalıştırılamaz: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: makro, izinlerinde bunu listelemelidir.
+Repeat for each row of {range}	{range} aralığının her satırı için yinele
+Repeat for each column of {range}	{range} aralığının her sütunu için yinele
+Check passed: writes {n} cell	Denetim geçti: {n} hücreye yazar
+Check passed: writes {n} cells	Denetim geçti: {n} hücreye yazar
+Ran {n} step.	{n} adım çalıştırıldı.
+Ran {n} steps.	{n} adım çalıştırıldı.
+Finished: {n} step ran, one undo step.	Tamamlandı: {n} adım çalıştı, bir geri alma adımı.
+Finished: {n} steps ran, one undo step.	Tamamlandı: {n} adım çalıştı, bir geri alma adımı.
+Stopped after {n} step; the changes were kept.	{n} adımdan sonra durduruldu; değişiklikler korundu.
+Stopped after {n} steps; the changes were kept.	{n} adımdan sonra durduruldu; değişiklikler korundu.
+Change the command	Komutu değiştir
+Add a step	Adım ekle
+{name} options	{name} seçenekleri
+Actions	Eylemler
+Activate Sheet	Sayfayı Etkinleştir
+Active Field	Etkin Alan
+Add Field	Alan Ekle
+Add Scenario	Senaryo Ekle
+Add-ins	Eklentiler
+Advanced…	Gelişmiş…
+Align	Hizala
+All Scripts	Tüm Betikler
+Allow Edit Ranges…	Düzenleme Aralıklarına İzin Ver…
+Analysis	Analiz
+Arrange	Düzenle
+Arrange All	Tümünü Düzenle
+Assign Action	Eylem Ata
+AutoFill	Otomatik Doldurma
+Background	Arka Plan
+Banded Columns	Şeritli Sütunlar
+Banded Rows	Şeritli Satırlar
+Calculated Field	Hesaplanan Alan
+Calculations	Hesaplamalar
+Cell Controls	Hücre Denetimleri
+Cells	Hücreler
+Change Chart Type…	Grafik Türünü Değiştir…
+Change Colors	Renkleri Değiştir
+Change Control Value	Denetim Değerini Değiştir
+Change Data Source	Veri Kaynağını Değiştir
+Chart Layouts	Grafik Düzenleri
+Chart Properties	Grafik Özellikleri
+Chart Recommendations	Önerilen Grafikler
+Chart Styles	Grafik Stilleri
+Charts	Grafikler
+Check Macro	Makroyu Denetle
+Check Value Against Validation	Değeri Doğrulamaya Göre Denetle
+Clear Slicer Filter	Dilimleyici Filtresini Temizle
+Clipboard	Pano
+Close Window	Pencereyi Kapat
+Colors	Renkler
+Consolidate…	Birleştir…
+Controls	Denetimler
+Convert	Dönüştür
+Current Selection	Geçerli Seçim
+Custom Views…	Özel Görünümler…
+Customize Status Bar	Durum Çubuğunu Özelleştir
+Data Analysis…	Veri Analizi…
+Data Tools	Veri Araçları
+Defined Names	Tanımlı Adlar
+Delete Chart	Grafiği Sil
+Delete Macro	Makroyu Sil
+Delete Name	Adı Sil
+Delete Object	Nesneyi Sil
+Delete PivotTable	Özet Tabloyu Sil
+Delete Scenario	Senaryoyu Sil
+Delete Script	Betiği Sil
+Delete Slicer	Dilimleyiciyi Sil
+Drag and Drop	Sürükle ve Bırak
+Draw Border	Kenarlık Çiz
+Edit Cell	Hücreyi Düzenle
+Edit Equation	Denklemi Düzenle
+Edit Text Box	Metin Kutusunu Düzenle
+Editing	Düzenleme
+Effects	Efektler
+Encode Workbook	Çalışma Kitabını Şifrele
+Enter Cell	Hücre Gir
+Evaluate	Değerlendir
+Expand/Collapse Field	Alanı Genişlet/Daralt
+Export as CSV	CSV olarak dışa aktar
+Export as PDF	PDF olarak dışa aktar
+Field List	Alan Listesi
+Fill Down	Aşağı Doldur
+Fill Left	Sola Doldur
+Fill Range With Input	Aralığı Girdiyle Doldur
+Fill Right	Sağa Doldur
+Fill Up	Yukarı Doldur
+Filter Column	Sütunu Filtrele
+Filter Items	Öğeleri Filtrele
+First Column	İlk Sütun
+Fonts	Yazı tipleri
+Forecast	Tahmin
+Form Controls	Form Denetimleri
+Format Control	Denetimi Biçimlendir
+Format Painter	Biçim Fırçası
+Format Selection	Seçimi Biçimlendir
+Formula Auditing	Formül Denetimi
+From Table/Range	Tablo/Aralıktan
+From Text/CSV	Metin/CSV'den
+Function Library	İşlev Kitaplığı
+Get & Transform Data	Veri Al ve Dönüştür
+Get Cell	Hücre Al
+Get Data	Veri Al
+Get Macro	Makro Al
+Grand Totals	Genel Toplamlar
+Group Field	Alanı Grupla
+Header Row	Başlık Satırı
+Hide & Unhide	Gizle ve Göster
+Illustrations	Çizimler
+Ink Stroke	Mürekkep Vuruşu
+Ink to Shape	Mürekkepten Şekle
+Inspect Workbook	Çalışma Kitabını İncele
+Lasso Select	Kement Seçimi
+Last Column	Son Sütun
+Layout	Yerleşim
+Links	Bağlantılar
+List Commands	Komutları Listele
+List Functions	İşlevleri Listele
+List Macros	Makroları Listele
+List VBA Procedures	VBA Yordamlarını Listele
+Load Model	Modeli Yükle
+Move Chart…	Grafiği Taşı…
+Move Columns	Sütunları Taşı
+Move Field	Alanı Taşı
+Move Object	Nesneyi Taşı
+Move Selection	Seçimi Taşı
+New Cell Style…	Yeni Hücre Stili…
+New Script	Yeni Betik
+New Window	Yeni Pencere
+Next Cell in Selection	Seçimdeki Sonraki Hücre
+Next Corner of Selection	Seçimin Sonraki Köşesi
+Next Sheet	Sonraki Sayfa
+Object Properties	Nesne Özellikleri
+Outline Settings	Ana Hat Ayarları
+Pen	Kalem
+Picture	Resim
+PivotChart	Özet Grafik
+PivotTable Analyze	Özet Tablo Çözümle
+PivotTable Design	Özet Tablo Tasarımı
+PivotTable Layout	Özet Tablo Düzeni
+PivotTable Options	Özet Tablo Seçenekleri
+PivotTable Styles	Özet Tablo Stilleri
+PivotTables	Özet Tablolar
+Press Button	Düğmeye Bas
+Previous Sheet	Önceki Sayfa
+Print Gridlines	Izgara Çizgilerini Yazdır
+Print Headings	Başlıkları Yazdır
+Print Preview	Yazdırma Önizleme
+Proofing	Dil Denetimi
+Protect	Koru
+Python Output	Python Çıktısı
+Queries & Connections	Sorgular ve Bağlantılar
+Quick Layout	Hızlı Düzen
+Read Range	Aralığı Oku
+Recommended PivotTables	Önerilen Özet Tablolar
+Record Actions	Eylemleri Kaydet
+Refresh All	Tümünü Yenile
+Remove VBA Module	VBA Modülünü Kaldır
+Rename Macro	Makroyu Yeniden Adlandır
+Reply	Yanıtla
+Resize Table	Tabloyu Yeniden Boyutlandır
+Resolve Thread	Konuyu Çözüldü Olarak İşaretle
+Rotate	Döndür
+Run Macro	Makroyu Çalıştır
+Run Script	Betiği Çalıştır
+Run VBA Macro	VBA Makrosunu Çalıştır
+Save Macro	Makroyu Kaydet
+Save Model	Modeli Kaydet
+Save VBA Module	VBA Modülünü Kaydet
+Save as Web Page	Web Sayfası Olarak Kaydet
+Scale to Fit	Sığdırmak için Ölçekle
+Scenario Summary	Senaryo Özeti
+Scripting Tools	Betik Araçları
+Select All	Tümünü Seç
+Select Current Region	Geçerli Bölgeyi Seç
+Select Dependents	Bağımlıları Seç
+Select Entire Column	Tüm Sütunu Seç
+Select Entire Row	Tüm Satırı Seç
+Select Precedents	Öncülleri Seç
+Selection Pane	Seçim Bölmesi
+Selection Statistics	Seçim İstatistikleri
+Set Python Code	Python Kodunu Ayarla
+Set Values	Değerleri Ayarla
+Shape Fill	Şekil Dolgusu
+Shape Outline	Şekil Çizgisi
+Shape Styles	Şekil Stilleri
+Sheet Options	Sayfa Seçenekleri
+Show Comments	Yorumları Göster
+Show Details	Ayrıntıları Göster
+Show Horizontal Scroll Bar	Yatay Kaydırma Çubuğunu Göster
+Show Objects	Nesneleri Göster
+Show Outline Levels	Ana Hat Düzeylerini Göster
+Show Outline Symbols	Ana Hat Simgelerini Göster
+Show Scenario	Senaryoyu Göster
+Show Sheet Tabs	Sayfa Sekmelerini Göster
+Show VBA Source	VBA Kaynağını Göster
+Show Vertical Scroll Bar	Dikey Kaydırma Çubuğunu Göster
+Show Zeros	Sıfırları Göster
+Shrink to Fit	Sığdırmak için Daralt
+Solver Reports	Çözücü Raporları
+Solver…	Çözücü…
+Sort Field	Alanı Sırala
+Sort…	Sırala…
+Split	Böl
+Stop Action	Eylemi Durdur
+Styles	Stiller
+Subtotals	Ara Toplamlar
+Summarize with PivotTable	Özet Tabloyla Özetle
+Switch Window	Pencere Değiştir
+Switch Windows	Pencere Değiştir
+Symbols	Semboller
+Table Name	Tablo Adı
+Table Style Options	Tablo Stili Seçenekleri
+Tables	Tablolar
+Thesaurus	Eş Anlamlılar Sözlüğü
+Toggle Checkbox	Onay Kutusunu Değiştir
+Toggle Slicer Value	Dilimleyici Değerini Değiştir
+Tools	Araçlar
+Total Row	Toplam Satırı
+Totals Function	Toplam İşlevi
+Undo History	Geri Alma Geçmişi
+Value Field Settings	Değer Alanı Ayarları
+Window	Pencere
+Windows	Windows
+Workbook Views	Çalışma Kitabı Görünümleri
+Add Step	Adım Ekle
+Advanced	Gelişmiş
+Advanced Filter	Gelişmiş Filtre
+Anova: Two-Factor With Replication	Anova: Replikasyonlu İki Faktörlü
+Anova: Two-Factor Without Replication	Anova: Replikasyonsuz İki Faktörlü
+Arrange Windows	Pencereleri Düzenle
+Cascade	Basamakla
+Check	Denetle
+Check for Updates…	Güncellemeleri Denetle…
+Code Editor	Kod Düzenleyicisi
+Constraint Cell Reference	Kısıt Hücre Başvurusu
+Constraint Value	Kısıt Değeri
+Continue	Devam Et
+Copy matching rows elsewhere	Eşleşen satırları başka yere kopyala
+Criteria range (optional):	Ölçüt aralığı (isteğe bağlı):
+Delete columns	Sütunları sil
+Details	Ayrıntılar
+Fourier Analysis	Fourier Analizi
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG Doğrusal Olmayan: geçerli değerlerden yola çıkarak düzgün bir modelin yerel optimumu.
+Insert Equation	Denklem Ekle
+Insert columns	Sütun ekle
+List range:	Liste aralığı:
+Most Recently Used	En Son Kullanılanlar
+New range for the table:	Tablo için yeni aralık:
+No dictionary is available on this system (Celdas uses the system word list).	Bu sistemde sözlük yok (Celdas sistem sözcük listesini kullanır).
+Paste Name	Adı Yapıştır
+Random Number Generation	Rastgele Sayı Üretimi
+Range:	Aralık:
+Row height (points):	Satır yüksekliği (nokta):
+Run to Here	Buraya Kadar Çalıştır
+Sampling	Örnekleme
+Select data for the chart first.	Önce grafik için veri seçin.
+Select locked cells	Kilitli hücreleri seç
+Select unlocked cells	Kilitsiz hücreleri seç
+Settings	Ayarlar
+Show matching rows in place	Eşleşen satırları yerinde göster
+Step	Adım
+Summary columns to right of detail	Özet sütunları ayrıntının sağında
+Summary rows below detail	Özet satırları ayrıntının altında
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	Bu çalışma kitabı aşağıdaki adresi açmak istiyor. Bağlantılar zararlı sitelere götürebilir veya başka programları başlatabilir: yalnızca çalışma kitabına güveniyorsanız açın.\n\n{url}
+Tiled	Döşeme
+Unique rows only	Yalnızca benzersiz satırlar
+Windows of active workbook	Etkin çalışma kitabının pencereleri
+z-Test: Two Sample for Means	z-Testi: Ortalamalar için İki Örneklem
+Expense Report	Gider Raporu
+Invoice	Fatura
+Loan Calculator	Kredi Hesaplayıcı
+Project Tracker	Proje Takipçisi
+Savings Goal	Tasarruf Hedefi
+Stock Inventory	Stok Envanteri
+Weekly Planner	Haftalık Planlayıcı
+Weekly Timesheet	Haftalık Zaman Çizelgesi
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	Bu çalışma kitabında VBA projesi yok. Makrolarını görmek ve düzenlemek için bir .xlsm (veya .xltm) çalışma kitabı açın.
+Arrange\nAll	Tümünü\nYerleştir
+New\nWindow	Yeni\nPencere
+Check for\nUpdates…	Güncellemeleri\nDenetle…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Simpleks LP: doğrusal modeller için; tamsayı ve ikili kısıtlar dal ve sınır yöntemiyle.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	Evrimsel: düzgün olmayan modeller için genetik arama; her değişken hücrenin sınırları olmalı.
+Agent Control (MCP)…	Aracı Denetimi (MCP)…
+Celdas on getnodalia.com	Celdas, getnodalia.com'da
+Cells…	Hücreler…
+Collapse Ribbon	Şeridi Daralt
+Command Palette…	Komut Paleti…
+Conditional Formatting…	Koşullu Biçimlendirme…
+Error Checking…	Hata Denetimi…
+Evaluate Formula…	Formülü Değerlendir…
+Function…	İşlev…
+Help	Yardım
+Name…	Ad…
+New from Sample…	Örnekten Yeni…
+Picture…	Resim…
+Preferences…	Tercihler…
+Properties…	Özellikler…
+Remove Duplicates…	Yinelenenleri Kaldır…
+Rename Sheet…	Sayfayı Yeniden Adlandır…
+Save as Web Page…	Web Sayfası Olarak Kaydet…
+Sheet	Sayfa
+Sparklines…	Sparkline'lar…
+Spelling…	Yazım Denetimi…
+Subtotal…	Ara Toplam…
+Text to Columns…	Metni Sütunlara Dönüştür…
+Settings…	Ayarlar…
+Quit Celdas	Celdas'tan Çık
+blank translation for {english:?}	{english:?} için boş çeviri
+empty translation for {english:?}	{english:?} için boş çeviri

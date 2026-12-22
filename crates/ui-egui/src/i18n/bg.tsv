@@ -1,0 +1,2057 @@
+# Bulgarian (bg) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+macros (VBA project) were kept	макросите (проект VBA) бяха запазени
+macros (VBA project) reference a missing part and were dropped	макросите (проект VBA) препращат към липсваща част и бяха премахнати
+macros (VBA project) could not be read and were dropped: {error}	макросите (проект VBA) не можаха да се прочетат и бяха премахнати: {error}
+This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm.	Тази работна книга съдържа VBA макроси. Celdas пита, преди да ги стартира от Макроси, и ги запазва, когато записвате като .xlsm.
+This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file.	VBA макросите на тази работна книга не можаха да се заредят и бяха премахнати, така че няма да са в запазения файл. Запазете оригиналния файл.
+What this means	Какво означава това
+Run VBA macro '{name}'? It can change this workbook and read and write files on this computer.	Да се стартира ли VBA макросът „{name}“? Той може да променя тази работна книга и да чете и записва файлове на този компютър.
+Turn on the macros of '{name}' that run on their own? They can change this workbook and read and write files on this computer.	Да се включат ли макросите на „{name}“, които се изпълняват сами? Те могат да променят тази работна книга и да четат и записват файлове на този компютър.
+Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer.	Да се изпълни ли този ред? Той може да извика макросите на тази работна книга, които могат да я променят и да четат и записват файлове на този компютър.
+Run macro '{name}'? It {asks}.	Да се стартира ли макросът „{name}“? Той {asks}.
+Run {command} from '{name}'? It {why}.	Да се стартира ли {command} от „{name}“? Той {why}.
+{list} and {last}	{list} и {last}
+came with a workbook you opened	дойде с работна книга, която отворихте
+writes a file	записва файл
+reads a file	чете файл
+runs {command}, which {what}	изпълнява {command}, която {what}
+{n} items in this file were handled differently. First: {first}	{n} елемента в този файл бяха обработени по различен начин. Първи: {first}
+links to external workbooks were kept; they are not followed or refreshed	връзките към външни работни книги бяха запазени; не се следват и не се обновяват
+no styles part	няма част със стилове
+the workbook has no worksheets; added an empty sheet	работната книга няма листове; добавен е празен лист
+missing part {part}	липсваща част {part}
+skipped {part}: {error}	пропусната {part}: {error}
+sheet "{name}" has no part; skipped	листът „{name}“ няма част; пропуснат
+sheet "{name}" could not be read: {error}	листът „{name}“ не можа да се прочете: {error}
+PivotTables on sheet "{name}" could not be read: {error}	Обобщените таблици в листа „{name}“ не можаха да се прочетат: {error}
+a linked (not embedded) picture was skipped	пропусната е свързана (не вградена) картина
+missing picture {target}	липсваща картина {target}
+chart {target} has no supported plot and was skipped	диаграмата {target} няма поддържана графика и е пропусната
+some cells refer to missing shared strings	някои клетки препращат към липсващи споделени низове
+some date cells could not be read	някои клетки с дата не можаха да се прочетат
+some numeric cells could not be read	някои числови клетки не можаха да се прочетат
+what-if data tables are not supported; kept their values	таблиците с данни „какво ако“ не се поддържат; стойностите им са запазени
+some Excel 2010 conditional format extensions were skipped	някои разширения на условното форматиране от Excel 2010 бяха пропуснати
+date filters in AutoFilters are not supported	филтрите по дата в автоматичните филтри не се поддържат
+a shared formula refers to a missing master cell; kept the cached value	споделена формула препраща към липсваща главна клетка; запазена е кешираната стойност
+Record as:	Запиши като:
+Steps	Стъпки
+Saved as the procedure {name}	Запазен като процедура {name}
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	„{name}“ е записан като Visual Basic в {module} ({steps} команда)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	„{name}“ е записан като Visual Basic в {module} ({steps} команди)
+{count} could not be written as code and are comments	{count} не можа да се запише като код и са коментари
+Check VBA Code	Проверка на VBA кода
+Complete VBA Code	Пълен VBA код
+Create VBA Project	Създаване на VBA проект
+Debug VBA Macro	Отстраняване на грешки в VBA макрос
+Run Click Macros	Стартиране на макроси при щракване
+Turn On Automatic Macros	Включване на автоматичните макроси
+Describe VBA Name	Описание на VBA името
+Find VBA Name Uses	Търсене на използванията на VBA име
+Format VBA Code	Форматиране на VBA кода
+Run Immediate VBA	Изпълнение на VBA в непосредствен режим
+Back to the workbook	Обратно към работната книга
+Format Module	Форматиране на модула
+Start Debugging	Стартиране на отстраняването на грешки
+Step Over	Стъпка напред
+Step Out	Изход от процедурата
+Show or Hide the Panel	Показване или скриване на панела
+Add a watch: a variable or an expression	Добавяне на наблюдение: променлива или израз
+Class	Клас
+Close panel	Затваряне на панела
+Create Macro Project	Създаване на макро проект
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	Създайте макро проект за писане на процедури, които работят с вашите листове, с предложения при писане, точки на прекъсване и отстраняване на грешки стъпка по стъпка.
+Debugging stopped.	Отстраняването на грешки спря.
+Formatted the module.	Модулът е форматиран.
+Module name	Име на модул
+Module-level variables	Променливи на ниво модул
+Next match	Следващо съвпадение
+No definition found here.	Тук няма дефиниция.
+No problems found.	Не са открити проблеми.
+No results	Няма резултати
+Nothing printed yet. Debug.Print writes here.	Още нищо не е отпечатано. Debug.Print пише тук.
+OUTLINE	ОБХВАТ
+Open the macro in the editor	Отваряне на макроса в редактора
+Open the macro in the editor and stop before its first step	Отваряне на макроса в редактора и спиране преди първата му стъпка
+PROJECT	ПРОЕКТ
+Paused at {module}, line {line}	Спряно на {module}, ред {line}
+Pick a module on the left to edit its code.	Изберете модул отляво, за да редактирате кода му.
+Previous match	Предишно съвпадение
+Put the caret inside a Sub that takes no arguments to debug it.	Поставете курсора в Sub, който няма аргументи, за да я отстраните.
+Put the caret inside a Sub that takes no arguments to run it.	Поставете курсора в Sub, който няма аргументи, за да я стартирате.
+Ran “{name}” ({steps} steps)	Изпълнен е „{name}“ ({steps} стъпки)
+Read-only while debugging	Само за четене при отстраняване на грешки
+Record a Macro	Запис на макрос
+Replace with	Замени с
+Replaced {n} occurrences.	Заменени са {n} срещания.
+Run-time error {number}: {message}	Грешка по време на изпълнение {number}: {message}
+Runs in the paused procedure	Изпълнява се в спряната процедура
+Runs in this workbook, with the project's names	Изпълнява се в тази работна книга, с имената на проекта
+Show replace	Показване на замяната
+Start the macro with F8 to see its variables here.	Стартирайте макроса с F8, за да видите променливите му тук.
+Stop debugging and keep the changes	Спиране на отстраняването и запазване на промените
+The macro finished.	Макросът приключи.
+The module is already formatted.	Модулът вече е форматиран.
+This procedure has no variables yet.	Тази процедура още няма променливи.
+Type a statement, or ? followed by an expression, and press Enter.	Напишете оператор или ? и израз и натиснете Enter.
+Watches show the value of an expression at every step.	Наблюдението показва стойността на израз при всяка стъпка.
+Whole word	Цяла дума
+Word	Дума
+Write macros in Visual Basic	Пишете макроси на Visual Basic
+{errors} errors, {warnings} warnings	{errors} грешки, {warnings} предупреждения
+{n} of {total}	{n} от {total}
+A module with that name exists.	Съществува модул с това име.
+Call Stack	Стек на извикванията
+Class Modules	Класови модули
+Immediate	Непосредствен
+Locals	Локални
+New Module	Нов модул
+Problems	Проблеми
+Standard Modules	Стандартни модули
+Use letters, digits and _, starting with a letter.	Използвайте букви, цифри и _, като започвате с буква.
+Watch	Наблюдение
+Workbook and Sheets	Работна книга и листове
+New VBA Macro	Нов VBA макрос
+Write a new macro in Visual Basic	Напишете нов макрос на Visual Basic
+Script · 1 step	Скрипт · 1 стъпка
+Script · {n} steps	Скрипт · {n} стъпки
+Debug Macro	Макрос за отстраняване на грешки
+Debug	Отстраняване на грешки
+Block not closed: “{open}” needs “{close}”	Блокът не е затворен: „{open}“ изисква „{close}“
+“{name}” is not defined	„{name}“ не е дефиниран
+Variable “{name}” is never used	Променливата „{name}“ никога не се използва
+“{close}” without a matching “{open}”	„{close}“ без съответстващо „{open}“
+“{word}” without a matching “{block}”	„{word}“ без съответстващо „{block}“
+“{exit}” is not valid here	„{exit}“ не е валидно тук
+Unbalanced parentheses	Небалансирани скоби
+Missing closing quote	Липсва затварящ кавичка
+A procedure needs a name	Процедурата трябва да има име
+Statements are not allowed outside a procedure	Операторите не са разрешени извън процедура
+This operation is not allowed. The operation is attempting to merge cells in a table.	Тази операция не е разрешена. Операцията се опитва да обедини клетки в таблица.
+Syntax error: {message}	Синтактична грешка: {message}
+This workbook contains VBA. Save as .xlsm or .xltm to keep it.	Тази работна книга съдържа VBA. Запазете я като .xlsm или .xltm, за да я запазите.
+Diagram	Схема
+Main menu	Главно меню
+Preferences	Настройки
+Keyboard shortcuts	Клавишни комбинации
+Keyboard Shortcuts	Клавишни комбинации
+Check for updates…	Проверка за актуализации…
+Quit	Изход
+Window controls	Контроли на прозореца
+Use the desktop's	Използвайте този на системата
+Minimize	Минимизиране
+Maximize	Максимизиране
+Restore	Възстановяване
+Decorative Text	Декоративен текст
+Paste	Поставяне
+Paste Values	Поставяне на стойности
+Paste Formulas	Поставяне на формули
+Paste Formatting	Поставяне на форматирането
+Transpose	Транспониране
+Paste Link	Поставяне на връзка
+Paste Special…	Специално поставяне…
+Cut	Изрязване
+Copy	Копиране
+Format Painter (double-click to keep it on)	Четка за форматиране (щракнете двукратно, за да остане активна)
+Bold	Получер
+Italic	Курсив
+Double Underline	Двойно подчертаване
+Strikethrough	Зачертаване
+Underline	Подчертаване
+Increase Font Size	Увеличаване на размера на шрифта
+Decrease Font Size	Намаляване на размера на шрифта
+Wrap Text	Обтичане на текста
+Merge & Center	Обединяване и центриране
+Merge Cells	Обединяване на клетки
+Merge Across	Обединяване по редове
+Unmerge Cells	Разделяне на клетките
+Fill Color	Цвят на запълване
+Font Color	Цвят на шрифта
+Borders	Граници
+Top\nAlign	Горно\nподравняване
+Middle\nAlign	Средно\nподравняване
+Bottom\nAlign	Долно\nподравняване
+Left	Ляво
+Right	Дясно
+Center	Центриране
+Horizontal	Хоризонтално
+Vertical Text	Вертикален текст
+Decrease Indent	Намаляване на отстъпа
+Increase Indent	Увеличаване на отстъпа
+Orientation	Ориентация
+Angle Counterclockwise	Завъртане обратно на часовниковата стрелка
+Angle Clockwise	Завъртане по часовниковата стрелка
+Rotate Text Up	Завъртане на текста нагоре
+Rotate Text Down	Завъртане на текста надолу
+Accounting Number Format	Счетоводен числов формат
+Percent Style	Стил процент
+Comma Style	Стил запетая
+Increase Decimal	Увеличаване на десетичните знаци
+Decrease Decimal	Намаляване на десетичните знаци
+More Accounting Formats…	Още счетоводни формати…
+Conditional\nFormatting	Условно\nформатиране
+Conditional Formatting	Условно форматиране
+Format\nas Table	Форматиране\nкато таблица
+Cell\nStyles	Стилове\nна клетки
+Format Cells…	Форматиране на клетките…
+Format Cell Alignment…	Форматиране на подравняването на клетката…
+Format\nPane	Панел\nза формат
+Format	Формат
+Insert	Вмъкване
+Header Menu|Insert	Вмъкване
+Insert Cells…	Вмъкване на клетки…
+Delete	Изтриване
+Delete Cells…	Изтриване на клетки…
+Insert Sheet Rows	Вмъкване на редове в листа
+Insert Sheet Columns	Вмъкване на колони в листа
+Delete Sheet Rows	Изтриване на редове в листа
+Delete Sheet Columns	Изтриване на колони в листа
+Row Height…	Височина на реда…
+AutoFit Row Height	Автоматично подходящ ред на височина
+Column Width…	Ширина на колоната…
+AutoFit Column Width	Автоматично подходяща ширина на колоната
+Default Width…	Ширина по подразбиране…
+Hide Rows	Скриване на редове
+Unhide Rows	Показване на редове
+Hide Columns	Скриване на колони
+Unhide Columns	Показване на колони
+Lock Cell	Заключване на клетка
+Clear	Изчистване
+Clear All	Изчистване на всичко
+Clear Formats	Изчистване на формати
+Clear Contents	Изчистване на съдържание
+Clear Comments and Notes	Изчистване на коментари и бележки
+Clear Hyperlinks	Изчистване на хипервръзки
+AutoSum	Автоматична сума
+Flash\nFill	Бърза\nзапълване
+Flash Fill	Бързо запълване
+Fill	Запълване
+Clear Print Area	Изчистване на областта за печат
+Find &\nSelect	Търсене и\nизбор
+Find…	Търсене…
+Replace…	Замяна…
+Go To…	Отиване до…
+Go To Special…	Отиване на специално…
+PivotTable	Обобщена таблица
+Recommended\nCharts	Препоръчани\nдиаграми
+Table	Таблица
+Pictures	Картини
+Shapes	Фигури
+Icons	Икони
+Text\nBox	Текстово\nполе
+Comment	Коментар
+New\nComment	Нов\nкоментар
+New Note	Нова бележка
+Show/Hide Note	Показване/скриване на бележката
+Header &\nFooter	Заглавка и\nколонтитул
+Text to\nColumns	Текст в\nколони
+Link	Връзка
+Symbol	Символ
+Equation	Уравнение
+Insert New Equation...	Вмъкване на нова формула...
+Sparklines	Спаркълайни
+Header & Footer	Горен и долен колонтитул
+Draw with ink	Рисуване с мастило
+Eraser	Гума
+Ink to\nShape	Мастило към\nфигура
+Select\nObjects	Избор на\nобекти
+Themes	Теми
+Margins	Полета
+Left Margin	Ляво поле
+Right Margin	Дясно поле
+Top Margin	Горно поле
+Bottom Margin	Долно поле
+Header Margin	Горно поле на заглавката
+Footer Margin	Долно поле на колонтитула
+Size	Размер
+Print\nArea	Област\nза печат
+Set Print Area	Задаване на област за печат
+Breaks	Прекъсвания
+Insert Page Break	Вмъкване на прекъсване на страница
+Remove Page Break	Премахване на прекъсване на страница
+Reset All Page Breaks	Нулиране на всички прекъсвания на страници
+Print\nTitles	Заглавия\nза печат
+Narrow	Тесна
+Wide	Широка
+Normal	Нормално
+Portrait	Портрет
+Landscape	Пейзаж
+Custom Margins…	Потребителски полета…
+Insert\nFunction	Вмъкване\nна функция
+Name\nManager	Диспечер\nна имена
+Define Name	Дефиниране на име
+Use in Formula	Използване във формула
+Create from Selection	Създаване от селекцията
+Trace Precedents	Проследяване на предшествениците
+Trace Dependents	Проследяване на зависимите
+Remove Arrows	Премахване на стрелките
+Show Formulas	Показване на формулите
+Error Checking	Проверка на грешки
+Trace Error	Проследяване на грешка
+Circular References	Циклични препратки
+Python Mode	Режим на Python
+Evaluate Formula	Оценка на формула
+Watch Window	Прозорец за наблюдение
+Calculation\nOptions	Опции\nза изчисление
+Calculate Now	Изчисли сега
+Calculate Sheet	Изчисли листа
+Automatic	Автоматично
+Automatic Except for Data Tables	Автоматично, без таблиците с данни
+Manual	Ръчно
+Sort &\nFilter	Сортиране и\nфилтриране
+Sort	Сортиране
+Sort A to Z	Сортиране от А до Я
+Sort Z to A	Сортиране от Я до А
+Custom Sort…	Персонализирано сортиране…
+Filter	Филтър
+Reapply	Прилагане отново
+Get Data\n(Text/CSV)	Вземане на данни\n(текст/CSV)
+Remove\nDuplicates	Премахване\nна дубликати
+Data\nValidation	Валидиране\nна данни
+Data Validation	Валидиране на данни
+Data Validation…	Валидиране на данни…
+Circle Invalid Data	Маркиране на невалидни данни
+Clear Validation	Изчистване на валидирането
+Group	Групиране
+Ungroup	Разгрупиране
+Show Detail	Показване на подробности
+Hide Detail	Скриване на подробности
+Subtotal	Междинна сума
+What-If\nAnalysis	Анализ\nпо сценарии
+Data Table…	Таблица с данни…
+Scenario Manager…	Диспечер на сценарии…
+Goal Seek…	Търсене на решение…
+Spelling	Правопис
+Check\nAccessibility	Проверка на\nдостъпността
+Threaded Comments	Коментари в нишки
+Show\nComments	Показване на\nкоментарите
+Protect\nWorkbook	Защита\nна работната книга
+Unprotect\nSheet	Премахване на защитата\nна листа
+Protect Sheet…	Защита на листа…
+Unprotect Sheet…	Премахване на защитата на листа…
+Comments	Коментари
+Notes	Бележки
+Page Break\nPreview	Преглед на\nпрекъсванията на страници
+Page\nLayout	Оформление\nна страница
+Formula Bar	Лента с формули
+Name Box	Поле за име
+Cell Editor	Редактор на клетки
+Font Size	Размер на шрифта
+Gridlines	Линии на мрежата
+Headings	Заглавия
+Zoom	Мащаб
+Magnification	Мащаб
+Fit selection	Побиране на избора
+Forecast\nSheet	Лист\nза прогноза
+Add footer	Добавяне на долен колонтитул
+Add header	Добавяне на горен колонтитул
+Click to add data	Щракнете, за да добавите данни
+Current Date	Текуща дата
+Current\nDate	Текуща\nдата
+Current\nTime	Текущо\nвреме
+Current Time	Текущо време
+File Name	Име на файла
+File\nName	Име\nна файла
+File\nPath	Път\nдо файла
+File Path	Път до файла
+Footer	Долен колонтитул
+Different First Page	Различна първа страница
+Different Odd & Even Pages	Различни четни и нечетни страници
+Scale with Document	Мащабиране с документа
+Align with Page Margins	Подравняване с полетата на страницата
+Go to Footer	Отиване към долния колонтитул
+Go to Header	Отиване към горния колонтитул
+Go to\nFooter	Отиване към\nдолния колонтитул
+Go to\nHeader	Отиване към\nгорния колонтитул
+Header	Горен колонтитул
+(none)	(няма)
+Number\nof Pages	Брой\nна страниците
+Number of Pages	Брой на страниците
+Page\nNumber	Номер на\nстраница
+Page Number	Номер на страница
+Ruler	Линийка
+Sheet Name	Име на лист
+Sheet\nName	Име\nна листа
+Animations	Анимации
+Glide the selection outline to the cell you move to instead of jumping there	Плъзгане на очертанието на избора към клетката, към която се местите, вместо скок до нея
+Insert Table Row	Вмъкване на ред в таблица
+Insert Table Column	Вмъкване на колона в таблица
+Delete Table Row	Изтриване на ред от таблица
+Delete Table Column	Изтриване на колона от таблица
+Insert Copied Cells	Вмъкване на копирани клетки
+Insert Copied Cells…	Вмъкване на копирани клетки…
+Insert Cut Cells	Вмъкване на изрязани клетки
+Insert Paste	Вмъкване на поставеното
+Previous	Предишен
+Next	Следваща
+Previous Comment	Предишен коментар
+Next Comment	Следващ коментар
+Show All Notes	Показване на всички бележки
+Convert to Comments	Преобразуване в коментари
+Checkbox	Отметка
+Insert checkboxes in the selected cells	Вмъкване на отметки в избраните клетки
+Button	Бутон
+Slider	Плъзгач
+Spin Button	Бутони за завъртане
+Draw a button that runs a macro or a command	Начертайте бутон, който стартира макрос или команда
+Draw a slider that sets a whole number in a linked cell	Начертайте плъзгач, който задава цяло число във свързаната клетка
+Draw a spin button that steps a whole number in a linked cell	Начертайте бутон за завъртане, който променя цяло число във свързаната клетка
+Edit Text	Редактиране на текст
+Assign Action…	Задаване на действие…
+Format Control…	Форматиране на контрола…
+Sheet\nRight-to-Left	Лист\nот дясно на ляво
+Sheet Right-to-Left	Лист от дясно на ляво
+Data\nAnalysis	Анализ\nна данни
+Data Analysis	Анализ на данни
+Solver	Solver
+Allow Edit\nRanges	Разрешаване на\nредактиране на обхвати
+Allow Edit Ranges	Разрешаване на редактиране на обхвати
+Drag to freeze columns	Плъзнете, за да замразите колони
+Drag to freeze rows	Плъзнете, за да замразите редове
+Select\nData	Избор\nна данни
+File	Файл
+Back	Назад
+New	Нов
+Open	Отваряне
+Info	Информация
+Save	Запазване
+Save As	Запазване като
+Export	Експортиране
+Close	Затваряне
+Options	Опции
+Account	Акаунт
+Product Information	Информация за продукта
+About Celdas	Относно Celdas
+Version	Версия
+The spreadsheet of Nodalia's office apps.	Електронната таблица от офис приложенията на Nodalia.
+Part of Nodalia	Част от Nodalia
+Website	Уебсайт
+Licence: MIT or Apache-2.0	Лиценз: MIT или Apache-2.0
+Includes work by the ArtCraft Team and other open-source authors (see NOTICE).	Включва работа на екипа ArtCraft и други автори с отворен код (вижте NOTICE).
+Platform	Платформа
+Licence	Лиценз
+Version, website and licence	Версия, уебсайт и лиценз
+Blank workbook	Празна работна книга
+Recent	Скорошни
+No recent workbooks yet.	Още няма скорошни работни книги.
+More templates	Още шаблони
+More workbooks	Още работни книги
+Modified	Модифицирано
+Not available	Не е налично
+Just now	Току-що
+Yesterday	Вчера
+{n} min ago	преди {n} мин
+{n} h ago	преди {n} ч
+{n} days ago	преди {n} дни
+{n} weeks ago	преди {n} седмици
+{n} months ago	преди {n} месеца
+{n} years ago	преди {n} години
+Browse…	Преглед…
+Not saved yet	Още не е запазено
+Location	Местоположение
+Sheets	Листове
+Protect Workbook	Защита на работната книга
+Sheet structure is locked: sheets can't be added, moved, renamed or deleted.	Структурата на листа е заключена: листове не могат да се добавят, местят, преименуват или изтриват.
+Lock the sheet structure so sheets can't be added, moved, renamed or deleted.	Заключете структурата на листа, за да не могат листовете да се добавят, местят, преименуват или изтриват.
+Properties	Свойства
+Title	Заглавие
+Subject	Тема
+Author	Автор
+Company	Компания
+Keywords	Ключови думи
+Description	Описание
+No workbook is open.	Няма отворена работна книга.
+Save as type	Запазване като тип
+Excel Workbook (*.xlsx)	Работна книга на Excel (*.xlsx)
+CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (разделен със запетая) (*.csv)
+Web Page (*.html)	Уеб страница (*.html)
+PDF (*.pdf)	PDF (*.pdf)
+Download	Изтегляне
+A CSV file, web page or PDF is a copy: the workbook keeps its own file.	Файл CSV, уеб страница или PDF е копие: работната книга запазва собствения си файл.
+Save the workbook under another name or in another folder.	Запазете работната книга с друго име или в друга папка.
+Print Active Sheets	Печат на активните листове
+Print Entire Workbook	Печат на цялата работна книга
+Fit Sheet on One Page	Побиране на листа на една страница
+Page Setup…	Настройка на страницата…
+Page {page} of {pages}	Страница {page} от {pages}
+Nothing to print.	Няма какво да се печата.
+Previous page	Предишна страница
+Next page	Следваща страница
+Create PDF	Създаване на PDF
+Save the sheet as a PDF document that keeps its page layout.	Запазете листа като PDF документ, който запазва оформлението на страниците.
+Change File Type	Промяна на типа файл
+CSV (Comma delimited)	CSV (разделен със запетая)
+Save the active sheet as comma-separated text.	Запазете активния лист като текст, разделен със запетаи.
+Web Page (.html)	Уеб страница (.html)
+Save the workbook as a web page.	Запазете работната книга като уеб страница.
+Appearance	Външен вид
+AI assistant	AI асистент
+Animate the selection outline	Анимиране на очертанието на избора
+The outline glides to a new selection. Off, it jumps.	Очертанието се плъзга до новия избор. Изключено, скача.
+Stay on the cell	Остани в клетката
+After pressing Enter, move selection	След натискане на Enter преместване на избора
+Move selection after pressing Enter	Преместване на избора след натискане на Enter
+Shift+Enter moves the other way.	Shift+Enter се премества в обратната посока.
+Open a workbook to change how it calculates.	Отворете работна книга, за да промените начина ѝ на изчисление.
+The assistant is part of the desktop app.	Асистентът е част от настолното приложение.
+Options|General	Общи
+Options|Save	Запазване
+Options|Editing	Редактиране
+Cancel Copy	Отказ от копирането
+Show formula bar	Показване на лентата с формули
+Highlight the active cell's row	Открояване на реда на активната клетка
+Show the Start screen when Celdas starts	Показване на началния екран при стартиране на Celdas
+Show thumbnails of recent files	Показване на миниатюри на последните файлове
+Clear thumbnail cache	Изчистване на кеша с миниатюри
+Display options for this workbook	Опции за показване на тази работна книга
+Show horizontal scroll bar	Показване на хоризонталната лента за превъртане
+Show vertical scroll bar	Показване на вертикалната лента за превъртане
+Show sheet tabs	Показване на раздели на листовете
+Edit Hyperlink…	Редактиране на хипервръзка…
+Edit Hyperlink	Редактиране на хипервръзка
+Open Hyperlink	Отваряне на хипервръзка
+Remove Hyperlink	Премахване на хипервръзката
+Resize formula bar	Преоразмеряване на лентата с формули
+Enable AutoComplete for cell values	Включване на автоматичното довършване за стойности на клетки
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	Позволяване на TRANSLATE, DETECTLANGUAGE и COPILOT да питат моделя с ИИ (изпраща текста на клетката до доставчика му)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	Позволяване на WEBSERVICE да извлича уеб адреси (адресът се изпраща до този сървър)
+Save .xlsx workbooks automatically after every change	Автоматично запазване на работните книги .xlsx след всяка промяна
+Workbook calculation	Изчисление на работната книга
+Enable iterative calculation	Включване на итеративното изчисление
+Maximum Iterations:	Максимален брой итерации:
+Maximum Change:	Максимална промяна:
+Maximum Iterations must be a whole number from 1 to 32767.	Максималният брой итерации трябва да е цяло число от 1 до 32767.
+Maximum Change must be a number of 0 or more.	Максималната промяна трябва да е число 0 или по-голямо.
+Calculation settings are saved with the workbook.	Настройките за изчисление се запазват с работната книга.
+Interface size	Размер на интерфейса
+Auto	Автоматично
+100%	100%
+Zoom to\nSelection	Увеличаване до\nизбора
+Freeze\nPanes	Замразяване\nна области
+Freeze Panes	Замразяване на области
+Freeze Top Row	Замразяване на горния ред
+Freeze First Column	Замразяване на първата колона
+Unfreeze Panes	Отмразяване на областите
+Dark Mode	Тъмен режим
+Interface language	Език на интерфейса
+Command\nPalette	Палитра\nс команди
+Agent\nControl	Контрол\nчрез агент
+Action\nJournal	Дневник\nна действията
+About\nCeldas	Относно\nCeldas
+Share	Споделяне
+Add Chart\nElement	Добавяне на елемент\nна диаграма
+Change\nChart Type	Промяна на\nтипа диаграма
+Switch\nRow/Column	Превключване\nна ред/колона
+Data Labels: None	Етикети на данните: няма
+Data Labels: Show	Етикети на данните: показване
+Legend: None	Легенда: няма
+Legend: Bottom	Легенда: долу
+Legend: Top	Легенда: горе
+Legend: Right	Легенда: дясно
+First slice angle	Ъгъл на първия сектор
+Doughnut hole size	Размер на отвора на поничката
+Axis Options	Опции за ос
+Horizontal (X) axis	Хоризонтална (X) ос
+Value (Y) axis	Вертикална (Y) ос
+Axis minimum:	Минимум на оста:
+Axis maximum:	Максимум на оста:
+Axis major unit:	Основна единица на оста:
+Axis number format:	Числов формат на оста:
+Logarithmic scale	Логаритмична скала
+Reset axis to automatic	Възстановяване на оста на автоматично
+Error Bars	Линии на грешка
+Show error bars	Показване на линии на грешка
+Error bar type:	Тип на линията на грешка:
+Fixed value	Фиксирана стойност
+Percent of value	Процент от стойността
+Standard deviations	Стандартни отклонения
+Standard error	Стандартна грешка
+Error amount:	Размер на грешката:
+Error bar direction:	Посока на линията на грешка:
+Both directions	И в двете посоки
+Plus only	Само плюс
+Minus only	Само минус
+Draw end caps	Рисуване на крайни черти
+Custom ranges	Персонализирани диапазони
+Gridlines: None	Линии на мрежата: няма
+Gridlines: Show	Линии на мрежата: показване
+Chart\nTitle	Заглавие\nна диаграма
+Delete\nChart	Изтриване\nна диаграма
+Convert\nto Range	Преобразуване\nв обхват
+Table\nStyles	Стилове\nна таблици
+Top 10 Items	Първите 10 елемента
+Top 10%	Първите 10%
+Bottom 10 Items	Последните 10 елемента
+Bottom 10%	Последните 10%
+Above Average	Над средното
+Below Average	Под средното
+Clear Rules from Entire Sheet	Изчистване на правилата от целия лист
+Clear Rules from Selected Cells	Изчистване на правилата от избраните клетки
+Constants	Константи
+Data Bars	Ленти за данни
+Color Scales	Цветови скали
+Icon Sets	Набори от икони
+Home	Начало
+Draw	Рисуване
+Page Layout	Оформление на страница
+Formulas	Формули
+Data	Данни
+Review	Преглед
+View	Изглед
+Automate	Автоматизиране
+Table Design	Дизайн на таблица
+Chart Design	Дизайн на диаграма
+Ready	Готово
+Enter	Enter
+Edit	Редактиране
+Point	Точка
+Calculate	Изчисляване
+Select destination and press Enter or choose Paste	Изберете целта и натиснете Enter или изберете Поставяне
+General	Общи
+Number	Число
+Currency	Валута
+Accounting	Счетоводен
+Date	Дата
+Time	Време
+Percentage	Процент
+Fraction	Дроб
+Scientific	Научен
+Text	Текст
+Special	Специални
+Custom	Потребителски
+Short Date	Кратка дата
+Long Date	Дълга дата
+More Number Formats…	Още числови формати…
+Financial	Финансови
+Recently Used	Използвани наскоро
+Logical	Логически
+Date & Time	Дата и час
+Lookup & Reference	Търсене и референция
+Math & Trig	Математически и тригонометрични
+More Functions	Още функции
+Page Layout|Orientation	Ориентация
+Display theme	Тема на показване
+System	Системна
+Light	Светла
+Dark	Тъмна
+Sheet Options|View	Изглед
+Print	Печат
+Print What	Какво да се печата
+PivotTable Fields	Полета на обобщена таблица
+Choose fields to add to report:	Изберете полетата за добавяне към отчета:
+Use a field's menu to move it between areas:	Използвайте менюто на поле, за да го преместите между зоните:
+Filters	Филтри
+Columns	Колони
+Rows	Редове
+Values	Стойности
+Move to Row Labels	Преместване в етикети на редове
+Move to Column Labels	Преместване в етикети на колони
+Move to Report Filter	Преместване в филтър на отчета
+Move to Values	Преместване в стойности
+Summarize by Sum	Обобщаване по сума
+Summarize by Count	Обобщаване по брой
+Summarize by Average	Обобщаване по средно
+Summarize by Max	Обобщаване по максимум
+Summarize by Min	Обобщаване по минимум
+Show as No Calculation	Показване без изчисление
+Show as % of Grand Total	Показване като % от общата сума
+Show as Running Total	Показване като текущ общ
+Show as Rank	Показване като ранг
+Group by Years	Групиране по години
+Group by Quarters	Групиране по тримесечия
+Group by Months	Групиране по месеци
+Remove Field	Премахване на полето
+Refresh	Опресняване
+Calculated Field…	Изчисляемо поле…
+Report Layout	Оформление на отчета
+Compact	Компактно
+Outline	Очертание
+Tabular	Табличен
+Insert Sheet	Вмъкване на лист
+Rename	Преименуване
+Move or Copy…	Преместване или копиране…
+Duplicate	Дублиране
+Tab Color	Цвят на раздела
+No Color	Без цвят
+Hide	Скриване
+Unhide…	Показване…
+Select All Sheets	Избиране на всички листове
+AutoSave	Автоматично запазване
+AutoSave: save after every change (workbooks saved to a file)	Автоматично запазване: запазване след всяка промяна (работни книги, запазени във файл)
+Previous sheet	Предишен лист
+Next sheet	Следващ лист
+All sheets	Всички листове
+New sheet (⇧F11)	Нов лист (⇧F11)
+Text Box	Текстово поле
+Macros	Макроси
+Record Macro	Записване на макрос
+Stop Recording	Спиране на записа
+Use Relative References	Използване на относителни препратки
+Run\nMacro	Стартиране\nна макрос
+Macros…	Макроси…
+Recording	Записване
+Stop	Спиране
+New Macro	Нов макрос
+Show	Показване
+Collapse dialog	Свиване на диалога
+Expand dialog	Разгъване на диалога
+OK	OK
+Cancel	Отказ
+None	Няма
+Font	Шрифт
+Sample	Пример
+Color:	Цвят:
+Background Color:	Цвят на фона:
+Category:	Категория:
+Type (custom format code):	Тип (потребителски код на формат):
+Indent	Отстъп
+Vertical	Вертикално
+Wrap text	Пренасяне на текст
+Shrink to fit	Побиране в клетката
+Reading direction	Посока на четене
+Orientation (degrees)	Ориентация (градуси)
+Subscript	Долен индекс
+Superscript	Горен индекс
+Locked	Заключени
+Hidden	Скрити
+Locking cells or hiding formulas has no effect until you protect the worksheet (Review › Protect Sheet).	Заключването на клетки или скриването на формули няма ефект, докато не защитите работния лист (Преглед › Защита на листа).
+Auto Fill Options	Опции за автоматично запълване
+Convert to Number	Преобразуване в число
+Number Stored as Text	Число, съхранено като текст
+Error checking options	Опции за проверка на грешки
+Click to copy	Щракнете за копиране
+Split tabs	Разделяне на раздели
+Constraint Operator	Оператор на ограничение
+Select a Solving Method:	Изберете метод за решаване:
+Insert Function…	Вмъкване на функция…
+More Functions…	Още функции…
+No functions match.	Няма съвпадащи функции.
+Or select a category:	Или изберете категория:
+Search:	Търсене:
+e.g. lookup, average, date	напр. търсене, средно, дата
+No names defined	Няма дефинирани имена
+Paste List	Поставяне на списък
+Paste Names…	Поставяне на имена…
+Paste name	Поставяне на име
+Paste formulas that refer to the copied cells	Поставяне на формули, които препращат към копираните клетки
+Reference:	Препратка:
+Show password	Показване на паролата
+Sort On	Сортиране по
+ (password)	(парола)
+ (password, unlocked)	(парола, отключена)
+$ English (United States)	$ Английски (САЩ)
+'{file}' is protected.	„{file}“ е защитен.
+(No suggestions)	(Няма предложения)
+(unnamed)	(без име)
+100% Stacked Area	100% подредена област
+100% Stacked Bar	100% подредена лента
+100% Stacked Column	100% подредена колона
+20% - Accent1	20% – Акцент1
+20% - Accent2	20% – Акцент2
+20% - Accent3	20% – Акцент3
+20% - Accent4	20% – Акцент4
+20% - Accent5	20% – Акцент5
+20% - Accent6	20% – Акцент6
+3 Arrows	3 стрелки
+3 Symbols	3 символа
+3 Traffic Lights	3 светофара
+4 Ratings	4 рейтинга
+40% - Accent1	40% – Акцент1
+40% - Accent2	40% – Акцент2
+40% - Accent3	40% – Акцент3
+40% - Accent4	40% – Акцент4
+40% - Accent5	40% – Акцент5
+40% - Accent6	40% – Акцент6
+5 Arrows	5 стрелки
+5 Quarters	5 четвърти
+60% - Accent1	60% – Акцент1
+60% - Accent2	60% – Акцент2
+60% - Accent3	60% – Акцент3
+60% - Accent4	60% – Акцент4
+60% - Accent5	60% – Акцент5
+60% - Accent6	60% – Акцент6
+A Date Occurring…	Дата, която се среща…
+A to Z	От А до Я
+About	Относно
+Accent1	Акцент1
+Accent2	Акцент2
+Accent3	Акцент3
+Accent4	Акцент4
+Accent5	Акцент5
+Accent6	Акцент6
+Accessibility	Достъпност
+Action	Действие
+Action Journal	Дневник на действията
+Add	Добавяне
+Add Chart Element	Добавяне на елемент на диаграма
+Add subtotal to (columns, e.g. C,D):	Добавяне на междинна сума към (колони, напр. C,D):
+Add to Dictionary	Добавяне в речника
+Add-in and Automation	Добавки и автоматизация
+Agent Control	Управление от агент
+Aggregate duplicates using	Обединяване на дубликати чрез
+Align Left	Подравняване вляво
+Align Right	Подравняване вдясно
+Alignment	Подравняване
+All	Всички
+All Borders	Всички граници
+All Charts	Всички диаграми
+All done. We made {count} replacements.	Готово. Направени са {count} замествания.
+All except borders	Всичко без рамките
+Allow	Разреши
+Allow all users of this sheet to:	Позволи на всички потребители на този лист да:
+Alpha:	Алфа:
+Analysis Tools	Инструменти за анализ
+Anova: Single Factor	Anova: един фактор
+Any value	Каква да е стойност
+Apply	Прилагане
+Area	Област
+Arrow	Стрелка
+At each change in (column letter):	При всяка промяна в (буква на колона):
+AutoSum (⌘⇧T)	Автоматична сума (⌘⇧T)
+Average	Усредняване
+Bad	Лошо
+Bar	Лента
+Before sheet (position, 0 = first):	Преди лист (позиция, 0 = първа):
+Between…	Между…
+Bin Range (blank for automatic bins):	Диапазон на интервали (празно за автоматични):
+Blanks	Празни
+Blue	Синьо
+Blue - White - Red	Синьо – бяло – червено
+Bold (⌘B)	Удебелен (⌘B)
+Border	Рамка
+Bottom	Долу
+Bottom Align	Подравняване долу
+Bottom Border	Долна граница
+Bottom Double Border	Долна двойна граница
+Bottom margin (in):	Долно поле (инч):
+Box & Whisker	Кутия и мустаци
+Bubble	Балон
+By Changing Variable Cells:	Чрез промяна на променливите клетки:
+By changing cell:	Чрез промяна на клетка:
+Calculate Now (F9)	Изчисли сега (F9)
+Calculate Sheet (⇧F9)	Изчисли лист (⇧F9)
+Calculation	Изчисление
+Calculation Options	Опции за изчисление
+Cell Color	Цвят на клетката
+Cell Styles	Стилове на клетки
+Cell Values	Стойности на клетки
+Center Across Selection	Център върху селекцията
+Change	Промяна
+Change All	Промяна на всички
+Change Chart Type	Промяна на типа диаграма
+Chart	Диаграма
+Chart Title	Заглавие на диаграмата
+Chart data range:	Диапазон на данните за диаграмата:
+Check Accessibility	Проверка на достъпността
+Check Workbook	Проверка на работната книга
+Check Cell	Проверка на клетка
+Choose a PNG or JPEG no larger than 16 MB.	Изберете PNG или JPEG с размер до 16 MB.
+Clear Filter	Изчисти филтъра
+Clear Rules	Изчисти правилата
+Clustered Bar	Групирани ленти
+Clustered Column	Групирани колони
+Column	Колона
+Column Width	Ширина на колона
+Column chart	Колонна диаграма
+Column or Bar	Колона или лента
+Column width (characters):	Ширина на колона (знаци):
+Column widths	Ширини на колони
+Columns (blank = all, e.g. A,C):	Колони (празно = всички, напр. A,C):
+Combo	Комбинирана
+Comma	Запетая
+Comma [0]	Запетая [0]
+Comment:	Коментар:
+Comments and notes (C)	Коментари и бележки (C)
+Comments pane	Панел с коментари
+Compatibility	Съвместимост
+Conditional Formatting Rules Manager	Диспечер на правила за условно форматиране
+Conditional formats	Условни формати
+Confidence Level (%):	Ниво на доверие (%):
+Confidence Level for Mean (%), blank for none:	Ниво на доверие за средната стойност (%), празно за без:
+Confidence interval	Доверителен интервал
+Confidence level (%):	Ниво на доверие (%):
+Constant is Zero	Константата е нула
+Contributors	Сътрудници
+Convert Text to Columns	Текст в колони
+Convert the last ink stroke to a shape	Преобразуване на последния щрих във фигура
+Convert to Range	Преобразуване в диапазон
+Copies	Копия
+Copy (⌘C)	Копиране (⌘C)
+Correlation	Корелация
+Count	Брой
+CountA	CountA
+Covariance	Ковариация
+Create Forecast Worksheet	Създаване на лист с прогноза
+Create Sparklines	Създаване на спарклайни
+Create a copy	Създай копие
+Cube	Куб
+Cumulative Percentage	Кумулативен процент
+Currency [0]	Валута [0]
+Current region	Текущ регион
+Custom (%):	Персонализиран (%):
+Custom Sort	Персонализирано сортиране
+Cut (⌘X)	Изрязване (⌘X)
+Damping factor:	Коефициент на затихване:
+Data Range:	Диапазон на данните:
+Data and Model	Данни и модел
+Data validation	Валидиране на данни
+Database	База данни
+Date unit	Единица за дата
+Day	Ден
+Decimal	Десетичен
+Define Name…	Дефиниране на име…
+Delete Comment	Изтриване на коментар
+Delete Sheet	Изтриване на лист
+Delete chart	Изтриване на диаграма
+Delete rows	Изтриване на редове
+Delete…	Изтриване…
+Description (optional):	Описание (незадължително):
+Descriptive Statistics	Описателна статистика
+Destination:	Дестинация:
+Diagonal ↗	Диагонал ↗
+Diagonal ↘	Диагонал ↘
+Dismiss	Отхвърляне
+Display:	Показване:
+Distributed	Разпределено
+Divide	Разделяне
+Do you want to save the changes you made to {title}?	Искате ли да запазите промените в {title}?
+Don't Save	Не записвай
+Double	Двойна
+Double Accounting	Двойно счетоводно
+Doughnut	Пръстеновидна
+Down	Надолу
+Down, then over	Надолу, после надясно
+Drag to fill cells. Drag from inside a cell to select a range.	Плъзнете, за да попълните клетки. Плъзнете от вътрешността на клетка, за да изберете диапазон.
+Duplicate Values…	Дублиращи се стойности…
+Edit Name	Редактиране на име
+Edit chart title	Редактиране на заглавието на диаграмата
+Edit…	Редактиране…
+End date:	Крайна дата:
+Engineering	Инженерни
+Entire column	Цялата колона
+Entire row	Целият ред
+Equal To…	Равно на…
+Erase ink strokes	Изтриване на щрихи
+Error message:	Съобщение за грешка:
+Error style	Стил на грешката
+Errors	Грешки
+Every command run in this session (replayable)	Всяка команда, изпълнена в тази сесия (с възможност за повторно изпълнение)
+Expand formula bar	Разширяване на лентата с формули
+Explanatory Text	Пояснителен текст
+Exponential Smoothing	Експоненциално изглаждане
+Export as CSV…	Експортиране като CSV…
+Export as PDF…	Експортиране като PDF…
+Export as Web Page (.html)…	Експортиране като уеб страница (.html)…
+F-Test Two-Sample for Variances	F-тест с две извадки за дисперсии
+Fill missing points using	Попълване на липсващи точки чрез
+Filter (⌘⇧F)	Филтър (⌘⇧F)
+Filter by Selected Cell's Value	Филтриране по стойността на избраната клетка
+Find	Търсене
+Find & Select	Търсене и избор
+Find All	Намери всички
+Find Next	Намери следващото
+Find and Replace	Търсене и замяна
+Find what:	Търси:
+Finding printers…	Търсене на принтери…
+Fits inside the selected cell and moves with its content.	Побира се в избраната клетка и се мести заедно със съдържанието ѝ.
+Flash Fill (⌘E)	Бързо попълване (⌘E)
+Footer (in):	Долен колонтитул (инч):
+Footer:	Долен колонтитул:
+Forecast Sheet	Лист с прогноза
+Forecast end (date or number; blank: a third of the history):	Край на прогнозата (дата или число; празно: една трета от историята):
+Format Cells	Формат на клетки
+Format Cells|Fill	Запълване
+Format Chart Area…	Форматиране на областта на диаграмата…
+Format Chart pane	Панел за форматиране на диаграма
+Format as Table	Форматиране като таблица
+Format cells	Форматиране на клетки
+Format cells that are (value):	Форматиране на клетки, които са (стойност):
+Format cells that contain a date occurring:	Форматиране на клетки, които съдържат дата, която се среща:
+Format cells that contain the text:	Форматиране на клетки, които съдържат текста:
+Format columns	Форматиране на колони
+Format rows	Форматиране на редове
+Format values where this formula is true:	Форматиране на стойности, за които тази формула е вярна:
+Formats (T)	Формати (T)
+Formula:	Формула:
+Formulas (F)	Формули (F)
+Formulas and number formats	Формули и числови формати
+Funnel	Фуния
+GRG Nonlinear	GRG нелинейна
+Go To	Отиване до
+Go To Special	Специално преминаване
+Goal Seek	Търсене на решение
+Goal Seeking found a solution: {value}	Търсенето на решение намери решение: {value}
+Good	Добро
+Good, Bad and Neutral	Добро, лошо и неутрално
+Gradebook	Оценъчна ведомост
+Grayscale	Сивотонов
+Greater Than…	По-голямо от…
+Green	Зелено
+Green - White - Red	Зелено – бяло – червено
+Green - Yellow - Red	Зелено – жълто – червено
+Green Fill with Dark Green Text	Зелено запълване с тъмнозелен текст
+Grouped By:	Групирано по:
+Growth	Растеж
+Header (in):	Горен колонтитул (инч):
+Heading 1	Заглавие 1
+Heading 2	Заглавие 2
+Heading 3	Заглавие 3
+Heading 4	Заглавие 4
+Hex	Шестнайсетичен
+Hidden: {sheets}	Скрити: {sheets}
+Hide Sheet	Скрий лист
+Hierarchy & more	Йерархия и още
+Highlight Cells Rules	Правила за маркиране на клетки
+Highlighter	Маркер
+Histogram	Хистограма
+Horizontal (Category) Axis Labels:	Етикети на хоризонталната (категорийна) ос:
+Horizontal axis title:	Заглавие на хоризонталната ос:
+Household Budget	Домашен бюджет
+How agents drive Celdas (MCP / control channel)	Как агентите управляват Celdas (MCP / канал за управление)
+Hypothesized Mean Difference:	Очаквана разлика на средните:
+Ignore Once	Игнорирай веднъж
+Ignore blank	Игнорирай празните
+Import a text or CSV file	Импортиране на текстов файл или CSV файл
+In the last 7 days	През последните 7 дни
+In-cell dropdown	Падащ списък в клетката
+Include forecast statistics	Включи статистиката на прогнозата
+Information	Информация
+Input	Вход
+Input Range:	Входен диапазон:
+Input X Range:	Входен диапазон X:
+Input Y Range:	Входен диапазон Y:
+Input message:	Съобщение при въвеждане:
+Insert Calculated Field	Вмъкни изчисляемо поле
+Insert Chart	Вмъкване на диаграма
+Insert Function	Вмъкни функция
+Insert Function (⇧F3)	Вмъкни функция (⇧F3)
+Insert Hyperlink	Вмъкване на хипервръзка
+Insert Link	Вмъкни връзка
+Insert Link (⌘K)	Вмъкни връзка (⌘K)
+Insert Slicer	Вмъкни слайсер
+Insert a picture	Вмъкни картина
+Insert a slicer to filter a table	Вмъкни слайсер за филтриране на таблица
+Insert an icon	Вмъкни икона
+Insert rows	Вмъкни редове
+Insert\nSlicer	Вмъкни\nслайсер
+Insert…	Вмъкване…
+Inside Borders	Вътрешни граници
+Interpolation	Интерполация
+Interval:	Интервал:
+Italic (⌘I)	Курсив (⌘I)
+Justify	Двустранно подравняване
+Keep	Запази
+Keep Solver Solution	Запази решението на Solver
+Kth Largest (blank for none):	k-та най-голяма (празно за без):
+Kth Smallest (blank for none):	k-та най-малка (празно за без):
+Labels in first row	Етикети в първия ред
+Last cell	Последна клетка
+Last month	Миналия месец
+Last week	Миналата седмица
+Left Border	Лява граница
+Left margin (in):	Ляво поле (инч):
+Legend Entries (Series)	Елементи на легендата (редици)
+Less Than…	По-малко от…
+Light Blue	Светлосиньо
+Light Red Fill	Светлочервено запълване
+Light Red Fill with Dark Red Text	Светлочервено запълване с тъмночервен текст
+Line	Линия
+Line chart	Линейна диаграма
+Line or Area	Линия или област
+Line with Markers	Линия с маркери
+Linear	Линеен
+Link to (web address, e-mail or Sheet!A1):	Връзка към (уеб адрес, имейл или Sheet!A1):
+Linked Cell	Свързана клетка
+Link…	Връзка…
+List	Списък
+Location Range:	Диапазон за местоположение:
+Macros and scripts in this workbook (Alt+F8)	Макроси и скриптове в тази работна книга (Alt+F8)
+Make Unconstrained Variables Non-Negative	Неограничените променливи да са неотрицателни
+Manage Rules…	Управление на правилата…
+Markers	Маркери
+Match case	Съвпадение на регистъра
+Match entire cell contents	Съвпадение на цялото съдържание на клетката
+Max	Макс
+Maximum:	Максимум:
+Median	Медиана
+Middle Align	Подравняване по средата
+Min	Мин
+Minimum / Source / Formula:	Минимум / източник / формула:
+Models	Модели
+Modify	Модифициране
+Month	Месец
+More Borders…	Още рамки…
+More Colors…	Още цветове…
+More commands	Още команди
+Move or Copy	Преместване или копиране
+Move or Copy Sheet…	Преместване или копиране на лист…
+Moving Average	Подвижна средна
+Multiply	Умножение
+My data has headers	Данните ми имат заглавия
+My list has headers	Списъкът ми има заглавия
+Name	Име
+Name Manager	Диспечер на имена
+Name:	Име:
+Neutral	Неутрално
+New Comment	Нов коментар
+New Name	Ново име
+New Rule…	Ново правило…
+New Workbook	Нова работна книга
+New Worksheet Ply:	Нови работни листове:
+New title (Modify):	Ново заглавие (Модифициране):
+New…	Нов…
+Next month	Следващия месец
+Next week	Следващата седмица
+No Border	Без граница
+No Fill	Без запълване
+No picture selected	Не е избрана картина
+No ranges yet.	Още няма диапазони.
+Normal Probability	Нормална вероятност
+Not in Dictionary ({cell}):	Липсва в речника ({cell}):
+Note	Бележка
+Note:	Забележка:
+Number Format	Числов формат
+Numbers	Числа
+One-sided	Едностранен
+Open…	Отваряне…
+Operation	Операция
+Orange	Оранжев
+Other:	Друго:
+Output	Изход
+Output Range:	Изходен диапазон:
+Output options	Опции за изход
+Outside Borders	Външни граници
+Oval	Овал
+Over, then down	Надясно, после надолу
+Page Break Preview	Преглед на преломите на страници
+Page Breaks	Нови страници
+Page Setup	Настройка на страницата
+Page order	Ред на страниците
+Paper Size	Размер на хартията
+Pareto (sorted histogram)	Парето (сортирана хистограма)
+Password	Парола
+Password (optional):	Парола (незадължително):
+Password:	Парола:
+Paste (⌘V)	Поставяне (⌘V)
+Paste Special	Специално поставяне
+Pen\nBlack	Химикалка\nчерна
+Pen\nBlue	Химикалка\nсиня
+Pen\nRed	Химикалка\nчервена
+Percent	Процент
+Pick From Drop-down List…	Избор от падащ списък…
+Pick From List	Избор от списък
+Picture file path (PNG or JPEG):	Път до файла с картина (PNG или JPEG):
+Pie	Кръгова
+Pie or Doughnut	Кръгова или поничка
+Place Picture in Cell	Постави картината в клетка
+Place Picture over Cells	Постави картината върху клетките
+Place in Cell	Постави в клетка
+Place over Cells	Постави върху клетките
+Print Area	Област за печат
+Print Titles	Заглавия за печат
+Print failed: the printing worker stopped.	Печатът е неуспешен: процесът на печат спря.
+Print failed: {error}	Неуспешен печат: {error}
+Print job submitted.	Заданието за печат е изпратено.
+Print job submitted: {receipt}	Заданието за печат е изпратено: {receipt}
+Printer	Принтер
+Printer default	По подразбиране на принтера
+Printer discovery failed.	Търсенето на принтери е неуспешно.
+Print…	Печат…
+Product	Произведение
+Protect Sheet	Защити лист
+Protect Structure and Windows	Защити структурата и прозорците
+Protect Workbook structure	Защити структурата на работната книга
+Protect\nSheet	Защити\nлист
+Protection	Защита
+Purple	Лилав
+Quarterly Sales Dashboard	Тримесечно табло за продажби
+Radar	Лъчева
+Range password:	Парола за диапазон:
+Ranges that stay editable when the sheet is protected:	Диапазони, които остават редактируеми, когато листът е защитен:
+Rank and Percentile	Ранг и процентил
+Recent Colors	Последно използвани цветове
+Recommended Charts	Препоръчани диаграми
+Rectangle	Правоъгълник
+Red	Червено
+Red - Yellow - Green	Червено – жълто – зелено
+Red Border	Червена рамка
+Red Text	Червен текст
+Redo	Повторение
+Redo (⌘Y)	Повтори (⌘Y)
+Refers To	Отнася се до
+Refers to cells:	Отнася се до клетки:
+Refers to:	Отнася се до:
+Refresh printers	Опресняване на принтерите
+Regression	Регресия
+Remove	Премахване
+Remove Duplicates	Премахване на дубликати
+Remove the password (Modify)	Премахни паролата (Модифициране)
+Rename Sheet	Преименувай лист
+Replace	Замяна
+Replace All	Замяна на всички
+Replace with:	Замяна с:
+Residuals	Остатъци
+Restore Original Values	Възстанови първоначалните стойности
+Right Border	Дясна граница
+Right margin (in):	Дясно поле (инч):
+Rounded Rectangle	Правоъгълник със закръглени ъгли
+Row Height	Височина на ред
+Row height (pixels):	Височина на ред (пиксели):
+Save (⌘S)	Запази (⌘S)
+Save As…	Запази като…
+Save Changes?	Да се запазят ли промените?
+Save a Copy	Запазване на копие
+Save a Copy as Excel Workbook (.xlsx)…	Запази копие като работна книга на Excel (.xlsx)…
+Save a copy as .{format}	Запази копие като .{format}
+Scatter	Точкова
+Scatter or Bubble	Точкова или балонна
+Scatter with Lines	Точкова с линии
+Scope	Обхват
+Scope (Workbook or sheet name):	Обхват (работна книга или име на лист):
+ScreenTip:	Подсказка на екрана:
+Search	Търсене
+Search Commands	Търсене на команди
+Search and run any command	Търсене и изпълнение на команда
+Search commands	Търсене на команди
+Search commands (⌘⇧Space)	Търсене на команди (⌘⇧Space)
+Seasonality (auto, 0 for none, or a season length):	Сезонност (автоматично, 0 за без, или дължина на сезон):
+Select	Избор
+Select Data	Избор на данни
+Select Data Source	Избор на източник на данни
+Select Data…	Избор на данни…
+Select a chart first.	Първо изберете диаграма.
+Select a printer	Изберете принтер
+Select and move ink and shapes	Избиране и преместване на щрихи и фигури
+Semicolon	Точка и запетая
+Series	Редици
+Series in	Редици в
+Series{n}	Редица{n}
+Series…	Редици…
+Set Objective:	Задай целева стойност:
+Set cell:	Задай клетка:
+Share: export or save a copy	Споделяне: експорт или запазване на копие
+Sheets: {sheets}	Листове: {sheets}
+Shift cells down	Измести клетките надолу
+Shift cells left	Измести клетките наляво
+Shift cells right	Измести клетките надясно
+Shift cells up	Измести клетките нагоре
+Show Formulas (⌃`)	Показване на формулите (⌃`)
+Single	Единично
+Single Accounting	Единично счетоводно
+Skip blanks	Пропускай празните
+Slicer	Слайсер
+Solve	Решаване
+Solver Parameters	Параметри на Solver
+Solver Results	Резултати от Solver
+Sort & Filter	Сортиране и филтриране
+Sort Ascending	Сортиране във възходящ ред
+Sort Descending	Сортиране в низходящ ред
+Sort by	Сортиране по
+Source:	Източник:
+Space	Интервал
+Special…	Специално…
+Spelling (F7)	Правопис (F7)
+Stacked Area	Подредена област
+Stacked Bar	Натрупани ленти
+Stacked Column	Натрупани колони
+Stacked Line	Подредена линия
+Standard Colors	Стандартни цветове
+Standard Errors	Стандартни грешки
+Standard Width	Стандартна ширина
+Standard column width (pixels):	Стандартна ширина на колона (пиксели):
+Standardized Residuals	Стандартизирани остатъци
+Start a conversation:	Започнете разговор:
+Start a new workbook	Започни нова работна книга
+Statistic	Статистика
+Statistical	Статистически
+Step value:	Стъпка:
+Stock	Борсова
+Stop value:	Крайна стойност:
+Subject to the Constraints:	При условия:
+Submitting print job…	Изпращане на задание за печат…
+Subtract	Изваждане
+Suggestions:	Предложения:
+Sum	Сума
+Summary statistics	Обобщена статистика
+Sunburst	Слънчева
+Switch Row/Column	Размяна на редове/колони
+Tab	Раздел
+Table (⌘T)	Таблица (⌘T)
+Table Styles	Стилове на таблици
+Tab|Insert	Вмъкване
+Text length	Дължина на текста
+Text that Contains…	Текст, който съдържа…
+Text to Columns	Текст в колони
+The output range already holds data. Replace it with the report?	Изходният диапазон вече съдържа данни. Да се замени ли с отчета?
+The spelling check is complete for the entire sheet.	Проверката на правописа за целия лист е завършена.
+Theme Colors	Цветове на темата
+Themed Cell Styles	Стилове на клетки с тема
+Then by	След това по
+There are no conditional formatting rules on this sheet.	Няма правила за условно форматиране на този лист.
+Thick Bottom Border	Дебела долна граница
+Thick Outside Borders	Дебели външни граници
+This month	Този месец
+This week	Тази седмица
+This workbook	Тази работна книга
+This workbook has no scripts or macros.	Тази работна книга няма скриптове или макроси.
+Timeline range (blank: first column of the selection):	Диапазон за времева линия (празно: първата колона от избора):
+Title:	Заглавие:
+Titles and Headings	Заглавия и подзаглавия
+To value:	До стойност:
+To:	До:
+Today	Днес
+Tomorrow	Утре
+Top	Горе
+Top Align	Подравняване горе
+Top Border	Горна граница
+Top and Bottom Border	Горна и долна граница
+Top and Double Bottom Border	Горна и двойна долна граница
+Top and Thick Bottom Border	Горна и дебела долна граница
+Top margin (in):	Горно поле (инч):
+Top/Bottom Rules	Правила за горните/долните
+Total	Общо
+Transpose (E)	Транспониране (E)
+Treat consecutive delimiters as one	Считай последователните разделители за един
+Treemap	Дървовидна карта
+Triangle	Триъгълник
+Two-sided printing	Двустранен печат
+Two-sided: long edge	Двустранен: дълъг ръб
+Two-sided: short edge	Двустранен: къс ръб
+Type	Тип
+Type a command, e.g. freeze, chart, bold…	Въведете команда, напр. замрази, диаграма, удебели…
+Type to filter…	Пишете за филтриране…
+Underline (⌘U)	Подчертан (⌘U)
+Undo	Отмени
+Undo (⌘Z)	Отмени (⌘Z)
+Undo list	Списък с отмени
+Unhide	Покажи
+Unhide Sheet…	Показване на лист…
+Unhide sheet:	Показване на лист:
+Unlock with password	Отключване с парола
+Unprotect Sheet	Премахни защитата на лист
+Unprotect Workbook	Премахни защитата на работна книга
+Up	Нагоре
+Use AutoFilter	Използвай автофилтър
+Use function	Използвай функция
+Validation	Валидиране
+Value	Стойност
+Value Of:	Стойност на:
+Values (V)	Стойности (V)
+Values and number formats	Стойности и числови формати
+Values range (blank: second column of the selection):	Диапазон на стойностите (празно: втората колона от избора):
+Variable 1 Range:	Диапазон на променлива 1:
+Variable 2 Range:	Диапазон на променлива 2:
+Version {version}	Версия {version}
+Vertical axis title:	Заглавие на вертикалната ос:
+Visible cells only	Само видимите клетки
+Warning	Предупреждение
+Warning Text	Текст на предупреждение
+Watch\nWindow	Прозорец\nза наблюдение
+Waterfall	Водопад
+Web	Уеб
+Weekday	Ден от седмицата
+What-If Analysis	Анализ „Какво ако“
+White - Green	Бяло – зелено
+White - Red	Бяло – червено
+Whole number	Цяло число
+Win/Loss	Печалба/загуба
+Within workbook	В работната книга
+Workbook	Работна книга
+Workbook Statistics	Статистика на работната книга
+Workbook\nStatistics	Статистика\nна работната книга
+Year	Година
+Yellow Fill with Dark Yellow Text	Жълто запълване с тъмножълт текст
+Z to A	От Я до А
+Zeros	Нули
+Zoom In	Увеличаване
+Zoom Out	Намаляване
+Zoom to 100%	Мащаб 100%
+Zoom to Selection	Приближаване до селекцията
+Zoom…	Мащаб…
+and:	и:
+applies to	се прилага за
+between	между
+dashed	прекъсната
+dotted	точкова
+double	двойна
+equal to	равно на
+greater than	по-голямо от
+greater than or equal to	по-голямо или равно на
+less than	по-малко от
+less than or equal to	по-малко или равно на
+medium	средна
+none	без
+not between	не между
+not equal to	не е равно на
+t-Test: Paired Two Sample for Means	t-тест: сдвоени двойки за средни
+t-Test: Two-Sample Assuming Equal Variances	t-тест: две извадки с равни дисперсии
+t-Test: Two-Sample Assuming Unequal Variances	t-тест: две извадки с различни дисперсии
+thick	удебелена
+thin	тънка
+this workbook	тази работна книга
+with	с
+{count} cell(s) found	Намерени клетки: {count}
+£ English (United Kingdom)	£ Английски (Великобритания)
+¥ Japanese	¥ Японски
+— 1 step	— 1 стъпка
+— VBA project (preserved, not run)	— VBA проект (запазен, не се изпълнява)
+— {steps} steps	— {steps} стъпки
+€ Euro	€ Евро
+No printers found. Configure a system printer or export a PDF.	Не са намерени принтери. Настройте системен принтер или експортирайте PDF.
+Protect workbook for: Structure (sheets can't be added, moved, renamed, hidden or deleted).	Защита на работната книга за структурата (листовете не могат да се добавят, местят, преименуват, скриват или изтриват).
+Forecast start (a date or number in the history; blank: after the last point):	Начало на прогнозата (дата или число в историята; празно: след последната точка):
+Header (&L left, &C center, &R right; &P page, &N pages, &D date, &A sheet):	Горен колонтитул (&L ляво, &C център, &R дясно; &P страница, &N страници, &D дата, &A лист):
+Restore Down	Възстанови
+Add Level	Добави ниво
+Delete Level	Изтрий ниво
+Copy Level	Копирай ниво
+Move Up	Преместване нагоре
+Move Down	Преместване надолу
+Order	Ред
+Sort|Column	Колона
+Column {letters}	Колона {letters}
+Smallest to Largest	От най-малкото към най-голямото
+Largest to Smallest	От най-голямото към най-малкото
+Close the Sort dialog before switching or changing worksheets.	Затворете диалога за сортиране, преди да превключвате или променяте работни листове.
+Return to the original worksheet to sort, or cancel.	Върнете се към първоначалния работен лист, за да сортирате, или отменете.
+Numerical Count	Брой числа
+Minimum	Минимум
+Maximum	Максимум
+Circular References: {cell}	Циклични препратки: {cell}
+Width: {chars} ({pixels} pixels)	Ширина: {chars} ({pixels} пиксела)
+Height: {points} ({pixels} pixels)	Височина: {points} ({pixels} пиксела)
+Picture in cell	Картина в клетка
+Picture: {alt}	Картина: {alt}
+Format Control: {name}	Контрол на формат: {name}
+Error at character {position}: {message}	Грешка на знак {position}: {message}
+Macro definitions are not supported in equations.	Дефинициите на макроси не се поддържат в уравнения.
+A % can't be combined with a link in an equation.	Знакът % не може да се комбинира с връзка в уравнение.
+Equations can nest at most 32 levels deep.	Уравненията могат да се влагат най-много на 32 нива дълбочина.
+An equation can be at most 4096 bytes long.	Уравнението може да е най-много 4096 байта дълго.
+An equation can have at most 2500 matrix cells (rows times the widest row).	Уравнението може да има най-много 2500 клетки на матрица (редове по най-широкия ред).
+This equation is too large to draw.	Това уравнение е твърде голямо, за да се начертае.
+This equation could not be laid out.	Уравнението не можа да бъде подредено.
+Saved macro “{name}” ({steps} step)	Записан макрос „{name}“ ({steps} стъпка)
+Saved macro “{name}” ({steps} steps)	Записан макрос „{name}“ ({steps} стъпки)
+without {key}: another macro took it while recording	без {key}: друг макрос го зае при записване
+Recording stopped	Записването е спряно
+Macro “{name}” stopped: {message}	Макросът „{name}“ е спрян: {message}
+Ran macro “{name}” ({steps} step)	Изпълнен макрос „{name}“ ({steps} стъпка)
+Ran macro “{name}” ({steps} steps)	Изпълнен макрос „{name}“ ({steps} стъпки)
+Double superscript	Двоен горен индекс
+Double subscript	Двоен долен индекс
+Extra }	Допълнителна }
+Unexpected end of input in a macro argument	Неочакван край на входа в аргумент на макрос
+Expected \\right after \\left	Очаква се \\right след \\left
+\\middle must be within \\left and \\right	\\middle трябва да е между \\left и \\right
+Invalid environment name	Невалидно име на среда
+Expected \\end after environment body	Очаква се \\end след тялото на средата
+Expected URL	Очаква се URL адрес
+\\tag requires an argument	\\tag изисква аргумент
+only one infix operator per group	Допуска се само един инфиксен оператор на група
+Expected color token	Очаква се токен за цвят
+Expected size for \\raisebox	Очаква се размер за \\raisebox
+Expected size for \\rule width	Очаква се размер за ширина на \\rule
+Expected size for \\rule height	Очаква се размер за височина на \\rule
+Cannot use both \\tag and \\nonumber in the same row	\\tag и \\nonumber не могат да се използват заедно в един ред
+Multiple \\tag in a row	Няколко \\tag в един ред
+\\tag must appear at the end of the row after the equation body	\\tag трябва да е в края на реда, след тялото на уравнението
+Multiple \\nonumber in a row	Няколко \\nonumber в един ред
+\\nonumber must appear at the end of the row	\\nonumber трябва да е в края на реда
+Too many tab characters: &	Твърде много знаци за табулация: &
+Invalid column alignment for array	Невалидно подравняване на колона за array
+Expected column alignment character	Очаква се знак за подравняване на колона
+Expected l or c or r	Очаква се l, c или r
+Expected ]	Очаква се ]
+Unexpected end of CD row after @	Неочакван край на CD ред след @
+Invalid column alignment for subarray	Невалидно подравняване на колона за subarray
+{subarray} can contain only one column	{subarray} може да съдържа само една колона
+prooftree has a \\LeftLabel or \\RightLabel without a following inference command	prooftree има \\LeftLabel или \\RightLabel без следваща команда за извод
+Recursion limit exceeded	Превишена е границата на рекурсията
+Too many expansions: infinite loop or need to increase maxExpand setting	Твърде много разширявания: безкраен цикъл или трябва да се увеличи настройката maxExpand
+Expected raw style for \\htmlStyle	Очаква се необработен стил за \\htmlStyle
+\\verb assertion failed	Проверката на \\verb е неуспешна
+Undefined control sequence: {name}	Неизвестна управляваща последователност: {name}
+Expected '{expected}', got '{got}'	Очакваше се „{expected}“, получено е „{got}“
+Expected group after '{symbol}'	Очаква се група след „{symbol}“
+Expected delimiter as argument to '{function}'	Очаква се разделител като аргумент на „{function}“
+Expected group as argument to '{function}'	Очаква се група като аргумент на „{function}“
+Got function '{function}' with no arguments as superscript	Функцията „{function}“ без аргументи е получена като горен индекс
+Got function '{function}' with no arguments as subscript	Функцията „{function}“ без аргументи е получена като долен индекс
+Got function '{function}' with no arguments as argument to '{parent}'	Функцията „{function}“ без аргументи е получена като аргумент на „{parent}“
+Got function '{function}' with no arguments as \\tag	Функцията „{function}“ без аргументи е получена като \\tag
+Can't use function '{function}' in text mode	Функцията „{function}“ не може да се използва в текстов режим
+Can't use function '{function}' in math mode	Функцията „{function}“ не може да се използва в математически режим
+Invalid color: '{color}'	Невалиден цвят: „{color}“
+Invalid size: '{size}'	Невалиден размер: „{size}“
+Invalid unit: '{unit}'	Невалидна мерна единица: „{unit}“
+Invalid delimiter '{delimiter}' after '{function}'	Невалиден разделител „{delimiter}“ след „{function}“
+Invalid delimiter type '{type}' after '{function}'	Невалиден тип разделител „{type}“ след „{function}“
+Invalid delimiter type '{type}'	Невалиден тип разделител „{type}“
+No such environment: {name}	Няма такава среда: {name}
+Expected argument to \\begin{{name}}	Очаква се аргумент за \\begin{{name}}
+Mismatch: \\begin{{begin}} matched by \\end{{end}}	Несъответствие: \\begin{{begin}} е затворен с \\end{{end}}
+{command} valid only within array environment	{command} е валидна само в среда array
+Mismatched {command}	Несъответстваща {command}
+Expected & or \\\\ or \\cr or \\end, got '{got}'	Очаква се & или \\\\ или \\cr или \\end, получено е „{got}“
+Unknown column alignment: {alignment}	Неизвестно подравняване на колона: {alignment}
+Too many math in a row: expected {expected}, but got {got}	Твърде много математика на ред: очакваха се {expected}, получено {got}
+Unknown CD directive: @{directive}	Неизвестна CD директива: @{directive}
+Expected argument for {command}	Очаква се аргумент за {command}
+{command} needs {count} premise(s), but only {available} available	{command} изисква {count} предпоставка(и), но са налични само {available}
+{command} valid only as a supported bussproofs command within prooftree	{command} е валидна само като поддържана команда на bussproofs в prooftree
+prooftree ended with {count} proof stack item(s), expected 1	prooftree завърши с {count} елемент(а) в стека с доказателства, очаква се 1
+\\@char has non-numeric argument {argument}	\\@char има нечислов аргумент {argument}
+\\@char with invalid code point {code}	\\@char с невалидна кодова точка {code}
+Invalid environment name character: {character}	Невалиден знак в името на среда: {character}
+VBA macros in this workbook	VBA макроси в тази работна книга
+Reverse the order	Обръщане на реда
+Grab bag	Разни
+No contributor data was built into this copy.	В това копие няма вградени данни за сътрудниците.
+No model credits were built into this copy.	Към този екземпляр не са вградени данни за авторите на модели.
+Run a macro	Изпълни макрос
+Run a command	Изпълни команда
+Macro name:	Име на макрос:
+This workbook has no macros yet.	Тази работна книга още няма макроси.
+Run it on:	Изпълни върху:
+The selection when the button is pressed	Избраната област при натискане на бутона
+Always this range:	Винаги този диапазон:
+Output to (optional):	Изход към (незадължително):
+Command:	Команда:
+Parameters (JSON):	Параметри (JSON):
+Text:	Текст:
+Orientation:	Ориентация:
+Debugging “{name}”	Отстраняване на грешки в „{name}“
+Open the macro in the step editor	Отвори макроса в редактора на стъпки
+Stop recording and save the macro	Спри записа и запази макроса
+Scripts in this workbook came from a file and are disabled.	Скриптовете в тази работна книга са дошли от файл и са изключени.
+Trust Scripts	Довери се на скриптовете
+Let this workbook's scripts run for the rest of this session	Позволи на скриптовете на тази работна книга да се изпълняват до края на тази сесия
+Run	Изпълни
+Step Into	Стъпка навътре
+Open the macro in the step editor and stop before its first step	Отвори макроса в редактора на стъпки и спри преди първата му стъпка
+Create	Създаване
+Write a new macro with this name	Запиши нов макрос с това име
+Options…	Опции…
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	Тази работна книга има и VBA проект. Celdas изпълнява макросите му (пита първо) и запазва проекта при запис.
+Macro name: {name}	Име на макрос: {name}
+Shortcut key:	Клавишна комбинация:
+Description:	Описание:
+Preview	Преглед
+No comments on this sheet yet. Select a cell and choose New Comment.	Все още няма коментари в този лист. Изберете клетка и изберете Нов коментар.
+Resolved	Решен
+Send	Изпрати
+Reply…	Отговор…
+Add Watch (active cell)	Добави наблюдение (активна клетка)
+Cell	Клетка
+Formula	Формула
+There are no shapes, pictures or charts on this sheet.	В този лист няма фигури, картини или диаграми.
+Bring Forward	Преместване напред
+Send Backward	Преместване назад
+Select a chart to format it.	Изберете диаграма, за да я форматирате.
+The chart no longer exists.	Диаграмата вече не съществува.
+Chart Type	Тип диаграма
+Legend	Легенда
+Elements	Елементи
+Data Labels	Етикети на данни
+Data Table	Таблица с данни
+Available for column, bar, line, area and compatible combo charts.	Налично за колонни, лентови, линейни, областни и съвместими комбинирани диаграми.
+Fill…	Запълване…
+Colors & Layout	Цветове и подреждане
+Layout {n}	Подреждане {n}
+LaTeX:	LaTeX:
+⌘/Ctrl+Enter to {verb}	⌘/Ctrl+Enter за {verb}
+Macro: {name}{dirty}	Макрос: {name}{dirty}
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	Този макрос е в „{title}“. Превключете обратно към него, за да го редактирате, проверите или изпълните.
+Stop debugging	Спри отстраняването на грешки
+Keep the changes the macro has made so far? They are one undo step either way.	Да се запазят ли промените, които макросът е направил досега? Във всеки случай те са една стъпка за отмяна.
+Undo Changes	Отмени промените
+Keep Changes	Запази промените
+Save changes to macro “{name}”?	Да се запазят ли промените в макроса „{name}“?
+Runs with:	Изпълнява се с:
+Changed so far: {changes}	Променено досега: {changes}
+nothing	нищо
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	Проверката показва в мрежата какво чете и записва макросът. Щракнете върху полето на стъпка, за да зададете точка на прекъсване.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	Още няма стъпки. „Добави стъпка“ избира команда или записва една с Автоматизация › Записване на макрос.
+Breakpoint: the debugger stops before this step	Точка на прекъсване: отстраняването спира преди тази стъпка
+Run this step (a disabled step is skipped)	Изпълни тази стъпка (деактивираната стъпка се пропуска)
+Search commands, e.g. bold, sort, set…	Търсете команди, напр. удебели, сортирай, задай…
+No command matches.	Няма съвпадаща команда.
+Rel	Отн.
+Relative: a token that follows the input the macro runs on	Относителен: токен, който следва входа, върху който работи макросът
+Absolute: always these cells	Абсолютен: винаги тези клетки
+Tokens	Токени
+= {cell} on the example	= {cell} в примера
+Select a step to see its settings.	Изберете стъпка, за да видите настройките ѝ.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	Стъпките тук се изпълняват, когато Ако е {state}. „Добави стъпка“ добавя стъпка в този клон.
+Step {path} · {title}	Стъпка {path} · {title}
+Change…	Промени…
+Enabled	Активирана
+Breakpoint	Точка на прекъсване
+For each	За всеки
+row	ред
+column	колона
+of:	от:
+At most	Най-много
+times	пъти
+Inside, Row (or Column) stands for the current one, e.g. Row.right.	Вътре Ред (или Колона) означава текущия, напр. Row.right.
+If cell	Ако клетка
+value	стойност
+Message:	Съобщение:
+Undo what the macro did before stopping	Отмени какво е направил макросът преди спирането
+parameter	параметър
+The ranges the macro works on. Each is checked before the macro runs.	Диапазоните, върху които работи макросът. Всеки се проверява, преди макросът да се изпълни.
+No inputs: the macro works on fixed cells only.	Без входове: макросът работи само върху фиксирани клетки.
+Shape:	Форма:
+range	диапазон
+single cell	единична клетка
+Data rows:	Редове с данни:
+Columns:	Колони:
+First row holds column names	Първият ред съдържа имена на колони
+Every cell must hold something	Всяка клетка трябва да съдържа нещо
+Each column must hold:	Всяка колона трябва да съдържа:
+Example (what Check, Run and Debug use here):	Пример (какво използват Проверка, Изпълнение и Отстраняване на грешки):
+Use current selection as example	Използвай текущата селекция като пример
+Always run on this range	Винаги изпълнявай върху този диапазон
+Otherwise the macro runs on the selection	В противен случай макросът работи върху селекцията
+Output anchor (what the Output token stands for):	Котва на изхода (за какво стои токенът Output):
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	Оставете празно, ако никоя стъпка не използва Output. Токен като Input.right го държи до данните.
+When results would land on cells that hold data:	Когато резултатите биха попаднали в клетки с данни:
+Agents and other programs that run the macro get an error instead of the question.	Агентите и другите програми, които изпълняват макроса, получават грешка вместо въпроса.
+May use files through: {list}	Може да използва файлове чрез: {list}
+No macros in this workbook	Няма макроси в тази работна книга
+Table Name:	Име на таблица:
+Can't Undo	Не може да се отмени
+Undo {label}	Отмени {label}
+Require Bounds on Variables	Изисквай граници за променливите
+Reset All	Нулиране на всичко
+Load/Save	Зареждане/запис
+Model Range:	Диапазон на модела:
+Load	Зареди
+{range} already holds data. Replace it with the model?	{range} вече съдържа данни. Да се замени ли с модела?
+Don't Replace	Не замествай
+Reports:	Отчети:
+{n}. {kind}  applies to {ranges}	{n}. {kind}  се прилага за {ranges}
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	Celdas се управлява изцяло от агенти. Всяко меню, бутон и жест е команда:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	Налични са {count} команди на машината. Вижте docs/mcp.md и docs/control-protocol.md.
+↑  Sort Ascending	↑  Сортиране във възходящ ред
+↓  Sort Descending	↓  Сортиране в низходящ ред
+apply	приложи
+insert	вмъкни
+true	истина
+false	лъжа
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	Преглед и редакция на VBA кода на тази работна книга (Alt+F11)
+Modules	Модули
+Module	Модул
+Class module	Клас модул
+The code behind a sheet or the workbook	Кодът зад лист или работната книга
+Remove Module	Премахни модул
+New module name	Име на нов модул
+Add Module	Добави модул
+Add Class	Добави клас
+Revert	Връщане към запазеното
+Procedure	Процедура
+Remove module “{name}”?	Да се премахне ли модулът „{name}“?
+This can be undone with Undo until the workbook is closed.	Това може да се отмени с Отмени, докато работната книга е отворена.
+Save changes to the VBA code?	Да се запазят ли промените в VBA кода?
+The active workbook has no VBA project.	Активната работна книга няма VBA проект.
+The project has no modules.	Проектът няма модули.
+Module added.	Модулът е добавен.
+Module removed.	Модулът е премахнат.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	Запазен е кодът на {n} модул(а). Останалата част от проекта е запазена без промяна.
+All done. We made {n} replacements.	Всичко е готово. Направени са {n} замествания.
+Current value must be a whole number from 0 to {max}.	Текущата стойност трябва да е цяло число от 0 до {max}.
+Current value must be between {min} and {max}.	Текущата стойност трябва да е между {min} и {max}.
+Do you want to delete macro “{name}”?	Искате ли да изтриете макроса „{name}“?
+Do you want to delete script “{name}”?	Искате ли да изтриете скрипта „{name}“?
+Run macro '{name}'? It came with a workbook you opened.	Да се изпълни ли макросът '{name}'? Дойде с работна книга, която отворихте.
+{what}. Overwrite them, or move the data out of the way?	{what}. Да се презапишат ли, или данните да се преместят встрани?
+Ranges that stay editable when the sheet is protected:\n{summary}	Диапазони, които остават редактируеми, когато листът е защитен:\n{summary}
+The model was saved to {range}.	Моделът е запазен в {range}.
+The parameters aren't valid JSON: {error}	Параметрите не са валиден JSON: {error}
+The picture on the clipboard can't be pasted: {error}	Картината от клипборда не може да се постави: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	Въпросът беше за „{book}“, която вече не е активната работна книга, затова нищо не е направено.
+{label} must be a whole number from 0 to {max}.	{label} трябва да е цяло число от 0 до {max}.
+ · at a breakpoint	· на точка на прекъсване
+ · pass {at} of {of}	· преминаване {at} от {of}
+, over no data	, върху без данни
+, {n} of them hold data (red)	, {n} от тях съдържат данни (червено)
+. Later steps can't be previewed.	. Следващите стъпки не могат да се визуализират.
+Accent {n}	Акцент {n}
+Assign Action: {name}	Присвояване на действие: {name}
+Breakpoint {n}	Точка на прекъсване {n}
+Choose the cell to test.	Изберете клетката за проверка.
+Choose the range to repeat over.	Изберете диапазона, който да се повтаря.
+Column {n}	Колона {n}
+Height	Височина
+Width	Ширина
+If	Ако
+Repeat	Повтаряне
+If {cell} is empty	Ако {cell} е празна
+If {cell} isn't empty	Ако {cell} не е празна
+If {cell} {op} {value}	Ако {cell} {op} {value}
+contains	съдържа
+Insert {symbol}	Вмъкни {symbol}
+Needs approval before it can run: it {asks}.	Изисква одобрение, преди да може да се изпълни: {asks}.
+Paused before step {step} · {what}	Паузирано преди стъпка {step} · {what}
+Select {range}	Избери {range}
+Series {n}	Серия {n}
+Set {cell} to {value}	Задай {cell} на {value}
+Show Data Table	Покажи таблица с данни
+Step {n}: {text}	Стъпка {n}: {text}
+Stop: {message}	Спиране: {message}
+Stopped: {message}	Спряно: {message}
+Stopped; the changes were undone.	Спряно; промените са отменени.
+The macro failed; nothing was changed.	Макросът е неуспешен; нищо не е променено.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	Макросът „{name}“ е в „{book}“. Превключете обратно към нея, за да запазите, проверите или изпълните макроса.
+There is no command “{id}”.	Няма команда „{id}“.
+{id} can't run in a macro: {why}.	{id} не може да се изпълни в макрос: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: макросът трябва да я изброи в разрешенията си.
+Repeat for each row of {range}	Повторение за всеки ред от {range}
+Repeat for each column of {range}	Повторение за всяка колона от {range}
+Check passed: writes {n} cell	Проверката е успешна: записва {n} клетка
+Check passed: writes {n} cells	Проверката е успешна: записва {n} клетки
+Ran {n} step.	Изпълнена е {n} стъпка.
+Ran {n} steps.	Изпълнени са {n} стъпки.
+Finished: {n} step ran, one undo step.	Готово: изпълнена е {n} стъпка, една стъпка за отмяна.
+Finished: {n} steps ran, one undo step.	Готово: изпълнени са {n} стъпки, една стъпка за отмяна.
+Stopped after {n} step; the changes were kept.	Спряно след {n} стъпка; промените са запазени.
+Stopped after {n} steps; the changes were kept.	Спряно след {n} стъпки; промените са запазени.
+Change the command	Промени командата
+Add a step	Добави стъпка
+{name} options	Опции за {name}
+Actions	Действия
+Activate Sheet	Активиране на лист
+Active Field	Активно поле
+Add Field	Добавяне на поле
+Add Scenario	Добави сценарий
+Add-ins	Добавки
+Advanced…	Разширени…
+Align	Подравняване
+All Scripts	Всички скриптове
+Allow Edit Ranges…	Разреши диапазони за редакция…
+Analysis	Анализ
+Arrange	Подреждане
+Arrange All	Подреди всички
+Assign Action	Присвояване на действие
+AutoFill	Автоматично попълване
+Background	Фон
+Banded Columns	Редуващи се колони
+Banded Rows	Редуващи се редове
+Calculated Field	Изчисляемо поле
+Calculations	Изчисления
+Cell Controls	Контроли на клетки
+Cells	Клетки
+Change Chart Type…	Промени типа на диаграмата…
+Change Colors	Смяна на цветовете
+Change Control Value	Промени стойността на контрола
+Change Data Source	Промени източника на данни
+Chart Layouts	Оформления на диаграмата
+Chart Properties	Свойства на диаграма
+Chart Recommendations	Препоръки за диаграми
+Chart Styles	Стилове на диаграми
+Charts	Диаграми
+Check Macro	Провери макрос
+Check Value Against Validation	Провери стойността спрямо валидирането
+Clear Slicer Filter	Изчисти филтъра на слайсер
+Clipboard	Клипборд
+Close Window	Затвори прозорец
+Colors	Цветове
+Consolidate…	Консолидиране…
+Controls	Контроли
+Convert	Преобразуване
+Current Selection	Текуща селекция
+Custom Views…	Персонализирани изгледи…
+Customize Status Bar	Персонализиране на лентата на състоянието
+Data Analysis…	Анализ на данни…
+Data Tools	Инструменти за данни
+Defined Names	Дефинирани имена
+Delete Chart	Изтрий диаграма
+Delete Macro	Изтрий макрос
+Delete Name	Изтрий име
+Delete Object	Изтрий обект
+Delete PivotTable	Изтрий обобщена таблица
+Delete Scenario	Изтрий сценарий
+Delete Script	Изтрий скрипт
+Delete Slicer	Изтрий слайсер
+Drag and Drop	Плъзгане и пускане
+Draw Border	Рисуване на рамка
+Edit Cell	Редактиране на клетка
+Edit Equation	Редактиране на уравнение
+Edit Text Box	Редактиране на текстово поле
+Editing	Редактиране
+Effects	Ефекти
+Encode Workbook	Кодиране на работна книга
+Enter Cell	Въвеждане в клетка
+Evaluate	Изчисли
+Expand/Collapse Field	Разгъване/свиване на поле
+Export as CSV	Експортиране като CSV
+Export as PDF	Експортиране като PDF
+Field List	Списък с полета
+Fill Down	Попълни надолу
+Fill Left	Попълни наляво
+Fill Range With Input	Попълни диапазон с вход
+Fill Right	Попълни надясно
+Fill Up	Попълни нагоре
+Filter Column	Филтрирай колона
+Filter Items	Филтрирай елементи
+First Column	Първа колона
+Fonts	Шрифтове
+Forecast	Прогноза
+Form Controls	Контроли на формуляр
+Format Control	Форматиране на контрол
+Format Painter	Копиране на формат
+Format Selection	Форматиране на селекцията
+Formula Auditing	Одит на формули
+From Table/Range	От таблица/диапазон
+From Text/CSV	От текст/CSV
+Function Library	Библиотека с функции
+Get & Transform Data	Получаване и трансформиране на данни
+Get Cell	Вземи клетка
+Get Data	Вземи данни
+Get Macro	Вземи макрос
+Grand Totals	Общи суми
+Group Field	Групирай поле
+Header Row	Заглавен ред
+Hide & Unhide	Скрий и покажи
+Illustrations	Илюстрации
+Ink Stroke	Щрих с мастило
+Ink to Shape	Мастило във фигура
+Inspect Workbook	Инспектиране на работна книга
+Lasso Select	Избор с ласо
+Last Column	Последна колона
+Layout	Оформление
+Links	Връзки
+List Commands	Списък с команди
+List Functions	Списък с функции
+List Macros	Списък с макроси
+List VBA Procedures	Списък с VBA процедури
+Load Model	Зареди модел
+Move Chart…	Премести диаграма…
+Move Columns	Премести колони
+Move Field	Премести поле
+Move Object	Премести обект
+Move Selection	Премести селекцията
+New Cell Style…	Нов стил на клетка…
+New Script	Нов скрипт
+New Window	Нов прозорец
+Next Cell in Selection	Следваща клетка в селекцията
+Next Corner of Selection	Следващ ъгъл на селекцията
+Next Sheet	Следващ лист
+Object Properties	Свойства на обекта
+Outline Settings	Настройки на очертанията
+Pen	Химикалка
+Picture	Картина
+PivotChart	Обобщена диаграма
+PivotTable Analyze	Анализ на обобщена таблица
+PivotTable Design	Конструиране на обобщена таблица
+PivotTable Layout	Подредба на обобщена таблица
+PivotTable Options	Опции за обобщена таблица
+PivotTable Styles	Стилове на обобщена таблица
+PivotTables	Обобщени таблици
+Press Button	Натисни бутон
+Previous Sheet	Предишен лист
+Print Gridlines	Печат на мрежата
+Print Headings	Печат на заглавията
+Print Preview	Преглед преди печат
+Proofing	Проверка
+Protect	Защита
+Python Output	Изход от Python
+Queries & Connections	Заявки и връзки
+Quick Layout	Бърза подредба
+Read Range	Прочети диапазон
+Recommended PivotTables	Препоръчани обобщени таблици
+Record Actions	Записвай действия
+Refresh All	Обнови всичко
+Remove VBA Module	Премахни VBA модул
+Rename Macro	Преименувай макрос
+Reply	Отговор
+Resize Table	Промени размера на таблица
+Resolve Thread	Маркирай нишката като решена
+Rotate	Завъртане
+Run Macro	Изпълни макрос
+Run Script	Изпълни скрипт
+Run VBA Macro	Изпълни VBA макрос
+Save Macro	Запази макрос
+Save Model	Запази модел
+Save VBA Module	Запази VBA модул
+Save as Web Page	Запази като уеб страница
+Scale to Fit	Мащабиране до страница
+Scenario Summary	Обобщение на сценарии
+Scripting Tools	Инструменти за скриптове
+Select All	Избиране на всичко
+Select Current Region	Избери текущия регион
+Select Dependents	Избери зависимите
+Select Entire Column	Избери цялата колона
+Select Entire Row	Избери целия ред
+Select Precedents	Избери предшестващите
+Selection Pane	Панел за избор
+Selection Statistics	Статистика на селекцията
+Set Python Code	Задай Python код
+Set Values	Задай стойности
+Shape Fill	Запълване на фигура
+Shape Outline	Контур на фигура
+Shape Styles	Стилове на фигури
+Sheet Options	Опции за лист
+Show Comments	Показване на коментарите
+Show Details	Покажи подробностите
+Show Horizontal Scroll Bar	Покажи хоризонталната лента за превъртане
+Show Objects	Покажи обектите
+Show Outline Levels	Покажи нивата на очертанията
+Show Outline Symbols	Покажи символите на очертанията
+Show Scenario	Покажи сценарий
+Show Sheet Tabs	Покажи разделите на листовете
+Show VBA Source	Покажи VBA изходния код
+Show Vertical Scroll Bar	Покажи вертикалната лента за превъртане
+Show Zeros	Покажи нулите
+Shrink to Fit	Намали за побиране
+Solver Reports	Отчети на Solver
+Solver…	Solver…
+Sort Field	Поле за сортиране
+Sort…	Сортиране…
+Split	Разделяне
+Stop Action	Спри действието
+Styles	Стилове
+Subtotals	Междинни суми
+Summarize with PivotTable	Обобщи с обобщена таблица
+Switch Window	Превключи прозорец
+Switch Windows	Превключване на прозорци
+Symbols	Символи
+Table Name	Име на таблица
+Table Style Options	Опции за стил на таблица
+Tables	Таблици
+Thesaurus	Синонимен речник
+Toggle Checkbox	Превключи отметката
+Toggle Slicer Value	Превключи стойността на слайсер
+Tools	Инструменти
+Total Row	Ред с общ сбор
+Totals Function	Функция за общи суми
+Undo History	История на отмяната
+Value Field Settings	Настройки на полето със стойност
+Window	Прозорец
+Windows	Windows
+Workbook Views	Изгледи на работната книга
+Add Step	Добави стъпка
+Advanced	Разширени
+Advanced Filter	Разширен филтър
+Anova: Two-Factor With Replication	Anova: двуфакторен с повторение
+Anova: Two-Factor Without Replication	Anova: двуфакторен без повторение
+Arrange Windows	Подреди прозорците
+Cascade	Каскада
+Check	Провери
+Check for Updates…	Проверка за актуализации…
+Code Editor	Редактор на код
+Constraint Cell Reference	Препратка към клетка с ограничение
+Constraint Value	Стойност на ограничение
+Continue	Продължи
+Copy matching rows elsewhere	Копирай съвпадащите редове на друго място
+Criteria range (optional):	Диапазон на критериите (незадължително):
+Delete columns	Изтрий колони
+Details	Подробности
+Fourier Analysis	Анализ на Фурие
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG нелинейна: локален оптимум на гладък модел, от текущите стойности.
+Inputs	Входове
+Insert Equation	Вмъкни уравнение
+Insert columns	Вмъкни колони
+List range:	Диапазон на списъка:
+Most Recently Used	Най-скоро използвани
+New range for the table:	Нов диапазон за таблицата:
+No dictionary is available on this system (Celdas uses the system word list).	На системата няма наличен речник (Celdas използва системния списък с думи).
+Paste Name	Постави име
+Random Number Generation	Генериране на случайни числа
+Range:	Диапазон:
+Row height (points):	Височина на ред (точки):
+Run to Here	Изпълни до тук
+Sampling	Вземане на проби
+Select data for the chart first.	Първо изберете данни за диаграмата.
+Select locked cells	Избери заключени клетки
+Select unlocked cells	Избери отключени клетки
+Settings	Настройки
+Show matching rows in place	Покажи съвпадащите редове на мястото им
+Step	Стъпка
+Summary columns to right of detail	Колони с обобщение вдясно от детайлите
+Summary rows below detail	Редове с обобщение под детайлите
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	Тази работна книга иска да отвори адреса по-долу. Връзките могат да водят към вредни сайтове или да стартират други програми: отваряйте го само ако се доверявате на работната книга.\n\n{url}
+Tiled	Подредени една до друга
+Unique rows only	Само уникални редове
+Windows of active workbook	Прозорци на активната работна книга
+z-Test: Two Sample for Means	z-тест: две извадки за средни
+Expense Report	Отчет за разходи
+Invoice	Фактура
+Loan Calculator	Калкулатор на заем
+Project Tracker	Проследяване на проект
+Savings Goal	Цел за спестявания
+Stock Inventory	Инвентар на склад
+Weekly Planner	Седмичен планировчик
+Weekly Timesheet	Седмичен график на времето
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	Тази работна книга няма VBA проект. Отворете работна книга .xlsm (или .xltm), за да видите и редактирате макросите ѝ.
+Arrange\nAll	Подреждане\nна всички
+New\nWindow	Нов\nпрозорец
+Check for\nUpdates…	Провери за\nактуализации…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Simplex LP: за линейни модели; цели и двоични ограничения чрез разклоняване и граници.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	Еволюционен: генетично търсене за модели, които не са гладки; всяка променлива клетка трябва да има граници.
+Agent Control (MCP)…	Управление от агент (MCP)…
+Celdas on getnodalia.com	Celdas на getnodalia.com
+Cells…	Клетки…
+Collapse Ribbon	Свиване на лентата
+Command Palette…	Палитра на командите…
+Conditional Formatting…	Условно форматиране…
+Error Checking…	Проверка на грешки…
+Evaluate Formula…	Изчисли формула…
+Function…	Функция…
+Help	Помощ
+Name…	Име…
+New from Sample…	Нов от пример…
+Picture…	Картина…
+Preferences…	Настройки…
+Properties…	Свойства…
+Remove Duplicates…	Премахни дубликати…
+Rename Sheet…	Преименувай лист…
+Save as Web Page…	Запази като уеб страница…
+Sheet	Лист
+Sparklines…	Спарклайни…
+Spelling…	Правопис…
+Subtotal…	Междинна сума…
+Text to Columns…	Текст в колони…
+Settings…	Настройки…
+Quit Celdas	Изход от Celdas
+All Methods	Всички методи
+Answer	Отговор
+Ask (overwrite, shift down or shift right)	Питай (презапиши, премести надолу или надясно)
+Convergence:	Сходимост:
+Current step	Текуща стъпка
+Don't run	Не изпълнявай
+Evolutionary	Еволюционен
+Integer Optimality (%):	Оптималност на целите числа (%):
+Limits	Граници
+Max Evaluations:	Макс. оценки:
+Maximum Generations without Improvement:	Максимални поколения без подобрение:
+Mutation Rate:	Коефициент на мутация:
+Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints.	Изисква Simplex LP или GRG нелинейна, целева функция за максимум или минимум и без целочислени ограничения.
+Needs an optimal or converged solution: Solver stopped before reaching one.	Изисква оптимално или сходящо решение: Solver спря, без да достигне такова.
+Overwrite the data	Презапиши данните
+Population Size:	Размер на популацията:
+Random Seed:	Начално число за случайни стойности:
+Sensitivity	Чувствителност
+Shift the data down	Премести данните надолу
+Shift the data right	Премести данните надясно
+Writes	Записва
+Writes over data	Записва върху данни
+any	всяка
+at least 	поне
+at most 	най-много
+doesn't equal	не е равно на
+equals	равно на
+is at least	е поне
+is at most	е най-много
+is empty	е празно
+is greater than	е по-голямо от
+is less than	е по-малко от
+isn't empty	не е празно
+Macros preserved (not executed)	Макросите са запазени (не са изпълнени)
+blank translation for {english:?}	празен превод за {english:?}
+empty translation for {english:?}	празен превод за {english:?}

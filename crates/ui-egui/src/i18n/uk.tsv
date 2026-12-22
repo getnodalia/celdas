@@ -1,0 +1,524 @@
+# Ukrainian (uk) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+no styles part	немає частини стилів
+the workbook has no worksheets; added an empty sheet	книга не має аркушів; додано порожній аркуш
+missing part {part}	відсутня частина {part}
+skipped {part}: {error}	пропущено {part}: {error}
+sheet "{name}" has no part; skipped	аркуш «{name}» не має частини; пропущено
+sheet "{name}" could not be read: {error}	не вдалося прочитати аркуш «{name}»: {error}
+PivotTables on sheet "{name}" could not be read: {error}	не вдалося прочитати зведені таблиці на аркуші «{name}»: {error}
+a linked (not embedded) picture was skipped	пов’язане (не вбудоване) зображення пропущено
+missing picture {target}	відсутнє зображення {target}
+chart {target} has no supported plot and was skipped	діаграма {target} не має підтримуваного графіка і пропущена
+some cells refer to missing shared strings	деякі клітинки посилаються на відсутні спільні рядки
+some date cells could not be read	деякі клітинки з датами не вдалося прочитати
+some numeric cells could not be read	деякі числові клітинки не вдалося прочитати
+what-if data tables are not supported; kept their values	таблиці даних «що як» не підтримуються; значення збережено
+some Excel 2010 conditional format extensions were skipped	деякі розширення умовного форматування Excel 2010 пропущено
+date filters in AutoFilters are not supported	фільтри дат в автофільтрах не підтримуються
+a shared formula refers to a missing master cell; kept the cached value	спільна формула посилається на відсутню головну клітинку; збережено кешоване значення
+Record as:	Записати як:
+Steps	Кроки
+Saved as the procedure {name}	Збережено як процедуру {name}
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	«{name}» записано як Visual Basic у {module} ({steps} команда)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	«{name}» записано як Visual Basic у {module} ({steps} команди)
+{count} could not be written as code and are comments	{count} не вдалося записати як код, їх перетворено на коментарі
+Check VBA Code	Перевірити код VBA
+Complete VBA Code	Доповнити код VBA
+Create VBA Project	Створити проєкт VBA
+Debug VBA Macro	Налагодити макрос VBA
+Run Click Macros	Запускати макроси при клацанні
+Turn On Automatic Macros	Увімкнути автоматичні макроси
+Describe VBA Name	Описати ім’я VBA
+Find VBA Name Uses	Знайти використання імені VBA
+Format VBA Code	Форматувати код VBA
+Run Immediate VBA	Виконати VBA негайно
+Back to the workbook	Повернутися до книги
+Format Module	Форматувати модуль
+Start Debugging	Почати налагодження
+Step Over	Виконати крок
+Step Out	Вийти з процедури
+Show or Hide the Panel	Показати або приховати панель
+Add a watch: a variable or an expression	Додати контрольне значення: змінну або вираз
+Class	Клас
+Close panel	Закрити панель
+Create Macro Project	Створити проєкт макросів
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	Створіть проєкт макросів для написання процедур, що працюють з вашими аркушами, із підказками під час набору, точками зупину та покроковим налагодженням.
+Debugging stopped.	Налагодження зупинено.
+Formatted the module.	Модуль відформатовано.
+Module name	Назва модуля
+Module-level variables	Змінні рівня модуля
+Next match	Наступний збіг
+No definition found here.	Визначення тут не знайдено.
+No problems found.	Проблем не знайдено.
+No results	Нічого не знайдено
+Nothing printed yet. Debug.Print writes here.	Ще нічого не виведено. Debug.Print пише сюди.
+OUTLINE	СТРУКТУРА
+Open the macro in the editor	Відкрити макрос у редакторі
+Open the macro in the editor and stop before its first step	Відкрити макрос у редакторі й зупинитися перед першим кроком
+PROJECT	ПРОЄКТ
+Paused at {module}, line {line}	Призупинено в {module}, рядок {line}
+Pick a module on the left to edit its code.	Виберіть модуль зліва, щоб редагувати його код.
+Previous match	Попередній збіг
+Put the caret inside a Sub that takes no arguments to debug it.	Установіть курсор у Sub без аргументів, щоб налагодити її.
+Put the caret inside a Sub that takes no arguments to run it.	Установіть курсор у Sub без аргументів, щоб запустити її.
+Ran “{name}” ({steps} steps)	Виконано «{name}» ({steps} кроків)
+Read-only while debugging	Лише для читання під час налагодження
+Record a Macro	Записати макрос
+Replace with	Замінити на
+Replaced {n} occurrences.	Замінено {n} входжень.
+Run-time error {number}: {message}	Помилка виконання {number}: {message}
+Runs in the paused procedure	Виконується в призупиненій процедурі
+Runs in this workbook, with the project's names	Виконується в цій книзі, з іменами проєкту
+Show replace	Показати заміну
+Start the macro with F8 to see its variables here.	Запустіть макрос клавішею F8, щоб побачити тут його змінні.
+Stop debugging and keep the changes	Зупинити налагодження і зберегти зміни
+The macro finished.	Макрос завершено.
+The module is already formatted.	Модуль уже відформатовано.
+This procedure has no variables yet.	У цій процедурі ще немає змінних.
+Type a statement, or ? followed by an expression, and press Enter.	Введіть інструкцію або ? та вираз і натисніть Enter.
+Watches show the value of an expression at every step.	Контрольні значення показують значення виразу на кожному кроці.
+Whole word	Цілі слова
+Word	Слово
+Write macros in Visual Basic	Писати макроси на Visual Basic
+{errors} errors, {warnings} warnings	{errors} помилок, {warnings} попереджень
+{n} of {total}	{n} із {total}
+A module with that name exists.	Модуль із такою назвою вже існує.
+Call Stack	Стек викликів
+Class Modules	Модулі класів
+Immediate	Безпосередній
+Locals	Локальні
+New Module	Новий модуль
+Problems	Проблеми
+Standard Modules	Стандартні модулі
+Use letters, digits and _, starting with a letter.	Використовуйте літери, цифри та _, починаючи з літери.
+Watch	Контрольне значення
+Workbook and Sheets	Книга й аркуші
+New VBA Macro	Новий макрос VBA
+Write a new macro in Visual Basic	Написати новий макрос на Visual Basic
+Script · 1 step	Скрипт · 1 крок
+Script · {n} steps	Скрипт · {n} кроків
+Debug Macro	Налагодити макрос
+Debug	Налагодити
+Block not closed: “{open}” needs “{close}”	Блок не закрито: для «{open}» потрібно «{close}»
+“{name}” is not defined	«{name}» не визначено
+Variable “{name}” is never used	Змінна «{name}» ніколи не використовується
+“{close}” without a matching “{open}”	«{close}» без відповідного «{open}»
+“{word}” without a matching “{block}”	«{word}» без відповідного «{block}»
+“{exit}” is not valid here	«{exit}» тут недопустимо
+Unbalanced parentheses	Незбалансовані дужки
+Missing closing quote	Бракує закривних лапок
+A procedure needs a name	Процедура потребує імені
+Statements are not allowed outside a procedure	Інструкції не дозволяються поза процедурою
+This operation is not allowed. The operation is attempting to merge cells in a table.	Ця операція не дозволена. Операція намагається об’єднати клітинки в таблиці.
+Syntax error: {message}	Синтаксична помилка: {message}
+Insert Table Row	Вставити рядок таблиці
+Insert Table Column	Вставити стовпець таблиці
+Delete Table Row	Видалити рядок таблиці
+Delete Table Column	Видалити стовпець таблиці
+Appearance	Вигляд
+AI assistant	Помічник ШІ
+Animate the selection outline	Анімувати контур виділення
+The outline glides to a new selection. Off, it jumps.	Контур плавно переходить до нового виділення. Вимкнено — стрибає.
+Stay on the cell	Залишатися в клітинці
+After pressing Enter, move selection	Після Enter переміщувати виділення
+Move selection after pressing Enter	Переміщувати виділення після Enter
+Shift+Enter moves the other way.	Shift+Enter рухається у зворотному напрямку.
+Open a workbook to change how it calculates.	Відкрийте книгу, щоб змінити спосіб обчислення.
+The assistant is part of the desktop app.	Помічник є частиною настільного застосунку.
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	Дозволити TRANSLATE, DETECTLANGUAGE і COPILOT запитувати модель ШІ (текст клітинки надсилається її постачальнику)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	Дозволити WEBSERVICE отримувати веб-адреси (адреса надсилається цьому серверу)
+VBA macros in this workbook	Макроси VBA в цій книзі
+Let this workbook's scripts run for the rest of this session	Дозволити сценаріям цієї книги працювати до кінця цього сеансу
+Open the macro in the step editor and stop before its first step	Відкрити макрос у редакторі кроків і зупинитися перед першим кроком
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	Ця книга також має проєкт VBA. Celdas запускає його макроси (спершу запитує) і зберігає проєкт під час збереження.
+No comments on this sheet yet. Select a cell and choose New Comment.	На цьому аркуші ще немає коментарів. Виберіть клітинку й оберіть «Новий коментар».
+Available for column, bar, line, area and compatible combo charts.	Доступно для стовпчастих, лінійчастих, графіків областей і сумісних комбінованих діаграм.
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	Цей макрос у «{title}». Перемкніться на нього, щоб редагувати, перевірити або запустити макрос.
+Keep the changes the macro has made so far? They are one undo step either way.	Зберегти зміни, які макрос уже вніс? В будь-якому разі це один крок скасування.
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	Перевірка показує на сітці, що макрос читає та записує. Клацніть на полі кроку, щоб встановити точку зупину.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	Кроків ще немає. «Додати крок» вибирає команду, або запишіть її через Автоматизація › Записати макрос.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	Кроки тут виконуються, коли If має стан {state}. «Додати крок» вставляє крок у цю гілку.
+The ranges the macro works on. Each is checked before the macro runs.	Діапазони, з якими працює макрос. Кожен перевіряється перед запуском макросу.
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	Залиште порожнім, якщо жоден крок не використовує Output. Токен на кшталт Input.right залишає його поряд з даними.
+Agents and other programs that run the macro get an error instead of the question.	Агенти та інші програми, що запускають макрос, отримують помилку замість запитання.
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	Celdas повністю керується агентами. Кожен пункт меню, кнопка та жест — це команда:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	Доступно команд рушія: {count}. Див. docs/mcp.md і docs/control-protocol.md.
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	Переглянути й редагувати код VBA цієї книги (Alt+F11)
+Modules	Модулі
+Module	Модуль
+Class module	Модуль класу
+The code behind a sheet or the workbook	Код за аркушем або книгою
+Remove Module	Видалити модуль
+New module name	Назва нового модуля
+Add Module	Додати модуль
+Add Class	Додати клас
+Revert	Повернути
+Procedure	Процедура
+Remove module “{name}”?	Видалити модуль «{name}»?
+This can be undone with Undo until the workbook is closed.	Це можна скасувати командою «Скасувати», доки книгу не закрито.
+Save changes to the VBA code?	Зберегти зміни коду VBA?
+The active workbook has no VBA project.	Активна книга не має проєкту VBA.
+The project has no modules.	У проєкті немає модулів.
+Module added.	Модуль додано.
+Module removed.	Модуль видалено.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	Код {n} модуля(ів) збережено. Решту проєкту залишено без змін.
+All done. We made {n} replacements.	Готово. Зроблено замін: {n}.
+Current value must be a whole number from 0 to {max}.	Поточне значення має бути цілим числом від 0 до {max}.
+Current value must be between {min} and {max}.	Поточне значення має бути між {min} і {max}.
+Do you want to delete macro “{name}”?	Видалити макрос «{name}»?
+Do you want to delete script “{name}”?	Видалити скрипт «{name}»?
+Run macro '{name}'? It came with a workbook you opened.	Запустити макрос '{name}'? Він надійшов із книгою, яку ви відкрили.
+{what}. Overwrite them, or move the data out of the way?	{what}. Перезаписати їх чи перемістити дані вбік?
+Ranges that stay editable when the sheet is protected:\n{summary}	Діапазони, які лишаються доступними для редагування, коли аркуш захищено:\n{summary}
+The model was saved to {range}.	Модель збережено в {range}.
+The parameters aren't valid JSON: {error}	Параметри не є коректним JSON: {error}
+The picture on the clipboard can't be pasted: {error}	Зображення з буфера обміну не можна вставити: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	Питання стосувалося книги «{book}», яка більше не активна, тож нічого не зроблено.
+{label} must be a whole number from 0 to {max}.	{label} має бути цілим числом від 0 до {max}.
+ · at a breakpoint	· на точці зупину
+ · pass {at} of {of}	· прохід {at} з {of}
+, over no data	, без даних
+, {n} of them hold data (red)	, з них {n} містять дані (червоним)
+. Later steps can't be previewed.	. Пізніші кроки не можна переглянути.
+Accent {n}	Акцент {n}
+Assign Action: {name}	Призначити дію: {name}
+Breakpoint {n}	Точка зупину {n}
+Choose the cell to test.	Виберіть клітинку для перевірки.
+Choose the range to repeat over.	Виберіть діапазон для повторення.
+Column {n}	Стовпець {n}
+Height	Висота
+Width	Ширина
+If	Якщо
+Repeat	Повторити
+If {cell} is empty	Якщо {cell} порожня
+If {cell} isn't empty	Якщо {cell} не порожня
+If {cell} {op} {value}	Якщо {cell} {op} {value}
+Insert {symbol}	Вставити {symbol}
+Needs approval before it can run: it {asks}.	Потрібне підтвердження перед запуском: він {asks}.
+Paused before step {step} · {what}	Призупинено перед кроком {step} · {what}
+Select {range}	Вибрати {range}
+Series {n}	Ряд {n}
+Set {cell} to {value}	Установити {cell} = {value}
+Show Data Table	Показати таблицю даних
+Step {n}: {text}	Крок {n}: {text}
+Stop: {message}	Зупинка: {message}
+Stopped: {message}	Зупинено: {message}
+Stopped; the changes were undone.	Зупинено; зміни скасовано.
+The macro failed; nothing was changed.	Макрос не виконано; нічого не змінено.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	Макрос «{name}» знаходиться в книзі «{book}». Перемкніться на неї, щоб зберегти, перевірити або запустити макрос.
+There is no command “{id}”.	Команди «{id}» немає.
+{id} can't run in a macro: {why}.	{id} не можна запустити в макросі: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: макрос має вказати її в своїх дозволах.
+Repeat for each row of {range}	Повторити для кожного рядка діапазону {range}
+Repeat for each column of {range}	Повторити для кожного стовпця діапазону {range}
+Check passed: writes {n} cell	Перевірку пройдено: записує {n} клітинку
+Check passed: writes {n} cells	Перевірку пройдено: записує {n} клітинок
+Ran {n} step.	Виконано {n} крок.
+Ran {n} steps.	Виконано {n} кроків.
+Finished: {n} step ran, one undo step.	Завершено: виконано {n} крок, одна дія скасування.
+Finished: {n} steps ran, one undo step.	Завершено: виконано {n} кроків, одна дія скасування.
+Stopped after {n} step; the changes were kept.	Зупинено після {n} кроку; зміни збережено.
+Stopped after {n} steps; the changes were kept.	Зупинено після {n} кроків; зміни збережено.
+Change the command	Змінити команду
+Add a step	Додати крок
+{name} options	Параметри: {name}
+Actions	Дії
+Activate Sheet	Активувати аркуш
+Active Field	Активне поле
+Add Field	Додати поле
+Add Scenario	Додати сценарій
+Add-ins	Надбудови
+Advanced…	Додатково…
+Align	Вирівняти
+All Scripts	Усі писемності
+Allow Edit Ranges…	Дозволити діапазони редагування…
+Analysis	Аналіз
+Arrange	Упорядкувати
+Arrange All	Упорядкувати все
+Assign Action	Призначити дію
+AutoFill	Автозаповнення
+Background	Фон
+Banded Columns	Смугасті стовпці
+Banded Rows	Смугасті рядки
+Calculated Field	Обчислюване поле
+Calculations	Обчислення
+Cell Controls	Елементи керування клітинкою
+Cells	Клітинки
+Change Chart Type…	Змінити тип діаграми…
+Change Colors	Змінити кольори
+Change Control Value	Змінити значення елемента керування
+Change Data Source	Змінити джерело даних
+Chart Layouts	Макети діаграми
+Chart Properties	Властивості діаграми
+Chart Recommendations	Рекомендовані діаграми
+Chart Styles	Стилі діаграм
+Charts	Діаграми
+Check Macro	Перевірити макрос
+Check Value Against Validation	Перевірити значення за правилом перевірки
+Clear Slicer Filter	Очистити фільтр зрізу
+Clipboard	Буфер обміну
+Close Window	Закрити вікно
+Colors	Кольори
+Consolidate…	Консолідувати…
+Controls	Елементи керування
+Convert	Перетворити
+Current Selection	Поточне виділення
+Custom Views…	Настроювані подання…
+Customize Status Bar	Налаштувати рядок стану
+Data Analysis…	Аналіз даних…
+Data Tools	Засоби даних
+Defined Names	Визначені імена
+Delete Chart	Видалити діаграму
+Delete Macro	Видалити макрос
+Delete Name	Видалити ім’я
+Delete Object	Видалити об’єкт
+Delete PivotTable	Видалити зведену таблицю
+Delete Scenario	Видалити сценарій
+Delete Script	Видалити скрипт
+Delete Slicer	Видалити зріз
+Drag and Drop	Перетягнути й відпустити
+Draw Border	Намалювати межу
+Edit Cell	Редагувати клітинку
+Edit Equation	Редагувати рівняння
+Edit Text Box	Редагувати текстове поле
+Editing	Редагування
+Effects	Ефекти
+Encode Workbook	Зашифрувати книгу
+Enter Cell	Ввести клітинку
+Evaluate	Обчислити
+Expand/Collapse Field	Розгорнути/згорнути поле
+Export as CSV	Експортувати як CSV
+Export as PDF	Експортувати як PDF
+Field List	Список полів
+Fill Down	Заповнити вниз
+Fill Left	Заповнити ліворуч
+Fill Range With Input	Заповнити діапазон вхідним значенням
+Fill Right	Заповнити праворуч
+Fill Up	Заповнити вгору
+Filter Column	Фільтрувати стовпець
+Filter Items	Фільтрувати елементи
+First Column	Перший стовпець
+Fonts	Шрифти
+Forecast	Прогноз
+Form Controls	Елементи керування формою
+Format Control	Формат елемента керування
+Format Painter	Пензель форматування
+Format Selection	Форматувати виділення
+Formula Auditing	Аудит формул
+From Table/Range	З таблиці/діапазону
+From Text/CSV	З тексту/CSV
+Function Library	Бібліотека функцій
+Get & Transform Data	Отримати й перетворити дані
+Get Cell	Отримати клітинку
+Get Data	Отримати дані
+Get Macro	Отримати макрос
+Grand Totals	Загальні підсумки
+Group Field	Згрупувати поле
+Header Row	Рядок заголовка
+Hide & Unhide	Приховати й показати
+Illustrations	Ілюстрації
+Ink Stroke	Штрих пера
+Ink to Shape	Рукопис у фігуру
+Inspect Workbook	Перевірити книгу
+Lasso Select	Виділення ласо
+Last Column	Останній стовпець
+Layout	Макет
+Links	Зв’язки
+List Commands	Список команд
+List Functions	Список функцій
+List Macros	Список макросів
+List VBA Procedures	Список процедур VBA
+Load Model	Завантажити модель
+Move Chart…	Перемістити діаграму…
+Move Columns	Перемістити стовпці
+Move Field	Перемістити поле
+Move Object	Перемістити об’єкт
+Move Selection	Перемістити виділення
+New Cell Style…	Новий стиль клітинки…
+New Script	Новий скрипт
+New Window	Нове вікно
+Next Cell in Selection	Наступна клітинка у виділенні
+Next Corner of Selection	Наступний кут виділення
+Next Sheet	Наступний аркуш
+Object Properties	Властивості об’єкта
+Outline Settings	Параметри контурів
+Pen	Перо
+Picture	Зображення
+PivotChart	Зведена діаграма
+PivotTable Analyze	Аналіз зведеної таблиці
+PivotTable Design	Конструктор зведеної таблиці
+PivotTable Layout	Макет зведеної таблиці
+PivotTable Options	Параметри зведеної таблиці
+PivotTable Styles	Стилі зведеної таблиці
+PivotTables	Зведені таблиці
+Press Button	Натиснути кнопку
+Previous Sheet	Попередній аркуш
+Print Gridlines	Друкувати сітку
+Print Headings	Друкувати заголовки
+Print Preview	Перегляд друку
+Proofing	Перевірка
+Protect	Захист
+Python Output	Вивід Python
+Queries & Connections	Запити та підключення
+Quick Layout	Швидкий макет
+Read Range	Прочитати діапазон
+Recommended PivotTables	Рекомендовані зведені таблиці
+Record Actions	Записати дії
+Refresh All	Оновити все
+Remove VBA Module	Видалити модуль VBA
+Rename Macro	Перейменувати макрос
+Reply	Відповісти
+Resize Table	Змінити розмір таблиці
+Resolve Thread	Позначити обговорення як вирішене
+Rotate	Повернути
+Run Macro	Запустити макрос
+Run Script	Запустити скрипт
+Run VBA Macro	Запустити макрос VBA
+Save Macro	Зберегти макрос
+Save Model	Зберегти модель
+Save VBA Module	Зберегти модуль VBA
+Save as Web Page	Зберегти як веб-сторінку
+Scale to Fit	Масштабувати під розмір
+Scenario Summary	Зведення сценаріїв
+Scripting Tools	Засоби скриптів
+Select All	Виділити все
+Select Current Region	Вибрати поточну область
+Select Dependents	Вибрати залежні
+Select Entire Column	Вибрати весь стовпець
+Select Entire Row	Вибрати весь рядок
+Select Precedents	Вибрати прецеденти
+Selection Pane	Панель виділення
+Selection Statistics	Статистика виділення
+Set Python Code	Установити код Python
+Set Values	Установити значення
+Shape Fill	Заливка фігури
+Shape Outline	Контур фігури
+Shape Styles	Стилі фігур
+Sheet Options	Параметри аркуша
+Show Comments	Показати коментарі
+Show Details	Показати деталі
+Show Horizontal Scroll Bar	Показувати горизонтальну смугу прокручування
+Show Objects	Показувати об’єкти
+Show Outline Levels	Показувати рівні структури
+Show Outline Symbols	Показувати символи структури
+Show Scenario	Показати сценарій
+Show Sheet Tabs	Показувати ярлики аркушів
+Show VBA Source	Показати джерело VBA
+Show Vertical Scroll Bar	Показувати вертикальну смугу прокручування
+Show Zeros	Показувати нулі
+Shrink to Fit	Зменшити під розмір
+Solver Reports	Звіти про пошук розв’язку
+Solver…	Пошук розв’язку…
+Sort Field	Сортувати поле
+Sort…	Сортувати…
+Split	Розділити
+Stop Action	Зупинити дію
+Styles	Стилі
+Subtotals	Проміжні підсумки
+Summarize with PivotTable	Підсумувати зведеною таблицею
+Switch Window	Перемкнути вікно
+Switch Windows	Перемкнути вікна
+Symbols	Символи
+Table Name	Назва таблиці
+Table Style Options	Параметри стилю таблиці
+Tables	Таблиці
+Thesaurus	Тезаурус
+Toggle Checkbox	Перемкнути прапорець
+Toggle Slicer Value	Перемкнути значення зрізу
+Tools	Інструменти
+Total Row	Рядок підсумків
+Totals Function	Функція підсумків
+Undo History	Журнал скасування
+Value Field Settings	Параметри поля значень
+Window	Вікно
+Windows	Windows
+Workbook Views	Подання книги
+Add Step	Додати крок
+Advanced	Розширений
+Advanced Filter	Розширений фільтр
+Anova: Two-Factor With Replication	Anova: двофакторний з повторенням
+Anova: Two-Factor Without Replication	Anova: двофакторний без повторення
+Arrange Windows	Упорядкувати вікна
+Cascade	Каскадом
+Check	Перевірити
+Check for Updates…	Перевірити оновлення…
+Code Editor	Редактор коду
+Constraint Cell Reference	Посилання на клітинку обмеження
+Constraint Value	Значення обмеження
+Continue	Продовжити
+Copy matching rows elsewhere	Копіювати відповідні рядки в інше місце
+Criteria range (optional):	Діапазон критеріїв (необов’язково):
+Delete columns	Видалити стовпці
+Details	Подробиці
+Fourier Analysis	Аналіз Фур’є
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG нелінійний: локальний оптимум гладкої моделі з поточних значень.
+Insert Equation	Вставити рівняння
+Insert columns	Вставити стовпці
+List range:	Діапазон списку:
+Most Recently Used	Нещодавно використані
+New range for the table:	Новий діапазон для таблиці:
+No dictionary is available on this system (Celdas uses the system word list).	У цій системі немає словника (Celdas використовує системний список слів).
+Paste Name	Вставити ім’я
+Random Number Generation	Генерація випадкових чисел
+Range:	Діапазон:
+Row height (points):	Висота рядка (пункти):
+Run to Here	Виконати до цього місця
+Sampling	Вибірка
+Select data for the chart first.	Спершу виберіть дані для діаграми.
+Select locked cells	Вибрати заблоковані клітинки
+Select unlocked cells	Вибрати незаблоковані клітинки
+Settings	Налаштування
+Show matching rows in place	Показати відповідні рядки на місці
+Step	Сходинка
+Summary columns to right of detail	Підсумкові стовпці праворуч від деталей
+Summary rows below detail	Підсумкові рядки під деталями
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	Ця книга просить відкрити адресу нижче. Посилання можуть вести на шкідливі сайти або запускати інші програми: відкривайте її, лише якщо довіряєте книзі.\n\n{url}
+Tiled	Мозаїка
+Unique rows only	Лише унікальні рядки
+Windows of active workbook	Вікна активної книги
+z-Test: Two Sample for Means	z-тест: два вибірки для середніх
+Expense Report	Звіт про витрати
+Invoice	Рахунок-фактура
+Loan Calculator	Калькулятор кредиту
+Project Tracker	Трекер проєктів
+Savings Goal	Ціль заощаджень
+Stock Inventory	Облік запасів
+Weekly Planner	Тижневий планувальник
+Weekly Timesheet	Тижневий табель часу
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	У цій книзі немає проєкту VBA. Відкрийте книгу .xlsm (або .xltm), щоб переглянути та редагувати її макроси.
+Arrange\nAll	Упорядкувати\nвсі
+New\nWindow	Нове\nвікно
+Check for\nUpdates…	Перевірити\nоновлення…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Симплекс LP: для лінійних моделей; цілочислові та бінарні обмеження методом гілок і меж.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	Еволюційний: генетичний пошук для моделей, що не є гладкими; кожна змінна клітинка потребує меж.
+Agent Control (MCP)…	Керування агентом (MCP)…
+Celdas on getnodalia.com	Celdas на getnodalia.com
+Cells…	Клітинки…
+Collapse Ribbon	Згорнути стрічку
+Command Palette…	Палітра команд…
+Conditional Formatting…	Умовне форматування…
+Error Checking…	Перевірка помилок…
+Evaluate Formula…	Обчислити формулу…
+Function…	Функція…
+Help	Довідка
+Name…	Ім’я…
+New from Sample…	Новий із зразка…
+Picture…	Зображення…
+Preferences…	Налаштування…
+Properties…	Властивості…
+Remove Duplicates…	Видалити дублікати…
+Rename Sheet…	Перейменувати аркуш…
+Save as Web Page…	Зберегти як веб-сторінку…
+Sheet	Аркуш
+Sparklines…	Спарклайни…
+Spelling…	Перевірка правопису…
+Subtotal…	Проміжний підсумок…
+Text to Columns…	Текст за стовпцями…
+Settings…	Параметри…
+Quit Celdas	Вийти з Celdas
+blank translation for {english:?}	порожній переклад для {english:?}
+empty translation for {english:?}	порожній переклад для {english:?}

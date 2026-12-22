@@ -1,0 +1,2057 @@
+# Hungarian (hu) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+macros (VBA project) were kept	a makrók (VBA-projekt) megmaradtak
+macros (VBA project) reference a missing part and were dropped	a makrók (VBA-projekt) hiányzó részre hivatkoznak, ezért eltávolítottuk őket
+macros (VBA project) could not be read and were dropped: {error}	a makrók (VBA-projekt) nem olvashatók, ezért eltávolítottuk őket: {error}
+This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm.	Ez a munkafüzet VBA-makrókat tartalmaz. A Celdas a Makrókból való futtatás előtt rákérdez, és .xlsm formátumban mentéskor megtartja őket.
+This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file.	Ennek a munkafüzetnek a VBA-makróit nem sikerült betölteni, ezért eltávolítottuk őket, így nem lesznek benne a mentett fájlban. Őrizze meg az eredeti fájlt.
+What this means	Mit jelent ez
+Run VBA macro '{name}'? It can change this workbook and read and write files on this computer.	Lefuttatja a(z) „{name}” VBA-makrót? Módosíthatja ezt a munkafüzetet, és fájlokat olvashat és írhat ezen a számítógépen.
+Turn on the macros of '{name}' that run on their own? They can change this workbook and read and write files on this computer.	Bekapcsolja a(z) „{name}” önműködően futó makróit? Módosíthatják ezt a munkafüzetet, és fájlokat olvashatnak és írhatnak ezen a számítógépen.
+Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer.	Lefuttatja ezt a sort? Meghívhatja ennek a munkafüzetnek a makróit, amelyek módosíthatják, és fájlokat olvashatnak és írhatnak ezen a számítógépen.
+Run macro '{name}'? It {asks}.	Lefuttatja a(z) „{name}” makrót? A makró {asks}.
+Run {command} from '{name}'? It {why}.	Lefuttatja a(z) {command} parancsot a(z) „{name}” makróból? A makró {why}.
+{list} and {last}	{list} és {last}
+came with a workbook you opened	egy megnyitott munkafüzettel érkezett
+writes a file	fájlt ír
+reads a file	fájlt olvas
+runs {command}, which {what}	lefuttatja a(z) {command} parancsot, amely {what}
+{n} items in this file were handled differently. First: {first}	{n} elemet ebben a fájlban másképp kezeltünk. Első: {first}
+links to external workbooks were kept; they are not followed or refreshed	a külső munkafüzetekre mutató hivatkozások megmaradtak; nem követjük és nem frissítjük őket
+no styles part	nincs stílusrész
+the workbook has no worksheets; added an empty sheet	a munkafüzetben nincs munkalap; üres lap hozzáadva
+missing part {part}	hiányzó rész: {part}
+skipped {part}: {error}	kihagyva: {part}: {error}
+sheet "{name}" has no part; skipped	a(z) „{name}” munkalapnak nincs része; kihagyva
+sheet "{name}" could not be read: {error}	a(z) „{name}” munkalap nem olvasható: {error}
+PivotTables on sheet "{name}" could not be read: {error}	a(z) „{name}” munkalapon lévő kimutatások nem olvashatók: {error}
+a linked (not embedded) picture was skipped	egy hivatkozott (nem beágyazott) képet kihagytunk
+missing picture {target}	hiányzó kép: {target}
+chart {target} has no supported plot and was skipped	a(z) {target} diagramnak nincs támogatott ábrázolása; kihagyva
+some cells refer to missing shared strings	néhány cella hiányzó megosztott szövegre hivatkozik
+some date cells could not be read	néhány dátumcellát nem sikerült beolvasni
+some numeric cells could not be read	néhány számcellát nem sikerült beolvasni
+what-if data tables are not supported; kept their values	a „mi lenne, ha” adattáblák nem támogatottak; értékeiket megtartottuk
+some Excel 2010 conditional format extensions were skipped	néhány Excel 2010-es feltételes formázási bővítményt kihagytunk
+date filters in AutoFilters are not supported	az AutoSzűrőkben lévő dátumszűrők nem támogatottak
+a shared formula refers to a missing master cell; kept the cached value	egy megosztott képlet hiányzó főcellára hivatkozik; a gyorsítótárazott értéket megtartottuk
+Record as:	Rögzítés mint:
+Steps	Lépések
+Saved as the procedure {name}	Mentve a(z) {name} eljárásként
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	„{name}” rögzítve Visual Basicként ebben: {module} ({steps} parancs)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	„{name}” rögzítve Visual Basicként ebben: {module} ({steps} parancs)
+{count} could not be written as code and are comments	{count} nem írható kódként, ezek megjegyzésként szerepelnek
+Check VBA Code	VBA-kód ellenőrzése
+Complete VBA Code	Teljes VBA-kód
+Create VBA Project	VBA-projekt létrehozása
+Debug VBA Macro	VBA-makró hibakeresése
+Run Click Macros	Kattintásos makrók futtatása
+Turn On Automatic Macros	Automatikus makrók bekapcsolása
+Describe VBA Name	VBA-név leírása
+Find VBA Name Uses	VBA-névhasználatok keresése
+Format VBA Code	VBA-kód formázása
+Run Immediate VBA	VBA futtatása azonnal
+Back to the workbook	Vissza a munkafüzethez
+Format Module	Modul formázása
+Start Debugging	Hibakeresés indítása
+Step Over	Lépés át
+Step Out	Kilépés a lépésből
+Show or Hide the Panel	A panel megjelenítése vagy elrejtése
+Add a watch: a variable or an expression	Figyelőkifejezés hozzáadása: változó vagy kifejezés
+Class	Osztály
+Close panel	Panel bezárása
+Create Macro Project	Makroprojekt létrehozása
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	Hozzon létre makroprojektet: munkalapjain működő eljárásokat írhat, gépelés közben javaslatokkal, töréspontokkal és lépésenkénti hibakereséssel.
+Debugging stopped.	A hibakeresés leállt.
+Formatted the module.	A modul formázva.
+Module name	Modulnév
+Module-level variables	Modulszintű változók
+Next match	Következő találat
+No definition found here.	Itt nincs definíció.
+No problems found.	Nem találtunk problémát.
+No results	Nincs találat
+Nothing printed yet. Debug.Print writes here.	Még nincs kiírás. A Debug.Print ide ír.
+OUTLINE	VÁZLAT
+Open the macro in the editor	Makró megnyitása a szerkesztőben
+Open the macro in the editor and stop before its first step	Makró megnyitása a szerkesztőben, és megállás az első lépése előtt
+PROJECT	PROJEKT
+Paused at {module}, line {line}	Szüneteltetve: {module}, {line}. sor
+Pick a module on the left to edit its code.	Válasszon egy modult a bal oldalon a kódja szerkesztéséhez.
+Previous match	Előző találat
+Put the caret inside a Sub that takes no arguments to debug it.	Helyezze a kurzort egy argumentum nélküli Sub-on belülre a hibakereséshez.
+Put the caret inside a Sub that takes no arguments to run it.	Helyezze a kurzort egy argumentum nélküli Sub-on belülre a futtatáshoz.
+Ran “{name}” ({steps} steps)	Lefutott: „{name}” ({steps} lépés)
+Read-only while debugging	Csak olvasható hibakeresés közben
+Record a Macro	Makró rögzítése
+Replace with	Csere erre
+Replaced {n} occurrences.	{n} előfordulás cserélve.
+Run-time error {number}: {message}	Futásidejű hiba {number}: {message}
+Runs in the paused procedure	A szüneteltetett eljárásban fut
+Runs in this workbook, with the project's names	Ebben a munkafüzetben fut, a projekt neveivel
+Show replace	Csere megjelenítése
+Start the macro with F8 to see its variables here.	Indítsa el a makrót az F8 billentyűvel, hogy itt láthassa a változóit.
+Stop debugging and keep the changes	Hibakeresés leállítása, a módosítások megtartásával
+The macro finished.	A makró befejeződött.
+The module is already formatted.	A modul már formázott.
+This procedure has no variables yet.	Ennek az eljárásnak még nincsenek változói.
+Type a statement, or ? followed by an expression, and press Enter.	Írjon be egy utasítást, vagy ? jelet egy kifejezés elé, majd nyomja meg az Entert.
+Watches show the value of an expression at every step.	A figyelőkifejezések minden lépésben megmutatják egy kifejezés értékét.
+Whole word	Teljes szó
+Word	Szó
+Write macros in Visual Basic	Makrók írása Visual Basicben
+{errors} errors, {warnings} warnings	{errors} hiba, {warnings} figyelmeztetés
+{n} of {total}	{n} / {total}
+A module with that name exists.	Ilyen nevű modul már létezik.
+Call Stack	Hívási verem
+Class Modules	Osztálymodulok
+Immediate	Azonnali
+Locals	Helyi
+New Module	Új modul
+Problems	Problémák
+Standard Modules	Standard modulok
+Use letters, digits and _, starting with a letter.	Betűket, számokat és _ jelet használjon, betűvel kezdve.
+Watch	Figyelő
+Workbook and Sheets	Munkafüzet és munkalapok
+New VBA Macro	Új VBA-makró
+Write a new macro in Visual Basic	Új makró írása Visual Basicben
+Script · 1 step	Szkript · 1 lépés
+Script · {n} steps	Szkript · {n} lépés
+Debug Macro	Makró hibakeresése
+Debug	Hibakeresés
+Block not closed: “{open}” needs “{close}”	Nem zárt blokk: „{open}”-hez „{close}” kell
+“{name}” is not defined	„{name}” nincs definiálva
+Variable “{name}” is never used	„{name}” változó soha nincs használva
+“{close}” without a matching “{open}”	„{close}” megfelelő „{open}” nélkül
+“{word}” without a matching “{block}”	„{word}” megfelelő „{block}” nélkül
+“{exit}” is not valid here	„{exit}” itt nem érvényes
+Unbalanced parentheses	Nincs egyensúlyban a zárójelezés
+Missing closing quote	Hiányzó záró idézőjel
+A procedure needs a name	Az eljárásnak nevet kell adni
+Statements are not allowed outside a procedure	Utasítások nem állhatnak eljáráson kívül
+This operation is not allowed. The operation is attempting to merge cells in a table.	Ez a művelet nem engedélyezett. A művelet cellákat próbál egyesíteni egy táblázatban.
+Syntax error: {message}	Szintaktikai hiba: {message}
+This workbook contains VBA. Save as .xlsm or .xltm to keep it.	Ez a munkafüzet VBA-kódot tartalmaz. Mentse .xlsm vagy .xltm formátumban a megtartásához.
+Diagram	Ábra
+Main menu	Főmenü
+Preferences	Beállítások
+Keyboard shortcuts	Billentyűparancsok
+Keyboard Shortcuts	Billentyűparancsok
+Check for updates…	Frissítések keresése…
+Quit	Kilépés
+Window controls	Ablakvezérlők
+Use the desktop's	Az asztal saját
+Minimize	Minimalizálás
+Maximize	Teljes méret
+Restore	Visszaállítás
+Decorative Text	Díszítő szöveg
+Paste	Beillesztés
+Paste Values	Értékek beillesztése
+Paste Formulas	Képletek beillesztése
+Paste Formatting	Formázás beillesztése
+Transpose	Transzponálás
+Paste Link	Hivatkozás beillesztése
+Paste Special…	Irányított beillesztés…
+Cut	Kivágás
+Copy	Másolás
+Format Painter (double-click to keep it on)	Formátummásoló (dupla kattintás: bekapcsolva marad)
+Bold	Félkövér
+Italic	Dőlt
+Double Underline	Dupla aláhúzás
+Strikethrough	Áthúzás
+Underline	Aláhúzás
+Increase Font Size	Betűméret növelése
+Decrease Font Size	Betűméret csökkentése
+Wrap Text	Szöveg körbefuttatása
+Merge & Center	Egyesítés és középre
+Merge Cells	Cellák egyesítése
+Merge Across	Egyesítés sorban
+Unmerge Cells	Cellák egyesítésének megszüntetése
+Fill Color	Kitöltőszín
+Font Color	Betűszín
+Borders	Szegélyek
+Top\nAlign	Felső\nigazítás
+Middle\nAlign	Középre\nigazítás
+Bottom\nAlign	Alsó\nigazítás
+Left	Balra
+Right	Jobbra
+Center	Középre
+Horizontal	Vízszintes
+Vertical Text	Függőleges szöveg
+Decrease Indent	Behúzás csökkentése
+Increase Indent	Behúzás növelése
+Orientation	Tájolás
+Angle Counterclockwise	Szög az óramutató járásával ellentétesen
+Angle Clockwise	Szög az óramutató járásával megegyezően
+Rotate Text Up	Szöveg forgatása felfelé
+Rotate Text Down	Szöveg forgatása lefelé
+Accounting Number Format	Könyvelési számformátum
+Percent Style	Százalékstílus
+Comma Style	Ezres tagolás stílusa
+Increase Decimal	Tizedesjegyek növelése
+Decrease Decimal	Tizedesjegyek csökkentése
+More Accounting Formats…	További könyvelési formátumok…
+Conditional\nFormatting	Feltételes\nformázás
+Conditional Formatting	Feltételes formázás
+Format\nas Table	Formázás\ntáblázatként
+Cell\nStyles	Cella-\nstílusok
+Format Cells…	Cellák formázása…
+Format Cell Alignment…	Cellaigazítás formázása…
+Format\nPane	Formázási\npanel
+Format	Formátum
+Insert	Beszúrás
+Header Menu|Insert	Beszúrás
+Insert Cells…	Cellák beszúrása…
+Delete	Törlés
+Delete Cells…	Cellák törlése…
+Insert Sheet Rows	Munkalap sorainak beszúrása
+Insert Sheet Columns	Munkalap oszlopainak beszúrása
+Delete Sheet Rows	Munkalap sorainak törlése
+Delete Sheet Columns	Munkalap oszlopainak törlése
+Row Height…	Sormagasság…
+AutoFit Row Height	Sormagasság automatikus illesztése
+Column Width…	Oszlopszélesség…
+AutoFit Column Width	Oszlopszélesség automatikus illesztése
+Default Width…	Alapértelmezett szélesség…
+Hide Rows	Sorok elrejtése
+Unhide Rows	Sorok megjelenítése
+Hide Columns	Oszlopok elrejtése
+Unhide Columns	Oszlopok megjelenítése
+Lock Cell	Cella zárolása
+Clear	Törlés
+Clear All	Összes törlése
+Clear Formats	Formátumok törlése
+Clear Contents	Tartalom törlése
+Clear Comments and Notes	Megjegyzések és jegyzetek törlése
+Clear Hyperlinks	Hivatkozások törlése
+AutoSum	AutoSzum
+Flash\nFill	Villám-\nkitöltés
+Flash Fill	Villámkitöltés
+Fill	Kitöltés
+Clear Print Area	Nyomtatási terület törlése
+Find &\nSelect	Keresés &\nkijelölés
+Find…	Keresés…
+Replace…	Csere…
+Go To…	Ugrás…
+Go To Special…	Ugrás speciálisra…
+PivotTable	Kimutatás
+Recommended\nCharts	Ajánlott\ndiagramok
+Table	Táblázat
+Pictures	Képek
+Shapes	Alakzatok
+Icons	Ikonok
+Text\nBox	Szövegdoboz
+Comment	Megjegyzés
+New\nComment	Új\nmegjegyzés
+New Note	Új jegyzet
+Show/Hide Note	Jegyzet megjelenítése/elrejtése
+Header &\nFooter	Fejléc és\nlábléc
+Text to\nColumns	Szöveg\noszlopokra
+Link	Hivatkozás
+Symbol	Szimbólum
+Equation	Egyenlet
+Insert New Equation...	Új egyenlet beszúrása...
+Sparklines	Sparkline-ok
+Header & Footer	Élőfej és élőláb
+Draw with ink	Rajzolás tintával
+Eraser	Radír
+Ink to\nShape	Tintából\nalakzat
+Select\nObjects	Objektumok\nkijelölése
+Themes	Témák
+Margins	Margók
+Left Margin	Bal margó
+Right Margin	Jobb margó
+Top Margin	Felső margó
+Bottom Margin	Alsó margó
+Header Margin	Fejléc margója
+Footer Margin	Lábléc margója
+Size	Méret
+Print\nArea	Nyomtatási\nterület
+Set Print Area	Nyomtatási terület beállítása
+Breaks	Törések
+Insert Page Break	Oldaltörés beszúrása
+Remove Page Break	Oldaltörés eltávolítása
+Reset All Page Breaks	Összes oldaltörés visszaállítása
+Print\nTitles	Nyomtatási\ncímek
+Narrow	Keskeny
+Wide	Széles
+Normal	Normál
+Portrait	Álló
+Landscape	Fekvő
+Custom Margins…	Egyéni margók…
+Insert\nFunction	Függvény\nbeszúrása
+Name\nManager	Névkezelő
+Define Name	Név megadása
+Use in Formula	Használat képletben
+Create from Selection	Létrehozás a kijelölésből
+Trace Precedents	Előzmények nyomkövetése
+Trace Dependents	Függőségek nyomkövetése
+Remove Arrows	Nyilak eltávolítása
+Show Formulas	Képletek megjelenítése
+Error Checking	Hibaellenőrzés
+Trace Error	Hiba nyomkövetése
+Circular References	Körkörös hivatkozások
+Python Mode	Python mód
+Evaluate Formula	Képlet kiértékelése
+Watch Window	Figyelőablak
+Calculation\nOptions	Számítási\nbeállítások
+Calculate Now	Számítás most
+Calculate Sheet	Munkalap számítása
+Automatic	Automatikus
+Automatic Except for Data Tables	Automatikus, az adattáblák kivételével
+Manual	Kézi
+Sort &\nFilter	Rendezés &\nszűrés
+Sort	Rendezés
+Sort A to Z	Rendezés A-tól Z-ig
+Sort Z to A	Rendezés Z-től A-ig
+Custom Sort…	Egyéni rendezés…
+Filter	Szűrő
+Reapply	Újraalkalmazás
+Get Data\n(Text/CSV)	Adatok lekérése\n(szöveg/CSV)
+Remove\nDuplicates	Duplikátumok\neltávolítása
+Data\nValidation	Adat-\nellenőrzés
+Data Validation	Adatellenőrzés
+Data Validation…	Adatellenőrzés…
+Circle Invalid Data	Érvénytelen adatok bekarikázása
+Clear Validation	Ellenőrzés törlése
+Group	Csoport
+Ungroup	Csoportbontás
+Show Detail	Részletek megjelenítése
+Hide Detail	Részletek elrejtése
+Subtotal	Részösszeg
+What-If\nAnalysis	Mi lenne, ha\nelemzés
+Data Table…	Adattábla…
+Scenario Manager…	Forgatókönyvkezelő…
+Goal Seek…	Célérték keresése…
+Spelling	Helyesírás
+Check\nAccessibility	Akadálymentesség\nellenőrzése
+Threaded Comments	Szálazott megjegyzések
+Show\nComments	Megjegyzések\nmegjelenítése
+Protect\nWorkbook	Munkafüzet\nvédelme
+Unprotect\nSheet	Munkalap-\nvédelem feloldása
+Protect Sheet…	Munkalap védelme…
+Unprotect Sheet…	Munkalap-védelem feloldása…
+Comments	Megjegyzések
+Notes	Jegyzetek
+Page Break\nPreview	Oldaltörés-\nelőnézet
+Page\nLayout	Oldal-\nelrendezés
+Formula Bar	Képletsor
+Name Box	Névmező
+Cell Editor	Cellaszerkesztő
+Font Size	Betűméret
+Gridlines	Rácsvonalak
+Headings	Címsorok
+Zoom	Nagyítás
+Magnification	Nagyítás
+Fit selection	Kijelölés illesztése
+Forecast\nSheet	Előrejelzési\nlap
+Add footer	Lábléc hozzáadása
+Add header	Fejléc hozzáadása
+Click to add data	Kattintson az adatok hozzáadásához
+Current Date	Aktuális dátum
+Current\nDate	Aktuális\ndátum
+Current\nTime	Aktuális\nidő
+Current Time	Aktuális idő
+File Name	Fájlnév
+File\nName	Fájl-\nnév
+File\nPath	Fájl-\nelérési út
+File Path	Fájl elérési útja
+Footer	Élőláb
+Different First Page	Eltérő első oldal
+Different Odd & Even Pages	Eltérő páros és páratlan oldalak
+Scale with Document	Méretezés a dokumentumhoz
+Align with Page Margins	Igazítás az oldalmargókhoz
+Go to Footer	Ugrás a láblécre
+Go to Header	Ugrás a fejlécre
+Go to\nFooter	Ugrás a\nláblécre
+Go to\nHeader	Ugrás a\nfejlécre
+Header	Élőfej
+(none)	(nincs)
+Number\nof Pages	Oldalak\nszáma
+Number of Pages	Oldalak száma
+Page\nNumber	Oldalszám
+Page Number	Oldalszám
+Ruler	Vonalzó
+Sheet Name	Munkalap neve
+Sheet\nName	Munkalap\nneve
+Animations	Animációk
+Glide the selection outline to the cell you move to instead of jumping there	A kijelölés körvonala a cél cellára csúszik ahelyett, hogy odaugrana
+Insert Table Row	Táblázatsor beszúrása
+Insert Table Column	Táblázatoszlop beszúrása
+Delete Table Row	Táblázatsor törlése
+Delete Table Column	Táblázatoszlop törlése
+Insert Copied Cells	Másolt cellák beszúrása
+Insert Copied Cells…	Másolt cellák beszúrása…
+Insert Cut Cells	Kivágott cellák beszúrása
+Insert Paste	Beillesztés beszúrása
+Previous	Előző
+Next	Következő
+Previous Comment	Előző megjegyzés
+Next Comment	Következő megjegyzés
+Show All Notes	Összes jegyzet megjelenítése
+Convert to Comments	Átalakítás megjegyzésekké
+Checkbox	Jelölőnégyzet
+Insert checkboxes in the selected cells	Jelölőnégyzetek beszúrása a kijelölt cellákba
+Button	Gomb
+Slider	Csúszka
+Spin Button	Léptetőgomb
+Draw a button that runs a macro or a command	Makrót vagy parancsot futtató gomb rajzolása
+Draw a slider that sets a whole number in a linked cell	Csúszka rajzolása, amely egy összekapcsolt cella egész számát állítja
+Draw a spin button that steps a whole number in a linked cell	Léptetőgomb rajzolása, amely egy összekapcsolt cella egész számát lépteti
+Edit Text	Szöveg szerkesztése
+Assign Action…	Művelet hozzárendelése…
+Format Control…	Vezérlő formázása…
+Sheet\nRight-to-Left	Munkalap\njobbról balra
+Sheet Right-to-Left	Munkalap jobbról balra
+Data\nAnalysis	Adat-\nelemzés
+Data Analysis	Adatelemzés
+Solver	Megoldó
+Allow Edit\nRanges	Szerkesztési\ntartományok engedélyezése
+Allow Edit Ranges	Szerkesztési tartományok engedélyezése
+Drag to freeze columns	Húzással oszlopok rögzítése
+Drag to freeze rows	Húzással sorok rögzítése
+Select\nData	Adatok\nkijelölése
+File	Fájl
+Back	Vissza
+New	Új
+Open	Megnyitás
+Info	Információ
+Save	Mentés
+Save As	Mentés másként
+Export	Exportálás
+Close	Bezárás
+Options	Beállítások
+Account	Fiók
+Product Information	Termékinformáció
+About Celdas	A Celdas névjegye
+Version	Verzió
+The spreadsheet of Nodalia's office apps.	Nodalia irodai alkalmazásainak táblázatkezelője.
+Part of Nodalia	A Nodalia része
+Website	Webhely
+Licence: MIT or Apache-2.0	Licenc: MIT vagy Apache-2.0
+Includes work by the ArtCraft Team and other open-source authors (see NOTICE).	Tartalmaz az ArtCraft csapatának és más nyílt forráskódú szerzők munkáját (lásd NOTICE).
+Platform	Platform
+Licence	Licenc
+Version, website and licence	Verzió, webhely és licenc
+Blank workbook	Üres munkafüzet
+Recent	Legutóbbiak
+No recent workbooks yet.	Még nincsenek legutóbbi munkafüzetek.
+More templates	További sablonok
+More workbooks	További munkafüzetek
+Modified	Módosítva
+Not available	Nem elérhető
+Just now	Az imént
+Yesterday	Tegnap
+{n} min ago	{n} perce
+{n} h ago	{n} órája
+{n} days ago	{n} napja
+{n} weeks ago	{n} hete
+{n} months ago	{n} hónapja
+{n} years ago	{n} éve
+Browse…	Tallózás…
+Not saved yet	Még nincs mentve
+Location	Hely
+Sheets	Munkalapok
+Protect Workbook	Munkafüzet védelme
+Sheet structure is locked: sheets can't be added, moved, renamed or deleted.	A munkalapok szerkezete zárolva van: nem lehet munkalapot hozzáadni, áthelyezni, átnevezni vagy törölni.
+Lock the sheet structure so sheets can't be added, moved, renamed or deleted.	Munkalapok szerkezetének zárolása, hogy ne lehessen munkalapot hozzáadni, áthelyezni, átnevezni vagy törölni.
+Properties	Tulajdonságok
+Title	Cím
+Subject	Tárgy
+Author	Szerző
+Company	Cég
+Keywords	Kulcsszavak
+Description	Leírás
+No workbook is open.	Nincs megnyitott munkafüzet.
+Save as type	Mentés típusa
+Excel Workbook (*.xlsx)	Excel-munkafüzet (*.xlsx)
+CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (vesszővel tagolt) (*.csv)
+Web Page (*.html)	Webhely (*.html)
+PDF (*.pdf)	PDF (*.pdf)
+Download	Letöltés
+A CSV file, web page or PDF is a copy: the workbook keeps its own file.	A CSV-fájl, a webhely vagy a PDF másolat: a munkafüzet megtartja a saját fájlját.
+Save the workbook under another name or in another folder.	Mentse a munkafüzetet más névvel vagy más mappába.
+Print Active Sheets	Aktív munkalapok nyomtatása
+Print Entire Workbook	Teljes munkafüzet nyomtatása
+Fit Sheet on One Page	Munkalap illesztése egy oldalra
+Page Setup…	Oldalbeállítás…
+Page {page} of {pages}	Oldal: {page}/{pages}
+Nothing to print.	Nincs mit nyomtatni.
+Previous page	Előző oldal
+Next page	Következő oldal
+Create PDF	PDF létrehozása
+Save the sheet as a PDF document that keeps its page layout.	Mentse a munkalapot oldalelrendezését megtartó PDF-dokumentumként.
+Change File Type	Fájltípus módosítása
+CSV (Comma delimited)	CSV (vesszővel tagolt)
+Save the active sheet as comma-separated text.	Mentse az aktív munkalapot vesszővel tagolt szövegként.
+Web Page (.html)	Webhely (.html)
+Save the workbook as a web page.	Mentse a munkafüzetet webhelyként.
+Appearance	Megjelenés
+AI assistant	MI-asszisztens
+Animate the selection outline	A kijelölés körvonalának animálása
+The outline glides to a new selection. Off, it jumps.	A körvonal simán csúszik az új kijelölésre. Kikapcsolva ugrik.
+Stay on the cell	Maradjon a cellán
+After pressing Enter, move selection	Enter lenyomása után mozgassa a kijelölést
+Move selection after pressing Enter	Kijelölés mozgatása Enter lenyomása után
+Shift+Enter moves the other way.	A Shift+Enter az ellenkező irányba mozgat.
+Open a workbook to change how it calculates.	Nyisson meg egy munkafüzetet a számítási módjának módosításához.
+The assistant is part of the desktop app.	Az asszisztens az asztali alkalmazás része.
+Options|General	Általános
+Options|Save	Mentés
+Options|Editing	Szerkesztés
+Cancel Copy	Másolás megszakítása
+Show formula bar	Képletsor megjelenítése
+Highlight the active cell's row	Az aktív cella sorának kiemelése
+Show the Start screen when Celdas starts	Kezdőképernyő megjelenítése a Celdas indulásakor
+Show thumbnails of recent files	A legutóbbi fájlok bélyegképeinek megjelenítése
+Clear thumbnail cache	Bélyegkép-gyorsítótár ürítése
+Display options for this workbook	Megjelenítési beállítások ehhez a munkafüzethez
+Show horizontal scroll bar	Vízszintes görgetősáv megjelenítése
+Show vertical scroll bar	Függőleges görgetősáv megjelenítése
+Show sheet tabs	Munkalapfülek megjelenítése
+Edit Hyperlink…	Hivatkozás szerkesztése…
+Edit Hyperlink	Hivatkozás szerkesztése
+Open Hyperlink	Hivatkozás megnyitása
+Remove Hyperlink	Link eltávolítása
+Resize formula bar	Képletsor átméretezése
+Enable AutoComplete for cell values	Automatikus kiegészítés engedélyezése cellaértékekhez
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	A TRANSLATE, DETECTLANGUAGE és COPILOT függvények kérdezhetik az MI-modellt (a cella szövege a szolgáltatónak kerül elküldésre)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	A WEBSERVICE lekérhet webcímeket (a címet elküldi annak a kiszolgálónak)
+Save .xlsx workbooks automatically after every change	.xlsx munkafüzetek automatikus mentése minden módosítás után
+Workbook calculation	Munkafüzet számítása
+Enable iterative calculation	Iteratív számítás engedélyezése
+Maximum Iterations:	Maximális iterációk:
+Maximum Change:	Maximális változás:
+Maximum Iterations must be a whole number from 1 to 32767.	A maximális iterációk száma 1 és 32767 közötti egész szám legyen.
+Maximum Change must be a number of 0 or more.	A maximális változás 0 vagy annál nagyobb szám legyen.
+Calculation settings are saved with the workbook.	A számítási beállítások a munkafüzettel együtt kerülnek mentésre.
+Interface size	Felület mérete
+Auto	Automatikus
+100%	100%
+Zoom to\nSelection	Nagyítás a\nkijelölésre
+Freeze\nPanes	Panelek\nrögzítése
+Freeze Panes	Panelek rögzítése
+Freeze Top Row	Felső sor rögzítése
+Freeze First Column	Első oszlop rögzítése
+Unfreeze Panes	Panelek rögzítésének feloldása
+Dark Mode	Sötét mód
+Interface language	Felület nyelve
+Command\nPalette	Parancs-\npaletta
+Agent\nControl	Ügynök-\nvezérlés
+Action\nJournal	Műveletnapló
+About\nCeldas	A Celdas\nnévjegye
+Share	Megosztás
+Add Chart\nElement	Diagramelem\nhozzáadása
+Change\nChart Type	Diagramtípus\nmódosítása
+Switch\nRow/Column	Sor/oszlop\ncseréje
+Data Labels: None	Adatfeliratok: nincs
+Data Labels: Show	Adatfeliratok: megjelenítés
+Legend: None	Jelmagyarázat: nincs
+Legend: Bottom	Jelmagyarázat: alul
+Legend: Top	Jelmagyarázat: felül
+Legend: Right	Jelmagyarázat: jobbra
+First slice angle	Első szelet szöge
+Doughnut hole size	Gyűrűdiagram lyukának mérete
+Axis Options	Tengelybeállítások
+Horizontal (X) axis	Vízszintes (X) tengely
+Value (Y) axis	Érték (Y) tengely
+Axis minimum:	Tengely minimuma:
+Axis maximum:	Tengely maximuma:
+Axis major unit:	Tengely fő egysége:
+Axis number format:	Tengely számformátuma:
+Logarithmic scale	Logaritmikus skála
+Reset axis to automatic	Tengely visszaállítása automatikusra
+Error Bars	Hibasávok
+Show error bars	Hibasávok megjelenítése
+Error bar type:	Hibasáv típusa:
+Fixed value	Rögzített érték
+Percent of value	Érték százaléka
+Standard deviations	Szórások
+Standard error	Standard hiba
+Error amount:	Hiba mértéke:
+Error bar direction:	Hibasáv iránya:
+Both directions	Mindkét irány
+Plus only	Csak pozitív
+Minus only	Csak negatív
+Draw end caps	Végjelzők rajzolása
+Custom ranges	Egyéni tartományok
+Gridlines: None	Rácsvonalak: nincs
+Gridlines: Show	Rácsvonalak: megjelenítés
+Chart\nTitle	Diagram-\ncíme
+Delete\nChart	Diagram\ntörlése
+Convert\nto Range	Átalakítás\ntartománnyá
+Table\nStyles	Táblázat-\nstílusok
+Top 10 Items	Első 10 elem
+Top 10%	Első 10%
+Bottom 10 Items	Utolsó 10 elem
+Bottom 10%	Utolsó 10%
+Above Average	Átlag felett
+Below Average	Átlag alatt
+Clear Rules from Entire Sheet	Szabályok törlése a teljes munkalapról
+Clear Rules from Selected Cells	Szabályok törlése a kijelölt cellákból
+Constants	Konstansok
+Data Bars	Adatsávok
+Color Scales	Színskálák
+Icon Sets	Ikonkészletek
+Home	Kezdőlap
+Draw	Rajzolás
+Page Layout	Oldalelrendezés
+Formulas	Képletek
+Data	Adatok
+Review	Véleményezés
+View	Nézet
+Automate	Automatizálás
+Table Design	Táblázattervezés
+Chart Design	Diagramtervezés
+Ready	Kész
+Enter	Enter
+Edit	Szerkesztés
+Point	Pont
+Calculate	Számítás
+Select destination and press Enter or choose Paste	Válasszon célt, majd nyomja meg az Entert vagy válassza a Beillesztést
+General	Általános
+Number	Szám
+Currency	Pénznem
+Accounting	Könyvelés
+Date	Dátum
+Time	Idő
+Percentage	Százalék
+Fraction	Tört
+Scientific	Tudományos
+Text	Szöveg
+Special	Speciális
+Custom	Egyéni
+Short Date	Rövid dátum
+Long Date	Hosszú dátum
+More Number Formats…	További számformátumok…
+Financial	Pénzügyi
+Recently Used	Legutóbb használt
+Logical	Logikai
+Date & Time	Dátum és idő
+Lookup & Reference	Keresés és hivatkozás
+Math & Trig	Matematikai és trigonometriai
+More Functions	További függvények
+Page Layout|Orientation	Tájolás
+Display theme	Megjelenítési téma
+System	Rendszer
+Light	Világos
+Dark	Sötét
+Sheet Options|View	Nézet
+Print	Nyomtatás
+Print What	Mit nyomtasson
+PivotTable Fields	Kimutatásmezők
+Choose fields to add to report:	Válassza ki a jelentéshez hozzáadandó mezőket:
+Use a field's menu to move it between areas:	Használja a mező menüjét a területek közötti áthelyezéshez:
+Filters	Szűrők
+Columns	Oszlopok
+Rows	Sorok
+Values	Értékek
+Move to Row Labels	Áthelyezés a sorcímkékhez
+Move to Column Labels	Áthelyezés az oszloptémákhoz
+Move to Report Filter	Áthelyezés a jelentésszűrőhöz
+Move to Values	Áthelyezés az értékekhez
+Summarize by Sum	Összegzés összegként
+Summarize by Count	Összegzés darabszámként
+Summarize by Average	Összegzés átlagként
+Summarize by Max	Összegzés maximumként
+Summarize by Min	Összegzés minimumként
+Show as No Calculation	Megjelenítés számítás nélkül
+Show as % of Grand Total	Megjelenítés a végösszeg %-aként
+Show as Running Total	Megjelenítés futó összegként
+Show as Rank	Megjelenítés rangsorként
+Group by Years	Csoportosítás évek szerint
+Group by Quarters	Csoportosítás negyedévek szerint
+Group by Months	Csoportosítás hónapok szerint
+Remove Field	Mező eltávolítása
+Refresh	Frissítés
+Calculated Field…	Számított mező…
+Report Layout	Jelentés elrendezése
+Compact	Tömör
+Outline	Vázlat
+Tabular	Táblázatos
+Insert Sheet	Munkalap beszúrása
+Rename	Átnevezés
+Move or Copy…	Áthelyezés vagy másolás…
+Duplicate	Kettőzés
+Tab Color	Lap színe
+No Color	Nincs szín
+Hide	Elrejtés
+Unhide…	Elrejtés megszüntetése…
+Select All Sheets	Összes munkalap kijelölése
+AutoSave	Automatikus mentés
+AutoSave: save after every change (workbooks saved to a file)	Automatikus mentés: mentés minden módosítás után (fájlba mentett munkafüzeteknél)
+Previous sheet	Előző lap
+Next sheet	Következő munkalap
+All sheets	Összes munkalap
+New sheet (⇧F11)	Új munkalap (⇧F11)
+Text Box	Szövegdoboz
+Macros	Makrók
+Record Macro	Makró rögzítése
+Stop Recording	Felvétel leállítása
+Use Relative References	Relatív hivatkozások használata
+Run\nMacro	Makró\nfuttatása
+Macros…	Makrók…
+Recording	Rögzítés
+Stop	Leállítás
+New Macro	Új makró
+Show	Megjelenítés
+Collapse dialog	Párbeszédablak összecsukása
+Expand dialog	Párbeszédablak kibontása
+OK	OK
+Cancel	Mégse
+None	Nincs
+Font	Betűtípus
+Sample	Minta
+Color:	Szín:
+Background Color:	Háttérszín:
+Category:	Kategória:
+Type (custom format code):	Típus (egyéni formátumkód):
+Indent	Behúzás
+Vertical	Függőleges
+Wrap text	Szöveg tördelése
+Shrink to fit	Méretezés a cellába
+Reading direction	Olvasási irány
+Orientation (degrees)	Tájolás (fok)
+Subscript	Alsó index
+Superscript	Felső index
+Locked	Zárolt
+Hidden	Rejtett
+Locking cells or hiding formulas has no effect until you protect the worksheet (Review › Protect Sheet).	A cellák zárolása vagy a képletek elrejtése csak a munkalap védelmének bekapcsolása után hatásos (Véleményezés › Munkalap védelme).
+Auto Fill Options	Automatikus kitöltés beállításai
+Convert to Number	Átalakítás számmá
+Number Stored as Text	Szövegként tárolt szám
+Error checking options	Hibaellenőrzési beállítások
+Click to copy	Kattintson a másoláshoz
+Split tabs	Lapok tagolása
+Constraint Operator	Korlátozási operátor
+Select a Solving Method:	Válasszon megoldási módszert:
+Insert Function…	Függvény beszúrása…
+More Functions…	További függvények…
+No functions match.	Nincs egyező függvény.
+Or select a category:	Vagy válasszon kategóriát:
+Search:	Keresés:
+e.g. lookup, average, date	pl. keresés, átlag, dátum
+No names defined	Nincs megadott név
+Paste List	Lista beillesztése
+Paste Names…	Nevek beillesztése…
+Paste name	Név beillesztése
+Paste formulas that refer to the copied cells	Képletek beillesztése, amelyek a másolt cellákra hivatkoznak
+Reference:	Hivatkozás:
+Show password	Jelszó megjelenítése
+Sort On	Rendezés alapja
+ (password)	(jelszó)
+ (password, unlocked)	(jelszó, feloldva)
+$ English (United States)	$ angol (Egyesült Államok)
+'{file}' is protected.	A(z) „{file}” védett.
+(No suggestions)	(Nincsenek javaslatok)
+(unnamed)	(névtelen)
+100% Stacked Area	100%-os halmozott terület
+100% Stacked Bar	100%-os halmozott sáv
+100% Stacked Column	100%-os halmozott oszlop
+20% - Accent1	20% - 1. kiemelés
+20% - Accent2	20% - 2. kiemelés
+20% - Accent3	20% - 3. kiemelés
+20% - Accent4	20% - 4. kiemelés
+20% - Accent5	20% - 5. kiemelés
+20% - Accent6	20% - 6. kiemelés
+3 Arrows	3 nyíl
+3 Symbols	3 szimbólum
+3 Traffic Lights	3 közlekedési lámpa
+4 Ratings	4 értékelés
+40% - Accent1	40% - 1. kiemelés
+40% - Accent2	40% - 2. kiemelés
+40% - Accent3	40% - 3. kiemelés
+40% - Accent4	40% - 4. kiemelés
+40% - Accent5	40% - 5. kiemelés
+40% - Accent6	40% - 6. kiemelés
+5 Arrows	5 nyíl
+5 Quarters	5 negyedév
+60% - Accent1	60% - 1. kiemelés
+60% - Accent2	60% - 2. kiemelés
+60% - Accent3	60% - 3. kiemelés
+60% - Accent4	60% - 4. kiemelés
+60% - Accent5	60% - 5. kiemelés
+60% - Accent6	60% - 6. kiemelés
+A Date Occurring…	Dátum előfordulása…
+A to Z	A-tól Z-ig
+About	Névjegy
+Accent1	1. kiemelés
+Accent2	2. kiemelés
+Accent3	3. kiemelés
+Accent4	4. kiemelés
+Accent5	5. kiemelés
+Accent6	6. kiemelés
+Accessibility	Akadálymentesség
+Action	Művelet
+Action Journal	Műveletnapló
+Add	Hozzáadás
+Add Chart Element	Diagramelem hozzáadása
+Add subtotal to (columns, e.g. C,D):	Részösszeg hozzáadása a következő oszlopokhoz (pl. C,D):
+Add to Dictionary	Hozzáadás a szótárhoz
+Add-in and Automation	Bővítmények és automatizálás
+Agent Control	Ügynökvezérlés
+Aggregate duplicates using	Ismétlődések összesítése a következővel:
+Align Left	Balra igazítás
+Align Right	Jobbra igazítás
+Alignment	Igazítás
+All	Mind
+All Borders	Minden szegély
+All Charts	Összes diagram
+All done. We made {count} replacements.	Kész. {count} cserét végeztünk.
+All except borders	Minden, kivéve a szegélyeket
+Allow	Engedélyezés
+Allow all users of this sheet to:	Ennek a munkalapnak minden felhasználója számára engedélyezze:
+Alpha:	Alfa:
+Analysis Tools	Elemzőeszközök
+Anova: Single Factor	Anova: egytényezős
+Any value	Bármely érték
+Apply	Alkalmaz
+Area	Terület
+Arrow	Nyíl
+At each change in (column letter):	Minden változásnál a következő oszlopban (oszlopbetű):
+AutoSum (⌘⇧T)	AutoSzum (⌘⇧T)
+Average	Átlag
+Bad	Rossz
+Bar	Vonal
+Before sheet (position, 0 = first):	Munkalap előtt (pozíció, 0 = első):
+Between…	Között…
+Bin Range (blank for automatic bins):	Intervallumtartomány (üresen: automatikus intervallumok):
+Blanks	Üresek
+Blue	Kék
+Blue - White - Red	Kék - fehér - piros
+Bold (⌘B)	Félkövér (⌘B)
+Border	Szegély
+Bottom	Alsó
+Bottom Align	Alsó igazítás
+Bottom Border	Alsó szegély
+Bottom Double Border	Alsó dupla szegély
+Bottom margin (in):	Alsó margó (hüvelyk):
+Box & Whisker	Doboz és bajusz
+Bubble	Buborék
+By Changing Variable Cells:	Változócellák módosításával:
+By changing cell:	Módosítandó cella:
+Calculate Now (F9)	Számítás most (F9)
+Calculate Sheet (⇧F9)	Munkalap számítása (⇧F9)
+Calculation	Számítás
+Calculation Options	Számítási beállítások
+Cell Color	Cellaszín
+Cell Styles	Cellastílusok
+Cell Values	Cellaértékek
+Center Across Selection	Középre a kijelölésben
+Change	Módosítás
+Change All	Összes módosítása
+Change Chart Type	Diagramtípus módosítása
+Chart	Diagram
+Chart Title	Diagramcím
+Chart data range:	Diagram adattartománya:
+Check Accessibility	Akadálymentesség ellenőrzése
+Check Workbook	Munkafüzet ellenőrzése
+Check Cell	Cella ellenőrzése
+Choose a PNG or JPEG no larger than 16 MB.	Válasszon legfeljebb 16 MB méretű PNG vagy JPEG fájlt.
+Clear Filter	Szűrő törlése
+Clear Rules	Szabályok törlése
+Clustered Bar	Csoportosított sáv
+Clustered Column	Csoportosított oszlop
+Column	Oszlop
+Column Width	Oszlopszélesség
+Column chart	Oszlopdiagram
+Column or Bar	Oszlop vagy sáv
+Column width (characters):	Oszlopszélesség (karakter):
+Column widths	Oszlopszélességek
+Columns (blank = all, e.g. A,C):	Oszlopok (üresen = mind, pl. A,C):
+Combo	Kombinált
+Comma	Vessző
+Comma [0]	Vessző [0]
+Comment:	Megjegyzés:
+Comments and notes (C)	Megjegyzések és jegyzetek (C)
+Comments pane	Megjegyzések panel
+Compatibility	Kompatibilitás
+Conditional Formatting Rules Manager	Feltételes formázási szabályok kezelője
+Conditional formats	Feltételes formátumok
+Confidence Level (%):	Megbízhatósági szint (%):
+Confidence Level for Mean (%), blank for none:	Átlag megbízhatósági szintje (%), üresen ha nincs:
+Confidence interval	Konfidenciaintervallum
+Confidence level (%):	Megbízhatósági szint (%):
+Constant is Zero	Állandó nulla
+Contributors	Közreműködők
+Convert Text to Columns	Szöveg átalakítása oszlopokra
+Convert the last ink stroke to a shape	Az utolsó tintavonás átalakítása alakzattá
+Convert to Range	Átalakítás tartománnyá
+Copies	Példányszám
+Copy (⌘C)	Másolás (⌘C)
+Correlation	Korreláció
+Count	Darabszám
+CountA	CountA
+Covariance	Kovariancia
+Create Forecast Worksheet	Előrejelzési munkalap létrehozása
+Create Sparklines	Sparkline-ok létrehozása
+Create a copy	Másolat létrehozása
+Cube	Kocka
+Cumulative Percentage	Halmozott százalék
+Currency [0]	Pénznem [0]
+Current region	Aktuális régió
+Custom (%):	Egyéni (%):
+Custom Sort	Egyéni rendezés
+Cut (⌘X)	Kivágás (⌘X)
+Damping factor:	Csillapítási tényező:
+Data Range:	Adattartomány:
+Data and Model	Adatok és modell
+Data validation	Adatellenőrzés
+Database	Adatbázis
+Date unit	Dátumegység
+Day	Nap
+Decimal	Decimális
+Define Name…	Név megadása…
+Delete Comment	Megjegyzés törlése
+Delete Sheet	Munkalap törlése
+Delete chart	Diagram törlése
+Delete rows	Sorok törlése
+Delete…	Törlés…
+Description (optional):	Leírás (nem kötelező):
+Descriptive Statistics	Leíró statisztika
+Destination:	Cél:
+Diagonal ↗	Átlós ↗
+Diagonal ↘	Átlós ↘
+Dismiss	Elvetés
+Display:	Megjelenítés:
+Distributed	Egyenletesen elosztott
+Divide	Osztás
+Do you want to save the changes you made to {title}?	Menti a(z) {title} módosításait?
+Don't Save	Ne mentse
+Double	Dupla
+Double Accounting	Dupla könyvelés
+Doughnut	Gyűrű
+Down	Lefelé
+Down, then over	Lefelé, majd jobbra
+Drag to fill cells. Drag from inside a cell to select a range.	Húzással töltse ki a cellákat. Tartomány kijelöléséhez húzzon egy cellán belülről.
+Duplicate Values…	Ismétlődő értékek…
+Edit Name	Név szerkesztése
+Edit chart title	Diagramcím szerkesztése
+Edit…	Szerkesztés…
+End date:	Befejezés dátuma:
+Engineering	Mérnöki
+Entire column	Teljes oszlop
+Entire row	Teljes sor
+Equal To…	Egyenlő…
+Erase ink strokes	Tintavonások törlése
+Error message:	Hibaüzenet:
+Error style	Hibastílus
+Errors	Hibák
+Every command run in this session (replayable)	Ebben a munkamenetben futtatott minden parancs (visszajátszható)
+Expand formula bar	Képletsor kibontása
+Explanatory Text	Magyarázó szöveg
+Exponential Smoothing	Exponenciális simítás
+Export as CSV…	Exportálás CSV-ként…
+Export as PDF…	Exportálás PDF-ként…
+Export as Web Page (.html)…	Exportálás webhelyként (.html)…
+F-Test Two-Sample for Variances	F-próba két mintára szórásokhoz
+Fill missing points using	Hiányzó pontok kitöltése a következővel:
+Filter (⌘⇧F)	Szűrő (⌘⇧F)
+Filter by Selected Cell's Value	Szűrés a kijelölt cella értéke szerint
+Find	Keresés
+Find & Select	Keresés és kijelölés
+Find All	Összes keresése
+Find Next	Következő keresése
+Find and Replace	Keresés és csere
+Find what:	Keresett szöveg:
+Finding printers…	Nyomtatók keresése…
+Fits inside the selected cell and moves with its content.	A kijelölt cellába illeszkedik, és a tartalmával együtt mozog.
+Flash Fill (⌘E)	Villámkitöltés (⌘E)
+Footer (in):	Lábléc (hüvelyk):
+Footer:	Lábléc:
+Forecast Sheet	Előrejelzési munkalap
+Forecast end (date or number; blank: a third of the history):	Előrejelzés vége (dátum vagy szám; üresen: az előzmények egyharmada):
+Format Cells	Cellák formázása
+Format Cells|Fill	Kitöltés
+Format Chart Area…	Diagramterület formázása…
+Format Chart pane	Diagramformázási panel
+Format as Table	Formázás táblázatként
+Format cells	Cellák formázása
+Format cells that are (value):	Cellák formázása, ha (érték):
+Format cells that contain a date occurring:	Cellák formázása, ha dátum előfordulását tartalmazzák:
+Format cells that contain the text:	Cellák formázása, ha a következő szöveget tartalmazzák:
+Format columns	Oszlopok formázása
+Format rows	Sorok formázása
+Format values where this formula is true:	Értékek formázása, ha ez a képlet igaz:
+Formats (T)	Formátumok (T)
+Formula:	Képlet:
+Formulas (F)	Képletek (F)
+Formulas and number formats	Képletek és számformátumok
+Funnel	Tölcsér
+GRG Nonlinear	GRG nemlineáris
+Go To	Ugrás
+Go To Special	Speciális ugrás
+Goal Seek	Célérték keresés
+Goal Seeking found a solution: {value}	A célérték keresése megoldást talált: {value}
+Good	Jó
+Good, Bad and Neutral	Jó, rossz és semleges
+Gradebook	Jegyzettábla
+Grayscale	Szürkeárnyalatos
+Greater Than…	Nagyobb, mint…
+Green	Zöld
+Green - White - Red	Zöld - fehér - piros
+Green - Yellow - Red	Zöld - sárga - piros
+Green Fill with Dark Green Text	Zöld kitöltés sötétzöld szöveggel
+Grouped By:	Csoportosítás:
+Growth	Növekedés
+Header (in):	Fejléc (hüvelyk):
+Heading 1	Címsor 1
+Heading 2	Címsor 2
+Heading 3	Címsor 3
+Heading 4	4. címsor
+Hex	Hex
+Hidden: {sheets}	Rejtett: {sheets}
+Hide Sheet	Munkalap elrejtése
+Hierarchy & more	Hierarchia és továbbiak
+Highlight Cells Rules	Cellák kiemelési szabályai
+Highlighter	Szövegkiemelő
+Histogram	Hisztogram
+Horizontal (Category) Axis Labels:	Vízszintes (kategória) tengely feliratai:
+Horizontal axis title:	Vízszintes tengely címe:
+Household Budget	Háztartási költségvetés
+How agents drive Celdas (MCP / control channel)	Hogyan vezérlik az ügynökök a Celdast (MCP / vezérlőcsatorna)
+Hypothesized Mean Difference:	Feltételezett középérték-különbség:
+Ignore Once	Egyszeri figyelmen kívül hagyása
+Ignore blank	Üresek figyelmen kívül hagyása
+Import a text or CSV file	Szöveg- vagy CSV-fájl importálása
+In the last 7 days	Az elmúlt 7 napban
+In-cell dropdown	Legördülő lista a cellában
+Include forecast statistics	Előrejelzési statisztikák felvétele
+Information	Információ
+Input	Bemenet
+Input Range:	Bemeneti tartomány:
+Input X Range:	X bemeneti tartomány:
+Input Y Range:	Y bemeneti tartomány:
+Input message:	Bemeneti üzenet:
+Insert Calculated Field	Számított mező beszúrása
+Insert Chart	Diagram beszúrása
+Insert Function	Függvény beszúrása
+Insert Function (⇧F3)	Függvény beszúrása (⇧F3)
+Insert Hyperlink	Link beszúrása
+Insert Link	Hivatkozás beszúrása
+Insert Link (⌘K)	Hivatkozás beszúrása (⌘K)
+Insert Slicer	Szeletelő beszúrása
+Insert a picture	Kép beszúrása
+Insert a slicer to filter a table	Szeletelő beszúrása táblázat szűréséhez
+Insert an icon	Ikon beszúrása
+Insert rows	Sorok beszúrása
+Insert\nSlicer	Szeletelő\nbeszúrása
+Insert…	Beszúrás…
+Inside Borders	Belső szegélyek
+Interpolation	Interpoláció
+Interval:	Intervallum:
+Italic (⌘I)	Dőlt (⌘I)
+Justify	Sorkizárt
+Keep	Megtartás
+Keep Solver Solution	Megoldó megoldásának megtartása
+Kth Largest (blank for none):	k. legnagyobb (üresen: nincs):
+Kth Smallest (blank for none):	k. legkisebb (üresen: nincs):
+Labels in first row	Címkék az első sorban
+Last cell	Utolsó cella
+Last month	Előző hónap
+Last week	Előző hét
+Left Border	Bal szegély
+Left margin (in):	Bal margó (hüvelyk):
+Legend Entries (Series)	Jelmagyarázat-bejegyzések (sorozatok)
+Less Than…	Kisebb, mint…
+Light Blue	Világoskék
+Light Red Fill	Világospiros kitöltés
+Light Red Fill with Dark Red Text	Világospiros kitöltés sötétpiros szöveggel
+Line	Vonal
+Line chart	Vonaldiagram
+Line or Area	Vonal vagy terület
+Line with Markers	Vonal jelölőkkel
+Linear	Lineáris
+Link to (web address, e-mail or Sheet!A1):	Hivatkozás ide (webcím, e-mail vagy Munkalap!A1):
+Linked Cell	Összekapcsolt cella
+Link…	Link…
+List	Lista
+Location Range:	Helytartomány:
+Macros and scripts in this workbook (Alt+F8)	Ebben a munkafüzetben lévő makrók és szkriptek (Alt+F8)
+Make Unconstrained Variables Non-Negative	Korlátozatlan változók nemnegatívvá tétele
+Manage Rules…	Szabályok kezelése…
+Markers	Jelölők
+Match case	Kis- és nagybetű megkülönböztetése
+Match entire cell contents	Teljes cellatartalom egyezése
+Max	Max
+Maximum:	Maximum:
+Median	Medián
+Middle Align	Középre igazítás
+Min	Min
+Minimum / Source / Formula:	Minimum / forrás / képlet:
+Models	Modellek
+Modify	Módosítás
+Month	Hónap
+More Borders…	További szegélyek…
+More Colors…	További színek…
+More commands	További parancsok
+Move or Copy	Áthelyezés vagy másolás
+Move or Copy Sheet…	Munkalap áthelyezése vagy másolása…
+Moving Average	Mozgóátlag
+Multiply	Szorzás
+My data has headers	Az adataimnak vannak fejlécei
+My list has headers	A listámnak vannak fejlécei
+Name	Név
+Name Manager	Névkezelő
+Name:	Név:
+Neutral	Semleges
+New Comment	Új megjegyzés
+New Name	Új név
+New Rule…	Új szabály…
+New Workbook	Új munkafüzet
+New Worksheet Ply:	Új munkalap helye:
+New title (Modify):	Új cím (módosítás):
+New…	Új…
+Next month	Következő hónap
+Next week	Következő hét
+No Border	Nincs szegély
+No Fill	Nincs kitöltés
+No picture selected	Nincs kiválasztott kép
+No ranges yet.	Még nincsenek tartományok.
+Normal Probability	Normál valószínűség
+Not in Dictionary ({cell}):	Nincs a szótárban ({cell}):
+Note	Megjegyzés
+Note:	Megjegyzés:
+Number Format	Számformátum
+Numbers	Számok
+One-sided	Egyoldalas
+Open…	Megnyitás…
+Operation	Művelet
+Orange	Narancs
+Other:	Egyéb:
+Output	Kimenet
+Output Range:	Kimeneti tartomány:
+Output options	Kimeneti beállítások
+Outside Borders	Külső szegélyek
+Oval	Ovális
+Over, then down	Átfedve, majd lefelé
+Page Break Preview	Oldaltörés-előnézet
+Page Breaks	Oldaltörések
+Page Setup	Oldalbeállítás
+Page order	Oldalsorrend
+Paper Size	Papírméret
+Pareto (sorted histogram)	Pareto (rendezett hisztogram)
+Password	Jelszó
+Password (optional):	Jelszó (nem kötelező):
+Password:	Jelszó:
+Paste (⌘V)	Beillesztés (⌘V)
+Paste Special	Speciális beillesztés
+Pen\nBlack	Toll\nfekete
+Pen\nBlue	Toll\nkék
+Pen\nRed	Toll\npiros
+Percent	Százalék
+Pick From Drop-down List…	Kiválasztás legördülő listából…
+Pick From List	Kiválasztás listából
+Picture file path (PNG or JPEG):	Képfájl elérési útja (PNG vagy JPEG):
+Pie	Kör
+Pie or Doughnut	Kör- vagy gyűrűdiagram
+Place Picture in Cell	Kép elhelyezése a cellában
+Place Picture over Cells	Kép elhelyezése a cellák fölött
+Place in Cell	Elhelyezés a cellában
+Place over Cells	Elhelyezés a cellák fölött
+Print Area	Nyomtatási terület
+Print Titles	Nyomtatási címek
+Print failed: the printing worker stopped.	A nyomtatás sikertelen: a nyomtatási folyamat leállt.
+Print failed: {error}	A nyomtatás sikertelen: {error}
+Print job submitted.	Nyomtatási feladat elküldve.
+Print job submitted: {receipt}	Nyomtatási feladat elküldve: {receipt}
+Printer	Nyomtató
+Printer default	Nyomtató alapértelmezése
+Printer discovery failed.	A nyomtatók keresése sikertelen.
+Print…	Nyomtatás…
+Product	Szorzat
+Protect Sheet	Munkalap védelme
+Protect Structure and Windows	Szerkezet és ablakok védelme
+Protect Workbook structure	Munkafüzet szerkezetének védelme
+Protect\nSheet	Munkalap\nvédelme
+Protection	Védelem
+Purple	Lila
+Quarterly Sales Dashboard	Negyedéves értékesítési irányítópult
+Radar	Radar
+Range password:	Tartomány jelszava:
+Ranges that stay editable when the sheet is protected:	Olyan tartományok, amelyek védett munkalapon szerkeszthetők maradnak:
+Rank and Percentile	Rang és percentilis
+Recent Colors	Legutóbbi színek
+Recommended Charts	Ajánlott diagramok
+Rectangle	Téglalap
+Red	Piros
+Red - Yellow - Green	Piros - sárga - zöld
+Red Border	Piros szegély
+Red Text	Piros szöveg
+Redo	Újra
+Redo (⌘Y)	Újra (⌘Y)
+Refers To	Hivatkozik erre
+Refers to cells:	Hivatkozik a cellákra:
+Refers to:	Hivatkozik erre:
+Refresh printers	Nyomtatók frissítése
+Regression	Regresszió
+Remove	Eltávolítás
+Remove Duplicates	Duplikátumok eltávolítása
+Remove the password (Modify)	Jelszó eltávolítása (módosítás)
+Rename Sheet	Munkalap átnevezése
+Replace	Csere
+Replace All	Összes cseréje
+Replace with:	Csere erre:
+Residuals	Maradékok
+Restore Original Values	Eredeti értékek visszaállítása
+Right Border	Jobb szegély
+Right margin (in):	Jobb margó (hüvelyk):
+Rounded Rectangle	Lekerekített téglalap
+Row Height	Sormagasság
+Row height (pixels):	Sormagasság (képpont):
+Save (⌘S)	Mentés (⌘S)
+Save As…	Mentés másként…
+Save Changes?	Menti a módosításokat?
+Save a Copy	Másolat mentése
+Save a Copy as Excel Workbook (.xlsx)…	Másolat mentése Excel-munkafüzetként (.xlsx)…
+Save a copy as .{format}	Másolat mentése ebben a formátumban: .{format}
+Scatter	Szórásdiagram
+Scatter or Bubble	Szórásdiagram vagy buborékdiagram
+Scatter with Lines	Szórásdiagram vonalakkal
+Scope	Hatókör
+Scope (Workbook or sheet name):	Hatókör (munkafüzet vagy munkalap neve):
+ScreenTip:	Képernyőtipp:
+Search	Keresés
+Search Commands	Parancsok keresése
+Search and run any command	Bármely parancs keresése és futtatása
+Search commands	Parancsok keresése
+Search commands (⌘⇧Space)	Parancsok keresése (⌘⇧Space)
+Seasonality (auto, 0 for none, or a season length):	Szezonalitás (automatikus, 0 = nincs, vagy szezonhossz):
+Select	Kijelölés
+Select Data	Adatok kijelölése
+Select Data Source	Adatforrás kiválasztása
+Select Data…	Adatok kijelölése…
+Select a chart first.	Először válasszon ki egy diagramot.
+Select a printer	Válasszon nyomtatót
+Select and move ink and shapes	Tinta és alakzatok kijelölése és mozgatása
+Semicolon	Pontosvessző
+Series	Sorozat
+Series in	Sorozatok ebben:
+Series{n}	Sorozat{n}
+Series…	Sorozatok…
+Set Objective:	Célérték beállítása:
+Set cell:	Cella beállítása:
+Share: export or save a copy	Megosztás: exportálás vagy másolat mentése
+Sheets: {sheets}	Munkalapok: {sheets}
+Shift cells down	Cellák lefelé tolása
+Shift cells left	Cellák balra tolása
+Shift cells right	Cellák jobbra tolása
+Shift cells up	Cellák felfelé tolása
+Show Formulas (⌃`)	Képletek megjelenítése (⌃`)
+Single	Szimpla
+Single Accounting	Egyszeres könyvelés
+Skip blanks	Üresek kihagyása
+Slicer	Szeletelő
+Solve	Megoldás
+Solver Parameters	Megoldó paraméterei
+Solver Results	Megoldó eredményei
+Sort & Filter	Rendezés és szűrés
+Sort Ascending	Rendezés növekvő sorrendben
+Sort Descending	Rendezés csökkenő sorrendben
+Sort by	Rendezés alapja
+Source:	Forrás:
+Space	Szóköz
+Special…	Speciális…
+Spelling (F7)	Helyesírás (F7)
+Stacked Area	Halmozott terület
+Stacked Bar	Halmozott sáv
+Stacked Column	Halmozott oszlop
+Stacked Line	Halmozott vonal
+Standard Colors	Alapszínek
+Standard Errors	Standard hibák
+Standard Width	Szabványos szélesség
+Standard column width (pixels):	Szabványos oszlopszélesség (képpont):
+Standardized Residuals	Standardizált maradékok
+Start a conversation:	Beszélgetés indítása:
+Start a new workbook	Új munkafüzet indítása
+Statistic	Statisztika
+Statistical	Statisztikai
+Step value:	Lépésköz:
+Stock	Részvény
+Stop value:	Záróérték:
+Subject to the Constraints:	Feltételekre vonatkozva:
+Submitting print job…	Nyomtatási feladat küldése…
+Subtract	Kivonás
+Suggestions:	Javaslatok:
+Sum	Összeg
+Summary statistics	Összesítő statisztikák
+Sunburst	Napsugár
+Switch Row/Column	Sor/oszlop felcserélése
+Tab	Tabulátor
+Table (⌘T)	Táblázat (⌘T)
+Table Styles	Táblázatstílusok
+Tab|Insert	Beszúrás
+Text length	Szöveg hossza
+Text that Contains…	Szöveg, amely tartalmaz…
+Text to Columns	Szöveg oszlopokra
+The output range already holds data. Replace it with the report?	A kimeneti tartomány már tartalmaz adatot. Lecseréli a jelentéssel?
+The spelling check is complete for the entire sheet.	A helyesírás-ellenőrzés a teljes munkalapra befejeződött.
+Theme Colors	Témaszínek
+Themed Cell Styles	Témához igazított cellastílusok
+Then by	Majd
+There are no conditional formatting rules on this sheet.	Ezen a munkalapon nincsenek feltételes formázási szabályok.
+Thick Bottom Border	Vastag alsó szegély
+Thick Outside Borders	Vastag külső szegélyek
+This month	Ebben a hónapban
+This week	Ezen a héten
+This workbook	Ez a munkafüzet
+This workbook has no scripts or macros.	Ebben a munkafüzetben nincsenek szkriptek vagy makrók.
+Timeline range (blank: first column of the selection):	Idővonal tartománya (üresen: a kijelölés első oszlopa):
+Title:	Cím:
+Titles and Headings	Címek és fejlécek
+To value:	Erre az értékre:
+To:	Eddig:
+Today	Ma
+Tomorrow	Holnap
+Top	Felső
+Top Align	Felső igazítás
+Top Border	Felső szegély
+Top and Bottom Border	Felső és alsó szegély
+Top and Double Bottom Border	Felső és alsó dupla szegély
+Top and Thick Bottom Border	Felső és vastag alsó szegély
+Top margin (in):	Felső margó (hüvelyk):
+Top/Bottom Rules	Felső/alsó szabályok
+Total	Összesen
+Transpose (E)	Transzponálás (E)
+Treat consecutive delimiters as one	Egymást követő elválasztók egynek kezelése
+Treemap	Fatérkép
+Triangle	Háromszög
+Two-sided printing	Kétoldalas nyomtatás
+Two-sided: long edge	Kétoldalas: hosszú él
+Two-sided: short edge	Kétoldalas: rövid él
+Type	Típus
+Type a command, e.g. freeze, chart, bold…	Írjon be egy parancsot, pl. zárolás, diagram, félkövér…
+Type to filter…	Gépeljen a szűréshez…
+Underline (⌘U)	Aláhúzás (⌘U)
+Undo	Visszavonás
+Undo (⌘Z)	Visszavonás (⌘Z)
+Undo list	Visszavonási lista
+Unhide	Elrejtés megszüntetése
+Unhide Sheet…	Munkalap elrejtésének megszüntetése…
+Unhide sheet:	Munkalap elrejtésének megszüntetése:
+Unlock with password	Feloldás jelszóval
+Unprotect Sheet	Munkalap védelmének feloldása
+Unprotect Workbook	Munkafüzet védelmének feloldása
+Up	Fel
+Use AutoFilter	AutoSzűrő használata
+Use function	Függvény használata
+Validation	Érvényesítés
+Value	Érték
+Value Of:	Ennek értéke:
+Values (V)	Értékek (V)
+Values and number formats	Értékek és számformátumok
+Values range (blank: second column of the selection):	Értéktartomány (üresen: a kijelölés második oszlopa):
+Variable 1 Range:	1. változó tartománya:
+Variable 2 Range:	2. változó tartománya:
+Version {version}	Verzió: {version}
+Vertical axis title:	Függőleges tengely címe:
+Visible cells only	Csak a látható cellák
+Warning	Figyelmeztetés
+Warning Text	Figyelmeztető szöveg
+Watch\nWindow	Figyelőablak
+Waterfall	Vízesés
+Web	Web
+Weekday	Hét napja
+What-If Analysis	Mi lenne, ha elemzés
+White - Green	Fehér - zöld
+White - Red	Fehér - piros
+Whole number	Egész szám
+Win/Loss	Nyeresség/veszteség
+Within workbook	Munkafüzeten belül
+Workbook	Munkafüzet
+Workbook Statistics	Munkafüzet statisztikái
+Workbook\nStatistics	Munkafüzet\nstatisztikái
+Year	Év
+Yellow Fill with Dark Yellow Text	Sárga kitöltés sötétsárga szöveggel
+Z to A	Z-től A-ig
+Zeros	Nullák
+Zoom In	Nagyítás
+Zoom Out	Kicsinyítés
+Zoom to 100%	Nagyítás 100%-ra
+Zoom to Selection	Nagyítás a kijelölésre
+Zoom…	Nagyítás…
+and:	és:
+applies to	erre vonatkozik
+between	között
+dashed	szaggatott
+dotted	pontozott
+double	dupla
+equal to	egyenlő
+greater than	nagyobb, mint
+greater than or equal to	nagyobb vagy egyenlő
+less than	kisebb, mint
+less than or equal to	kisebb vagy egyenlő
+medium	közepes
+none	nincs
+not between	nem között
+not equal to	nem egyenlő
+t-Test: Paired Two Sample for Means	t-próba: párosított kétmintás átlagokra
+t-Test: Two-Sample Assuming Equal Variances	t-próba: kétmintás azonos szórással
+t-Test: Two-Sample Assuming Unequal Variances	t-próba: kétmintás eltérő szórással
+thick	vastag
+thin	vékony
+this workbook	ez a munkafüzet
+with	ezzel
+{count} cell(s) found	{count} cella találva
+£ English (United Kingdom)	£ angol (Egyesült Királyság)
+¥ Japanese	¥ japán
+— 1 step	— 1 lépés
+— VBA project (preserved, not run)	— VBA-projekt (megőrizve, nem futtatva)
+— {steps} steps	— {steps} lépés
+€ Euro	€ euró
+No printers found. Configure a system printer or export a PDF.	Nem található nyomtató. Állítson be egy rendszernyomtatót, vagy exportáljon PDF-et.
+Protect workbook for: Structure (sheets can't be added, moved, renamed, hidden or deleted).	Munkafüzet védelme, szerkezet: munkalapokat nem lehet hozzáadni, áthelyezni, átnevezni, elrejteni vagy törölni.
+Forecast start (a date or number in the history; blank: after the last point):	Előrejelzés kezdete (dátum vagy szám az előzményekben; üresen: az utolsó pont után):
+Header (&L left, &C center, &R right; &P page, &N pages, &D date, &A sheet):	Fejléc (&L balra, &C középre, &R jobbra; &P oldal, &N oldalszám, &D dátum, &A munkalap):
+Restore Down	Lefelé visszaállítás
+Add Level	Szint hozzáadása
+Delete Level	Szint törlése
+Copy Level	Szint másolása
+Move Up	Felfelé
+Move Down	Lefelé
+Order	Sorrend
+Sort|Column	Oszlop
+Column {letters}	{letters} oszlop
+Smallest to Largest	Legkisebbtől a legnagyobbig
+Largest to Smallest	Legnagyobbtól a legkisebbig
+Close the Sort dialog before switching or changing worksheets.	Zárja be a Rendezés párbeszédablakot, mielőtt munkalapot váltana vagy módosítana.
+Return to the original worksheet to sort, or cancel.	Térjen vissza az eredeti munkalapra a rendezéshez, vagy mondjon le.
+Numerical Count	Numerikus darabszám
+Minimum	Minimum
+Maximum	Maximum
+Circular References: {cell}	Körkörös hivatkozások: {cell}
+Width: {chars} ({pixels} pixels)	Szélesség: {chars} ({pixels} képpont)
+Height: {points} ({pixels} pixels)	Magasság: {points} ({pixels} képpont)
+Picture in cell	Kép a cellában
+Picture: {alt}	Kép: {alt}
+Format Control: {name}	Vezérlő formázása: {name}
+Error at character {position}: {message}	Hiba a(z) {position}. karakternél: {message}
+Macro definitions are not supported in equations.	Az egyenletekben nem támogatottak a makrodefiníciók.
+A % can't be combined with a link in an equation.	Az egyenletben a % jel nem kombinálható hivatkozással.
+Equations can nest at most 32 levels deep.	Az egyenletek legfeljebb 32 szintre ágyazhatók egymásba.
+An equation can be at most 4096 bytes long.	Az egyenlet legfeljebb 4096 bájt hosszú lehet.
+An equation can have at most 2500 matrix cells (rows times the widest row).	Az egyenlet legfeljebb 2500 mátrixcellát tartalmazhat (a sorok száma szorozva a legszélesebb sor cellaszámával).
+This equation is too large to draw.	Ez az egyenlet túl nagy a megjelenítéshez.
+This equation could not be laid out.	Ezt az egyenletet nem sikerült elrendezni.
+Saved macro “{name}” ({steps} step)	Mentett makró: „{name}” ({steps} lépés)
+Saved macro “{name}” ({steps} steps)	Mentett makró: „{name}” ({steps} lépés)
+without {key}: another macro took it while recording	{key} nélkül: felvétel közben egy másik makró foglalta el
+Recording stopped	A felvétel leállt
+Macro “{name}” stopped: {message}	A(z) „{name}” makró leállt: {message}
+Ran macro “{name}” ({steps} step)	Lefuttatott makró: „{name}” ({steps} lépés)
+Ran macro “{name}” ({steps} steps)	Lefuttatott makró: „{name}” ({steps} lépés)
+Double superscript	Kettős felsőindex
+Double subscript	Kettős alsóindex
+Extra }	Felesleges }
+Unexpected end of input in a macro argument	Váratlan bemenetvég egy makróargumentumban
+Expected \\right after \\left	A \\left után \\right várt
+\\middle must be within \\left and \\right	A \\middle csak a \\left és a \\right között állhat
+Invalid environment name	Érvénytelen környezetnév
+Expected \\end after environment body	A környezet törzse után \\end várt
+Expected URL	URL-cím várt
+\\tag requires an argument	A \\tag-hez argumentum szükséges
+only one infix operator per group	csoportonként csak egy infix operátor használható
+Expected color token	Színjelölő várt
+Expected size for \\raisebox	A \\raisebox-hoz méret várt
+Expected size for \\rule width	A \\rule szélességéhez méret várt
+Expected size for \\rule height	A \\rule magasságához méret várt
+Cannot use both \\tag and \\nonumber in the same row	Ugyanabban a sorban nem használható egyszerre a \\tag és a \\nonumber
+Multiple \\tag in a row	Egy soron belül több \\tag is van
+\\tag must appear at the end of the row after the equation body	A \\tag-nek az egyenlet törzse után, a sor végén kell állnia
+Multiple \\nonumber in a row	Egy soron belül több \\nonumber is van
+\\nonumber must appear at the end of the row	A \\nonumber-nek a sor végén kell állnia
+Too many tab characters: &	Túl sok tabulátor karakter: &
+Invalid column alignment for array	Érvénytelen oszlopigazítás a tömbhöz
+Expected column alignment character	Oszlopigazító karakter várt
+Expected l or c or r	l, c vagy r várt
+Expected ]	] várt
+Unexpected end of CD row after @	Váratlan CD-sor vége a @ után
+Invalid column alignment for subarray	Érvénytelen oszlopigazítás a subarray környezethez
+{subarray} can contain only one column	A {subarray} csak egy oszlopot tartalmazhat
+prooftree has a \\LeftLabel or \\RightLabel without a following inference command	A prooftree-ben \\LeftLabel vagy \\RightLabel áll következtetési parancs nélkül
+Recursion limit exceeded	Túllépte a rekurziós korlátot
+Too many expansions: infinite loop or need to increase maxExpand setting	Túl sok kibontás: végtelen ciklus, vagy meg kell növelni a maxExpand beállítást
+Expected raw style for \\htmlStyle	A \\htmlStyle-hoz nyers stílus várt
+\\verb assertion failed	A \\verb ellenőrzése sikertelen
+Undefined control sequence: {name}	Nem definiált vezérlősorozat: {name}
+Expected '{expected}', got '{got}'	'{expected}' várt, de '{got}' érkezett
+Expected group after '{symbol}'	A(z) '{symbol}' után csoport várt
+Expected delimiter as argument to '{function}'	A(z) '{function}' argumentumaként határolójel várt
+Expected group as argument to '{function}'	A(z) '{function}' argumentumaként csoport várt
+Got function '{function}' with no arguments as superscript	A(z) '{function}' függvény argumentumok nélkül került felsőindexként
+Got function '{function}' with no arguments as subscript	A(z) '{function}' függvény argumentumok nélkül került alsóindexként
+Got function '{function}' with no arguments as argument to '{parent}'	A(z) '{function}' függvény argumentumok nélkül került a(z) '{parent}' argumentumaként
+Got function '{function}' with no arguments as \\tag	A(z) '{function}' függvény argumentumok nélkül került \\tag-ként
+Can't use function '{function}' in text mode	A(z) '{function}' függvény nem használható szöveges módban
+Can't use function '{function}' in math mode	A(z) '{function}' függvény nem használható matematikai módban
+Invalid color: '{color}'	Érvénytelen szín: '{color}'
+Invalid size: '{size}'	Érvénytelen méret: '{size}'
+Invalid unit: '{unit}'	Érvénytelen mértékegység: '{unit}'
+Invalid delimiter '{delimiter}' after '{function}'	Érvénytelen határolójel: '{delimiter}' a(z) '{function}' után
+Invalid delimiter type '{type}' after '{function}'	Érvénytelen határolótípus: '{type}' a(z) '{function}' után
+Invalid delimiter type '{type}'	Érvénytelen határolótípus: '{type}'
+No such environment: {name}	Nincs ilyen környezet: {name}
+Expected argument to \\begin{{name}}	A \\begin{{name}}-hez argumentum várt
+Mismatch: \\begin{{begin}} matched by \\end{{end}}	Eltérés: a \\begin{{begin}} párja \\end{{end}}
+{command} valid only within array environment	A {command} csak tömbkörnyezeten belül érvényes
+Mismatched {command}	Hibás {command}
+Expected & or \\\\ or \\cr or \\end, got '{got}'	& vagy \\\\ vagy \\cr vagy \\end várt, de '{got}' érkezett
+Unknown column alignment: {alignment}	Ismeretlen oszlopigazítás: {alignment}
+Too many math in a row: expected {expected}, but got {got}	Túl sok matematikai elem egy sorban: {expected} várt, de {got} érkezett
+Unknown CD directive: @{directive}	Ismeretlen CD-direktíva: @{directive}
+Expected argument for {command}	A {command}-hoz argumentum várt
+{command} needs {count} premise(s), but only {available} available	A {command}-hoz {count} premissza kell, de csak {available} áll rendelkezésre
+{command} valid only as a supported bussproofs command within prooftree	A {command} csak a prooftree-n belül, támogatott bussproofs-parancsként érvényes
+prooftree ended with {count} proof stack item(s), expected 1	A prooftree {count} bizonyítási veremelemmel ért véget, 1 helyett
+\\@char has non-numeric argument {argument}	A \\@char nem numerikus argumentumot kapott: {argument}
+\\@char with invalid code point {code}	A \\@char érvénytelen kódpontot kapott: {code}
+Invalid environment name character: {character}	Érvénytelen karakter a környezetnévben: {character}
+VBA macros in this workbook	VBA-makrók ebben a munkafüzetben
+Reverse the order	Sorrend megfordítása
+Grab bag	Vegyes
+No contributor data was built into this copy.	Ebbe a példányba nem épültek be közreműködői adatok.
+No model credits were built into this copy.	Ebbe a példányba nem épültek be modellek elismerései.
+Run a macro	Makró futtatása
+Run a command	Parancs futtatása
+Macro name:	Makró neve:
+This workbook has no macros yet.	Ebben a munkafüzetben még nincs makró.
+Run it on:	Futtatás ezen:
+The selection when the button is pressed	A kijelölés a gomb megnyomásakor
+Always this range:	Mindig ez a tartomány:
+Output to (optional):	Kimenet (nem kötelező):
+Command:	Parancs:
+Parameters (JSON):	Paraméterek (JSON):
+Text:	Szöveg:
+Orientation:	Tájolás:
+Debugging “{name}”	Hibakeresés: „{name}”
+Open the macro in the step editor	A makró megnyitása a lépésszerkesztőben
+Stop recording and save the macro	A felvétel leállítása és a makró mentése
+Scripts in this workbook came from a file and are disabled.	A munkafüzet szkriptjei fájlból származnak, és le vannak tiltva.
+Trust Scripts	Szkriptek megbízhatónak jelölése
+Let this workbook's scripts run for the rest of this session	A munkafüzet szkriptjeinek futtatása a munkamenet hátralevő részében
+Run	Futtatás
+Step Into	Belépés a lépésbe
+Open the macro in the step editor and stop before its first step	A makró megnyitása a lépésszerkesztőben, megállás az első lépés előtt
+Create	Létrehozás
+Write a new macro with this name	Új makró írása ezzel a névvel
+Options…	Beállítások…
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	Ennek a munkafüzetnek van VBA-projektje is. A Celdas futtatja a makróit (előbb rákérdez), és mentéskor megtartja a projektet.
+Macro name: {name}	Makró neve: {name}
+Shortcut key:	Billentyűparancs:
+Description:	Leírás:
+Preview	Előnézet
+No comments on this sheet yet. Select a cell and choose New Comment.	Ezen a munkalapon még nincsenek megjegyzések. Jelöljön ki egy cellát, és válassza az Új megjegyzés lehetőséget.
+Resolved	Lezárva
+Send	Küldés
+Reply…	Válasz…
+Add Watch (active cell)	Figyelés hozzáadása (aktív cella)
+Cell	Cella
+Formula	Képlet
+There are no shapes, pictures or charts on this sheet.	Ezen a munkalapon nincsenek alakzatok, képek vagy diagramok.
+Bring Forward	Előrehozás
+Send Backward	Hátraküldés
+Select a chart to format it.	A formázáshoz jelöljön ki egy diagramot.
+The chart no longer exists.	A diagram már nem létezik.
+Chart Type	Diagramtípus
+Legend	Jelmagyarázat
+Elements	Elemek
+Data Labels	Adatfeliratok
+Data Table	Adattábla
+Available for column, bar, line, area and compatible combo charts.	Oszlop-, sáv-, vonal-, terület- és kompatibilis kombinált diagramoknál érhető el.
+Fill…	Kitöltés…
+Colors & Layout	Színek és elrendezés
+Layout {n}	{n}. elrendezés
+LaTeX:	LaTeX:
+⌘/Ctrl+Enter to {verb}	⌘/Ctrl+Enter: {verb}
+Macro: {name}{dirty}	Makró: {name}{dirty}
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	Ez a makró itt található: „{title}”. Váltson vissza hozzá a szerkesztéshez, ellenőrzéshez vagy futtatáshoz.
+Stop debugging	Hibakeresés leállítása
+Keep the changes the macro has made so far? They are one undo step either way.	Megtartja a makró eddigi módosításait? Mindkét esetben egyetlen visszavonási lépés.
+Undo Changes	Változások visszavonása
+Keep Changes	Módosítások megtartása
+Save changes to macro “{name}”?	Menti a(z) „{name}” makró módosításait?
+Runs with:	Futtatás ezekkel:
+Changed so far: {changes}	Eddig módosítva: {changes}
+nothing	semmi
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	Az Ellenőrzés a rácson mutatja, mit olvas és ír a makró. Töréspont beállításához kattintson a lépés szegélyére.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	Még nincsenek lépések. A Lépés hozzáadása parancsot választ, vagy rögzítsen egyet az Automatizálás › Makró rögzítése menüvel.
+Breakpoint: the debugger stops before this step	Töréspont: a hibakereső e lépés előtt megáll
+Run this step (a disabled step is skipped)	A lépés futtatása (a letiltott lépés kimarad)
+Search commands, e.g. bold, sort, set…	Parancsok keresése, pl. félkövér, rendezés, beállítás…
+No command matches.	Nincs találat.
+Rel	Rel
+Relative: a token that follows the input the macro runs on	Relatív: a makró bemenetét követő jel
+Absolute: always these cells	Abszolút: mindig ezek a cellák
+Tokens	Jelek
+= {cell} on the example	= {cell} a mintán
+Select a step to see its settings.	Jelöljön ki egy lépést a beállításainak megtekintéséhez.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	Az itt lévő lépések akkor futnak, ha a Ha feltétel {state}. A Lépés hozzáadása lépést tesz ebbe az ágba.
+Step {path} · {title}	{path}. lépés · {title}
+Change…	Módosítás…
+Enabled	Engedélyezve
+Breakpoint	Töréspont
+For each	Minden
+row	sor
+column	oszlop
+of:	ebben:
+At most	Legfeljebb
+times	alkalommal
+Inside, Row (or Column) stands for the current one, e.g. Row.right.	A blokkon belül a Sor (vagy Oszlop) az aktuálist jelöli, pl. Sor.jobbra.
+If cell	Ha a cella
+value	értéke
+Message:	Üzenet:
+Undo what the macro did before stopping	A makró leállás előtti műveleteinek visszavonása
+parameter	paraméter
+The ranges the macro works on. Each is checked before the macro runs.	A makró által használt tartományok. Mindegyiket ellenőrzi a makró futtatása előtt.
+No inputs: the macro works on fixed cells only.	Nincs bemenet: a makró csak rögzített cellákon dolgozik.
+Shape:	Alak:
+range	tartomány
+single cell	egyetlen cella
+Data rows:	Adatsorok:
+Columns:	Oszlopok:
+First row holds column names	Az első sor oszlopneveket tartalmaz
+Every cell must hold something	Minden cellának tartalmaznia kell valamit
+Each column must hold:	Minden oszlopnak tartalmaznia kell:
+Example (what Check, Run and Debug use here):	Minta (ezt használja az Ellenőrzés, a Futtatás és a Hibakeresés):
+Use current selection as example	Az aktuális kijelölés használata mintaként
+Always run on this range	Mindig futtatás ezen a tartományon
+Otherwise the macro runs on the selection	Egyébként a makró a kijelölésen fut
+Output anchor (what the Output token stands for):	Kimeneti horgony (amit a Kimenet jel jelöl):
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	Hagyja üresen, ha egyik lépés sem használja a Kimenetet. Az olyan jel, mint a Bemenet.jobbra, az adatok mellett tartja.
+When results would land on cells that hold data:	Ha az eredmények adatot tartalmazó cellákra kerülnének:
+Agents and other programs that run the macro get an error instead of the question.	A makrót futtató ügynökök és más programok a kérdés helyett hibát kapnak.
+May use files through: {list}	Fájlokat használhat ezeken keresztül: {list}
+No macros in this workbook	Nincsenek makrók ebben a munkafüzetben
+Table Name:	Táblázat neve:
+Can't Undo	Nem vonható vissza
+Undo {label}	Visszavonás: {label}
+Require Bounds on Variables	Változók korlátainak megkövetelése
+Reset All	Összes alaphelyzetbe
+Load/Save	Betöltés/Mentés
+Model Range:	Modelltartomány:
+Load	Töltet
+{range} already holds data. Replace it with the model?	A(z) {range} már tartalmaz adatot. Lecserélje a modellre?
+Don't Replace	Ne cserélje
+Reports:	Jelentések:
+{n}. {kind}  applies to {ranges}	{n}. {kind} erre vonatkozik: {ranges}
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	A Celdas teljes mértékben vezérelhető ügynökökkel. Minden menüpont, gomb és mozdulat parancs:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	{count} motorparancs érhető el. Lásd: docs/mcp.md és docs/control-protocol.md.
+↑  Sort Ascending	↑  Növekvő rendezés
+↓  Sort Descending	↓  Csökkenő rendezés
+apply	alkalmaz
+insert	beszúrás
+true	igaz
+false	hamis
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	A munkafüzet VBA-kódjának megtekintése és szerkesztése (Alt+F11)
+Modules	Modulok
+Module	Modul
+Class module	Osztálymodul
+The code behind a sheet or the workbook	Egy munkalap vagy a munkafüzet mögötti kód
+Remove Module	Modul eltávolítása
+New module name	Új modul neve
+Add Module	Modul hozzáadása
+Add Class	Osztály hozzáadása
+Revert	Visszaállítás
+Procedure	Eljárás
+Remove module “{name}”?	Eltávolítja a(z) „{name}” modult?
+This can be undone with Undo until the workbook is closed.	Ez a munkafüzet bezárásáig a Visszavonás paranccsal visszavonható.
+Save changes to the VBA code?	Menti a VBA-kód módosításait?
+The active workbook has no VBA project.	Az aktív munkafüzetnek nincs VBA-projektje.
+The project has no modules.	A projektnek nincsenek moduljai.
+Module added.	Modul hozzáadva.
+Module removed.	Modul eltávolítva.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	{n} modul kódja mentve. A projekt többi része változatlanul maradt.
+All done. We made {n} replacements.	Kész. {n} cserét végeztünk.
+Current value must be a whole number from 0 to {max}.	Az aktuális értéknek 0 és {max} közötti egész számnak kell lennie.
+Current value must be between {min} and {max}.	Az aktuális értéknek {min} és {max} közé kell esnie.
+Do you want to delete macro “{name}”?	Törli a(z) „{name}” makrót?
+Do you want to delete script “{name}”?	Törli a(z) „{name}” szkriptet?
+Run macro '{name}'? It came with a workbook you opened.	Futtatja a(z) '{name}' makrót? Egy megnyitott munkafüzettel érkezett.
+{what}. Overwrite them, or move the data out of the way?	{what}. Felülírja őket, vagy kiviszi az adatokat az útból?
+Ranges that stay editable when the sheet is protected:\n{summary}	A védett munkalapon szerkeszthető tartományok:\n{summary}
+The model was saved to {range}.	A modell ide lett mentve: {range}.
+The parameters aren't valid JSON: {error}	A paraméterek nem érvényes JSON-formátumúak: {error}
+The picture on the clipboard can't be pasted: {error}	A vágólapon lévő képet nem lehet beilleszteni: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	A kérdés a(z) „{book}” munkafüzetre vonatkozott, amely már nem az aktív munkafüzet, ezért nem történt semmi.
+{label} must be a whole number from 0 to {max}.	A(z) {label} 0 és {max} közötti egész szám lehet.
+ · at a breakpoint	· töréspontnál
+ · pass {at} of {of}	· {at}. menet a(z) {of} közül
+, over no data	, adat nélkül
+, {n} of them hold data (red)	, ebből {n} adatot tartalmaz (piros)
+. Later steps can't be previewed.	. A későbbi lépések nem tekinthetők meg előnézetben.
+Accent {n}	Kiemelőszín {n}
+Assign Action: {name}	Művelet hozzárendelése: {name}
+Breakpoint {n}	{n}. töréspont
+Choose the cell to test.	Válassza ki az ellenőrizendő cellát.
+Choose the range to repeat over.	Válassza ki az ismétlendő tartományt.
+Column {n}	{n}. oszlop
+Height	Magasság
+Width	Szélesség
+If	Ha
+Repeat	Ismétlés
+If {cell} is empty	Ha {cell} üres
+If {cell} isn't empty	Ha {cell} nem üres
+If {cell} {op} {value}	Ha {cell} {op} {value}
+contains	tartalmazza
+Insert {symbol}	{symbol} beszúrása
+Needs approval before it can run: it {asks}.	Futtatás előtt jóváhagyás szükséges: a lépés {asks}.
+Paused before step {step} · {what}	Szüneteltetve a(z) {step}. lépés előtt · {what}
+Select {range}	{range} kijelölése
+Series {n}	Adatsor {n}
+Set {cell} to {value}	{cell} beállítása erre: {value}
+Show Data Table	Adattábla megjelenítése
+Step {n}: {text}	{n}. lépés: {text}
+Stop: {message}	Megállás: {message}
+Stopped: {message}	Leállítva: {message}
+Stopped; the changes were undone.	Leállítva; a módosítások visszavonva.
+The macro failed; nothing was changed.	A makró hibával leállt; semmi nem változott.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	A(z) „{name}” makró itt található: „{book}”. Váltson vissza hozzá a mentéshez, ellenőrzéshez vagy futtatáshoz.
+There is no command “{id}”.	Nincs ilyen parancs: „{id}”.
+{id} can't run in a macro: {why}.	A(z) {id} nem futtatható makróban: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: a makrónak fel kell sorolnia az engedélyei között.
+Repeat for each row of {range}	Ismétlés a(z) {range} minden sorára
+Repeat for each column of {range}	Ismétlés a(z) {range} minden oszlopára
+Check passed: writes {n} cell	Ellenőrzés sikeres: {n} cellát ír
+Check passed: writes {n} cells	Ellenőrzés sikeres: {n} cellát ír
+Ran {n} step.	{n} lépés lefutott.
+Ran {n} steps.	{n} lépés lefutott.
+Finished: {n} step ran, one undo step.	Kész: {n} lépés futott le, egy visszavonási lépésként.
+Finished: {n} steps ran, one undo step.	Kész: {n} lépés futott le, egy visszavonási lépésként.
+Stopped after {n} step; the changes were kept.	{n} lépés után leállt; a módosítások megmaradtak.
+Stopped after {n} steps; the changes were kept.	{n} lépés után leállt; a módosítások megmaradtak.
+Change the command	Parancs módosítása
+Add a step	Lépés hozzáadása
+{name} options	{name} beállításai
+Actions	Műveletek
+Activate Sheet	Munkalap aktiválása
+Active Field	Aktív mező
+Add Field	Mező hozzáadása
+Add Scenario	Forgatókönyv hozzáadása
+Add-ins	Bővítmények
+Advanced…	Speciális…
+Align	Igazítás
+All Scripts	Összes írásrendszer
+Allow Edit Ranges…	Szerkeszthető tartományok…
+Analysis	Elemzés
+Arrange	Elrendezés
+Arrange All	Összes rendezése
+Assign Action	Művelet hozzárendelése
+AutoFill	Automatikus kitöltés
+Background	Háttér
+Banded Columns	Sávos oszlopok
+Banded Rows	Sávos sorok
+Calculated Field	Számított mező
+Calculations	Számítások
+Cell Controls	Cellavezérlők
+Cells	Cellák
+Change Chart Type…	Diagramtípus módosítása…
+Change Colors	Színek módosítása
+Change Control Value	Vezérlő értékének módosítása
+Change Data Source	Adatforrás módosítása
+Chart Layouts	Diagramelrendezések
+Chart Properties	Diagram tulajdonságai
+Chart Recommendations	Ajánlott diagramok
+Chart Styles	Diagramstílusok
+Charts	Diagramok
+Check Macro	Makró ellenőrzése
+Check Value Against Validation	Érték ellenőrzése az érvényesítéssel
+Clear Slicer Filter	Szeletelő szűrőjének törlése
+Clipboard	Vágólap
+Close Window	Ablak bezárása
+Colors	Színek
+Consolidate…	Konszolidálás…
+Controls	Vezérlők
+Convert	Konvertálás
+Current Selection	Aktuális kijelölés
+Custom Views…	Egyéni nézetek…
+Customize Status Bar	Állapotsor testreszabása
+Data Analysis…	Adatelemzés…
+Data Tools	Adateszközök
+Defined Names	Definiált nevek
+Delete Chart	Diagram törlése
+Delete Macro	Makró törlése
+Delete Name	Név törlése
+Delete Object	Objektum törlése
+Delete PivotTable	Kimutatás törlése
+Delete Scenario	Forgatókönyv törlése
+Delete Script	Szkript törlése
+Delete Slicer	Szeletelő törlése
+Drag and Drop	Húzás és elengedés
+Draw Border	Szegély rajzolása
+Edit Cell	Cella szerkesztése
+Edit Equation	Egyenlet szerkesztése
+Edit Text Box	Szövegdoboz szerkesztése
+Editing	Szerkesztés
+Effects	Effektusok
+Encode Workbook	Munkafüzet kódolása
+Enter Cell	Cella bevitele
+Evaluate	Kiértékelés
+Expand/Collapse Field	Mező kibontása/összecsukása
+Export as CSV	Exportálás CSV-ként
+Export as PDF	Exportálás PDF-ként
+Field List	Mezőlista
+Fill Down	Kitöltés lefelé
+Fill Left	Kitöltés balra
+Fill Range With Input	Tartomány kitöltése bemenettel
+Fill Right	Kitöltés jobbra
+Fill Up	Kitöltés felfelé
+Filter Column	Oszlop szűrése
+Filter Items	Elemek szűrése
+First Column	Első oszlop
+Fonts	Betűtípusok
+Forecast	Előrejelzés
+Form Controls	Űrlapvezérlők
+Format Control	Vezérlő formázása
+Format Painter	Formátummásoló
+Format Selection	Kijelölés formázása
+Formula Auditing	Képlet-ellenőrzés
+From Table/Range	Táblázatból/tartományból
+From Text/CSV	Szövegből/CSV-ből
+Function Library	Függvénytár
+Get & Transform Data	Adatok lekérése és átalakítása
+Get Cell	Cella lekérése
+Get Data	Adatok lekérése
+Get Macro	Makró lekérése
+Grand Totals	Főösszegek
+Group Field	Mező csoportosítása
+Header Row	Fejlécsor
+Hide & Unhide	Elrejtés és megjelenítés
+Illustrations	Illusztrációk
+Ink Stroke	Tintavonás
+Ink to Shape	Tintából alakzat
+Inspect Workbook	Munkafüzet ellenőrzése
+Lasso Select	Lasszós kijelölés
+Last Column	Utolsó oszlop
+Layout	Elrendezés
+Links	Hivatkozások
+List Commands	Parancsok listázása
+List Functions	Függvények listázása
+List Macros	Makrók listázása
+List VBA Procedures	VBA-eljárások listázása
+Load Model	Modell betöltése
+Move Chart…	Diagram áthelyezése…
+Move Columns	Oszlopok áthelyezése
+Move Field	Mező áthelyezése
+Move Object	Objektum áthelyezése
+Move Selection	Kijelölés áthelyezése
+New Cell Style…	Új cellastílus…
+New Script	Új szkript
+New Window	Új ablak
+Next Cell in Selection	Következő cella a kijelölésben
+Next Corner of Selection	A kijelölés következő sarka
+Next Sheet	Következő munkalap
+Object Properties	Objektum tulajdonságai
+Outline Settings	Vázlatbeállítások
+Pen	Toll
+Picture	Kép
+PivotChart	Kimutatásdiagram
+PivotTable Analyze	Kimutatáselemzés
+PivotTable Design	Kimutatás tervezése
+PivotTable Layout	Kimutatás elrendezése
+PivotTable Options	Kimutatás beállításai
+PivotTable Styles	Kimutatásstílusok
+PivotTables	Kimutatások
+Press Button	Gomb megnyomása
+Previous Sheet	Előző munkalap
+Print Gridlines	Rácsvonalak nyomtatása
+Print Headings	Sorok és oszlopok fejlécének nyomtatása
+Print Preview	Nyomtatási előnézet
+Proofing	Nyelvi ellenőrzés
+Protect	Védelem
+Python Output	Python-kimenet
+Queries & Connections	Lekérdezések és kapcsolatok
+Quick Layout	Gyors elrendezés
+Read Range	Tartomány olvasása
+Recommended PivotTables	Ajánlott kimutatások
+Record Actions	Műveletek rögzítése
+Refresh All	Összes frissítése
+Remove VBA Module	VBA-modul eltávolítása
+Rename Macro	Makró átnevezése
+Reply	Válasz
+Resize Table	Táblázat átméretezése
+Resolve Thread	Szál lezárása
+Rotate	Forgatás
+Run Macro	Makró futtatása
+Run Script	Szkript futtatása
+Run VBA Macro	VBA-makró futtatása
+Save Macro	Makró mentése
+Save Model	Modell mentése
+Save VBA Module	VBA-modul mentése
+Save as Web Page	Mentés weblapként
+Scale to Fit	Méretezés oldalra
+Scenario Summary	Forgatókönyv-összegzés
+Scripting Tools	Szkripteszközök
+Select All	Összes kijelölése
+Select Current Region	Aktuális tartomány kijelölése
+Select Dependents	Függő cellák kijelölése
+Select Entire Column	Teljes oszlop kijelölése
+Select Entire Row	Teljes sor kijelölése
+Select Precedents	Előzmény cellák kijelölése
+Selection Pane	Kijelölés panel
+Selection Statistics	Kijelölés statisztikái
+Set Python Code	Python-kód beállítása
+Set Values	Értékek beállítása
+Shape Fill	Alakzat kitöltése
+Shape Outline	Alakzat körvonala
+Shape Styles	Alakzatstílusok
+Sheet Options	Munkalap beállításai
+Show Comments	Megjegyzések megjelenítése
+Show Details	Részletek megjelenítése
+Show Horizontal Scroll Bar	Vízszintes görgetősáv megjelenítése
+Show Objects	Objektumok megjelenítése
+Show Outline Levels	Vázlatszintek megjelenítése
+Show Outline Symbols	Vázlatjelek megjelenítése
+Show Scenario	Forgatókönyv megjelenítése
+Show Sheet Tabs	Munkalapfülek megjelenítése
+Show VBA Source	VBA-forrás megjelenítése
+Show Vertical Scroll Bar	Függőleges görgetősáv megjelenítése
+Show Zeros	Nullák megjelenítése
+Shrink to Fit	Zsugorítás a méretre
+Solver Reports	Megoldójelentések
+Solver…	Megoldó…
+Sort Field	Rendezési mező
+Sort…	Rendezés…
+Split	Felosztás
+Stop Action	Művelet leállítása
+Styles	Stílusok
+Subtotals	Részösszegek
+Summarize with PivotTable	Összegzés kimutatással
+Switch Window	Ablakváltás
+Switch Windows	Ablakváltás
+Symbols	Szimbólumok
+Table Name	Táblázat neve
+Table Style Options	Táblázatstílus beállításai
+Tables	Táblázatok
+Thesaurus	Szinonimaszótár
+Toggle Checkbox	Jelölőnégyzet átkapcsolása
+Toggle Slicer Value	Szeletelőérték átkapcsolása
+Tools	Eszközök
+Total Row	Összegsor
+Totals Function	Összesítő függvény
+Undo History	Visszavonási előzmények
+Value Field Settings	Értékmező beállításai
+Window	Ablak
+Windows	Windows
+Workbook Views	Munkafüzet-nézetek
+Add Step	Lépés hozzáadása
+Advanced	Speciális
+Advanced Filter	Speciális szűrő
+Anova: Two-Factor With Replication	Anova: kétszempontos ismétlésekkel
+Anova: Two-Factor Without Replication	Anova: kétszempontos ismétlések nélkül
+Arrange Windows	Ablakok elrendezése
+Cascade	Kaszkád
+Check	Ellenőrzés
+Check for Updates…	Frissítések keresése…
+Code Editor	Kódszerkesztő
+Constraint Cell Reference	Korlátcella-hivatkozás
+Constraint Value	Korlátérték
+Continue	Folytatás
+Copy matching rows elsewhere	Egyező sorok másolása máshová
+Criteria range (optional):	Feltételtartomány (nem kötelező):
+Delete columns	Oszlopok törlése
+Details	Részletek
+Fourier Analysis	Fourier-elemzés
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG nemlineáris: a sima modell lokális optimuma az aktuális értékekből.
+Inputs	Bemenetek
+Insert Equation	Egyenlet beszúrása
+Insert columns	Oszlopok beszúrása
+List range:	Listatartomány:
+Most Recently Used	Legutóbb használt
+New range for the table:	A táblázat új tartománya:
+No dictionary is available on this system (Celdas uses the system word list).	Ezen a rendszeren nem érhető el szótár (a Celdas a rendszer szólistáját használja).
+Paste Name	Név beillesztése
+Random Number Generation	Véletlenszám-generálás
+Range:	Tartomány:
+Row height (points):	Sormagasság (pont):
+Run to Here	Futtatás eddig
+Sampling	Mintavétel
+Select data for the chart first.	Először jelöljön ki adatot a diagramhoz.
+Select locked cells	Zárolt cellák kijelölése
+Select unlocked cells	Nem zárolt cellák kijelölése
+Settings	Beállítások
+Show matching rows in place	Egyező sorok megjelenítése helyben
+Step	Lépcső
+Summary columns to right of detail	Összegzőoszlopok a részletek jobb oldalán
+Summary rows below detail	Összegzősorok a részletek alatt
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	Ez a munkafüzet az alábbi címet szeretné megnyitni. A hivatkozások veszélyes webhelyekre vezethetnek, vagy más programokat indíthatnak el: csak akkor nyissa meg, ha megbízik a munkafüzetben.\n\n{url}
+Tiled	Csempézett
+Unique rows only	Csak egyedi sorok
+Windows of active workbook	Az aktív munkafüzet ablakai
+z-Test: Two Sample for Means	z-próba: két minta átlagokra
+Expense Report	Költségjelentés
+Invoice	Számla
+Loan Calculator	Hitelkalkulátor
+Project Tracker	Projektkövető
+Savings Goal	Megtakarítási cél
+Stock Inventory	Készletleltár
+Weekly Planner	Heti tervező
+Weekly Timesheet	Heti munkaidő-nyilvántartás
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	Ennek a munkafüzetnek nincs VBA-projektje. Nyisson meg egy .xlsm (vagy .xltm) munkafüzetet a makróinak megtekintéséhez és szerkesztéséhez.
+Arrange\nAll	Ablakok\nrendezése
+New\nWindow	Új\nablak
+Check for\nUpdates…	Frissítések\nkeresése…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Szimplex LP: lineáris modellekhez; egész és bináris korlátok ágazat-és-korlát módszerrel.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	Evolúciós: nem sima modellekhez készült genetikus keresés; minden változócellának korlát kell.
+Agent Control (MCP)…	Ügynökvezérlés (MCP)…
+Celdas on getnodalia.com	A Celdas a getnodalia.com oldalon
+Cells…	Cellák…
+Collapse Ribbon	Szalag összecsukása
+Command Palette…	Parancspaletta…
+Conditional Formatting…	Feltételes formázás…
+Error Checking…	Hibaellenőrzés…
+Evaluate Formula…	Képlet kiértékelése…
+Function…	Függvény…
+Help	Súgó
+Name…	Név…
+New from Sample…	Új mintából…
+Picture…	Kép…
+Preferences…	Beállítások…
+Properties…	Tulajdonságok…
+Remove Duplicates…	Duplikátumok eltávolítása…
+Rename Sheet…	Munkalap átnevezése…
+Save as Web Page…	Mentés weblapként…
+Sheet	Munkalap
+Sparklines…	Sparkline-ok…
+Spelling…	Helyesírás…
+Subtotal…	Részösszeg…
+Text to Columns…	Szöveg oszlopokba…
+Settings…	Beállítások…
+Quit Celdas	Celdas bezárása
+All Methods	Minden módszer
+Answer	Válasz
+Ask (overwrite, shift down or shift right)	Kérdés (felülírás, lefelé vagy jobbra tolás)
+Convergence:	Konvergencia:
+Current step	Aktuális lépés
+Don't run	Ne futtassa
+Evolutionary	Evolúciós
+Integer Optimality (%):	Egész optimalitás (%):
+Limits	Korlátok
+Max Evaluations:	Maximális kiértékelések:
+Maximum Generations without Improvement:	Maximális generációk javulás nélkül:
+Mutation Rate:	Mutációs arány:
+Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints.	Szimplex LP vagy GRG nemlineáris szükséges, Max vagy Min célfüggvénnyel és egész korlátok nélkül.
+Needs an optimal or converged solution: Solver stopped before reaching one.	Optimális vagy konvergált megoldás szükséges: a Megoldó ezt megelőzően leállt.
+Overwrite the data	Az adatok felülírása
+Population Size:	Populáció mérete:
+Random Seed:	Véletlen mag:
+Sensitivity	Érzékenység
+Shift the data down	Az adatok lefelé tolása
+Shift the data right	Az adatok jobbra tolása
+Writes	Írás
+Writes over data	Adatokat ír felül
+any	bármely
+at least 	legalább
+at most 	legfeljebb
+doesn't equal	nem egyenlő
+equals	egyenlő
+is at least	legalább
+is at most	legfeljebb
+is empty	üres
+is greater than	nagyobb, mint
+is less than	kisebb, mint
+isn't empty	nem üres
+Macros preserved (not executed)	Makrók megőrizve (nem futtatva)
+blank translation for {english:?}	üres fordítás ehhez: {english:?}
+empty translation for {english:?}	üres fordítás ehhez: {english:?}
