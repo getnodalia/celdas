@@ -599,6 +599,7 @@ impl Parser {
                 StmtKind::Close(v)
             }
             "print" | "write" if matches!(self.peek_at(1), Some(Tok::P("#"))) => self.print_statement(k == "write")?,
+            "debug" if matches!(self.peek_at(1), Some(Tok::P("."))) && self.word_at(2) == Some("print") => self.debug_print()?,
             "line" if self.word_at(1) == Some("input") => {
                 self.advance();
                 self.advance();
@@ -846,25 +847,39 @@ impl Parser {
     fn print_statement(&mut self, quoted: bool) -> PResult<StmtKind> {
         self.advance();
         self.expect_p("#")?;
-        let number = self.expr()?;
+        let number = Some(self.expr()?);
+        let items = if self.accept_p(",") { self.print_items()? } else { Vec::new() };
+        Ok(StmtKind::Print { number, items, quoted })
+    }
+
+    /// `Debug.Print …`
+    fn debug_print(&mut self) -> PResult<StmtKind> {
+        for _ in 0..3 {
+            self.advance();
+        }
+        Ok(StmtKind::Print { number: None, items: self.print_items()?, quoted: false })
+    }
+
+    fn print_items(&mut self) -> PResult<Vec<PrintItem>> {
         let mut items = Vec::new();
-        let mut newline = true;
-        if self.accept_p(",") {
-            while !self.at_eol() && !self.is_p(":") && !self.is_word("else") {
-                newline = true;
-                if self.is_p(";") || self.is_p(",") {
-                    // A separator with nothing before it: Print's tab zones are not modelled.
-                    self.advance();
-                    newline = false;
-                    continue;
-                }
-                items.push(self.expr()?);
-                if self.accept_p(";") || self.accept_p(",") {
-                    newline = false;
-                }
+        while !self.at_eol() && !self.is_p(":") && !self.is_word("else") {
+            let call = matches!(self.peek_at(1), Some(Tok::P("(")));
+            if self.accept_p(";") {
+                items.push(PrintItem::Join);
+            } else if self.accept_p(",") {
+                items.push(PrintItem::Zone);
+            } else if call && (self.is_word("spc") || self.is_word("tab")) {
+                let spaces = self.is_word("spc");
+                self.advance();
+                self.advance();
+                let n = self.expr()?;
+                self.expect_p(")")?;
+                items.push(if spaces { PrintItem::Spaces(n) } else { PrintItem::Column(n) });
+            } else {
+                items.push(PrintItem::Value(self.expr()?));
             }
         }
-        Ok(StmtKind::Print { number, items, newline, quoted })
+        Ok(items)
     }
 
     /// An assignment or a call written as a statement.

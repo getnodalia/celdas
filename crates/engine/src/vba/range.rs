@@ -18,11 +18,11 @@ fn failed(what: &str) -> VbError {
 }
 
 /// A colour as VBA holds it (`RGB(r, g, b)`: blue in the high byte).
-fn color_of(v: i64) -> Color {
+pub(super) fn color_of(v: i64) -> Color {
     Color::rgb((v & 0xFF) as u8, ((v >> 8) & 0xFF) as u8, ((v >> 16) & 0xFF) as u8)
 }
 
-fn vba_color(c: Color) -> Value {
+pub(super) fn vba_color(c: Color) -> Value {
     match c {
         Color::Rgb(v) => Value::Long((((v & 0xFF) << 16) | (v & 0xFF00) | ((v >> 16) & 0xFF)) as i32),
         _ => Value::Long(0),
@@ -204,9 +204,50 @@ impl ExcelHost<'_> {
         self.range_obj(r.book, r.sheet.clone(), area, span)
     }
 
+    /// `Range("A1:C9")(2, 3)`, `.Item(4)` and `Rows.Item(2)`.
+    fn range_item(&mut self, r: &RangeObj, args: &[CallArg], assign: Option<Value>) -> Result<Value> {
+        let one = match r.span {
+            Span::Rows => "rows",
+            Span::Cols => "columns",
+            Span::Cells => "cells",
+        };
+        let v = self.range_member(r, one, args, None)?;
+        match (assign, super::app::object_of(&v)) {
+            (Some(new), Some(XObj::Range(r))) => self.range_member(&r, "value", &[], Some(new)),
+            _ => Ok(v),
+        }
+    }
+
+    /// `Range.Cells(RowIndex, ColumnIndex)`, where the column can be its letters.
+    fn cells_member(&self, r: &RangeObj, args: &[CallArg]) -> Result<Value> {
+        let at = match (arg(args, 0, "rowindex"), arg(args, 1, "columnindex")) {
+            (None, _) => return Ok(self.sub_range(r, r.r, Span::Cells)),
+            (Some(row), Some(col)) => {
+                let letters = match col {
+                    Value::Str(s) => celdas_core::letters_to_col(s.trim()).and_then(|c| i32::try_from(c).ok()),
+                    _ => None,
+                };
+                let col = match letters {
+                    Some(c) => c.saturating_add(1),
+                    None => col.to_i32()?,
+                };
+                Self::relative_cell(r, row.to_i32()?, col)?
+            }
+            (Some(n), None) => {
+                let n = i64::from(n.to_i32()?) - 1;
+                let w = i64::from(r.r.width()).max(1);
+                r.r.start.offset(n / w, n % w).filter(|c| c.is_valid()).ok_or_else(VbError::subscript)?
+            }
+        };
+        Ok(self.sub_range(r, RangeRef::cell(at), Span::Cells))
+    }
+
     pub(super) fn range_member(&mut self, r: &RangeObj, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Value> {
         if r.more.is_some() {
             return self.areas_range_member(r, name, args, assign);
+        }
+        if name == "item" || (name.is_empty() && !args.is_empty()) {
+            return self.range_item(r, args, assign);
         }
         match name {
             "" | "value" | "value2" => match assign {
@@ -279,19 +320,7 @@ impl ExcelHost<'_> {
                 })?;
                 Ok(Value::Double(v))
             }
-            "cells" => match (arg(args, 0, "rowindex"), arg(args, 1, "columnindex")) {
-                (None, _) => Ok(self.sub_range(r, r.r, Span::Cells)),
-                (Some(a), Some(b)) => {
-                    let at = Self::relative_cell(r, a.to_i32()?, b.to_i32()?)?;
-                    Ok(self.sub_range(r, RangeRef::cell(at), Span::Cells))
-                }
-                (Some(n), None) => {
-                    let n = i64::from(n.to_i32()?) - 1;
-                    let w = i64::from(r.r.width());
-                    let at = r.r.start.offset(n / w.max(1), n % w.max(1)).filter(|c| c.is_valid()).ok_or_else(VbError::subscript)?;
-                    Ok(self.sub_range(r, RangeRef::cell(at), Span::Cells))
-                }
-            },
+            "cells" => self.cells_member(r, args),
             "rows" | "columns" | "entirerow" | "entirecolumn" => {
                 let cols = name == "columns" || name == "entirecolumn";
                 let span = if cols { Span::Cols } else { Span::Rows };
@@ -451,6 +480,8 @@ impl ExcelHost<'_> {
                 None => Ok(Value::Long(i32::from(self.first_style(r)?.align.indent))),
             },
             "areas" => self.areas_member(r, "item_or_all", args),
+            "listobject" => self.table_at(r),
+            "specialcells" => self.special_cells(r, args),
             "name" => self.range_name(r, assign),
             "font" => Ok(X::value(XObj::Font(r.clone()))),
             "interior" => Ok(X::value(XObj::Interior(r.clone()))),

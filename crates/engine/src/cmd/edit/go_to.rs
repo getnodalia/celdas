@@ -51,8 +51,8 @@ pub(in super::super) fn go_to(s: &mut Session, p: &Json) -> Result<Json> {
     Ok(out)
 }
 
-/// The sheet and areas `text` names, seen from sheet `sheet`: addresses, defined names and table
-/// names, separated by commas. `None` when a part is not a reference, the parts are on different
+/// The sheet and areas `text` names, seen from sheet `sheet`: addresses, defined names, table
+/// names and parts of a table (`Sales[Total]`), separated by commas. `None` when a part is not a reference, the parts are on different
 /// sheets or there are too many of them.
 pub(crate) fn reference_areas(wb: &celdas_model::Workbook, sheet: usize, text: &str) -> Option<(usize, Vec<RangeRef>)> {
     let mut names = Resolver::new(wb);
@@ -81,8 +81,8 @@ pub(super) fn reference_parts(text: &str) -> impl Iterator<Item = &str> {
         for (i, c) in chars.by_ref() {
             match c {
                 '\'' => quoted = !quoted,
-                '(' if !quoted => depth += 1,
-                ')' if !quoted => depth = depth.saturating_sub(1),
+                '(' | '[' if !quoted => depth += 1,
+                ')' | ']' if !quoted => depth = depth.saturating_sub(1),
                 ',' if !quoted && depth == 0 => {
                     let part = text.get(start..i).unwrap_or("").trim();
                     start = i + 1;
@@ -163,6 +163,17 @@ impl<'a> Resolver<'a> {
             let t = wb.sheet(si)?.tables.get(ti)?;
             if let Some(a) = areas {
                 a.push(t.data_range().unwrap_or(t.range));
+            }
+            return Some((si, 1, true));
+        }
+        // `Sales[Total]`, `Sales[#All]`.
+        if part.ends_with(']')
+            && let Ok(celdas_formula::Expr::Struct(s)) = celdas_formula::parse(part)
+            && let Some((si, ti)) = wb.table(&s.table)
+        {
+            let r = celdas_calc::table_part(wb.sheet(si)?.tables.get(ti)?, &s, None).ok()?;
+            if let Some(a) = areas {
+                a.push(r);
             }
             return Some((si, 1, true));
         }

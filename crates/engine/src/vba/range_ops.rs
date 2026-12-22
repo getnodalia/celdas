@@ -69,7 +69,7 @@ impl ExcelHost<'_> {
             "fillright" => self.simple(r, "edit.fillRight").map(Some),
             "fillup" => self.simple(r, "edit.fillUp").map(Some),
             "fillleft" => self.simple(r, "edit.fillLeft").map(Some),
-            "autofilter" => self.simple(r, "data.filter").map(Some),
+            "autofilter" => self.auto_filter(r, args).map(Some),
             "find" => self.find(r, args).map(Some),
             "hidden" => {
                 let Some(v) = assign else {
@@ -97,10 +97,12 @@ impl ExcelHost<'_> {
                 done
             }
             "copy" | "cut" => {
+                // Every area: the ones of a filtered list go in one under the other.
+                let from = r.areas().iter().map(RangeRef::a1).collect::<Vec<_>>().join(",");
                 let dest = Self::range_arg(args, 0, "destination")?;
                 match (name, dest) {
                     ("copy", Some(d)) => {
-                        self.run(r.book, "edit.copy", json!({"sheet": &*r.sheet, "range": r.r.a1()}))?;
+                        self.run(r.book, "edit.copy", json!({"sheet": &*r.sheet, "range": from}))?;
                         self.run(d.book, "edit.paste", json!({"sheet": &*d.sheet, "at": d.r.start.a1()}))?;
                         self.run(d.book, "edit.clearClipboard", json!({}))?;
                     }
@@ -109,7 +111,7 @@ impl ExcelHost<'_> {
                     }
                     (_, None) => {
                         let id = if name == "copy" { "edit.copy" } else { "edit.cut" };
-                        self.run(r.book, id, json!({"sheet": &*r.sheet, "range": r.r.a1()}))?;
+                        self.run(r.book, id, json!({"sheet": &*r.sheet, "range": from}))?;
                     }
                 }
                 done

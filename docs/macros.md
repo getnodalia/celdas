@@ -1,6 +1,6 @@
 # Macros
 
-> **Last updated:** 2026-12-21 · **Change:** minor (VBA events, defined names, multi-area ranges and R1C1 formulas; earlier: form buttons run macros, `macro.run` takes `output`, and a button action kept in a hidden name comes back on reopen only while the file still agrees with it; earlier: a close that waits on the step editor's question runs in the editor's window, and a further close asked meanwhile waits for the answer or is refused; earlier: closing a workbook or quitting asks about the step editor's unsaved draft first; recording macros and the management commands; Record Macro takes a name, shortcut and description; the macro interface: Automate › Macros, the Macros and Record Macro dialogs, the step editor, shortcuts)
+> **Last updated:** 2026-12-22 · **Change:** minor (VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: VBA events, defined names, multi-area ranges and R1C1 formulas; earlier: form buttons run macros, `macro.run` takes `output`, and a button action kept in a hidden name comes back on reopen only while the file still agrees with it; earlier: a close that waits on the step editor's question runs in the editor's window, and a further close asked meanwhile waits for the answer or is refused; earlier: closing a workbook or quitting asks about the step editor's unsaved draft first; recording macros and the management commands; Record Macro takes a name, shortcut and description; the macro interface: Automate › Macros, the Macros and Record Macro dialogs, the step editor, shortcuts)
 
 Celdas macros are typed, declarative lists of commands, not VBA. Every step runs a Celdas
 command (the same ids the ribbon, CLI and MCP use) or one of three bounded control steps. A macro
@@ -425,6 +425,32 @@ axes), text files (`Open … For Input/Output/Append`, `Print #`, `Line Input #`
 `MkDir`, `Kill`; a file is written whole when it is closed) and the `xl*` constants. A cell loop
 is turned into a few range writes, so a macro that fills thousands of cells one by one stays fast.
 
+**Tables, filters and sheets** (since 0.24.0):
+
+- `ListObjects`: `Add`, `Name`, `Range`, `DataBodyRange`, `HeaderRowRange`, `TotalsRowRange`,
+  `ListRows` and `ListColumns` (`Add`, `Delete`, by index or name, `For Each`), `ShowTotals`,
+  `TotalsCalculation`, `TableStyle`, `Resize`, `Unlist`, `Delete`, `Range.ListObject`, and
+  `Range("Sales[Total]")`. The header row can't be hidden, and tables come from cells only.
+- `Range.AutoFilter Field, Criteria1, Operator, Criteria2`: comparisons and wildcards, two
+  criteria with `xlAnd` or `xlOr`, lists (`xlFilterValues`), top and bottom, above and below average,
+  and fill and font colours. Date periods and icons fail with an error that says so.
+  `Worksheet.AutoFilter`, `AutoFilterMode`, `FilterMode` and `ShowAllData` read and clear it.
+- `SpecialCells` finds visible, blank, constant and formula cells and the last cell; copying the visible
+  cells of a filtered list or deleting their rows works as in Excel.
+- `Worksheet.Visible`, `Copy`, `Move`, `Protect`, `Unprotect`, `Next`, `Previous`, `CodeName`, `Tab.Color`.
+  Without `Before` or `After`, `Copy` and `Move` make a new workbook; formulas that read the sheets left behind
+  keep their value there, where Excel would link them. Another open workbook is not a destination yet.
+  `Protect UserInterfaceOnly:=True` lets macros edit the sheet until the workbook closes.
+
+**Regular expressions and files.** `CreateObject("VBScript.RegExp")` (or `New RegExp`) runs on
+Celdas's own engine, on every system, and stops a pattern that would never end.
+`CreateObject("Scripting.FileSystemObject")` reads, writes, copies and deletes files and folders with
+the permissions of the person who allowed the macro to run; a text file appears whole when it is closed, and one a failed
+macro left open stays as it was. The web version has no files.
+
+**Printing.** In `Print #`, `,` moves to the next 14-character zone, `;` joins, and `Spc(n)` and `Tab(n)` place
+the text. In `Debug.Print` a `,` is a tab, and numbers have the space for their sign only between `;`.
+
 **Events.** Procedures behind ThisWorkbook and the sheets run on their own, as in Excel:
 
 | Procedure | Runs when |
@@ -525,9 +551,11 @@ unsupported names, now partly closed: the `xl*` constants (about 330 added), `Ra
 undeclared variables in modules without `Option Explicit`. A 49-idiom probe of common macro
 patterns went from 30 to the idioms listed in `crates/engine/src/vba/tests.rs`. Still missing:
 UserForms, CommandBars,
-`ListObjects`, `ChartObjects`, `PivotCaches`, validation and conditional-format objects,
-`GoalSeek`, `CreateObject` (FileSystemObject, RegExp) and Excel 4 macro sheets. Full 1:1 VBA is
+`ChartObjects`, `PivotCaches`, validation and conditional-format objects,
+`GoalSeek` and Excel 4 macro sheets. Full 1:1 VBA is
 not reached. Since 0.21.0 `Application.Run "Name", args` (also `Module.Name` and `'Book.xlsm'!Name`) calls a
 procedure of the project by name and returns its value. Since 0.22.0 events, `Union`/`Intersect`/`Areas`,
 `Names` and R1C1 formulas work, and the built-in constants of `MsgBox`, `Weekday` and `VarType` have
-Excel's values (`vbYes` is 6; some were wrong before, so `If MsgBox(…) = vbYes` never held).
+Excel's values (`vbYes` is 6; some were wrong before, so `If MsgBox(…) = vbYes` never held). Since
+0.24.0 `ListObjects`, filters with criteria, `SpecialCells`, sheet copying and protection, RegExp and
+FileSystemObject work.

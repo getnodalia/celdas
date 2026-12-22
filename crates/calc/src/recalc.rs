@@ -760,11 +760,11 @@ fn fill_spill(sheet: &mut celdas_model::Sheet, anchor: CellRef, range: RangeRef,
     sheet.spill_ranges.insert(anchor, range);
 }
 
-/// Current date-time as a serial (1900 system), from the system clock (browser clock on wasm).
-/// UTC; the local offset isn't available without platform calls. Falls back to a fixed date only
-/// when no clock is available.
+/// Current local date-time as a serial (1900 system), from the system clock (browser clock on
+/// wasm): `NOW()` is the time on the wall, as in Excel. Falls back to a fixed date only when no
+/// clock is available.
 pub fn now_serial() -> f64 {
-    celdas_core::date::unix_now_ms().map_or(46302.5, celdas_core::date::serial_from_unix_ms)
+    celdas_core::date::unix_now_ms().map_or(46302.5, celdas_core::date::local_serial_from_unix_ms)
 }
 
 /// Evaluates a formula in the context of a cell without storing it (conditional formats, data

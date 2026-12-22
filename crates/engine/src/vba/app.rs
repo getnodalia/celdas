@@ -13,12 +13,12 @@ use crate::Session;
 type Result<T> = std::result::Result<T, VbError>;
 
 /// The part of a call's arguments that names an item of a collection: a number (1-based) or a name.
-enum Item {
+pub(super) enum Item {
     Index(usize),
     Name(String),
 }
 
-fn item_arg(args: &[CallArg]) -> Result<Item> {
+pub(super) fn item_arg(args: &[CallArg]) -> Result<Item> {
     match arg(args, 0, "index") {
         Some(Value::Str(s)) => Ok(Item::Name(s.to_string())),
         Some(v) => {
@@ -340,7 +340,6 @@ impl ExcelHost<'_> {
             }
             "parent" => Ok(X::value(XObj::Workbook(book))),
             "names" => self.names_or_item(book, Some(sheet.clone()), args),
-            "visible" => Ok(Value::Long(-1)),
             "calculate" => Ok(Value::Empty),
             "shapes" => {
                 if args.is_empty() {
@@ -393,7 +392,7 @@ impl ExcelHost<'_> {
                 let all = if name == "selection" { one.with_areas(areas) } else { None };
                 Ok(X::value(XObj::Range(all.unwrap_or(one))))
             }
-            _ => Err(VbError::no_member(name)),
+            _ => self.sheet_more(book, sheet, name, args, assign),
         }
     }
 

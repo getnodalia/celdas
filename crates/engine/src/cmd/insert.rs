@@ -22,6 +22,7 @@ mod cond_format;
 mod links;
 mod objects;
 mod table;
+mod table_lines;
 
 pub(super) use chart::update_data_table;
 pub use chart::{build_chart, chart_kind, recommend_charts, scatter_x_from_first, series_from_range};
@@ -29,7 +30,10 @@ use chart::{chart_delete, chart_set, chart_switch, insert_chart};
 use cond_format::{add_cf, clear_cf, insert_icon, manage_cf};
 use links::{comment, delete_comment, insert_link, open_link, reply_comment, resolve_comment, show_note};
 use objects::{delete_object, insert_picture, insert_shape, insert_sparkline, move_object, set_anchor_mode, shape_set_text};
+pub(crate) use table::{find_table, retarget_table, write_totals};
 use table::{format_as_table, insert_table, table_convert, table_flag, table_rename, table_style, table_total_fn};
+pub(crate) use table_lines::row_count;
+
 pub fn specs() -> Vec<CommandSpec> {
     vec![
         cmd!(
@@ -70,6 +74,26 @@ pub fn specs() -> Vec<CommandSpec> {
         cmd!("table.lastColumn", "Last Column", ["Table", "Table Style Options"], None, "{table?, on?}", has_doc, |s, p| table_flag(s, p, "lastCol")),
         cmd!("table.style", "Table Styles", ["Table", "Table Styles"], None, "{table?, style}", has_doc, table_style),
         cmd!("table.rename", "Table Name", ["Table", "Properties"], None, "{table?, name}", has_doc, table_rename),
+        cmd!(
+            "table.insertRow",
+            "Insert Table Row",
+            [],
+            None,
+            "{table?, position?: 1-based data row (default: after the last)} → {position, range}",
+            has_doc,
+            table_lines::insert_row
+        ),
+        cmd!("table.deleteRow", "Delete Table Row", [], None, "{table?, position: 1-based data row}", has_doc, table_lines::delete_row),
+        cmd!(
+            "table.insertColumn",
+            "Insert Table Column",
+            [],
+            None,
+            "{table?, position?: 1-based (default: after the last), name?} → {position, name, range}",
+            has_doc,
+            table_lines::insert_column
+        ),
+        cmd!("table.deleteColumn", "Delete Table Column", [], None, "{table?, position: 1-based}", has_doc, table_lines::delete_column),
         cmd!("table.convertToRange", "Convert to Range", ["Table", "Tools"], None, "{table?}", has_doc, table_convert),
         cmd!(
             "table.totalFunction",
