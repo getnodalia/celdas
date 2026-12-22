@@ -234,6 +234,7 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
     if !typing
         && app.dialog.is_none()
         && app.message.is_none()
+        && !app.opening.busy()
         && !egui::Popup::is_any_open(&ctx)
         && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape))
     {
@@ -403,7 +404,7 @@ fn recent_list(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Ou
         app.ui.recent_thumbnails && !cfg!(target_arch = "wasm32"),
     );
     if let Some(path) = picked.and_then(|i| paths.get(i)) {
-        app.open_path(path);
+        app.open_path_in_background(path);
         if app.session.active().and_then(|d| d.path.as_deref()) == Some(path.as_str()) {
             out.close = true;
         }

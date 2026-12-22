@@ -1035,6 +1035,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Range password:" => "Aralık parolası:",
         "Ranges that stay editable when the sheet is protected:" => "Sayfa korunurken düzenlenebilir kalan aralıklar:",
         "Rank and Percentile" => "Derece ve Yüzdebirlik",
+        "Opening {name}…" => "{name} açılıyor…",
         "Reading direction" => "Okuma yönü",
         "Recent Colors" => "Son Kullanılan Renkler",
         "Recently Used" => "Son Kullanılanlar",

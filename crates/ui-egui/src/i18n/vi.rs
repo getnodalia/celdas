@@ -1029,6 +1029,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Range password:" => "Mật khẩu phạm vi:",
         "Ranges that stay editable when the sheet is protected:" => "Các phạm vi vẫn có thể sửa khi trang tính được bảo vệ:",
         "Rank and Percentile" => "Thứ hạng và phần trăm",
+        "Opening {name}…" => "Đang mở {name}…",
         "Reading direction" => "Hướng đọc",
         "Recent Colors" => "Màu gần đây",
         "Recently Used" => "Dùng gần đây",

@@ -1,32 +1,34 @@
 //! How cells look as text: number formats applied, for the grid, clipboard, CSV and agents.
 
+use std::cell::RefCell;
 use std::collections::HashMap;
-use std::sync::Mutex;
 
 use celdas_core::{CellRef, RangeRef, Value};
-use celdas_model::{Sheet, Workbook};
+use celdas_model::{Cell, Sheet, Workbook};
 use celdas_numfmt::{Formatted, NumberFormat, format_value};
 
-/// Parsed number formats are cached by code.
-pub(crate) fn parsed(code: &str) -> NumberFormat {
-    static CACHE: std::sync::LazyLock<Mutex<HashMap<String, NumberFormat>>> = std::sync::LazyLock::new(|| Mutex::new(HashMap::new()));
+/// Runs `f` on the parsed format of `code`. Each thread keeps the formats it used, so reading a
+/// sheet with several of them never waits for a lock.
+fn with_parsed<T>(code: &str, f: impl FnOnce(&NumberFormat) -> T) -> T {
+    thread_local!(static CACHE: RefCell<HashMap<String, NumberFormat>> = RefCell::new(HashMap::new()));
     // A code of more bytes than 4 × the character limit can't be within it: it shows as General
     // without being hashed or scanned again for every cell that shares it.
     if code.len() > 4 * celdas_numfmt::MAX_FORMAT_CODE_CHARS {
-        return NumberFormat::parse("General");
+        return f(&NumberFormat::parse("General"));
     }
-    let lock = || CACHE.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    if let Some(f) = lock().get(code) {
-        return f.clone();
-    }
-    // Parse outside the lock, so a slow code never blocks the other threads' lookups.
-    let f = NumberFormat::parse(code);
-    let mut m = lock();
-    if m.len() > 4096 {
-        m.clear();
-    }
-    m.insert(code.to_string(), f.clone());
-    f
+    CACHE.with_borrow_mut(|m| {
+        if let Some(parsed) = m.get(code) {
+            return f(parsed);
+        }
+        if m.len() > 4096 {
+            m.clear();
+        }
+        f(m.entry(code.to_owned()).or_insert_with(|| NumberFormat::parse(code)))
+    })
+}
+
+pub(crate) fn parsed(code: &str) -> NumberFormat {
+    with_parsed(code, NumberFormat::clone)
 }
 
 /// The parsed format of `code`; one longer than the character limit is a General format that keeps
@@ -40,7 +42,7 @@ pub fn number_format(code: &str) -> NumberFormat {
 
 /// Formats a value with a format code.
 pub fn format(v: &Value, code: &str, wb: &Workbook) -> Formatted {
-    format_value(v, &parsed(code), wb.date_system)
+    with_parsed(code, |f| format_value(v, f, wb.date_system))
 }
 
 /// Whether typing `t` back into a General cell would not give the text `t` again (it would parse
@@ -127,11 +129,19 @@ pub fn cell_text(wb: &Workbook, sheet: &Sheet, c: CellRef) -> String {
     value_text(wb, sheet, c)
 }
 
+/// [`cell_text`] of a stored cell already in hand, so reading a whole sheet looks up none of them.
+pub(crate) fn stored_text(wb: &Workbook, sheet: &Sheet, c: CellRef, cell: &Cell) -> String {
+    if cell.value.is_empty() || sheet.show_formulas {
+        return cell_text(wb, sheet, c);
+    }
+    value_text_as(wb, &cell.value, wb.styles.get(cell.style).num_fmt.as_str())
+}
+
 /// A cell's value with its number format applied, independent of column width: no `#####`
 /// and no General narrowing (Save As CSV/Text writes this). Formulas give their result.
 pub fn value_text(wb: &Workbook, sheet: &Sheet, c: CellRef) -> String {
     let style = wb.styles.get(sheet.style_id(c));
-    value_text_as(wb, &sheet.value(c), style.num_fmt.as_str())
+    value_text_as(wb, sheet.value_ref(c).unwrap_or(&Value::Empty), style.num_fmt.as_str())
 }
 
 /// [`value_text`] for a value and a format code given apart from a cell (print takes the code
@@ -198,36 +208,72 @@ pub struct Stats {
     pub average: Option<f64>,
 }
 
-pub fn stats(sheet: &Sheet, ranges: &[RangeRef]) -> Stats {
+impl Stats {
+    fn add(&mut self, part: &Stats) {
+        self.count += part.count;
+        self.numeric += part.numeric;
+        self.sum += part.sum;
+        self.min = self.min.min(part.min);
+        self.max = self.max.max(part.max);
+    }
+}
+
+/// The statistics of the cells of `r` that show something and that `first` says are not counted yet.
+fn stats_of(sheet: &Sheet, r: RangeRef, first: &mut dyn FnMut(CellRef) -> bool) -> Stats {
     let mut s = Stats { min: f64::INFINITY, max: f64::NEG_INFINITY, ..Default::default() };
-    let mut seen = std::collections::HashSet::new();
-    for r in ranges {
-        let r = match sheet.used_range().and_then(|u| r.intersection(&u)) {
-            Some(x) => x,
-            None => continue,
-        };
-        let mut visit = |c: CellRef, v: &Value| {
-            if !seen.insert(c) || sheet.is_row_hidden(c.row) {
-                return;
-            }
-            if v.is_empty() {
-                return;
-            }
-            s.count += 1;
-            if let Value::Number(n) = v {
-                s.numeric += 1;
-                s.sum += n;
-                s.min = s.min.min(*n);
-                s.max = s.max.max(*n);
-            }
-        };
-        for (c, cell) in sheet.cells.iter_range(r) {
-            visit(c, &cell.value);
+    let mut hidden = (u32::MAX, false);
+    let mut visit = |c: CellRef, v: &Value| {
+        if v.is_empty() {
+            return;
         }
-        for (c, v) in sheet.spill.range(r.start..=r.end) {
-            if r.contains(*c) {
-                visit(*c, v);
+        if hidden.0 != c.row {
+            hidden = (c.row, sheet.is_row_hidden(c.row));
+        }
+        if hidden.1 || !first(c) {
+            return;
+        }
+        s.count += 1;
+        if let Value::Number(n) = v {
+            s.numeric += 1;
+            s.sum += n;
+            s.min = s.min.min(*n);
+            s.max = s.max.max(*n);
+        }
+    };
+    for (c, cell) in sheet.cells.iter_range(r) {
+        visit(c, &cell.value);
+    }
+    for (c, v) in sheet.spill.range(r.start..=r.end) {
+        // A stored cell with a value or a formula of its own shows that instead.
+        if r.contains(*c) && !sheet.cells.has(*c) {
+            visit(*c, v);
+        }
+    }
+    s
+}
+
+/// The statistics of what the selected cells show. A cell in several ranges counts once and hidden
+/// rows don't count. The status bar asks after every change of a selection that may hold millions of
+/// cells, so nothing is remembered per cell unless there are many ranges.
+pub fn stats(sheet: &Sheet, ranges: &[RangeRef]) -> Stats {
+    /// Up to here, asking the earlier ranges costs less than remembering every cell.
+    const FEW: usize = 16;
+    let mut s = Stats { min: f64::INFINITY, max: f64::NEG_INFINITY, ..Default::default() };
+    let used = sheet.used_range();
+    let inside = |r: &RangeRef| used.and_then(|u| r.intersection(&u));
+    if ranges.len() <= FEW {
+        for (i, r) in ranges.iter().enumerate() {
+            let Some(r) = inside(r) else { continue };
+            let earlier = ranges.get(..i).unwrap_or_default();
+            for part in crate::parallel::over_rows(sheet, r, |r| stats_of(sheet, r, &mut |c| !earlier.iter().any(|e| e.contains(c)))) {
+                s.add(&part);
             }
+        }
+    } else {
+        let mut seen = std::collections::HashSet::new();
+        for r in ranges.iter().filter_map(inside) {
+            let part = stats_of(sheet, r, &mut |c| seen.insert(c));
+            s.add(&part);
         }
     }
     if s.numeric > 0 {
@@ -242,6 +288,28 @@ pub fn stats(sheet: &Sheet, ranges: &[RangeRef]) -> Stats {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Cells in several ranges count once, hidden rows not at all, and a spilled value under a
+    /// formatted cell counts as it shows; few and many ranges agree.
+    #[test]
+    fn statistics_count_what_the_selection_shows_once() {
+        let mut s = crate::Session::new();
+        s.new_workbook();
+        let mut run = |id: &str, p| s.execute(id, p).unwrap();
+        run("cell.set", serde_json::json!({"cell": "A1", "input": "=SEQUENCE(4)"}));
+        run("cell.set", serde_json::json!({"cell": "B1", "input": "x"}));
+        run("cell.set", serde_json::json!({"cell": "B2", "input": "10"}));
+        run("cell.set", serde_json::json!({"cell": "B3", "input": "100"}));
+        run("home.bold", serde_json::json!({"range": "A2"}));
+        run("home.hideRows", serde_json::json!({"rows": "3:3"}));
+        let sheet = s.active().unwrap().wb.active().unwrap().clone();
+        let range = |r: &str| RangeRef::parse(r).unwrap();
+        let few = stats(&sheet, &[range("A1:B4"), range("B1:B9"), range("A2")]);
+        assert_eq!((few.count, few.numeric, few.sum, few.min, few.max), (5, 4, 17.0, 1.0, 10.0));
+        let mut many = vec![range("A1:B4")];
+        many.extend((0..40).map(|_| range("A1:B2")));
+        assert_eq!(stats(&sheet, &many), few);
+    }
 
     /// A format code far past Excel's 255 characters shows its values as General, for every cell
     /// that shares it, without being hashed into the cache each time.

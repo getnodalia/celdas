@@ -1254,6 +1254,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         }
         "Purple" => "Μοβ",
         "Quit" => "Έξοδος από την εφαρμογή",
+        "Opening {name}…" => "Άνοιγμα του {name}…",
         "Reading direction" => "Κατεύθυνση ανάγνωσης",
         "Recent Colors" => "Πρόσφατα χρώματα",
         "Recently Used" => "Χρησιμοποιήθηκαν πρόσφατα",

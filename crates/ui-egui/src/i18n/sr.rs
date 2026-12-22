@@ -1041,6 +1041,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Range password:" => "Lozinka opsega:",
         "Ranges that stay editable when the sheet is protected:" => "Opsezi koji ostaju za uređivanje kad je list zaštićen:",
         "Rank and Percentile" => "Rang i percentil",
+        "Opening {name}…" => "Otvara se {name}…",
         "Reading direction" => "Smer čitanja",
         "Recent Colors" => "Nedavne boje",
         "Recently Used" => "Nedavno korišćeno",

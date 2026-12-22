@@ -1052,6 +1052,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Range password:" => "Mot de passe de la plage :",
         "Ranges that stay editable when the sheet is protected:" => "Plages qui restent modifiables lorsque la feuille est protégée :",
         "Rank and Percentile" => "Rang et centile",
+        "Opening {name}…" => "Ouverture de {name}…",
         "Reading direction" => "Sens de lecture",
         "Recent Colors" => "Couleurs récentes",
         "Recommended Charts" => "Graphiques recommandés",

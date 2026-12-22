@@ -512,6 +512,33 @@ pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
         });
 }
 
+/// The statistics of the last selection asked about, so drawing the status bar again does not read
+/// every selected cell again.
+#[derive(Default)]
+pub(crate) struct StatsCache(
+    Option<(std::sync::Weak<celdas_engine::model::Sheet>, Vec<celdas_engine::core::RangeRef>, celdas_engine::display::Stats)>,
+);
+
+impl StatsCache {
+    /// A sheet is copied on write. The weak link does not keep the old one alive, yet makes an edit
+    /// move the sheet elsewhere, so the same address is the same content.
+    fn get(
+        &mut self,
+        sheet: &std::sync::Arc<celdas_engine::model::Sheet>,
+        ranges: &[celdas_engine::core::RangeRef],
+    ) -> celdas_engine::display::Stats {
+        if let Some((of, asked, st)) = &self.0
+            && std::ptr::eq(of.as_ptr(), std::sync::Arc::as_ptr(sheet))
+            && asked == ranges
+        {
+            return st.clone();
+        }
+        let st = celdas_engine::display::stats(sheet, ranges);
+        self.0 = Some((std::sync::Arc::downgrade(sheet), ranges.to_vec(), st.clone()));
+        st
+    }
+}
+
 /// The statistics the status bar shows for a selection of more than one cell, left to right: Average, Count,
 /// Numerical Count, Minimum, Maximum, Sum. Each one shows when it is turned on (`view.statusBar`)
 /// and the selection has a value for it.
@@ -522,7 +549,10 @@ pub(crate) fn selection_statistics(app: &SheetApp) -> Vec<String> {
         return vec![];
     }
     let on = app.session.prefs.status_bar;
-    let st = celdas_engine::display::stats(sh, &d.selection.ranges);
+    let st = match d.wb.sheets.get(d.wb.active_sheet()) {
+        Some(sheet) => app.stats_cache.borrow_mut().get(sheet, &d.selection.ranges),
+        None => return vec![],
+    };
     let fmt = |v: f64| {
         let code = d.wb.styles.get(sh.style_id(d.selection.active)).num_fmt.as_str().to_string();
         let code = if code == "General" { "#,##0.##########".to_string() } else { code };
@@ -631,6 +661,11 @@ mod tests {
             app.run("cell.set", json!({"cell": cell, "input": input})).unwrap();
         }
         app.run("selection.set", json!({"range": "A1:A5"})).unwrap();
+        assert_eq!(super::selection_statistics(&app), ["Average: 4", "Count: 4", "Sum: 12"]);
+        // An edit under the same selection shows, and so does undoing it.
+        app.run("cell.set", json!({"cell": "A2", "input": "2"})).unwrap();
+        assert_eq!(super::selection_statistics(&app), ["Average: 5", "Count: 4", "Sum: 15"]);
+        app.run("edit.undo", json!({})).unwrap();
         assert_eq!(super::selection_statistics(&app), ["Average: 4", "Count: 4", "Sum: 12"]);
         app.run("view.statusBar", json!({"numericalCount": true, "minimum": true, "maximum": true})).unwrap();
         assert_eq!(super::selection_statistics(&app), ["Average: 4", "Count: 4", "Numerical Count: 3", "Minimum: -1", "Maximum: 9", "Sum: 12"]);

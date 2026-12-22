@@ -285,6 +285,8 @@ pub struct GridState {
     pub last_click: Option<(CellRef, f64)>,
     pub hover_cell: Option<CellRef>,
     pub last_autosave: f64,
+    /// Milliseconds between AutoSaves of this workbook: longer when writing it takes long.
+    pub autosave_every: f64,
     pub last_border: String,
     pub last_fill: String,
     pub last_font_color: String,

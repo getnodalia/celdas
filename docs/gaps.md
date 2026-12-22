@@ -1,6 +1,6 @@
 # Gaps
 
-> **Last reviewed:** 2026-10-11 · **Last updated:** 2026-12-22 · **Change:** minor (§21: VBA rules, validation, sorting, charts and more events; earlier: §21: VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: §21: VBA events, defined names, multi-area ranges, R1C1; earlier: §21: VBA recording and document modules; earlier: §21: the VBA editor writes modules back into the project; earlier: §21: VBA macros run; earlier: §5: Arabic PDF output preserves cell direction, joined glyphs and RTL sheet geometry; earlier: §17: equations; earlier: §13: Solver Sensitivity report; earlier: §4: chart resizing is no longer a gap; earlier: §13: Analysis ToolPak has all 19 tools; earlier: §4: chart data tables implemented with XLSX round-trip and print/PDF; earlier: §13: Solver Options; earlier: §13: Solver Load/Save Model and Reset All) · **Target:** Microsoft Excel (Microsoft 365)
+> **Last reviewed:** 2026-10-11 · **Last updated:** 2026-12-22 · **Change:** minor (§2: big workbooks open and save in the background; earlier: §21: VBA rules, validation, sorting, charts and more events; earlier: §21: VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: §21: VBA events, defined names, multi-area ranges, R1C1; earlier: §21: VBA recording and document modules; earlier: §21: the VBA editor writes modules back into the project; earlier: §21: VBA macros run; earlier: §5: Arabic PDF output preserves cell direction, joined glyphs and RTL sheet geometry; earlier: §17: equations; earlier: §13: Solver Sensitivity report; earlier: §4: chart resizing is no longer a gap; earlier: §13: Analysis ToolPak has all 19 tools; earlier: §4: chart data tables implemented with XLSX round-trip and print/PDF; earlier: §13: Solver Options; earlier: §13: Solver Load/Save Model and Reset All) · **Target:** Microsoft Excel (Microsoft 365)
 
 Every known shortfall against Excel, one entry each, ranked by user impact (what blocks someone
 using Celdas for real work first). This is the work list: pick from the top, check the open
@@ -33,10 +33,14 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
 - **Merged cells inside a table** are no longer written (Excel repairs them) and the merge command
   refuses them (2026-12-10).
 
-### 2. Large workbooks don't open; recalc is single-threaded (P, H)
-- **Missing:** streaming read for ~100 MB XLSX; multi-threaded recalc; 100k-dependent edit under
-  100 ms (was ~0.4 s); whole-sheet operations bounded.
-- **Evidence:** #175; no threading in `crates/calc`; PR #152 (whole-sheet Fill/Remove Duplicates
+### 2. Large workbooks open slowly; recalc is single-threaded (P, H)
+- **Done in 0.27.0:** a 77 MB workbook (8 million cells) opens in about 13 s on 4 cores, in the
+  background; AutoSave writes in the background; a frame takes 8 ms idle and 17 ms scrolling with it; Find,
+  Replace and the status bar's statistics read on every core.
+- **Missing:** a faster XLSX reader (one thread per sheet today); multi-threaded recalc;
+  100k-dependent edit under 100 ms (was ~0.4 s); undo and insert row on millions of cells
+  (0.3-0.8 s and about 1.8 s on that workbook); whole-sheet operations bounded.
+- **Evidence:** #175; `cargo run --release -p celdas-ui-egui --example frame_bench -- FILE`; no threading in `crates/calc`; PR #152 (whole-sheet Fill/Remove Duplicates
   out of memory), PR #151 (current region past 10,000 rows).
 - **Impact:** finance and data users routinely have big workbooks.
 - **Estimate:** 25–40 h. [target-app-parity.md](target-app-parity.md#performance), [hardware-parity.md](hardware-parity.md)
@@ -202,6 +206,7 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | §2: big workbooks open and AutoSave in the background, Find and statistics on every core; what is left measured |
 | 2026-12-22 | minor | §21: VBA conditional formats, validation, sorting, chart objects, goal seek and the remaining events done |
 | 2026-12-22 | minor | §21: VBA tables, filters with criteria, `SpecialCells`, sheet visibility, copy, move and protection, RegExp and FileSystemObject done; what is left listed |
 | 2026-12-21 | minor | §21: VBA events run (own approval), `Names`, `Union`/`Intersect`/`Areas` and R1C1 formulas done; the events and objects still missing listed |

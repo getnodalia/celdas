@@ -1066,6 +1066,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Range password:" => "Bereichskennwort:",
         "Ranges that stay editable when the sheet is protected:" => "Bereiche, die bei geschütztem Blatt bearbeitbar bleiben:",
         "Rank and Percentile" => "Rang und Quantil",
+        "Opening {name}…" => "{name} wird geöffnet…",
         "Reading direction" => "Leserichtung",
         "Recent Colors" => "Zuletzt verwendete Farben",
         "Recommended Charts" => "Empfohlene Diagramme",

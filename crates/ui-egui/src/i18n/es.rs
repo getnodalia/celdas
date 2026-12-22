@@ -767,6 +767,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Vertical" => "Vertical",
         "Wrap text" => "Ajustar texto",
         "Shrink to fit" => "Reducir hasta ajustar",
+        "Opening {name}…" => "Abriendo {name}…",
         "Reading direction" => "Dirección del texto",
         "Orientation (degrees)" => "Orientación (grados)",
         "Subscript" => "Subíndice",

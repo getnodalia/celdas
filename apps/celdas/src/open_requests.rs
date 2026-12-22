@@ -25,7 +25,7 @@ pub fn poll(inbox: &Inbox, app: &mut SheetApp, ctx: &egui::Context) {
         match e {
             Request::Open(paths) => {
                 for p in paths.iter().filter_map(|p| p.to_str()) {
-                    app.open_path(p);
+                    app.open_path_in_background(p);
                 }
             }
             // Quit from the Dock or the system: each unsaved workbook is asked about in its window.

@@ -1032,6 +1032,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Range password:" => "区域密码：",
         "Ranges that stay editable when the sheet is protected:" => "工作表受保护时仍可编辑的区域：",
         "Rank and Percentile" => "排位与百分比排位",
+        "Opening {name}…" => "正在打开 {name}…",
         "Reading direction" => "文字方向",
         "Recent Colors" => "最近使用的颜色",
         "Recommended Charts" => "推荐的图表",

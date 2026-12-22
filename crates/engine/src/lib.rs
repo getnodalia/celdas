@@ -6,6 +6,7 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
 
+mod background;
 pub mod catalog;
 pub mod cf;
 mod chart_svg;
@@ -18,6 +19,7 @@ pub mod links;
 pub mod macros;
 pub mod outline;
 pub mod paper;
+mod parallel;
 pub mod pivot;
 pub mod pivot_calc;
 pub mod recent;
@@ -36,6 +38,8 @@ use celdas_model::Workbook;
 use serde::Serialize;
 use serde_json::Value as Json;
 
+#[cfg(not(target_arch = "wasm32"))]
+pub use background::WORKER_STACK;
 pub use celdas_calc as calc;
 pub use celdas_core as core;
 pub use celdas_formula as formula;
@@ -576,6 +580,11 @@ pub struct Session {
     /// Measures cell text for AutoFit Column Width. Without it (CLI, MCP) AutoFit uses
     /// [`cmd::format::approx_text_width`].
     pub text_width: Option<TextWidth>,
+    /// Workbooks read on another thread, waiting for `file.adopt` ([`Session::stage_loaded`]).
+    loaded: Vec<(u64, cmd::file::LoadedFile)>,
+    next_loaded: u64,
+    /// The AutoSave being written ([`Session::save_in_background`]).
+    background_save: Option<background::BackgroundSave>,
 }
 
 impl Session {
@@ -678,6 +687,7 @@ impl Session {
     /// Closes a workbook and its windows; the most recently active remaining window comes forward.
     pub fn close_document(&mut self, i: usize) {
         if i < self.docs.len() {
+            self.finish_background_save();
             let d = self.docs.remove(i);
             self.groups.retain(|g| g.doc != d.uid);
             self.vba_closing.remove(&d.uid);

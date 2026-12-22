@@ -1246,6 +1246,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Product Information" => "Informazioni sul prodotto",
         "Purple" => "Viola",
         "Quit" => "Esci",
+        "Opening {name}…" => "Apertura di {name}…",
         "Reading direction" => "Direzione di lettura",
         "Recent Colors" => "Colori recenti",
         "Recently Used" => "Usate di recente",

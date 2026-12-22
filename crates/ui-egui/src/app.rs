@@ -75,7 +75,9 @@ impl SheetApp {
             capture_geometry_from_raw: false,
             selected_object: None,
             chart_cache: Default::default(),
+            stats_cache: Default::default(),
             recent_thumbs: Default::default(),
+            opening: Default::default(),
             clipboard_text_at_copy: None,
             cut_text: None,
             tab_run: None,
@@ -158,6 +160,8 @@ impl SheetApp {
         self.drive_ai_functions(ctx);
         // Files read asynchronously (web file picker, dropped files).
         self.poll_async_opens();
+        #[cfg(not(target_arch = "wasm32"))]
+        self.poll_opening(ctx);
         self.autosave(ctx);
         self.update_title(ctx);
         self.request_hidden_paint(ctx);
@@ -292,6 +296,8 @@ impl SheetApp {
         macro_ui::question_box(self, &ctx);
         vba_ide::flush(self);
         widgets::message_box(self, &ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.opening_ui(&ctx);
         widgets::toast(self, &ctx);
         // Last, so its resize cursors win over the widgets under the window edges.
         ribbon::window_frame(self, &ctx);
@@ -549,6 +555,7 @@ mod lifecycle_tests {
         app.grid.last_autosave = monotonic_ms() - 3000.0;
 
         let _ = ctx.run_logic(&egui::RawInput::default(), |ctx| app.logic(ctx));
+        app.session.finish_background_save().expect("the save runs on its own thread").unwrap();
         assert!(path.exists(), "a hidden logic-only tick saves a dirty workbook with a file");
         assert!(!app.session.active().unwrap().is_dirty(), "the save clears the dirty state");
         let saved_at = app.grid.last_autosave;

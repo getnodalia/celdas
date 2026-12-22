@@ -26,6 +26,8 @@ impl SheetApp {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             return;
         }
+        // What an AutoSave is writing counts as saved once it is written.
+        let _ = self.session.finish_background_save();
         if !self.session.documents().iter().any(|d| d.is_dirty()) {
             return;
         }
@@ -61,6 +63,7 @@ impl SheetApp {
         if !self.closing_macros() {
             return;
         }
+        let _ = self.session.finish_background_save();
         let dirty = self.session.documents().iter().find(|d| d.is_dirty()).map(|d| d.uid);
         match dirty.and_then(|uid| self.session.doc_window(uid)) {
             Some(window) => {

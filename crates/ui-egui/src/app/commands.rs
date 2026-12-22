@@ -447,7 +447,7 @@ impl SheetApp {
                 } else if let Some(pick) = &self.services.pick_open
                     && let Some(path) = pick()
                 {
-                    self.open_path(&path);
+                    self.open_path_in_background(&path);
                 }
             }
             "saveAs" => {
