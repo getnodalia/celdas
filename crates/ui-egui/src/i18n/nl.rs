@@ -1156,6 +1156,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Show password" => "Wachtwoord weergeven",
         "Show sheet tabs" => "Bladtabs weergeven",
         "Show the Start screen when Celdas starts" => "Het startscherm weergeven als Celdas start",
+        "Show thumbnails of recent files" => "Miniaturen van recente bestanden weergeven",
+        "Clear thumbnail cache" => "Miniatuurcache wissen",
         "Show vertical scroll bar" => "Verticale schuifbalk weergeven",
         "Shrink to fit" => "Tekst laten inkrimpen",
         "Single" => "Enkel",

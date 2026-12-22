@@ -1119,6 +1119,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Show password" => "Hiện mật khẩu",
         "Show sheet tabs" => "Hiện tab trang tính",
         "Show the Start screen when Celdas starts" => "Hiện màn hình Bắt đầu khi Celdas khởi động",
+        "Show thumbnails of recent files" => "Hiện hình thu nhỏ của các tệp gần đây",
+        "Clear thumbnail cache" => "Xóa bộ nhớ đệm hình thu nhỏ",
         "Show vertical scroll bar" => "Hiện thanh cuộn dọc",
         "Shrink to fit" => "Thu nhỏ cho vừa",
         "Single" => "Đơn",
