@@ -25,6 +25,13 @@ pub fn arg<'a>(args: &'a [CallArg], index: usize, name: &str) -> Option<&'a Valu
     args.iter().filter(|a| a.name.is_none()).nth(index).map(|a| &a.value).filter(|v| !matches!(v, Value::Missing))
 }
 
+/// An event procedure the host asks to run: `Module.Procedure` and what it is given.
+#[derive(Clone, Debug)]
+pub struct EventCall {
+    pub procedure: String,
+    pub args: Vec<Value>,
+}
+
 fn unsupported(what: &str) -> VbError {
     VbError::new(70, format!("{what} is not available here"))
 }
@@ -42,6 +49,13 @@ pub trait Host {
     /// ThisWorkbook or a sheet. `None` for a module that is not behind an object.
     fn module_object(&mut self, module: &str) -> Option<Value> {
         let _ = module;
+        None
+    }
+
+    /// The next event procedure to run because of what the last statement did (`Worksheet_Change`
+    /// after a write). Asked after every statement until there is none; the procedure runs before
+    /// the statement after it, as in the application.
+    fn next_event(&mut self) -> Option<EventCall> {
         None
     }
 
