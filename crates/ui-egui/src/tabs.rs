@@ -115,6 +115,11 @@ fn tab_split_handle(app: &mut SheetApp, ui: &mut Ui, split: Rect, bar: (f32, f32
     }
 }
 
+/// Whether the bar with the sheet tabs and the horizontal scroll bar is there.
+pub(crate) fn shown(app: &SheetApp) -> bool {
+    app.session.active().is_some_and(|d| d.wb.view.show_sheet_tabs || d.wb.view.show_horizontal_scroll)
+}
+
 /// Draws the worksheet tab strip: navigation, scroll/reveal, rename/drag/move with optional copy, context menu, new-sheet button, split handle and grid scrollbar.
 pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
@@ -455,19 +460,20 @@ pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
                         app.open_dialog("zoom", json!({}));
                     }
                     ui.add_space(4.0);
-                    if crate::widgets::icon_button(ui, Icon::Plus, t.text_dim, "Zoom In", vec2(18.0, 18.0)).clicked() {
+                    if crate::widgets::plain_icon_button(ui, Icon::Plus, t.text_dim, "Zoom In", vec2(18.0, 18.0)).clicked() {
                         let z = ((zoom as f32 / 10.0).floor() * 10.0 + 10.0).min(400.0);
                         app.run_or_alert("view.zoom", json!({"percent": z}));
                     }
                     let mut z = zoom as f32;
-                    let slider = ui.add(nodalia_theme::slider::Slider::new(&mut z, 10.0..=400.0).show_value(false).height(20.0).logarithmic(true));
+                    let slider = ui
+                        .add(nodalia_theme::slider::Slider::new(&mut z, 10.0..=400.0).show_value(false).logarithmic(true).width(110.0).height(20.0));
                     ui.ctx().accesskit_node_builder(slider.id, |node| node.set_label(app.ui.language.tr("Zoom")));
                     if slider.changed() {
                         let from = crate::grid::Trace::key(app);
                         let _ = app.session.run("view.zoom", json!({"percent": z.round()}));
                         crate::grid::Trace::keep_through_zoom(app, from);
                     }
-                    if crate::widgets::icon_button(ui, Icon::Minus, t.text_dim, "Zoom Out", vec2(18.0, 18.0)).clicked() {
+                    if crate::widgets::plain_icon_button(ui, Icon::Minus, t.text_dim, "Zoom Out", vec2(18.0, 18.0)).clicked() {
                         let z = ((zoom as f32 / 10.0).ceil() * 10.0 - 10.0).max(10.0);
                         app.run_or_alert("view.zoom", json!({"percent": z}));
                     }
@@ -480,7 +486,7 @@ pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
                         let (r, resp) = ui.allocate_exact_size(vec2(26.0, 20.0), Sense::click());
                         let cur = app.session.active().and_then(|d| d.wb.active().map(|s| s.view.as_str())).unwrap_or("normal");
                         if cur == mode {
-                            ui.painter().rect_filled(r, 3.0, t.pressed);
+                            ui.painter().rect_filled(r, 3.0, t.accent_soft);
                         } else if resp.hovered() {
                             ui.painter().rect_filled(r, 3.0, t.hover);
                         }

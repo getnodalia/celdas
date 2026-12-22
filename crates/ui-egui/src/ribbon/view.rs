@@ -1,16 +1,16 @@
 use super::controls::{act, checkbox_on, control_keytip, invoke, keytip, menu_items, popup_command, sep};
-use super::{Icon, Rect, SheetApp, Tokens, Ui, big_button, json, keytip_table, pos2, theme, vec2};
+use super::{Icon, Rect, SheetApp, Tokens, Ui, big_button, big_toggle_button, json, keytip_table, pos2, theme, vec2};
 
 /// Draws the View tab: view modes, ruler/gridlines/formula-bar/headings toggles, zoom, freeze panes, animations, interface size and language.
 pub(super) fn view(app: &mut SheetApp, ui: &mut Ui) {
-    let t = Tokens::get(ui.ctx());
-    let _ = t;
+    let shown = app.session.active().and_then(|d| d.wb.active().map(|s| s.view.as_str())).unwrap_or("normal");
     for (icon, label, cmd) in [
         (Icon::Normal, "Normal", "view.normal"),
         (Icon::PageBreak, "Page Break\nPreview", "view.pageBreakPreview"),
         (Icon::PageLayout, "Page\nLayout", "view.pageLayout"),
     ] {
-        let __k = big_button(ui, icon, label, label, false);
+        let on = shown == cmd.trim_start_matches("view.");
+        let __k = big_toggle_button(ui, icon, label, label, on);
         control_keytip(app, ui, &__k, cmd);
         if __k.clicked() {
             act(app, cmd, json!({}));
@@ -19,6 +19,7 @@ pub(super) fn view(app: &mut SheetApp, ui: &mut Ui) {
     sep(ui);
     let s = app.session.active().and_then(|d| d.wb.active().map(|s| (s.show_gridlines, s.show_headings))).unwrap_or((true, true));
     let lang = app.ui.language;
+    let t = Tokens::get(ui.ctx());
     let page_layout =
         app.session.active().and_then(|d| d.wb.active().map(|s| s.view == celdas_engine::model::SheetViewMode::PageLayout)).unwrap_or(false);
     // Two columns of two, as in Excel's Show group: four stacked rows overflow the ribbon body.
@@ -58,24 +59,24 @@ pub(super) fn view(app: &mut SheetApp, ui: &mut Ui) {
     if __k.clicked() {
         app.open_dialog("zoom", json!({}));
     }
-    let __k = big_button(ui, Icon::Search, "100%", "Zoom to 100%", false);
+    let __k = big_button(ui, Icon::ZoomActual, "100%", "Zoom to 100%", false);
     control_keytip(app, ui, &__k, "view.zoom");
     if __k.clicked() || invoke(app, "view.zoom") {
         act(app, "view.zoom", json!({"percent": 100}));
     }
-    let __k = big_button(ui, Icon::Zoom, "Zoom to\nSelection", "Zoom to Selection", false);
+    let __k = big_button(ui, Icon::ZoomSelection, "Zoom to\nSelection", "Zoom to Selection", false);
     control_keytip(app, ui, &__k, "view.zoomToSelection");
     if __k.clicked() {
         let r = app.grid.cells_rect.unwrap_or(Rect::from_min_size(pos2(0.0, 0.0), vec2(1200.0, 700.0)));
         act(app, "view.zoomToSelection", json!({"viewWidth": r.width(), "viewHeight": r.height()}));
     }
     sep(ui);
-    let __k = big_button(ui, Icon::NewFile, "New\nWindow", "New Window", false);
+    let __k = big_button(ui, Icon::Window, "New\nWindow", "New Window", false);
     control_keytip(app, ui, &__k, "view.newWindow");
     if __k.clicked() {
         act(app, "view.newWindow", json!({}));
     }
-    let __k = big_button(ui, Icon::Table, "Arrange\nAll", "Arrange All", false);
+    let __k = big_button(ui, Icon::ArrangeWindows, "Arrange\nAll", "Arrange All", false);
     control_keytip(app, ui, &__k, "view.arrangeAll");
     if __k.clicked() {
         app.open_dialog("arrangeAll", json!({}));
@@ -148,7 +149,7 @@ pub(super) fn view(app: &mut SheetApp, ui: &mut Ui) {
 /// View › Switch Windows: the open workbooks, the active one checked and unsaved ones marked;
 /// choosing one brings it forward.
 fn switch_windows(app: &mut SheetApp, ui: &mut Ui) {
-    let anchor = big_button(ui, Icon::Book, "Switch\nWindows", "Switch Windows", true);
+    let anchor = big_button(ui, Icon::SwitchWindows, "Switch\nWindows", "Switch Windows", true);
     let accessible_name = crate::i18n::ui_tr(ui, "Switch Windows");
     anchor.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), accessible_name));
     control_keytip(app, ui, &anchor, "view.switchWindows");
