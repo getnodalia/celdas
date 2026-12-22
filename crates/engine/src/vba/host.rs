@@ -18,7 +18,7 @@ use super::consts::excel_constant;
 use super::events::Handlers;
 use super::files::Files;
 use super::fso::Streams;
-use super::objects::{RangeObj, Span, X, XObj};
+use super::objects::{RangeObj, ShapeKey, SortId, Span, X, XObj};
 use crate::{EngineError, Session};
 
 type Result<T> = std::result::Result<T, VbError>;
@@ -61,6 +61,12 @@ pub struct ExcelHost<'a> {
     pub(super) smooth: std::collections::HashSet<(usize, Rc<str>, u32)>,
     /// Files the macro wrote, for the run's report.
     pub written: Vec<String>,
+    /// The sorts it is setting up (`Worksheet.Sort`).
+    pub(super) sorts: HashMap<SortId, super::sorting::SortState>,
+    /// Sheets whose conditional formats changed their order of precedence.
+    pub(super) reordered: std::collections::BTreeSet<(usize, Rc<str>)>,
+    /// The chart the macro activated or selected.
+    pub(super) active_chart: Option<ShapeKey>,
     /// `Application.EnableEvents`.
     pub(super) events_on: bool,
     /// The event procedures of the workbook, when they may run; `None` without any.
@@ -168,6 +174,9 @@ impl<'a> ExcelHost<'a> {
             streams: Streams::default(),
             smooth: Default::default(),
             written: Vec::new(),
+            sorts: HashMap::new(),
+            reordered: Default::default(),
+            active_chart: None,
             events_on,
             handlers,
             events: VecDeque::new(),
@@ -192,7 +201,10 @@ impl<'a> ExcelHost<'a> {
     pub(super) fn run(&mut self, book: usize, id: &str, params: Json) -> Result<Json> {
         self.flush()?;
         // Only the workbook the macro lives in has event procedures to set off.
-        let watch = if book == 0 && self.events_on && self.handlers.is_some() { super::events::Watch::start(self.s) } else { None };
+        let watch = match &self.handlers {
+            Some(h) if book == 0 && self.events_on => super::events::Watch::start(self.s, h),
+            _ => None,
+        };
         // What the macro may change anyway (`Protect UserInterfaceOnly:=True`) is open while its
         // command runs.
         let open = if ["review.", "file.", "sheet."].iter().any(|p| id.starts_with(p)) { Vec::new() } else { self.open_for_macro(book)? };
@@ -312,6 +324,7 @@ impl<'a> ExcelHost<'a> {
     /// Closes everything the macro opened and puts the buffered writes in.
     pub fn finish(&mut self) -> Result<()> {
         self.flush()?;
+        self.order_rules()?;
         self.s.vba_events_off = !self.events_on;
         let files = self.files.close_all(&mut self.written).map_err(|e| VbError::new(75, e));
         files.and(self.close_streams())
@@ -382,6 +395,21 @@ impl Host for ExcelHost<'_> {
             },
             other => other,
         };
+        // `Series.Values(3)`: the third of them.
+        if matches!((&x, name), (XObj::Series(..), "values" | "xvalues"))
+            && assign.is_none()
+            && let Some(i) = arg(args, 0, "index")
+        {
+            let i = i.to_i32()?;
+            return match self.member(obj, name, &[], None)? {
+                Value::Array(a) => {
+                    let a = a.borrow();
+                    let at = a.offset(&[i])?;
+                    a.data.get(at).cloned().ok_or_else(VbError::subscript)
+                }
+                _ => Err(VbError::type_mismatch()),
+            };
+        }
         // `ListRows(2).Range(1, 2)`: the arguments are the range's, not the property's.
         let of_a_table = matches!(&x, XObj::ListObject(..) | XObj::ListColumn(..) | XObj::ListRow(..) | XObj::AutoFilter(..));
         if of_a_table && !args.is_empty() && (name.ends_with("range") || name == "total") {
@@ -432,6 +460,24 @@ impl Host for ExcelHost<'_> {
             XObj::TextFrame(k) => self.text_frame_member(&k, name, args, assign),
             XObj::TextRange(k) => self.text_range_member(&k, name, args, assign),
             XObj::Chart(k) => self.chart_member(&k, name, args, assign),
+            XObj::Rules(r) => self.rules_member(&r, name, args),
+            XObj::Rule(k) => self.rule_member(&k, name, args, assign),
+            XObj::Stops(k) => self.stops_member(&k, name, args),
+            XObj::Stop(k, i) => self.stop_member(&k, i, name, args, assign),
+            XObj::StopColor(k, i) => self.stop_color(&k, i, name, assign),
+            XObj::IconSets(b) => self.icon_sets_member(b, name, args),
+            XObj::IconSet(i) => super::rules::icon_set_member(i, name),
+            XObj::Validation(r) => self.validation_member(&r, name, args, assign),
+            XObj::Sort(id) => self.sort_member(&id, name, args, assign),
+            XObj::SortFields(id) => self.sort_fields_member(&id, name, args),
+            XObj::SortField(id, i) => self.sort_field_member(&id, i, name, args, assign),
+            XObj::SortOnValue(id, i) => self.sort_on_value(&id, i, name, assign),
+            XObj::ChartObjects(b, n) => self.chart_objects_member(b, &n, name, args),
+            XObj::Axis(k, x) => self.axis_member(&k, x, name, assign),
+            XObj::AxisTitle(k, x) => self.axis_title_member(&k, x, name, assign),
+            XObj::TickLabels(k, x) => self.tick_labels_member(&k, x, name, assign),
+            XObj::Legend(k) => self.legend_member(&k, name, assign),
+            XObj::Paint(k, i, part) => self.paint_member(&k, i, part, name, assign),
             XObj::SeriesCollection(k) => self.series_collection_member(&k, name, args),
             XObj::Series(k, i) => self.series_member(&k, i, name, assign),
             XObj::ChartTitle(k) => self.chart_title_member(&k, name, assign),
@@ -500,6 +546,9 @@ impl Host for ExcelHost<'_> {
             XObj::Sheets(b) => self.sheet_names(b)?.into_iter().map(|n| Ok(X::value(XObj::Sheet(b, Rc::from(n.as_str()))))).collect(),
             XObj::Shapes(b, n) => self.shape_list(b, &n),
             XObj::SeriesCollection(k) => self.series_list(&k),
+            XObj::Rules(r) => Ok(self.rules_of(&r)?.into_iter().map(|k| X::value(XObj::Rule(k))).collect()),
+            XObj::SortFields(id) => Ok(self.sort_field_list(&id)),
+            XObj::ChartObjects(b, n) => Ok(self.charts_of(b, &n)?.into_iter().map(|(k, _)| X::value(XObj::Shape(k))).collect()),
             XObj::ListObjects(b, n) => Ok(self.table_ids(b, &n)?.into_iter().map(|id| X::value(XObj::ListObject(b, id))).collect()),
             XObj::ListColumns(b, id) => Ok((0..self.table(b, id, |_, t| t.range.width())?).map(|i| X::value(XObj::ListColumn(b, id, i))).collect()),
             XObj::ListRows(b, id) => Ok((0..self.table_rows(b, id)?).map(|i| X::value(XObj::ListRow(b, id, i))).collect()),

@@ -9,7 +9,7 @@ use serde_json::json;
 
 use super::app::object_of;
 use super::host::ExcelHost;
-use super::objects::{RangeObj, Span, X, XObj};
+use super::objects::{RangeObj, Span, Styled, X, XObj};
 use super::range::address;
 
 type Result<T> = std::result::Result<T, VbError>;
@@ -122,11 +122,11 @@ impl ExcelHost<'_> {
         }
         match name {
             "areas" => self.areas_member(r, "item_or_all", args),
-            "font" => Ok(X::value(XObj::Font(r.clone()))),
-            "interior" => Ok(X::value(XObj::Interior(r.clone()))),
+            "font" => Ok(X::value(XObj::Font(Styled::Cells(r.clone())))),
+            "interior" => Ok(X::value(XObj::Interior(Styled::Cells(r.clone())))),
             "borders" => {
                 let index = arg(args, 0, "index").map(Value::to_i32).transpose()?;
-                Ok(X::value(XObj::Borders(r.clone(), index)))
+                Ok(X::value(XObj::Borders(Styled::Cells(r.clone()), index)))
             }
             "count" | "countlarge" => {
                 let n = r.areas().iter().fold(0u64, |n, a| {

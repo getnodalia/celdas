@@ -41,6 +41,19 @@ fn is_string_literal(v: &str) -> bool {
     v.len() >= 2 && v.starts_with('"') && v.ends_with('"') && v.get(1..v.len() - 1).is_some_and(|inner| !inner.replace("\"\"", "").contains('"'))
 }
 
+/// What a cell is compared with, as a rule keeps it: a number, a formula, or text already written
+/// as a string literal (`"Closed"`, as in the file and in openpyxl's `CellIsRule`) stays; other
+/// text is quoted.
+pub(crate) fn comparison_value(v: String) -> String {
+    if celdas_core::parse::parse_number_text(&v).is_some() || v.starts_with('=') {
+        v.trim_start_matches('=').to_string()
+    } else if is_string_literal(&v) {
+        v
+    } else {
+        format!("\"{}\"", v.replace('"', "\"\""))
+    }
+}
+
 /// A conditional format's `style` as the model's `Style` JSON (`font`, `fill`, `borders`, `align`,
 /// `num_fmt`, `protection`, merged over the default by the caller), where a colour may also be
 /// written as `format_range` takes it (`"#RRGGBB"`, `{theme, tint}`, `"auto"`) and `fill` may be a
@@ -116,7 +129,7 @@ fn check_cf_value(what: &str, v: &celdas_model::features::CfValueKind) -> Result
     Ok(())
 }
 
-fn check_cf_rule(rule: &CfRule) -> Result<()> {
+pub(crate) fn check_cf_rule(rule: &CfRule) -> Result<()> {
     const CMD: &str = "home.conditionalFormat";
     match rule {
         CfRule::CellIs { a, b, .. } => {
@@ -190,18 +203,7 @@ pub(super) fn add_cf(s: &mut Session, p: &Json) -> Result<Json> {
             };
             let a = rule.get("value").map(crate::cmd::edit::json_to_input).unwrap_or_default();
             let b = rule.get("value2").map(crate::cmd::edit::json_to_input);
-            let quote = |v: String| {
-                // A number, a formula, or text already written as a string literal (`"Closed"`, as
-                // in the file and in openpyxl's `CellIsRule`) is kept; other text is quoted.
-                if celdas_core::parse::parse_number_text(&v).is_some() || v.starts_with('=') {
-                    v.trim_start_matches('=').to_string()
-                } else if is_string_literal(&v) {
-                    v
-                } else {
-                    format!("\"{}\"", v.replace('"', "\"\""))
-                }
-            };
-            CfRule::CellIs { op, a: quote(a), b: b.map(quote), style }
+            CfRule::CellIs { op, a: comparison_value(a), b: b.map(comparison_value), style }
         }
         "expression" => CfRule::Expression { formula: g("formula").unwrap_or_default().trim_start_matches('=').to_string(), style },
         "containsText" => CfRule::ContainsText { text: g("text").unwrap_or_default(), style },
@@ -278,7 +280,8 @@ pub(super) fn clear_cf(s: &mut Session, p: &Json) -> Result<Json> {
         } else {
             for cf in sh.cond_formats.iter_mut() {
                 let before = RangeRef::top_left(&cf.ranges);
-                cf.ranges.retain(|r| !ranges.iter().any(|x| x.intersects(r)));
+                // Only the cells cleared lose the rule: the rest of an area keeps it, as in Excel.
+                cf.ranges = cf.ranges.iter().flat_map(|r| crate::cmd::data::subtract_ranges(*r, &ranges)).collect();
                 // The relative formulas are written for the top-left cell: when it goes, they're
                 // rewritten for the new one, so the areas left keep reading the same cells.
                 if let (Some(from), Some(to)) = (before, RangeRef::top_left(&cf.ranges)) {
@@ -292,7 +295,7 @@ pub(super) fn clear_cf(s: &mut Session, p: &Json) -> Result<Json> {
 }
 
 /// Moves the relative references of a rule's per-cell formulas written for `from` to `to`.
-fn rebase_cf_formulas(rule: &mut CfRule, from: CellRef, to: CellRef) {
+pub(crate) fn rebase_cf_formulas(rule: &mut CfRule, from: CellRef, to: CellRef) {
     let mv = |f: &str| crate::cmd::data::move_rule_formula(f, from, to);
     match rule {
         CfRule::CellIs { a, b, .. } => {
