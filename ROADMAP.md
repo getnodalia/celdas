@@ -135,7 +135,7 @@ Ranked; estimates in Opus 5.5 agent-hours. Detail and the full beta-gate list in
 
 | Date | What landed |
 |---|---|
-| 2026-12-22 | 0.24.0: VBA reaches tables (`ListObjects`: rows, columns, totals, resize), filters with criteria (`Range.AutoFilter`, `Worksheet.AutoFilter`), `SpecialCells`, sheets (visibility, copy, move, protection with `UserInterfaceOnly`), regular expressions (own engine) and files (`FileSystemObject`); `Now`, `Date` and `NOW()` give local time instead of UTC; `Debug.Print` and `Print #` take `;`, `Spc` and `Tab`. Rows and columns of a table are also commands (`table.insertRow`…). Checked by synthetic tests, not against Excel |
+| 2026-12-22 | 0.25.0: VBA reaches tables (`ListObjects`: rows, columns, totals, resize), filters with criteria (`Range.AutoFilter`, `Worksheet.AutoFilter`), `SpecialCells`, sheets (visibility, copy, move, protection with `UserInterfaceOnly`), regular expressions (own engine) and files (`FileSystemObject`); `Now`, `Date` and `NOW()` give local time instead of UTC; `Debug.Print` and `Print #` take `;`, `Spc` and `Tab`. Rows and columns of a table are also commands (`table.insertRow`…). Checked by synthetic tests, not against Excel |
 | 2026-12-21 | 0.22.0: VBA events ([macros.md](docs/macros.md#vba-macros)): `Workbook_Open`, `Workbook_BeforeSave`, `Worksheet_Change`, `Worksheet_SelectionChange`, activate and new-sheet procedures run on their own, joined to the undo step of what set them off, and only after a separate approval in a workbook opened from a file. Also `Names`, `Union`, `Intersect`, `Areas`, `FormulaR1C1` and `StrConv`; fixed the values of `vbYes`, `vbNo`, the weekday and `VarType` constants, and relative references when a macro gives one formula to several cells. Checked by synthetic tests, not against Excel |
 | 2026-12-17 | 0.19.1: disabled icons are drawn opaque and dimmed (shared NDL painter, nodalia-design 6fe3c1a, which also keeps a long message of the assistant inside its panel) instead of as overlapping translucent strokes. Checked with light and dark screenshots on Linux only |
 | 2026-12-17 | 0.17.0: File screen redesigned on the office suite's shared pieces (Home in one row of templates, Info/Save As/Export as cards, Print with a large preview); the title bar's Home button opens File › Home again |
@@ -290,7 +290,7 @@ Ranked; estimates in Opus 5.5 agent-hours. Detail and the full beta-gate list in
 
 | Date | Change | Summary |
 |---|---|---|
-| 2026-12-22 | minor | Progress log: VBA tables, filters, sheets, RegExp and files (0.24.0); parity scores unchanged |
+| 2026-12-22 | minor | Progress log: VBA tables, filters, sheets, RegExp and files (0.25.0); parity scores unchanged |
 | 2026-12-21 | minor | Progress log: VBA events, names, multi-area ranges and R1C1 (0.22.0); parity scores unchanged |
 | 2026-12-10 | minor | Progress log: function coverage test-enforced, wider VBA, merged cells in tables (0.11.0); parity scores unchanged |
 | 2026-12-10 | minor | Progress log: TRANSLATE, DETECTLANGUAGE and COPILOT through the assistant's AI model (0.12.0); parity scores unchanged |

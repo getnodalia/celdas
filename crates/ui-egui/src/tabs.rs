@@ -460,7 +460,7 @@ pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
                         app.run_or_alert("view.zoom", json!({"percent": z}));
                     }
                     let mut z = zoom as f32;
-                    let slider = ui.add(egui::Slider::new(&mut z, 10.0..=400.0).show_value(false).logarithmic(true));
+                    let slider = ui.add(nodalia_theme::slider::Slider::new(&mut z, 10.0..=400.0).show_value(false).height(20.0).logarithmic(true));
                     ui.ctx().accesskit_node_builder(slider.id, |node| node.set_label(app.ui.language.tr("Zoom")));
                     if slider.changed() {
                         let from = crate::grid::Trace::key(app);

@@ -425,7 +425,7 @@ axes), text files (`Open … For Input/Output/Append`, `Print #`, `Line Input #`
 `MkDir`, `Kill`; a file is written whole when it is closed) and the `xl*` constants. A cell loop
 is turned into a few range writes, so a macro that fills thousands of cells one by one stays fast.
 
-**Tables, filters and sheets** (since 0.24.0):
+**Tables, filters and sheets** (since 0.25.0):
 
 - `ListObjects`: `Add`, `Name`, `Range`, `DataBodyRange`, `HeaderRowRange`, `TotalsRowRange`,
   `ListRows` and `ListColumns` (`Add`, `Delete`, by index or name, `For Each`), `ShowTotals`,
@@ -557,5 +557,5 @@ not reached. Since 0.21.0 `Application.Run "Name", args` (also `Module.Name` and
 procedure of the project by name and returns its value. Since 0.22.0 events, `Union`/`Intersect`/`Areas`,
 `Names` and R1C1 formulas work, and the built-in constants of `MsgBox`, `Weekday` and `VarType` have
 Excel's values (`vbYes` is 6; some were wrong before, so `If MsgBox(…) = vbYes` never held). Since
-0.24.0 `ListObjects`, filters with criteria, `SpecialCells`, sheet copying and protection, RegExp and
+0.25.0 `ListObjects`, filters with criteria, `SpecialCells`, sheet copying and protection, RegExp and
 FileSystemObject work.
