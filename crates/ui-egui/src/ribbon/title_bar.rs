@@ -1,5 +1,5 @@
 use super::controls::control_keytip;
-use super::{Color32, Icon, Rect, Sense, SheetApp, Stroke, StrokeKind, Tokens, Ui, json, pos2, small_button, theme, vec2};
+use super::{Color32, Icon, Rect, Sense, SheetApp, Tokens, Ui, json, pos2, small_button, theme, vec2};
 use crate::widgets::plain_icon_button;
 
 /// macOS draws the window into the title bar (`with_fullsize_content_view`) and AppKit paints the
@@ -47,13 +47,17 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
         ui.horizontal_centered(|ui| {
             ui.add_space(insets.left.max(TITLE_PAD));
             app_menu(app, ui, ch);
+            if app.on_start_screen() {
+                // No workbook to save, undo in, share or search: only the app's name.
+                paint_title(ui, rect.center(), "Celdas", false, rect.width(), t.text);
+                return;
+            }
             ui.add_space(4.0);
             // AutoSave toggle (saves after each change when the workbook has a file).
             ui.label(egui::RichText::new(app.ui.language.tr("AutoSave")).font(theme::ui_font(12.5)).color(t.text_dim));
             let on = app.ui.autosave;
             let (r, resp) = ui.allocate_exact_size(vec2(30.0, 16.0), Sense::click());
-            ui.painter().rect_filled(r, 8.0, if on { t.accent } else { Color32::TRANSPARENT });
-            ui.painter().rect_stroke(r, 8.0, Stroke::new(1.0, if on { t.accent } else { t.text_dim }), StrokeKind::Inside);
+            ui.painter().rect_filled(r, 8.0, if on { t.accent } else { t.pressed });
             let knob = if on { pos2(r.right() - 8.0, r.center().y) } else { pos2(r.left() + 8.0, r.center().y) };
             ui.painter().circle_filled(knob, 5.0, if on { t.on_accent } else { t.text_dim });
             if resp.on_hover_text(app.ui.language.tr("AutoSave: save after every change (workbooks saved to a file)")).clicked() {

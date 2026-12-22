@@ -274,6 +274,8 @@ pub struct SheetApp {
     pub dialog: Option<dialogs::Dialog>,
     /// The File tab's Backstage view, when open (UI-only; replaces the ribbon, grid and tabs).
     pub backstage: Option<backstage::Backstage>,
+    /// The Start screen shows because no workbook has been opened yet (see [`SheetApp::start`]).
+    starting: bool,
     /// The VBA editor, when open (UI-only; takes the window below the title bar like File does).
     pub ide: Option<Box<vba_ide::Ide>>,
     pub message: Option<(String, String)>,
