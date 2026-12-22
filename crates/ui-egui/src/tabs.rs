@@ -461,7 +461,7 @@ pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
                     }
                     let mut z = zoom as f32;
                     let slider = ui
-                        .add(nodalia_theme::slider::Slider::new(&mut z, 10.0..=400.0).show_value(false).logarithmic(true).width(110.0).height(18.0));
+                        .add(nodalia_theme::slider::Slider::new(&mut z, 10.0..=400.0).show_value(false).logarithmic(true).width(110.0).height(20.0));
                     ui.ctx().accesskit_node_builder(slider.id, |node| node.set_label(app.ui.language.tr("Zoom")));
                     if slider.changed() {
                         let from = crate::grid::Trace::key(app);

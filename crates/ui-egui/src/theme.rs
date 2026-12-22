@@ -431,6 +431,7 @@ pub fn apply(ctx: &egui::Context, dark: bool) {
         v.extreme_bg_color = t.input_bg;
         v.selection.bg_fill = t.accent_soft;
         v.selection.stroke = Stroke::new(1.0, t.accent);
+        nodalia_theme::slider::set_accent(ctx, t.accent);
         v.hyperlink_color = t.accent;
         v.widgets.noninteractive.fg_stroke = Stroke::new(1.0, t.text);
         v.widgets.inactive.fg_stroke = Stroke::new(1.0, t.text);
@@ -464,6 +465,7 @@ pub fn apply(ctx: &egui::Context, dark: bool) {
     ctx.options_mut(|o| o.fallback_theme = egui::Theme::Light);
     ctx.set_theme(if dark { egui::Theme::Dark } else { egui::Theme::Light });
     ctx.all_styles_mut(|s| {
+        s.spacing.scroll = nodalia_theme::for_egui::scroll_style();
         s.spacing.item_spacing = egui::vec2(6.0, 4.0);
         s.spacing.button_padding = egui::vec2(6.0, 3.0);
         s.spacing.interact_size.y = 22.0;
