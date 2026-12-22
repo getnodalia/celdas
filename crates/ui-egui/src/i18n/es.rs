@@ -77,6 +77,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Complete VBA Code" => "Completar código VBA",
         "Create VBA Project" => "Crear proyecto VBA",
         "Debug VBA Macro" => "Depurar macro VBA",
+        "Run Click Macros" => "Ejecutar macros de clic",
         "Turn On Automatic Macros" => "Activar macros automáticas",
         "Describe VBA Name" => "Describir nombre VBA",
         "Find VBA Name Uses" => "Buscar usos de un nombre VBA",

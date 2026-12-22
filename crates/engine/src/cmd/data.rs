@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use celdas_core::{CellRef, RangeRef, Value, sort_compare};
 use celdas_model::{
-    Anchor, AnchorMode, AutoFilter, Cell, CfOperator, Comment, ErrorStyle, FilterCriterion, Formula, Hyperlink, LineInfo, Sheet, Validation,
+    Anchor, AnchorMode, AutoFilter, Cell, CfOperator, Color, Comment, ErrorStyle, FilterCriterion, Formula, Hyperlink, LineInfo, Sheet, Validation,
     ValidationKind, Workbook,
 };
 use serde_json::{Value as Json, json};
@@ -34,7 +34,7 @@ use tools::split_delimited;
 use tools::{remove_duplicates, text_to_columns};
 pub use validation::{check_validation, list_items};
 use validation::{circle_invalid, validate_cmd, validation};
-pub(super) use validation::{move_rule_formula, remove_validation_cells};
+pub(crate) use validation::{list_source, move_rule_formula, remove_validation_cells, subtract_ranges};
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
@@ -47,7 +47,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Sort…",
             ["Data", "Sort & Filter"],
             None,
-            "{range?, header?: bool, keys: [{column: \"B\", order: asc|desc, by?: values|cellColor|fontColor, customList?: [..]}], orientation?: rows|columns, matchCase?}",
+            "{range?, header?: bool, keys: [{column: \"B\", order: asc|desc, by?: values|cellColor|fontColor, customList?: [..], color?: \"#RRGGBB\"|\"none\" (by a colour: the one that goes first)}], orientation?: rows|columns, matchCase?}",
             has_doc,
             sort
         ),
