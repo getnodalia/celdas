@@ -299,14 +299,7 @@ pub struct Streams {
 /// The text of a file and whether it is UTF-16: its byte order mark says so, or `Format` does.
 fn decode(bytes: &[u8], utf16: bool) -> (String, bool) {
     let wide = |b: &[u8], big: bool| {
-        let units: Vec<u16> = b
-            .chunks_exact(2)
-            .map(|p| match p {
-                [a, b] if big => u16::from_be_bytes([*a, *b]),
-                [a, b] => u16::from_le_bytes([*a, *b]),
-                _ => 0,
-            })
-            .collect();
+        let units: Vec<u16> = b.as_chunks::<2>().0.iter().map(|p| if big { u16::from_be_bytes(*p) } else { u16::from_le_bytes(*p) }).collect();
         String::from_utf16_lossy(&units)
     };
     match bytes {
