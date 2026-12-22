@@ -503,3 +503,17 @@ fn the_interface_chains_lead_with_inter() {
     let proportional = fonts.families.get(&FontFamily::Proportional).expect("proportional");
     assert_eq!(proportional.first().map(String::as_str), Some("ndl-inter-400"));
 }
+
+/// An empty checkbox and a slider rail are a fill with no outline, so they must differ from the
+/// ribbon they sit on, in light and in dark.
+#[test]
+fn empty_checkboxes_stand_out_from_the_ribbon() {
+    for dark in [false, true] {
+        let ctx = egui::Context::default();
+        apply(&ctx, dark);
+        let tokens = if dark { Tokens::dark() } else { Tokens::light() };
+        let (fill, ribbon) = (ctx.global_style().visuals.widgets.inactive.bg_fill, tokens.ribbon);
+        let diff = [fill.r().abs_diff(ribbon.r()), fill.g().abs_diff(ribbon.g()), fill.b().abs_diff(ribbon.b())];
+        assert!(diff.iter().all(|d| *d >= 20), "dark {dark}: control {fill:?} is too close to the ribbon {ribbon:?}");
+    }
+}

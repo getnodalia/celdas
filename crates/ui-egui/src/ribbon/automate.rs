@@ -7,7 +7,7 @@ use egui::vec2;
 pub(super) fn automate(app: &mut SheetApp, ui: &mut Ui) {
     // Macros: the Macros dialog; Record Macro (Stop Recording while recording), Use Relative
     // References; Run Macro, whose main part runs the last macro and whose menu lists them all.
-    if big_button(ui, Icon::Script, "Macros", "Macros and scripts in this workbook (Alt+F8)", false).clicked() {
+    if big_button(ui, Icon::Macro, "Macros", "Macros and scripts in this workbook (Alt+F8)", false).clicked() {
         app.open_dialog("macros", json!({}));
     }
     let recording = app.session.is_recording();
@@ -25,13 +25,13 @@ pub(super) fn automate(app: &mut SheetApp, ui: &mut Ui) {
         if r.clicked() && !recording {
             app.macros.relative = !rel;
         }
-        if small_button(ui, Icon::Macro, "New Macro", "Write a macro step by step", false).clicked() {
+        if small_button(ui, Icon::NewFile, "New Macro", "Write a macro step by step", false).clicked() {
             app.open_dialog("macroEditor", json!({}));
         }
     });
     let macros = crate::macro_ui::macro_list(app);
     let recent: Vec<String> = app.macros.recent.iter().filter(|r| macros.iter().any(|(n, ..)| n.eq_ignore_ascii_case(r))).cloned().collect();
-    let (main, arrow) = big_split_button(ui, Icon::Macro, "Run\nMacro", "Run a macro on the selection");
+    let (main, arrow) = big_split_button(ui, Icon::Play, "Run\nMacro", "Run a macro on the selection");
     control_keytip(app, ui, &arrow, "macro.run");
     if main.clicked() {
         // The last macro run, or the only one; otherwise choose in the Macros dialog.
@@ -75,12 +75,12 @@ pub(super) fn automate(app: &mut SheetApp, ui: &mut Ui) {
     if __k.clicked() {
         app.open_dialog("vbaEditor", json!({}));
     }
-    let __k = big_button(ui, Icon::Script, "Agent\nControl", "How agents drive Celdas (MCP / control channel)", false);
+    let __k = big_button(ui, Icon::Agent, "Agent\nControl", "How agents drive Celdas (MCP / control channel)", false);
     control_keytip(app, ui, &__k, "agents");
     if __k.clicked() {
         app.open_dialog("agents", json!({}));
     }
-    let __k = big_button(ui, Icon::Script, "Action\nJournal", "Every command run in this session (replayable)", false);
+    let __k = big_button(ui, Icon::Journal, "Action\nJournal", "Every command run in this session (replayable)", false);
     control_keytip(app, ui, &__k, "journal");
     if __k.clicked() {
         app.open_dialog("journal", json!({}));

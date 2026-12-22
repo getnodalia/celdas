@@ -1,5 +1,8 @@
 //! File menu: new, open, save, close, export, properties, options.
 
+use std::sync::Arc;
+
+use celdas_model::Workbook;
 use serde_json::{Value as Json, json};
 
 use super::{CommandSpec, Result, Session, always, bad, bool_param, cmd, edit, has_doc, ok, str_param, target_sheet, u32_param};
@@ -31,11 +34,39 @@ pub fn specs() -> Vec<CommandSpec> {
     ]
 }
 
-/// Whether the only open workbook is a blank one nobody has touched (the startup Book1), which a
-/// workbook opened or created from the Start screen replaces, as Excel does.
+/// Whether the only open workbook is a blank one with nothing in it (Book1), which a workbook
+/// opened or created from the File view replaces, as Excel does. Looking around in it (another
+/// zoom, no gridlines, a selection) leaves it blank; anything typed, formatted or inserted, even
+/// if since undone or deleted, does not.
 fn only_untouched_blank(s: &Session) -> bool {
-    s.documents().len() == 1
-        && s.active().is_some_and(|d| d.path.is_none() && !d.is_dirty() && d.undo.is_empty() && d.wb.sheets.iter().all(|sh| sh.cells.is_empty()))
+    let [d] = s.documents() else { return false };
+    d.path.is_none()
+        && d.saved.sheets.iter().all(|sh| sh.cells.is_empty())
+        && std::iter::once(&d.wb).chain(d.undo.iter().chain(&d.redo).map(|e| &e.wb)).all(|wb| same_but_for_the_view(wb, &d.saved))
+}
+
+/// Whether two workbooks hold the same, whatever each one shows of it (zoom, gridlines, frozen
+/// panes, the sheet and cell last selected).
+fn same_but_for_the_view(a: &Workbook, b: &Workbook) -> bool {
+    if a.sheets.len() != b.sheets.len() {
+        return false;
+    }
+    let mut a = a.clone();
+    a.view = b.view;
+    a.set_active_sheet(b.active_sheet());
+    for (sheet, like) in a.sheets.iter_mut().zip(&b.sheets) {
+        let sheet = Arc::make_mut(sheet);
+        sheet.show_gridlines = like.show_gridlines;
+        sheet.show_headings = like.show_headings;
+        sheet.show_formulas = like.show_formulas;
+        sheet.show_zeros = like.show_zeros;
+        sheet.zoom = like.zoom;
+        sheet.freeze = like.freeze;
+        sheet.view = like.view;
+        sheet.view_active = like.view_active;
+        sheet.view_top_left = like.view_top_left;
+    }
+    a == *b
 }
 
 fn new_workbook(s: &mut Session, p: &Json) -> Result<Json> {
