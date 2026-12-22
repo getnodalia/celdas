@@ -386,10 +386,22 @@ fn recent_list(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Ou
             (name, folder, when)
         })
         .collect();
-    let list: Vec<office::Recent> = rows.iter().zip(&paths).map(|((name, folder, when), path)| office::Recent { name, folder, when, path }).collect();
+    app.recent_thumbs.begin(ui.ctx(), app.ui.recent_thumbnails);
+    let list: Vec<office::Recent> = rows
+        .iter()
+        .zip(&paths)
+        .map(|((name, folder, when), path)| office::Recent { name, folder, when, path, thumb: app.recent_thumbs.get(ui.ctx(), path) })
+        .collect();
     // The web build has no files to ask about, so it shows no Modified column.
     let modified = (!cfg!(target_arch = "wasm32")).then(|| lang.tr("Modified"));
-    let picked = office::recents(ui, &look(&t), &list, lang.tr("No recent workbooks yet."), modified);
+    let picked = office::recents_with(
+        ui,
+        &look(&t),
+        &list,
+        lang.tr("No recent workbooks yet."),
+        modified,
+        app.ui.recent_thumbnails && !cfg!(target_arch = "wasm32"),
+    );
     if let Some(path) = picked.and_then(|i| paths.get(i)) {
         app.open_path(path);
         if app.session.active().and_then(|d| d.path.as_deref()) == Some(path.as_str()) {
