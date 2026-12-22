@@ -79,7 +79,8 @@ fn validate_cust_geom(sp: &El) -> Option<(&El, i64, i64)> {
         return None;
     }
     // Text bounds have no effect on this unfilled geometry, which has no caption.
-    if geom.children.iter().any(|c| !matches!(c.name.as_str(), "pathLst" | "rect") && (!c.children.is_empty() || !c.attrs.is_empty())) {
+    // The guides hold the pen pressure of each point ([`pressures`]).
+    if geom.children.iter().any(|c| !matches!(c.name.as_str(), "pathLst" | "rect" | "gdLst") && (!c.children.is_empty() || !c.attrs.is_empty())) {
         return None;
     }
     if geom.kids("rect").count() > 1 || geom.kids("rect").any(|r| !r.children.is_empty() || !only_attrs(r, &["l", "t", "r", "b"])) {
@@ -103,6 +104,27 @@ fn validate_cust_geom(sp: &El) -> Option<(&El, i64, i64)> {
         return None;
     }
     Some((path, w, h))
+}
+
+/// Name of the guide that holds the pressure of point `i`. Guides no point refers to change nothing
+/// in the drawing, and Excel keeps them.
+const PRESSURE: &str = "nodaliaPressure";
+/// What a guide's value is for full pressure.
+const FULL: f32 = 1000.0;
+
+/// The pen pressure at each of the `n` points, empty for a stroke without it. `None`: the guides
+/// are something else.
+fn pressures(sp: &El, n: usize) -> Option<Vec<f32>> {
+    let Some(guides) = one(one(sp, "custGeom")?, "gdLst") else { return Some(Vec::new()) };
+    if !guides.attrs.is_empty() || !(guides.children.is_empty() || guides.children.len() == n) {
+        return None;
+    }
+    let value = |(i, gd): (usize, &El)| {
+        let named = gd.attr("name")?.strip_prefix(PRESSURE)? == i.to_string();
+        let v: f32 = gd.attr("fmla")?.strip_prefix("val ")?.parse().ok()?;
+        (named && gd.children.is_empty() && (0.0..=FULL).contains(&v)).then_some(v / FULL)
+    };
+    guides.children.iter().enumerate().map(value).collect()
 }
 
 fn validate_line(sp: &El) -> Option<(i64, Color)> {
@@ -148,7 +170,7 @@ fn validate_line(sp: &El) -> Option<(i64, Color)> {
     Some((width, line))
 }
 
-fn parse_points(path: &El, anchor: &Anchor, w: i64, h: i64) -> Option<String> {
+fn parse_points(path: &El, pressures: &[f32], anchor: &Anchor, w: i64, h: i64) -> Option<String> {
     let mut text = String::new();
     for (i, command) in path.children.iter().enumerate() {
         if command.name != if i == 0 { "moveTo" } else { "lnTo" } || !command.attrs.is_empty() || command.children.len() != 1 {
@@ -167,6 +189,9 @@ fn parse_points(path: &El, anchor: &Anchor, w: i64, h: i64) -> Option<String> {
             text.push(';');
         }
         let _ = write!(text, "{},{}", x as f32, y as f32);
+        if let Some(p) = pressures.get(i) {
+            let _ = write!(text, ",{p}");
+        }
     }
     Some(text)
 }
@@ -178,7 +203,7 @@ pub(super) fn read(obj: &El, anchor: Anchor) -> Option<Shape> {
     validate_xfrm(sp, &anchor)?;
     let (path, w, h) = validate_cust_geom(sp)?;
     let (width, line) = validate_line(sp)?;
-    let text = parse_points(path, &anchor, w, h)?;
+    let text = parse_points(path, &pressures(sp, path.children.len())?, &anchor, w, h)?;
     Some(Shape {
         id: 0,
         kind: ShapeKind::Ink,
@@ -213,14 +238,20 @@ pub(super) fn write(shape: &Shape, theme: &Theme, id: usize) -> Option<String> {
     let w = (a.width as f64 * EMU_PER_PX).round().max(1.0) as i64;
     let h = (a.height as f64 * EMU_PER_PX).round().max(1.0) as i64;
     let mut points = Vec::new();
+    let mut guides = String::new();
     for point in shape.text.split(';') {
         if points.len() == MAX_POINTS {
             return None;
         }
-        let (x, y) = point.split_once(',')?;
+        let (x, rest) = point.split_once(',')?;
+        let (y, pressure) = rest.split_once(',').map_or((rest, None), |(y, p)| (y, Some(p)));
         let (x, y) = (x.parse::<f64>().ok()?, y.parse::<f64>().ok()?);
         if !bounded(x) || !bounded(y) {
             return None;
+        }
+        if let Some(p) = pressure {
+            let p = (p.parse::<f32>().ok().filter(|p| p.is_finite())?.clamp(0.0, 1.0) * FULL).round();
+            let _ = write!(guides, "<a:gd name=\"{PRESSURE}{}\" fmla=\"val {p}\"/>", points.len());
         }
         points.push(((x * EMU_PER_PX).round() as i64, (y * EMU_PER_PX).round() as i64));
     }
@@ -229,8 +260,9 @@ pub(super) fn write(shape: &Shape, theme: &Theme, id: usize) -> Option<String> {
     }
     let [r, g, b] = shape.line.resolve(theme)?;
     let mut xml = format!(
-        "<xdr:sp macro=\"\" textlink=\"\"><xdr:nvSpPr><xdr:cNvPr id=\"{id}\" name=\"Ink {id}\"/><xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr>{}<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:pathLst><a:path w=\"{w}\" h=\"{h}\" fill=\"none\">",
-        xfrm(a, "a:xfrm")
+        "<xdr:sp macro=\"\" textlink=\"\"><xdr:nvSpPr><xdr:cNvPr id=\"{id}\" name=\"Ink {id}\"/><xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr>{}<a:custGeom><a:avLst/>{}<a:ahLst/><a:cxnLst/><a:pathLst><a:path w=\"{w}\" h=\"{h}\" fill=\"none\">",
+        xfrm(a, "a:xfrm"),
+        if guides.is_empty() { "<a:gdLst/>".to_string() } else { format!("<a:gdLst>{guides}</a:gdLst>") }
     );
     for (i, (x, y)) in points.iter().enumerate() {
         let tag = if i == 0 { "moveTo" } else { "lnTo" };

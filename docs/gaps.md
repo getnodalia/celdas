@@ -177,10 +177,10 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
   writes raw instead of displayed values; templates saved with the workbook content type.
   **Estimate:** 15–23 h.
 
-### 20. Multiple windows; pen pressure (H)
+### 20. Multiple windows; pen tilt (H)
 - Desktop windows done: a native window per workbook window, New Window on the same workbook,
   Switch Windows, Arrange All. Left: Arrange All across monitors, one window on the web, no
-  pressure or tilt in ink. **Estimate:** 5–8 h.
+  tilt in ink, and pen pressure (kept in the workbook) checked only with simulated pens. **Estimate:** 5–8 h.
   [hardware-parity.md](hardware-parity.md)
 
 ### 21. Automation and add-ins (F)
