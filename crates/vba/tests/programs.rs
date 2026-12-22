@@ -248,3 +248,70 @@ fn strconv_changes_the_case() {
     );
     assert_eq!(out, ["Ana López", "ÑUaé"]);
 }
+
+#[test]
+fn regular_expressions_test_execute_and_replace() {
+    let out = run(r#"Sub Main()
+    Dim re As Object, ms As Object, m As Object, s
+    Set re = CreateObject("VBScript.RegExp")
+    re.Pattern = "(\w+)@(\w+)\.com"
+    re.IgnoreCase = True
+    Debug.Print re.Test("nada"), re.Test("ANA@casa.COM"), re.Global
+    Set ms = re.Execute("a@b.com, luis@obra.com")
+    Debug.Print ms.Count
+    re.Global = True
+    Set ms = re.Execute("a@b.com, luis@obra.com")
+    For Each m In ms
+        Debug.Print m.Value & "|" & m & "|" & m.FirstIndex & "|" & m.Length & "|" & m.SubMatches(1)
+    Next
+    Debug.Print ms(1).SubMatches.Count, ms.Item(1).SubMatches.Item(0)
+    For Each s In ms(0).SubMatches
+        Debug.Print s
+    Next
+    Debug.Print re.Replace("a@b.com y c@d.com", "$2:$1")
+    re.Pattern = "x*"
+    Debug.Print re.Replace("abc", "-")
+    With New RegExp
+        .Pattern = "(a)|(b)"
+        Debug.Print IsEmpty(.Execute("b")(0).SubMatches(0)), TypeName(.Execute("b"))
+        .Pattern = "(a"
+        On Error Resume Next
+        .Test "a"
+        Debug.Print Err.Number & " " & Err.Description
+    End With
+End Sub"#);
+    assert_eq!(
+        out,
+        [
+            "False\tTrue\tFalse",
+            "1",
+            "a@b.com|a@b.com|0|7|b",
+            "luis@obra.com|luis@obra.com|9|13|obra",
+            "2\tluis",
+            "a",
+            "b",
+            "b:a y d:c",
+            "-a-b-c-",
+            "True\tIMatchCollection2",
+            "5020 Expected ')' in regular expression",
+        ]
+    );
+}
+
+#[test]
+fn a_collection_inserts_after_an_item() {
+    let out = run(
+        "Sub Main()\nDim c As New Collection, v\nc.Add 1, \"a\"\nc.Add 3\nc.Add 2, , , \"a\"\nc.Add 4, After:=3\nFor Each v In c\nDebug.Print v\nNext\nEnd Sub",
+    );
+    assert_eq!(out, ["1", "2", "3", "4"]);
+}
+
+#[test]
+fn debug_print_joins_and_spaces_its_items() {
+    assert_eq!(
+        run(
+            "Sub Main()\nDim i As Long\nFor i = 1 To 3\nDebug.Print i;\nNext\nDebug.Print\nDebug.Print \"a\"; \"b\"; -2; \"c\"\nDebug.Print \"a\", 5\nDebug.Print \"x\"; Spc(3); \"y\"; Tab(8); \"z\"\nDebug.Print 7\nIf True Then Debug.Print \"si\"; Else Debug.Print \"no\"\nDebug.Print \"!\": Debug.Print (1 + 1) * 2\nEnd Sub"
+        ),
+        [" 1  2  3 ", "ab-2 c", "a\t5", "x   y  z", "7", "si!", "4"]
+    );
+}

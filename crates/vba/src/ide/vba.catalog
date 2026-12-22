@@ -240,3 +240,24 @@ class Dictionary item=Variant "A set of keys with their items (Scripting.Diction
   m Keys : Variant "All the keys"
   m Remove(Key) "Removes a key"
   m RemoveAll "Removes every key"
+
+class RegExp "A regular expression (VBScript.RegExp)"
+  p Pattern : String "The pattern to look for"
+  p Global : Boolean "Whether it finds every match or only the first"
+  p IgnoreCase : Boolean "Whether capital letters don't matter"
+  p MultiLine : Boolean "Whether ^ and $ match at every line"
+  m Test(SourceString) : Boolean "Whether the text matches"
+  m Execute(SourceString) : MatchCollection "The matches in a text"
+  m Replace(SourceString, ReplaceVar) : String "The text with its matches replaced"
+
+class MatchCollection item=Match "The matches in a text"
+  p Count : Long ro "How many matches there are"
+
+class Match "A match of a regular expression"
+  p Value : String ro "The text that matched"
+  p FirstIndex : Long ro "Where it starts, from 0"
+  p Length : Long ro "How many characters it has"
+  p SubMatches : SubMatches ro "What the groups in brackets matched"
+
+class SubMatches item=Variant "What the groups in brackets matched"
+  p Count : Long ro "How many groups there are"

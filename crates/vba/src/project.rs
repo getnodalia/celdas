@@ -296,9 +296,14 @@ pub fn write_bin(modules: &[SourceModule]) -> Result<Vec<u8>, String> {
         dir.extend_from_slice(&(data.len() as u32).to_le_bytes());
         dir.extend_from_slice(data);
     };
+    // A project's text has one byte per character: one without a byte is refused, never changed.
+    let encode = |s: &str| {
+        crate::rewrite::encode_text(1252, s)
+            .map_err(|c| format!("the character `{c}` can't be stored in a VBA project (it has no place in code page 1252)"))
+    };
     push(&mut dir, 0x03, &1252u16.to_le_bytes());
     for m in modules {
-        let name: Vec<u8> = m.name.chars().map(|c| if c.is_ascii() { c as u8 } else { b'?' }).collect();
+        let name = encode(&m.name)?;
         push(&mut dir, 0x19, &name);
         push(&mut dir, 0x1A, &name);
         let uni: Vec<u8> = m.name.encode_utf16().flat_map(u16::to_le_bytes).collect();
@@ -310,8 +315,7 @@ pub fn write_bin(modules: &[SourceModule]) -> Result<Vec<u8>, String> {
     push(&mut dir, 0x10, &[]);
     let mut streams: Vec<(String, Vec<u8>)> = vec![("VBA/dir".to_string(), compress_literals(&dir))];
     for m in modules {
-        let bytes: Vec<u8> = m.source.chars().map(|c| u8::try_from(u32::from(c)).unwrap_or(b'?')).collect();
-        streams.push((format!("VBA/{}", m.name), compress_literals(&bytes)));
+        streams.push((format!("VBA/{}", m.name), compress_literals(&encode(&m.source)?)));
     }
     let mut project = String::from("ID=\"{00000000-0000-0000-0000-000000000000}\"\r\n");
     for m in modules {
@@ -345,6 +349,15 @@ pub fn write_bin(modules: &[SourceModule]) -> Result<Vec<u8>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn text_outside_latin_1_is_kept_or_refused() {
+        let module = |source: &str| SourceModule { name: "Módulo1".into(), kind: ModuleKind::Standard, source: source.into() };
+        let code = "Sub M()\r\nMsgBox \"5 € – “año”\"\r\nEnd Sub\r\n";
+        let back = read_modules(&write_bin(&[module(code)]).unwrap()).unwrap();
+        assert_eq!((back[0].name.as_str(), back[0].source.as_str()), ("Módulo1", code));
+        assert!(write_bin(&[module("' 日本")]).unwrap_err().contains('日'));
+    }
 
     #[test]
     fn literal_compression_round_trips() {

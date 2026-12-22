@@ -203,6 +203,9 @@ pub struct DocState {
     pub sheet_selections: Vec<Selection>,
     /// Allow Edit Ranges unlocked with their password in this session: (sheet name, title).
     pub unlocked_ranges: Vec<(String, String)>,
+    /// Sheets a macro protected against the person only (`Protect UserInterfaceOnly:=True`): its
+    /// own changes go through. It lasts while the workbook is open and is not saved, as in Excel.
+    pub macro_may_edit: Vec<celdas_model::SheetUid>,
     /// The format `path`'s content was recognised as when its extension doesn't name one (an
     /// XLSX called `budget.dat`): Save writes it back in that format.
     pub content_kind: Option<io::FileKind>,
@@ -356,6 +359,7 @@ impl DocState {
             title,
             sheet_selections: vec![],
             unlocked_ranges: vec![],
+            macro_may_edit: vec![],
             content_kind: None,
             scripts_trusted,
             trust,

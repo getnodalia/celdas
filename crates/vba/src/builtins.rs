@@ -145,7 +145,13 @@ impl Vm<'_> {
     /// A built-in function by lower-case name, or `None` when it is not one.
     pub(crate) fn builtin(&mut self, name: &str, args: &[CallArg]) -> Option<Result<Value>> {
         let mut v = Vec::with_capacity(args.len());
-        for a in args {
+        for (i, a) in args.iter().enumerate() {
+            // These are given the object itself, and `IIf` and `Choose` can answer with one.
+            let as_it_is = matches!(name, "typename" | "isobject") || (i > 0 && matches!(name, "iif" | "choose"));
+            if as_it_is {
+                v.push(a.value.clone());
+                continue;
+            }
             match self.rvalue_arg(a.value.clone()) {
                 Ok(x) => v.push(x),
                 Err(e) => return Some(Err(e)),

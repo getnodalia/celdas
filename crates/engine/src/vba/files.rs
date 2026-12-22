@@ -11,6 +11,11 @@ pub(super) fn norm(path: &str) -> String {
     if cfg!(windows) { path.to_string() } else { path.replace('\\', "/") }
 }
 
+/// Refuses `path` where no command may touch the file system, as reading and writing files do.
+pub(super) fn allowed(path: &str) -> Result<(), String> {
+    crate::io::script_sandbox_check(path).map_err(|e| e.to_string())
+}
+
 enum OpenFile {
     Out { path: String, text: String },
     In { lines: VecDeque<String> },
@@ -23,9 +28,9 @@ pub struct Files {
 }
 
 /// How many bytes one file a macro writes may hold.
-const MAX_FILE_BYTES: usize = 256 * 1024 * 1024;
+pub(super) const MAX_FILE_BYTES: usize = 256 * 1024 * 1024;
 
-fn text_of(bytes: &[u8]) -> String {
+pub(super) fn text_of(bytes: &[u8]) -> String {
     match std::str::from_utf8(bytes) {
         Ok(t) => t.to_string(),
         // Files an older macro wrote in the Windows code page: every byte is a character.
@@ -123,13 +128,14 @@ impl Files {
         if pattern.is_empty() {
             return Ok(self.listing.pop_front().unwrap_or_default());
         }
+        allowed(pattern)?;
         self.listing = list(&norm(pattern), attributes & 16 != 0).into();
         Ok(self.listing.pop_front().unwrap_or_default())
     }
 }
 
 /// Whether `name` matches `pattern`, where `*` is any run of characters and `?` any one; case does not matter.
-fn glob(pattern: &[char], name: &[char]) -> bool {
+pub(super) fn glob(pattern: &[char], name: &[char]) -> bool {
     match pattern.split_first() {
         None => name.is_empty(),
         Some(('*', rest)) => (0..=name.len()).any(|i| glob(rest, name.get(i..).unwrap_or(&[]))),
@@ -164,6 +170,7 @@ fn list(_pattern: &str, _directories: bool) -> Vec<String> {
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn make_dir(path: &str) -> Result<(), String> {
+    allowed(path)?;
     let path = norm(path);
     // `MkDir` needs the parent to exist and refuses a folder that is there already.
     std::fs::create_dir(&path).map_err(|e| match e.kind() {
@@ -179,6 +186,7 @@ pub fn make_dir(path: &str) -> Result<(), String> {
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn remove_file(path: &str) -> Result<(), String> {
+    allowed(path)?;
     let path = norm(path);
     std::fs::remove_file(&path).map_err(|_| format!("File not found: {path}"))
 }
