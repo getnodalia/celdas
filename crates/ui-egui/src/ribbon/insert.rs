@@ -1,6 +1,6 @@
 use super::controls::{act, anchor_keytip, control_keytip, invoke, popup_command, sep};
 use super::{
-    Icon, Sense, SheetApp, Stroke, StrokeKind, Tokens, Ui, big_button, big_split_button, icons, json, small_button, small_toggle_button, vec2,
+    Color32, Icon, Sense, SheetApp, Tokens, Ui, big_button, big_split_button, big_toggle_button, icons, json, small_button, small_toggle_button, vec2,
 };
 
 /// Draws the Insert tab: PivotTable, Table, Pictures, Shapes, Icons, charts, slicer, sparklines, form controls (button, slider, spin button), checkbox, links, comments, text box, header/footer and symbols.
@@ -45,7 +45,7 @@ pub(super) fn insert(app: &mut SheetApp, ui: &mut Ui) {
             }
         }
     });
-    let icn = big_button(ui, Icon::Theme, "Icons", "Insert an icon", true);
+    let icn = big_button(ui, Icon::Icons, "Icons", "Insert an icon", true);
     anchor_keytip(app, ui, &icn, &["insert.icons"]);
     egui::Popup::menu(&icn).show(|ui| {
         ui.set_width(260.0);
@@ -126,7 +126,7 @@ pub(super) fn insert(app: &mut SheetApp, ui: &mut Ui) {
                 ),
                 (Icon::Chart, "Statistic", "insert.chart.statistic", vec![("Histogram", "histogram", ""), ("Box & Whisker", "boxWhisker", "")]),
                 (
-                    Icon::Theme,
+                    Icon::Map,
                     "Hierarchy & more",
                     "insert.chart.hierarchy",
                     vec![
@@ -198,7 +198,7 @@ pub(super) fn insert(app: &mut SheetApp, ui: &mut Ui) {
     if __k.clicked() {
         app.open_dialog("insertLink", json!({}));
     }
-    let __k = big_button(ui, Icon::Comment, "Comment", "New Comment", false);
+    let __k = big_button(ui, Icon::CommentAdd, "Comment", "New Comment", false);
     control_keytip(app, ui, &__k, "dialog:comment");
     if __k.clicked() {
         app.open_dialog("comment", json!({"threaded": true}));
@@ -215,7 +215,7 @@ pub(super) fn insert(app: &mut SheetApp, ui: &mut Ui) {
     anchor_keytip(app, ui, &wa, &["insert.wordArt"]);
     // Menu invocation shows the style gallery; the command itself never opens a dialog.
     egui::Popup::menu(&wa).show(|ui| crate::wordart::gallery(app, ui));
-    let __k = big_button(ui, Icon::PageLayout, "Header &\nFooter", "Header & Footer", false);
+    let __k = big_button(ui, Icon::HeaderFooter, "Header &\nFooter", "Header & Footer", false);
     control_keytip(app, ui, &__k, "dialog:headerFooter");
     if __k.clicked() {
         // As in Excel: Page Layout view, editing the header in place (the dialog is under Page Setup).
@@ -264,7 +264,7 @@ pub(super) fn insert(app: &mut SheetApp, ui: &mut Ui) {
 
 pub(super) fn draw(app: &mut SheetApp, ui: &mut Ui) {
     let tool = app.session.draw_tool.clone();
-    let __k = big_button(ui, Icon::Shapes, "Select\nObjects", "Select and move ink and shapes", false);
+    let __k = big_button(ui, Icon::SelectObjects, "Select\nObjects", "Select and move ink and shapes", false);
     control_keytip(app, ui, &__k, "draw.lasso");
     if __k.clicked() {
         act(app, "draw.lasso", json!({}));
@@ -272,19 +272,15 @@ pub(super) fn draw(app: &mut SheetApp, ui: &mut Ui) {
     sep(ui);
     for (label, color) in [("Pen\nBlue", "#1F5FC9"), ("Pen\nBlack", "#000000"), ("Pen\nRed", "#D13B2F"), ("Highlighter", "#F2E33A")] {
         let on = tool == "pen" && app.session.draw_color.eq_ignore_ascii_case(color);
-        let r = big_button(ui, Icon::Pen, label, "Draw with ink", false);
-        if on {
-            ui.painter().rect_stroke(r.rect, 5.0, Stroke::new(2.0, Tokens::get(ui.ctx()).accent), StrokeKind::Inside);
-        }
+        let ink = Color32::from_hex(color).unwrap_or(Color32::BLACK);
+        let icon = if label == "Highlighter" { Icon::Marker(ink) } else { Icon::Ink(ink) };
+        let r = big_toggle_button(ui, icon, label, "Draw with ink", on);
         if r.clicked() {
             let width = if label == "Highlighter" { 12.0 } else { 2.0 };
             act(app, "draw.pen", json!({"on": !on, "color": color, "width": width}));
         }
     }
-    let er = big_button(ui, Icon::Eraser, "Eraser", "Erase ink strokes", false);
-    if tool == "eraser" {
-        ui.painter().rect_stroke(er.rect, 5.0, Stroke::new(2.0, Tokens::get(ui.ctx()).accent), StrokeKind::Inside);
-    }
+    let er = big_toggle_button(ui, Icon::Eraser, "Eraser", "Erase ink strokes", tool == "eraser");
     if er.clicked() {
         act(app, "draw.eraser", json!({}));
     }

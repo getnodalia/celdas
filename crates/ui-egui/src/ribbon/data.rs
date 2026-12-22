@@ -36,7 +36,7 @@ pub(super) fn data(app: &mut SheetApp, ui: &mut Ui) {
         if __k.clicked() {
             act(app, "data.clearFilter", json!({}));
         }
-        let __k = small_button(ui, Icon::Redo, "Reapply", "Reapply", false);
+        let __k = small_button(ui, Icon::Refresh, "Reapply", "Reapply", false);
         control_keytip(app, ui, &__k, "data.reapply");
         if __k.clicked() {
             act(app, "data.reapply", json!({}));
@@ -79,7 +79,7 @@ pub(super) fn data(app: &mut SheetApp, ui: &mut Ui) {
         );
     });
     sep(ui);
-    let wi = big_button(ui, Icon::Calc, "What-If\nAnalysis", "What-If Analysis", true);
+    let wi = big_button(ui, Icon::WhatIf, "What-If\nAnalysis", "What-If Analysis", true);
     for sequence in
         keytip_table::group_extension(app.keytips.prefix().unwrap_or_default(), &["dialog:goalSeek", "data.scenarioManager", "data.dataTable"])
     {
@@ -133,7 +133,7 @@ pub(super) fn data(app: &mut SheetApp, ui: &mut Ui) {
         app.open_dialog("analysisToolPak", json!({}));
     }
     sep(ui);
-    if big_button(ui, Icon::Function, "Solver", "Solver", false).clicked() {
+    if big_button(ui, Icon::Solver, "Solver", "Solver", false).clicked() {
         app.open_dialog("solver", json!({}));
     }
 }
