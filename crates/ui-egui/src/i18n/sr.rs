@@ -1129,6 +1129,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Show password" => "Prikaži lozinku",
         "Show sheet tabs" => "Prikaži kartice listova",
         "Show the Start screen when Celdas starts" => "Prikaži početni ekran kad se Celdas pokrene",
+        "Show thumbnails of recent files" => "Prikaži sličice nedavnih datoteka",
+        "Clear thumbnail cache" => "Obriši keš sličica",
         "Show vertical scroll bar" => "Prikaži vertikalnu traku za pomeranje",
         "Shrink to fit" => "Smanji da stane",
         "Single" => "Jednostruko",

@@ -1269,6 +1269,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Show horizontal scroll bar" => "Показувати горизонтальну смугу прокручування",
         "Show sheet tabs" => "Показувати вкладки аркушів",
         "Show the Start screen when Celdas starts" => "Показувати початковий екран під час запуску Celdas",
+        "Show thumbnails of recent files" => "Показувати мініатюри останніх файлів",
+        "Clear thumbnail cache" => "Очистити кеш мініатюр",
         "Show vertical scroll bar" => "Показувати вертикальну смугу прокручування",
         "Sort Ascending" => "Сортувати за зростанням",
         "Sort Descending" => "Сортувати за спаданням",

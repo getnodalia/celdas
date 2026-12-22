@@ -28,6 +28,7 @@ fn main() {
     let mut chart: Option<u32> = None;
     let mut dialog: Option<String> = None;
     let mut language: Option<String> = None;
+    let mut recent: Vec<String> = vec![];
     let mut hf_edit: Option<String> = None;
     let mut refedit: Option<String> = None;
     let mut out = "snapshot.png".to_string();
@@ -71,6 +72,11 @@ fn main() {
             "--file-page" => {
                 i += 1;
                 file_page = args.get(i).cloned();
+            }
+            // Files for the Recent lists (repeat it); their thumbnails are waited for.
+            "--recent" => {
+                i += 1;
+                recent.extend(args.get(i).cloned());
             }
             "--pane" => {
                 i += 1;
@@ -118,6 +124,7 @@ fn main() {
             eprintln!("{id}: {e}");
         }
     }
+    let listed = recent.clone();
     let mut harness =
         egui_kittest::Harness::builder().with_size(egui::vec2(size.0, size.1)).with_pixels_per_point(scale).with_max_steps(12).wgpu().build_ui_state(
             move |ui, app: &mut SheetApp| {
@@ -153,6 +160,7 @@ fn main() {
                     app.ui.ribbon_tab = t;
                 }
                 app.grid.pane = pane;
+                app.ui.recent = listed;
                 app.select_object_id(chart);
                 if let Some(d) = &dialog {
                     let (name, p) =
@@ -171,6 +179,11 @@ fn main() {
     // The workbook's installed fonts bind once the font scan is done; frames past the first few
     // apply them, so the snapshot shows them as the app does.
     harness.run_steps(14);
+    // Thumbnails arrive from their thread, one file at a time.
+    for _ in 0..recent.len() * 14 {
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        harness.run_steps(1);
+    }
     if app_menu {
         // The main (hamburger) menu, open.
         egui_kittest::kittest::Queryable::get_by_label(&harness, "Main menu").click();

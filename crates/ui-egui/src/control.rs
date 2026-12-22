@@ -283,6 +283,7 @@ pub fn handle(app: &mut SheetApp, ctx: &egui::Context, method: &str, p: &Json) -
                 ),
                 ("options.clearRecent", "Clear Recent Workbooks", "→ {cleared}"),
                 ("options.startScreen", "Show the Start screen when Celdas starts", "{on?: bool} (toggles without it) → {on}"),
+                ("options.recentThumbnails", "Show thumbnails of recent files", "{on?: bool} (toggles without it) → {on}"),
                 ("options.highlightActiveRow", "Highlight the active cell's row", "{on?: bool} (toggles without it) → {on}"),
                 ("view.interfaceScale", "Interface Size", "{percent: 75–200 | \"auto\"} (100 = auto; clamped)"),
                 ("ui.window.minimize", "Minimize Window", ""),

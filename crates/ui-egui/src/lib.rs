@@ -47,6 +47,7 @@ pub mod panes;
 pub mod paper_view;
 pub mod pivot_pane;
 pub mod printing;
+pub(crate) mod recent_thumbs;
 pub mod ribbon;
 pub mod selection_glide;
 pub mod tabs;
@@ -121,6 +122,9 @@ pub struct UiState {
     /// Show File › Home when Celdas starts with nothing to open (File › Preferences › General),
     /// as the other Nodalia office apps do; off, it starts on a blank workbook.
     pub start_screen: bool,
+    /// Show a picture of each workbook in the recent lists (File › Preferences › General); off,
+    /// they show the file icon.
+    pub recent_thumbnails: bool,
     /// AutoSave (the title-bar switch): save saved-to-file .xlsx workbooks shortly after every
     /// change. A preference like the rest of this struct — it stays on across restarts (#1901).
     pub autosave: bool,
@@ -190,6 +194,7 @@ impl Default for UiState {
             autocomplete: true,
             highlight_active_row: false,
             start_screen: true,
+            recent_thumbnails: true,
             autosave: false,
             ai_functions: false,
             web_functions: false,
@@ -351,6 +356,8 @@ pub struct SheetApp {
     pub selected_object: Option<celdas_engine::model::ObjRef>,
     /// Rendered charts kept between frames ([`chartcache`]).
     pub(crate) chart_cache: std::sync::Mutex<chartcache::ChartCache>,
+    /// File › Home and Open: a picture of each recent workbook.
+    pub(crate) recent_thumbs: recent_thumbs::RecentThumbs,
     /// The system clipboard's text when Celdas last copied without publishing to it (a
     /// control-channel or MCP `edit.copy`/`edit.cut`). While the system clipboard still holds this
     /// text, Celdas's copy is the newer one and Paste uses it.
