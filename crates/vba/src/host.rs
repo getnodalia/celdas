@@ -35,7 +35,7 @@ pub struct EventCall {
 /// The error number a host answers with to hold the run: it unwinds every procedure and no
 /// `On Error` catches it. The host ran out of answers to what the macro asks (a `MsgBox` nobody
 /// has seen yet) and will run it again once it has one.
-pub const HOLD_SIGNAL: i32 = -3;
+pub const HOLD_SIGNAL: i32 = i32::MIN + 3;
 
 fn unsupported(what: &str) -> VbError {
     VbError::new(70, format!("{what} is not available here"))

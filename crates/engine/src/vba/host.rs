@@ -151,6 +151,7 @@ pub(super) fn to_json(v: &Value) -> Result<Json> {
         Value::Long(n) => json!(*n),
         Value::Single(n) => number_json(f64::from(*n)),
         Value::Double(n) | Value::Date(n) => number_json(*n),
+        Value::Currency(_) => number_json(v.to_f64()?),
         Value::Str(s) => Json::String(s.to_string()),
         Value::Error(n) => Json::String(error_from_number(*n).as_str().to_string()),
         Value::Array(_) | Value::Object(_) => return Err(VbError::type_mismatch()),

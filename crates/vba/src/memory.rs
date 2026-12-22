@@ -4,14 +4,15 @@
 //! leaves it as it ended; `End`, or an error nobody handled, forgets everything, as in Excel.
 
 use std::cell::RefCell;
-use std::collections::HashMap;
-use std::rc::Rc;
+use std::collections::{BTreeMap, HashMap};
+use std::rc::{Rc, Weak};
 
 use crate::ast::Name;
 use crate::interp::Var;
 use crate::native::{Collection, Dictionary};
+use crate::objects::{Graveyard, Instance, Record};
 use crate::regexp_objects::RegExp;
-use crate::value::{Obj, VArray, Value};
+use crate::value::{HostObject, Obj, VArray, Value};
 
 /// How deep a copy follows collections inside collections; what is deeper stays shared.
 const MAX_COPY_DEPTH: usize = 200;
@@ -22,16 +23,42 @@ pub struct Memory {
     pub(crate) modules: Vec<HashMap<Name, Var>>,
     /// Which module a public name belongs to.
     pub(crate) public: HashMap<Name, usize>,
-    /// `Static` variables: the module, the procedure and the variable.
-    pub(crate) statics: HashMap<(usize, Name, Name), Var>,
+    /// `Static` variables: the object they belong to (0 for none), the module, the procedure and
+    /// the variable.
+    pub(crate) statics: HashMap<(u64, usize, Name, Name), Var>,
+    /// The objects of the project's classes that are alive, by number.
+    pub(crate) instances: BTreeMap<u64, Living>,
+    pub(crate) last_instance: u64,
+    pub(crate) graveyard: Graveyard,
+    /// The object a class with `VB_PredeclaredId` has under its own name.
+    pub(crate) predeclared: HashMap<usize, Obj>,
     pub(crate) rng: u64,
     pub(crate) last_rnd: f64,
     pub(crate) ready: bool,
 }
 
+/// An object of a class of the project.
+pub(crate) struct Living {
+    pub(crate) module: usize,
+    pub(crate) vars: HashMap<Name, Var>,
+    /// The object itself, without keeping it alive.
+    pub(crate) me: Weak<dyn HostObject>,
+}
+
 impl Default for Memory {
     fn default() -> Memory {
-        Memory { modules: Vec::new(), public: HashMap::new(), statics: HashMap::new(), rng: 0x2545_F491_4F6C_DD1D, last_rnd: 0.5, ready: false }
+        Memory {
+            modules: Vec::new(),
+            public: HashMap::new(),
+            statics: HashMap::new(),
+            instances: BTreeMap::new(),
+            last_instance: 0,
+            graveyard: Graveyard::default(),
+            predeclared: HashMap::new(),
+            rng: 0x2545_F491_4F6C_DD1D,
+            last_rnd: 0.5,
+            ready: false,
+        }
     }
 }
 
@@ -59,71 +86,126 @@ impl Memory {
     pub fn keep_modules(&mut self, n: usize) {
         self.modules.truncate(n);
         self.public.retain(|_, m| *m < n);
-        self.statics.retain(|(m, ..), _| *m < n);
+        self.statics.retain(|(_, m, ..), _| *m < n);
     }
 
     /// A copy that shares no array, collection or dictionary with this one, so a run that is
     /// taken back leaves the original as it was. Two variables that hold the same collection
     /// hold the same copy.
     pub fn snapshot(&self) -> Memory {
-        let mut seen = HashMap::new();
-        let mut var = |v: &Var| Var { value: copy(&v.value, &mut seen, 0), ty: v.ty.clone() };
+        let graveyard = Graveyard::default();
+        let mut c = Copier { seen: HashMap::new(), graveyard: graveyard.clone() };
+        let modules = self.modules.iter().map(|m| c.vars(m)).collect();
+        let statics = self.statics.iter().map(|(k, v)| (k.clone(), c.var(v))).collect();
+        let predeclared = self.predeclared.iter().filter_map(|(m, o)| Some((*m, as_object(c.object(o, 0))?))).collect();
+        let mut instances = BTreeMap::new();
+        for (id, i) in &self.instances {
+            let Some(me) = i.me.upgrade() else { continue };
+            let Some(me) = as_object(c.object(&Obj(me), 0)) else { continue };
+            instances.insert(*id, Living { module: i.module, vars: c.vars(&i.vars), me: Rc::downgrade(&me.0) });
+        }
         Memory {
-            modules: self.modules.iter().map(|m| m.iter().map(|(n, v)| (n.clone(), var(v))).collect()).collect(),
-            statics: self.statics.iter().map(|(k, v)| (k.clone(), var(v))).collect(),
+            modules,
+            statics,
+            instances,
+            predeclared,
+            graveyard,
             public: self.public.clone(),
-            ..*self
+            last_instance: self.last_instance,
+            rng: self.rng,
+            last_rnd: self.last_rnd,
+            ready: self.ready,
         }
     }
 }
 
-fn copy(v: &Value, seen: &mut HashMap<usize, Value>, depth: usize) -> Value {
-    if depth > MAX_COPY_DEPTH {
-        return v.clone();
-    }
+fn as_object(v: Value) -> Option<Obj> {
     match v {
-        Value::Array(a) => {
-            let key = Rc::as_ptr(a).cast::<()>() as usize;
-            if let Some(done) = seen.get(&key) {
-                return done.clone();
-            }
-            let new = Rc::new(RefCell::new(VArray { bounds: a.borrow().bounds.clone(), data: Vec::new() }));
-            seen.insert(key, Value::Array(new.clone()));
-            let data = a.borrow().data.iter().map(|x| copy(x, seen, depth + 1)).collect();
-            new.borrow_mut().data = data;
-            Value::Array(new)
-        }
-        Value::Object(Some(o)) => copy_object(o, seen, depth),
-        other => other.clone(),
+        Value::Object(o) => o,
+        _ => None,
     }
 }
 
-fn copy_object(o: &Obj, seen: &mut HashMap<usize, Value>, depth: usize) -> Value {
-    let key = Rc::as_ptr(&o.0).cast::<()>() as usize;
-    if let Some(done) = seen.get(&key) {
-        return done.clone();
+/// Copies values, each shared one once.
+struct Copier {
+    seen: HashMap<usize, Value>,
+    graveyard: Graveyard,
+}
+
+impl Copier {
+    fn vars(&mut self, vars: &HashMap<Name, Var>) -> HashMap<Name, Var> {
+        vars.iter().map(|(n, v)| (n.clone(), self.var(v))).collect()
     }
-    if let Some(c) = o.downcast::<Collection>() {
-        let new = Obj::new(Collection::default());
-        seen.insert(key, Value::Object(Some(new.clone())));
-        if let Some(n) = new.downcast::<Collection>() {
-            c.copy_into(n, |v| copy(v, seen, depth + 1));
+
+    fn var(&mut self, v: &Var) -> Var {
+        self.inner(v, 0)
+    }
+
+    fn inner(&mut self, v: &Var, depth: usize) -> Var {
+        Var { value: self.value(&v.value, depth), ty: v.ty.clone(), kind: v.kind }
+    }
+
+    fn value(&mut self, v: &Value, depth: usize) -> Value {
+        if depth > MAX_COPY_DEPTH {
+            return v.clone();
         }
-        return Value::Object(Some(new));
-    }
-    if let Some(d) = o.downcast::<Dictionary>() {
-        let new = Obj::new(Dictionary::default());
-        seen.insert(key, Value::Object(Some(new.clone())));
-        if let Some(n) = new.downcast::<Dictionary>() {
-            d.copy_into(n, |v| copy(v, seen, depth + 1));
+        match v {
+            Value::Array(a) => {
+                let key = Rc::as_ptr(a).cast::<()>() as usize;
+                if let Some(done) = self.seen.get(&key) {
+                    return done.clone();
+                }
+                let a = a.borrow();
+                let new = Rc::new(RefCell::new(VArray { bounds: a.bounds.clone(), data: Vec::new(), ty: a.ty.clone(), fixed: a.fixed }));
+                self.seen.insert(key, Value::Array(new.clone()));
+                let data = a.data.iter().map(|x| self.value(x, depth + 1)).collect();
+                new.borrow_mut().data = data;
+                Value::Array(new)
+            }
+            Value::Object(Some(o)) => self.object(o, depth),
+            other => other.clone(),
         }
-        return Value::Object(Some(new));
     }
-    let new = match o.downcast::<RegExp>() {
-        Some(r) => Value::object(r.copy()),
-        // The application's objects only name what they stand for.
-        None => Value::Object(Some(o.clone())),
-    };
-    seen.insert(key, new.clone());
-    new
+
+    fn object(&mut self, o: &Obj, depth: usize) -> Value {
+        let key = Rc::as_ptr(&o.0).cast::<()>() as usize;
+        if let Some(done) = self.seen.get(&key) {
+            return done.clone();
+        }
+        if let Some(c) = o.downcast::<Collection>() {
+            let new = Obj::new(Collection::default());
+            self.seen.insert(key, Value::Object(Some(new.clone())));
+            if let Some(n) = new.downcast::<Collection>() {
+                c.copy_into(n, |v| self.value(v, depth + 1));
+            }
+            return Value::Object(Some(new));
+        }
+        if let Some(d) = o.downcast::<Dictionary>() {
+            let new = Obj::new(Dictionary::default());
+            self.seen.insert(key, Value::Object(Some(new.clone())));
+            if let Some(n) = new.downcast::<Dictionary>() {
+                d.copy_into(n, |v| self.value(v, depth + 1));
+            }
+            return Value::Object(Some(new));
+        }
+        if let Some(r) = o.downcast::<Record>() {
+            let new = Obj::new(r.like(Vec::new()));
+            self.seen.insert(key, Value::Object(Some(new.clone())));
+            let fields = r.fields.borrow().iter().map(|(n, v)| (n.clone(), self.inner(v, depth + 1))).collect();
+            if let Some(n) = new.downcast::<Record>() {
+                *n.fields.borrow_mut() = fields;
+            }
+            return Value::Object(Some(new));
+        }
+        let new = if let Some(i) = o.downcast::<Instance>() {
+            Value::object(Instance { id: i.id, module: i.module, name: i.name.clone(), graveyard: self.graveyard.clone() })
+        } else if let Some(r) = o.downcast::<RegExp>() {
+            Value::object(r.copy())
+        } else {
+            // The application's objects only name what they stand for.
+            Value::Object(Some(o.clone()))
+        };
+        self.seen.insert(key, new.clone());
+        new
+    }
 }

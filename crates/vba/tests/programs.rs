@@ -55,7 +55,7 @@ fn select_case_and_strings() {
 #[test]
 fn arrays_split_join_and_redim() {
     let out = run(
-        "Sub Main()\nDim a(1 To 3) As Double\nDim i\nFor i = 1 To 3\na(i) = i * 1.5\nNext\nDebug.Print a(1) + a(2) + a(3), UBound(a), LBound(a)\nDim v\nv = Split(\"x,y,z\", \",\")\nDebug.Print UBound(v), Join(v, \"-\")\nReDim Preserve a(1 To 5)\nDebug.Print a(3), UBound(a)\nDim m(1 To 2, 1 To 2)\nm(2, 1) = 7\nDebug.Print m(2, 1)\nEnd Sub",
+        "Sub Main()\nDim a() As Double\nReDim a(1 To 3)\nDim i\nFor i = 1 To 3\na(i) = i * 1.5\nNext\nDebug.Print a(1) + a(2) + a(3), UBound(a), LBound(a)\nDim v\nv = Split(\"x,y,z\", \",\")\nDebug.Print UBound(v), Join(v, \"-\")\nReDim Preserve a(1 To 5)\nDebug.Print a(3), UBound(a)\nDim m(1 To 2, 1 To 2)\nm(2, 1) = 7\nDebug.Print m(2, 1)\nEnd Sub",
     );
     assert_eq!(out, ["9\t3\t1", "2\tx-y-z", "4.5\t5", "7"]);
 }
@@ -71,7 +71,7 @@ fn byref_byval_and_recursion() {
 #[test]
 fn error_handling_goto_and_resume_next() {
     let out = run(
-        "Sub Main()\nOn Error GoTo Oops\nDim x As Long\nx = 1 / 0\nDebug.Print \"skipped\"\nGoTo Done\nOops:\nDebug.Print \"caught \" & Err.Number & \" \" & Err.Description\nDone:\nOn Error Resume Next\nx = CLng(\"abc\")\nDebug.Print Err.Number\nErr.Clear\nDebug.Print Err.Number\nEnd Sub",
+        "Sub Main()\nOn Error GoTo Oops\nDim x As Long\nx = 1 / 0\nDebug.Print \"skipped\"\nGoTo Done\nOops:\nDebug.Print \"caught \" & Err.Number & \" \" & Err.Description\nResume Done\nDone:\nOn Error Resume Next\nx = CLng(\"abc\")\nDebug.Print Err.Number\nErr.Clear\nDebug.Print Err.Number\nEnd Sub",
     );
     assert!(out[0].starts_with("caught 11 "), "{out:?}");
     assert_eq!(out[1], "13");

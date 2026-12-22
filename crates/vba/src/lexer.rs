@@ -255,7 +255,8 @@ fn lex_number(chars: &[char], i: &mut usize, line: u32) -> Result<Tok, SyntaxErr
         Some('%') => Value::Int(i16::try_from(n as i64).map_err(|_| err(line, "overflow"))?),
         Some('&') => Value::Long(i32::try_from(n as i64).map_err(|_| err(line, "overflow"))?),
         Some('!') => Value::Single(n as f32),
-        Some('#') | Some('@') => Value::Double(n),
+        Some('@') => crate::ops::coerce(&crate::ast::VType::Currency, Value::Double(n)).map_err(|_| err(line, "overflow"))?,
+        Some('#') => Value::Double(n),
         _ if is_float => Value::Double(n),
         _ => {
             if n <= 32767.0 {

@@ -246,9 +246,8 @@ impl ExcelHost<'_> {
         if !multiple {
             return Ok(Value::str(first));
         }
-        let last = i32::try_from(picked.len()).map_err(|_| VbError::new(7, "Out of memory"))?;
         let data = picked.iter().map(|p| Value::str(p)).collect();
-        Ok(Value::Array(Rc::new(std::cell::RefCell::new(VArray { bounds: vec![(1, last)], data }))))
+        Ok(Value::Array(Rc::new(std::cell::RefCell::new(VArray::from_vec(data, 1)))))
     }
 
     /// `Application.GetSaveAsFilename(InitialFilename, FileFilter, FilterIndex, Title, ButtonText)`.

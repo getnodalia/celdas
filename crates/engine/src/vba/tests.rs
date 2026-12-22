@@ -628,3 +628,73 @@ fn find_bare_worksheetfunction_and_hidden_getter() {
     assert_eq!(text(&s, 0, "B3"), "10");
     assert_eq!(text(&s, 0, "B4"), "TRUE");
 }
+
+#[test]
+fn a_date_or_an_amount_written_in_a_plain_cell_brings_its_format() {
+    let mut s = session(
+        r#"
+Sub Escribe()
+    Range("A1").Value = DateSerial(2024, 3, 5)
+    Range("A2").Value = TimeSerial(13, 30, 0)
+    Range("A3").Value = DateSerial(2024, 3, 5) + TimeSerial(6, 0, 0)
+    Range("A4").Value = CCur(12.5)
+    Range("A5").NumberFormat = "yyyy"
+    Range("A5").Value = DateSerial(2024, 3, 5)
+    Dim v(1 To 3, 1 To 2)
+    v(1, 1) = "x": v(2, 1) = DateSerial(2025, 1, 2): v(3, 1) = DateSerial(2025, 1, 3)
+    v(1, 2) = 1: v(2, 2) = 2: v(3, 2) = CCur(3)
+    Range("C1:D3").Value = v
+    Range("F1").Value = TypeName(Range("A1").Value) & TypeName(Range("A1").Value2)
+    Range("B1").Value = Date
+    Range("F2").Value = TypeName(Range("B1").Value)
+End Sub
+"#,
+    );
+    run(&mut s, "Escribe");
+    let shown = |a1: &str| {
+        let d = s.doc().unwrap();
+        let sh = d.wb.sheet(0).unwrap();
+        let at = celdas_core::CellRef::parse(a1).unwrap();
+        d.wb.styles.get(sh.style_id(at)).num_fmt.as_str().to_string()
+    };
+    let formats: Vec<String> = ["A1", "A2", "A3", "A4", "A5", "C1", "C2", "C3", "D1", "D3", "F1"].iter().map(|c| shown(c)).collect();
+    assert_eq!(
+        formats,
+        ["m/d/yyyy", "h:mm:ss AM/PM", "m/d/yyyy h:mm", "$#,##0.00", "yyyy", "General", "m/d/yyyy", "m/d/yyyy", "General", "$#,##0.00", "General"]
+    );
+    assert_eq!(text(&s, 0, "F1"), "DateDouble");
+    assert_eq!(text(&s, 0, "F2"), "Date");
+}
+
+#[test]
+fn the_classes_of_a_workbook_run() {
+    let mut s = Session::new();
+    s.new_workbook();
+    let module = |name: &str, kind, source: &str| SourceModule { name: name.into(), kind, source: source.into() };
+    let bin = write_bin(&[
+        module("ThisWorkbook", ModuleKind::Class, "Public Function Saluda()\nSaluda = \"libro\"\nEnd Function\n"),
+        module("Sheet1", ModuleKind::Class, "Public Sub Pinta(t)\nMe.Range(\"B2\").Value = t\nEnd Sub\n"),
+        module(
+            "Cuenta",
+            ModuleKind::Class,
+            "Public Event Cambia(ByVal saldo As Double)\nPrivate mSaldo As Double\nPublic Property Get Saldo() As Double\nSaldo = mSaldo\nEnd Property\nPublic Sub Ingresa(ByVal n As Double)\nmSaldo = mSaldo + n\nRaiseEvent Cambia(mSaldo)\nEnd Sub\n",
+        ),
+        module(
+            "Vigia",
+            ModuleKind::Class,
+            "Public WithEvents c As Cuenta\nPrivate Sub c_Cambia(ByVal saldo As Double)\nRange(\"A1\").Value = saldo\nEnd Sub\n",
+        ),
+        module(
+            "Module1",
+            ModuleKind::Standard,
+            "Sub Prueba()\nDim a As New Cuenta, v As New Vigia\nSet v.c = a\na.Ingresa 10\na.Ingresa 5\nRange(\"A2\").Value = a.Saldo\nSheet1.Pinta \"hoja\"\nRange(\"A3\").Value = ThisWorkbook.Saluda\nEnd Sub\n",
+        ),
+    ])
+    .unwrap();
+    let wb = Arc::make_mut(&mut s.doc_mut().unwrap().wb);
+    wb.vba_project = Some(Arc::new(bin));
+    wb.code_name = Some("ThisWorkbook".into());
+    wb.sheet_mut(0).unwrap().code_name = Some("Sheet1".into());
+    run(&mut s, "Prueba");
+    assert_eq!([text(&s, 0, "A1"), text(&s, 0, "A2"), text(&s, 0, "A3"), text(&s, 0, "B2")], ["15", "15", "libro", "hoja"]);
+}

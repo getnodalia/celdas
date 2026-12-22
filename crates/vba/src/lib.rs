@@ -10,7 +10,10 @@
 
 pub mod ast;
 mod builtins;
+mod calls;
 pub mod debug;
+mod errors;
+mod finance;
 mod format;
 pub mod host;
 pub mod ide;
@@ -18,6 +21,7 @@ mod interp;
 mod lexer;
 mod memory;
 mod native;
+mod objects;
 mod ops;
 mod parser;
 pub mod project;

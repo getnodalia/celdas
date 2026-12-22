@@ -1,11 +1,14 @@
 //! Tokens to a [`Module`]: a recursive-descent parser for the VBA statements and expressions
 //! macros use.
 
+use std::borrow::Cow;
+use std::collections::HashMap;
 use std::rc::Rc;
 
 #[allow(clippy::wildcard_imports)]
 use crate::ast::*;
 use crate::lexer::{SyntaxError, Tok, Token, lex};
+use crate::ops;
 use crate::value::Value;
 
 type PResult<T> = Result<T, SyntaxError>;
@@ -14,11 +17,87 @@ type PResult<T> = Result<T, SyntaxError>;
 const MAX_DEPTH: u32 = 150;
 
 pub fn parse_module(name: &str, src: &str) -> PResult<Module> {
-    let tokens = lex(src)?;
+    let tokens = lex(&conditional(src)?)?;
     let mut p = Parser::new(tokens);
     let mut module = Module { name: name.to_string(), ..Module::default() };
     p.module(&mut module)?;
     Ok(module)
+}
+
+/// The constants conditional compilation knows without a `#Const`: those of the 64-bit Windows
+/// Office, which is what most macros are written for.
+const COMPILER_CONSTANTS: [(&str, bool); 6] = [("vba6", true), ("vba7", true), ("win16", false), ("win32", true), ("win64", true), ("mac", false)];
+
+/// `src` with the lines `#If` leaves out, and the directives themselves, blanked: every other line
+/// keeps its number.
+fn conditional(src: &str) -> PResult<Cow<'_, str>> {
+    if !src.lines().any(|l| l.trim_start().starts_with('#')) {
+        return Ok(Cow::Borrowed(src));
+    }
+    let mut constants: HashMap<Name, Value> = COMPILER_CONSTANTS.iter().map(|(n, v)| (Name::from(*n), Value::Bool(*v))).collect();
+    // For each open `#If`: whether its text is read now, whether a branch was taken already, and
+    // whether what is around it is read.
+    let mut open: Vec<(bool, bool, bool)> = Vec::new();
+    let mut out = String::with_capacity(src.len());
+    for (i, line) in crate::lexer::physical_lines(src).into_iter().enumerate() {
+        let number = u32::try_from(i + 1).unwrap_or(u32::MAX);
+        let reading = open.last().is_none_or(|o| o.0);
+        let words = line.trim_start().strip_prefix('#').map(|l| l.trim().to_lowercase()).unwrap_or_default();
+        let test = |text: &str, constants: &HashMap<Name, Value>| -> PResult<bool> {
+            let text = text.split('\'').next().unwrap_or_default().trim().trim_end_matches("then");
+            let e = parse_expression(text).map_err(|e| SyntaxError { line: number, message: e.message })?;
+            Ok(constant(&e, constants).and_then(|v| v.to_bool().ok()).unwrap_or(false))
+        };
+        let unmatched = || SyntaxError { line: number, message: "`#If` is missing".into() };
+        if let Some(cond) = words.strip_prefix("if ") {
+            let on = reading && test(cond, &constants)?;
+            open.push((on, on, reading));
+        } else if let Some(cond) = words.strip_prefix("elseif ") {
+            let (_, taken, outer) = open.pop().ok_or_else(unmatched)?;
+            let on = outer && !taken && test(cond, &constants)?;
+            open.push((on, taken || on, outer));
+        } else if is_directive(&words, "else") {
+            let (_, taken, outer) = open.pop().ok_or_else(unmatched)?;
+            open.push((outer && !taken, true, outer));
+        } else if is_directive(&words, "end if") || is_directive(&words, "endif") {
+            open.pop().ok_or_else(unmatched)?;
+        } else if let Some((name, value)) = words.strip_prefix("const ").and_then(|c| c.split_once('=')) {
+            let e = parse_expression(value.split('\'').next().unwrap_or_default()).map_err(|e| SyntaxError { line: number, message: e.message })?;
+            if reading {
+                constants.insert(Name::from(name.trim()), constant(&e, &constants).unwrap_or(Value::Empty));
+            }
+        } else if reading {
+            out.push_str(line);
+        }
+        out.push('\n');
+    }
+    if open.is_empty() { Ok(Cow::Owned(out)) } else { Err(SyntaxError { line: 1, message: "`#End If` is missing".into() }) }
+}
+
+fn is_directive(words: &str, directive: &str) -> bool {
+    words.strip_prefix(directive).is_some_and(|rest| rest.trim_start().is_empty() || rest.trim_start().starts_with('\''))
+}
+
+/// The value of an expression made of literals and of `names`; a name that is not there is Empty.
+fn constant(e: &Expr, names: &HashMap<Name, Value>) -> Option<Value> {
+    match e {
+        Expr::Lit(v) => Some(v.clone()),
+        Expr::Name(n) => Some(names.get(n).cloned().unwrap_or(Value::Empty)),
+        Expr::Paren(x) => constant(x, names),
+        Expr::Unary(op, x) => ops::unary(*op, &constant(x, names)?).ok(),
+        Expr::Binary(op, a, b) => {
+            let (a, b) = (constant(a, names)?, constant(b, names)?);
+            match op {
+                Bin::Add | Bin::Sub | Bin::Mul | Bin::Div | Bin::IntDiv | Bin::Mod | Bin::Pow => ops::arith(*op, &a, &b),
+                Bin::Concat => ops::concat(&a, &b),
+                Bin::Eq | Bin::Ne | Bin::Lt | Bin::Gt | Bin::Le | Bin::Ge => ops::comparison(*op, &a, &b, false),
+                Bin::Like | Bin::Is => return None,
+                _ => ops::logic(*op, &a, &b),
+            }
+            .ok()
+        }
+        _ => None,
+    }
 }
 
 /// Lets the other modules see what `m` declares from its `from`th declaration on.
@@ -57,6 +136,12 @@ struct Parser {
     spelled: Vec<Option<Rc<str>>>,
     pos: usize,
     depth: u32,
+    /// The constants declared so far, for the `n` of `String * n`.
+    constants: HashMap<Name, Value>,
+    /// The members named by `Attribute x.VB_UserMemId`, and what it says of them.
+    member_ids: Vec<(Name, i32)>,
+    /// Where the argument list that was read last starts.
+    brackets: usize,
 }
 
 /// Keywords that end a block; the construct that opened it checks which one it got.
@@ -75,7 +160,7 @@ impl Parser {
                 spelled.push(None);
             }
         }
-        Parser { toks, spelled, pos: 0, depth: 0 }
+        Parser { toks, spelled, pos: 0, depth: 0, constants: HashMap::new(), member_ids: Vec::new(), brackets: 0 }
     }
 
     // ---- token access ----
@@ -205,6 +290,8 @@ impl Parser {
         loop {
             self.skip_eols();
             if self.peek().is_none() {
+                let member = |id: i32| self.member_ids.iter().find(|(_, i)| *i == id).map(|(n, _)| n.clone());
+                (m.default_member, m.enumerator) = (member(0), member(-4));
                 return Ok(());
             }
             self.declaration(m)?;
@@ -214,6 +301,7 @@ impl Parser {
     fn declaration(&mut self, m: &mut Module) -> PResult<()> {
         let mut public = true;
         let (mut is_static, mut shared) = (false, false);
+        let from = self.pos;
         loop {
             match self.word() {
                 Some("public" | "global") => (public, shared) = (true, true),
@@ -225,13 +313,35 @@ impl Parser {
         }
         match self.word() {
             Some("option") => {
-                if self.word_at(1) == Some("explicit") {
-                    m.explicit = true;
+                match self.word_at(1) {
+                    Some("explicit") => m.explicit = true,
+                    Some("base") => m.base = if self.peek_at(2) == Some(&Tok::Num(Value::Int(1))) { 1 } else { 0 },
+                    Some("compare") => m.text_compare = self.word_at(2) == Some("text"),
+                    _ => {}
                 }
                 self.skip_line();
                 Ok(())
             }
-            Some("attribute" | "implements" | "event" | "declare" | "deftype" | "defint" | "deflng" | "defdbl" | "defstr" | "defbool" | "defvar") => {
+            Some("attribute") => {
+                match self.word_at(1) {
+                    // Every class of the project has this same base.
+                    Some("vb_base") => {
+                        m.document = Some(!matches!(self.peek_at(3), Some(Tok::Str(s)) if s.to_lowercase().contains("fcfb3d2a-a0fa-1068")))
+                    }
+                    Some("vb_predeclaredid") => m.predeclared = self.word_at(3) == Some("true"),
+                    _ => self.member_attribute(),
+                }
+                self.skip_line();
+                Ok(())
+            }
+            Some("implements") => {
+                self.advance();
+                if let VType::Object(n) = self.type_name()? {
+                    m.implements.push(n);
+                }
+                self.end_of_statement()
+            }
+            Some("event" | "declare" | "deftype" | "defint" | "deflng" | "defdbl" | "defstr" | "defbool" | "defvar") => {
                 self.skip_line();
                 Ok(())
             }
@@ -241,7 +351,7 @@ impl Parser {
                 Ok(())
             }
             Some("dim") | Some("const") => self.module_decl(m, shared),
-            Some("type") => self.skip_until_end("type"),
+            Some("type") if self.word_at(1).is_some() => self.record_type(m),
             Some("enum") => {
                 let from = m.decls.len();
                 self.enumeration(m)?;
@@ -254,7 +364,8 @@ impl Parser {
                 if self.word_at(1).is_some()
                     || self.peek_at(1) == Some(&Tok::P("("))
                     || self.peek_at(1) == Some(&Tok::P("="))
-                    || self.peek_at(1) == Some(&Tok::P(",")) =>
+                    || self.peek_at(1) == Some(&Tok::P(","))
+                    || (self.pos > from && matches!(self.peek_at(1), None | Some(Tok::Eol | Tok::P(":")))) =>
             {
                 // `Public x As Long` after the modifier was taken.
                 self.module_decl(m, shared)
@@ -263,21 +374,45 @@ impl Parser {
         }
     }
 
-    fn skip_until_end(&mut self, what: &str) -> PResult<()> {
+    /// `Attribute Value.VB_UserMemId = 0`, at the cursor.
+    fn member_attribute(&mut self) {
+        let (Some(member), Some("vb_usermemid")) = (self.word_at(1).map(Name::from), self.word_at(3)) else { return };
+        let negative = self.peek_at(5) == Some(&Tok::P("-"));
+        if let Some(Tok::Num(n)) = self.peek_at(if negative { 6 } else { 5 })
+            && let Ok(n) = n.to_i32()
+        {
+            self.member_ids.push((member, if negative { -n } else { n }));
+        }
+    }
+
+    fn record_type(&mut self, m: &mut Module) -> PResult<()> {
+        self.advance();
+        let display = self.spelling();
+        let name = self.ident()?;
+        let mut fields = Vec::new();
         loop {
+            self.skip_eols();
             if self.peek().is_none() {
-                return self.err(format!("`End {what}` is missing"));
+                return self.err("`End Type` is missing");
             }
-            if self.is_word("end") && self.word_at(1) == Some(what) {
+            if self.is_word("end") && self.word_at(1) == Some("type") {
                 self.skip_line();
+                m.types.push(TypeDef { name, display, fields });
                 return Ok(());
             }
-            self.advance();
+            fields.push(self.dim_item()?);
+            self.end_of_statement()?;
         }
+    }
+
+    /// The name at the cursor as it was written.
+    fn spelling(&self) -> String {
+        self.spelled.get(self.pos).and_then(|s| s.as_ref()).map(|s| s.to_string()).unwrap_or_default()
     }
 
     fn enumeration(&mut self, m: &mut Module) -> PResult<()> {
         self.advance();
+        m.enums.push(self.ident()?);
         self.skip_line();
         let mut next = 0i32;
         loop {
@@ -292,13 +427,13 @@ impl Parser {
             let name = self.ident()?;
             if self.accept_p("=") {
                 let e = self.expr()?;
-                if let Expr::Lit(v) = &e
-                    && let Ok(n) = v.to_i32()
-                {
+                if let Some(n) = constant(&e, &self.constants).and_then(|v| v.to_i32().ok()) {
                     next = n;
                 }
+                self.constants.insert(name.clone(), Value::Long(next));
                 m.decls.push(Decl::Const(name, e));
             } else {
+                self.constants.insert(name.clone(), Value::Long(next));
                 m.decls.push(Decl::Const(name, Expr::Lit(Value::Long(next))));
             }
             next = next.saturating_add(1);
@@ -344,9 +479,14 @@ impl Parser {
             (Some(Tok::Ident(n, _)), Some(spelled)) => spelled.as_ref().map_or_else(|| n.to_string(), |s| s.to_string()),
             _ => return self.err("expected the procedure's name"),
         };
+        let suffix = self.suffix();
         let name = self.ident()?;
         let params = if self.is_p("(") { self.params()? } else { Vec::new() };
-        let returns = if self.accept_word("as") { self.type_name()? } else { VType::Variant };
+        let returns = if self.accept_word("as") { self.type_name()? } else { suffix_type(suffix) };
+        let returns_array = self.accept_p("(");
+        if returns_array {
+            self.expect_p(")")?;
+        }
         self.skip_line();
         self.skip_eols();
         let body = self.block()?;
@@ -354,7 +494,7 @@ impl Parser {
             return self.err(format!("`End {}` is missing", if kind == ProcKind::Sub { "Sub" } else { "Function" }));
         }
         self.skip_line();
-        Ok(Proc { name, display, kind, public, is_static, params, returns, body, line })
+        Ok(Proc { name, display, kind, public, is_static, params, returns, returns_array, body, line })
     }
 
     fn params(&mut self) -> PResult<Vec<Param>> {
@@ -382,11 +522,12 @@ impl Parser {
             }
             self.advance();
         }
+        let suffix = self.suffix();
         let name = self.ident()?;
         if self.accept_p("(") {
             self.expect_p(")")?;
         }
-        let ty = if self.accept_word("as") { self.type_name()? } else { VType::Variant };
+        let ty = if self.accept_word("as") { self.type_name()? } else { suffix_type(suffix) };
         let default = if self.accept_p("=") { Some(self.expr()?) } else { None };
         Ok(Param { name, by_val, optional, param_array, ty, default })
     }
@@ -398,9 +539,13 @@ impl Parser {
             self.advance();
             name = self.ident()?;
         }
-        if self.is_p("*") {
+        if self.is_p("*") && &*name == "string" {
             self.advance();
-            self.advance();
+            let n = self.primary()?;
+            return match constant(&n, &self.constants).and_then(|v| v.to_i32().ok()).and_then(|n| u32::try_from(n).ok()) {
+                Some(n) if (1..=65_535).contains(&n) => Ok(VType::FixedString(n)),
+                _ => self.err("the length of a fixed-length string must be a constant from 1 to 65535"),
+            };
         }
         Ok(VType::from_name(&name))
     }
@@ -415,7 +560,11 @@ impl Parser {
                 self.type_name()?;
             }
             self.expect_p("=")?;
-            out.push((name, self.expr()?));
+            let e = self.expr()?;
+            if let Some(v) = constant(&e, &self.constants) {
+                self.constants.insert(name.clone(), v);
+            }
+            out.push((name, e));
             if !self.accept_p(",") {
                 return Ok(out);
             }
@@ -423,10 +572,10 @@ impl Parser {
     }
 
     fn dim_items(&mut self) -> PResult<Vec<DimItem>> {
-        self.accept_word("withevents");
         let mut out = Vec::new();
         loop {
-            out.push(self.dim_item()?);
+            let with_events = self.word_at(1).is_some_and(|w| w != "as") && self.accept_word("withevents");
+            out.push(DimItem { with_events, ..self.dim_item()? });
             if !self.accept_p(",") {
                 return Ok(out);
             }
@@ -434,34 +583,98 @@ impl Parser {
     }
 
     fn dim_item(&mut self) -> PResult<DimItem> {
+        let suffix = self.suffix();
         let name = self.ident()?;
         let (mut bounds, mut dynamic) = (None, false);
         if self.accept_p("(") {
             if self.accept_p(")") {
                 dynamic = true;
             } else {
-                let mut dims = Vec::new();
-                loop {
-                    let first = self.expr()?;
-                    if self.accept_word("to") {
-                        dims.push((Some(first), self.expr()?));
-                    } else {
-                        dims.push((None, first));
-                    }
-                    if !self.accept_p(",") {
-                        break;
-                    }
-                }
-                self.expect_p(")")?;
-                bounds = Some(dims);
+                bounds = Some(self.bounds()?);
             }
         }
-        let (mut ty, mut is_new) = (VType::Variant, false);
+        let (mut ty, mut is_new) = (suffix_type(suffix), false);
         if self.accept_word("as") {
             is_new = self.accept_word("new");
             ty = self.type_name()?;
         }
-        Ok(DimItem { name, ty, bounds, dynamic, is_new })
+        Ok(DimItem { name, ty, bounds, dynamic, is_new, with_events: false })
+    }
+
+    /// `1 To 5, 3)`: the bounds of an array, after its `(`.
+    fn bounds(&mut self) -> PResult<Vec<(Option<Expr>, Expr)>> {
+        let mut dims = Vec::new();
+        loop {
+            let first = self.expr()?;
+            if self.accept_word("to") {
+                dims.push((Some(first), self.expr()?));
+            } else {
+                dims.push((None, first));
+            }
+            if !self.accept_p(",") {
+                break;
+            }
+        }
+        self.expect_p(")")?;
+        Ok(dims)
+    }
+
+    fn redim_items(&mut self) -> PResult<Vec<ReDimItem>> {
+        let mut out = Vec::new();
+        loop {
+            let mut target = if self.accept_p(".") { Expr::WithMember(self.member_name()?) } else { Expr::Name(self.ident()?) };
+            loop {
+                if self.accept_p(".") {
+                    target = Expr::Member(Box::new(target), self.member_name()?);
+                } else if self.is_p("(") && self.after_parens() == Some(&Tok::P(".")) {
+                    target = Expr::Call(Box::new(target), self.paren_args()?);
+                } else {
+                    break;
+                }
+            }
+            self.expect_p("(")?;
+            let bounds = self.bounds()?;
+            let ty = if self.accept_word("as") { self.type_name()? } else { VType::Variant };
+            out.push(ReDimItem { target, bounds, ty });
+            if !self.accept_p(",") {
+                return Ok(out);
+            }
+        }
+    }
+
+    /// What comes after the parenthesis at the cursor closes.
+    fn after_parens(&self) -> Option<&Tok> {
+        let mut open = 0usize;
+        for (i, t) in self.toks.iter().enumerate().skip(self.pos) {
+            match &t.tok {
+                Tok::P("(") => open += 1,
+                Tok::P(")") => {
+                    open = open.saturating_sub(1);
+                    if open == 0 {
+                        return self.toks.get(i + 1).map(|t| &t.tok);
+                    }
+                }
+                Tok::Eol => return None,
+                _ => {}
+            }
+        }
+        None
+    }
+
+    /// A label: a name, or a line number.
+    fn label(&mut self) -> PResult<Name> {
+        if let Some(n) = self.line_number(0) {
+            self.advance();
+            return Ok(n);
+        }
+        self.ident()
+    }
+
+    fn line_number(&self, at: usize) -> Option<Name> {
+        match self.peek_at(at) {
+            Some(Tok::Num(v @ (Value::Int(_) | Value::Long(_)))) => v.to_text().ok().map(|t| Name::from(t.as_str())),
+            _ => None,
+        }
     }
 
     // ---- statements ----
@@ -477,12 +690,29 @@ impl Parser {
                 break;
             }
             let line = self.line();
+            // `10 x = 1`: the number is a label, and what `Erl` tells.
+            if self.starts_line()
+                && let Some(n) = self.line_number(0)
+            {
+                self.advance();
+                self.accept_p(":");
+                out.push(Stmt { line, kind: StmtKind::Label(n) });
+                continue;
+            }
             let kind = self.statement()?;
+            let label = matches!(kind, StmtKind::Label(_));
             out.push(Stmt { line, kind });
-            self.after_statement(false)?;
+            // `Oops: MsgBox Err`: the colon was the label's.
+            if !label {
+                self.after_statement(false)?;
+            }
         }
         self.leave();
         Ok(out)
+    }
+
+    fn starts_line(&self) -> bool {
+        self.pos.checked_sub(1).and_then(|i| self.toks.get(i)).is_none_or(|t| t.tok == Tok::Eol)
     }
 
     fn at_block_end(&self) -> bool {
@@ -554,7 +784,7 @@ impl Parser {
             "redim" => {
                 self.advance();
                 let preserve = self.accept_word("preserve");
-                StmtKind::ReDim { preserve, items: self.dim_items()? }
+                StmtKind::ReDim { preserve, items: self.redim_items()? }
             }
             "set" => {
                 self.advance();
@@ -594,15 +824,52 @@ impl Parser {
             "on" => self.on_statement()?,
             "goto" => {
                 self.advance();
-                StmtKind::Goto(self.ident()?)
+                StmtKind::Goto(self.label()?)
+            }
+            "gosub" => {
+                self.advance();
+                StmtKind::GoSub(self.label()?)
+            }
+            "return" if self.at_end_after_word() => {
+                self.advance();
+                StmtKind::Return
+            }
+            "raiseevent" => {
+                self.advance();
+                let name = self.ident()?;
+                let args = if self.is_p("(") { self.paren_args()? } else { Vec::new() };
+                StmtKind::RaiseEvent(name, args)
+            }
+            "lset" | "rset" => {
+                self.advance();
+                let target = self.postfix()?;
+                self.expect_p("=")?;
+                StmtKind::Align { target, value: self.expr()?, right: k == "rset" }
+            }
+            "attribute" if self.word_at(1).is_some() => {
+                self.member_attribute();
+                self.skip_line();
+                StmtKind::Nop
+            }
+            // `Error 13` raises it.
+            "error" if self.peek_at(1).is_some_and(|t| matches!(t, Tok::Num(_) | Tok::Ident(..))) => {
+                self.advance();
+                let n = self.expr()?;
+                let raise = Expr::Member(Box::new(Expr::Name(Rc::from("err"))), Rc::from("raise"));
+                StmtKind::Call(Expr::Call(Box::new(raise), vec![Arg { name: None, value: Some(n) }]))
             }
             "resume" => {
                 self.advance();
-                let next = self.accept_word("next");
-                if !next && !self.at_eol() {
-                    self.advance();
-                }
-                StmtKind::Resume(next)
+                StmtKind::Resume(if self.accept_word("next") {
+                    Resume::Next
+                } else if self.at_eol() || self.is_p(":") || self.is_word("else") {
+                    Resume::Same
+                } else {
+                    match self.label()? {
+                        zero if &*zero == "0" => Resume::Same,
+                        label => Resume::Label(label),
+                    }
+                })
             }
             "open" => self.open_statement()?,
             "close" => {
@@ -819,6 +1086,18 @@ impl Parser {
 
     fn on_statement(&mut self) -> PResult<StmtKind> {
         self.advance();
+        if !self.is_word("error") || matches!(self.peek_at(1), Some(Tok::P(_))) {
+            let selector = self.expr()?;
+            let gosub = self.accept_word("gosub");
+            if !gosub {
+                self.expect_word("goto")?;
+            }
+            let mut labels = vec![self.label()?];
+            while self.accept_p(",") {
+                labels.push(self.label()?);
+            }
+            return Ok(StmtKind::OnJump { selector, labels, gosub });
+        }
         self.expect_word("error")?;
         if self.accept_word("resume") {
             self.expect_word("next")?;
@@ -834,9 +1113,9 @@ impl Parser {
                 // On Error GoTo -1
                 self.advance();
                 self.advance();
-                Ok(StmtKind::OnError(OnError::Goto0))
+                Ok(StmtKind::OnError(OnError::Done))
             }
-            _ => Ok(StmtKind::OnError(OnError::Goto(self.ident()?))),
+            _ => Ok(StmtKind::OnError(OnError::Goto(self.label()?))),
         }
     }
 
@@ -911,6 +1190,14 @@ impl Parser {
         if !callable {
             return self.err("a statement was expected");
         }
+        // `Name (a)` and `Name (a), b` give `a` by value: the brackets are part of the argument.
+        let target = match target {
+            Expr::Call(name, args) if matches!(args.as_slice(), [Arg { name: None, value: Some(_) }]) => {
+                self.pos = self.brackets;
+                *name
+            }
+            other => other,
+        };
         if self.at_eol() || self.is_p(":") || self.is_word("else") {
             return Ok(StmtKind::Call(target));
         }
@@ -1055,11 +1342,21 @@ impl Parser {
                 let name = self.ident()?;
                 e = Expr::Call(Box::new(e), vec![Arg { name: None, value: Some(Expr::Lit(Value::string(name.to_string()))) }]);
             } else if self.is_p("(") {
+                let start = self.pos;
                 let args = self.paren_args()?;
+                self.brackets = start;
                 e = Expr::Call(Box::new(e), args);
             } else {
                 return Ok(e);
             }
+        }
+    }
+
+    /// The type character at the cursor's name (`total#`).
+    fn suffix(&self) -> Option<char> {
+        match self.peek() {
+            Some(Tok::Ident(_, s)) => *s,
+            _ => None,
         }
     }
 
@@ -1089,8 +1386,10 @@ impl Parser {
                 self.advance();
                 let e = self.expr()?;
                 self.expect_p(")")?;
-                // Keeps `(a)(1)` and `(x).y` working through `postfix`.
-                Ok(e)
+                // `(a)(1)` and `(x).y` go on from what is inside.
+                let goes_on = self.is_p(".") || self.is_p("(") || self.is_p("!");
+                let has_place = matches!(e, Expr::Name(_) | Expr::Member(..) | Expr::WithMember(_) | Expr::Call(..));
+                Ok(if has_place && !goes_on { Expr::Paren(Box::new(e)) } else { e })
             }
             Tok::P(".") => {
                 self.advance();
@@ -1123,6 +1422,19 @@ impl Parser {
             }
             _ => self.err("an expression was expected"),
         }
+    }
+}
+
+/// What a type character declares.
+fn suffix_type(suffix: Option<char>) -> VType {
+    match suffix {
+        Some('$') => VType::String,
+        Some('%') => VType::Integer,
+        Some('&') => VType::Long,
+        Some('!') => VType::Single,
+        Some('#') => VType::Double,
+        Some('@') => VType::Currency,
+        _ => VType::Variant,
     }
 }
 

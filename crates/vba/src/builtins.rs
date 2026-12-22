@@ -1,5 +1,8 @@
 //! VBA's own functions (`Left`, `Format`, `UBound`, `DateAdd`…) and its named constants.
 
+use std::collections::HashMap;
+use std::sync::OnceLock;
+
 use celdas_core::date::{self, DateSystem};
 
 use crate::host::CallArg;
@@ -101,6 +104,12 @@ pub fn vb_constant(name: &str) -> Option<Value> {
         "vbmagenta" => long(0x00FF_00FF),
         "vbcyan" => long(0x00FF_FF00),
         "vbwhite" => long(0x00FF_FFFF),
+        "vbmethod" => long(1),
+        "vbget" => long(2),
+        "vblet" => long(4),
+        "vbset" => long(8),
+        "vbdecimal" => long(14),
+        "vbuserdefinedtype" => long(36),
         "vbobjecterror" => long(-2_147_221_504),
         _ => None,
     }
@@ -137,39 +146,81 @@ fn same_kind(arg: &Value, n: f64) -> Value {
         Value::Long(_) if n.abs() <= f64::from(i32::MAX) => Value::Long(n as i32),
         Value::Byte(_) if (0.0..=255.0).contains(&n) => Value::Byte(n as u8),
         Value::Single(_) => Value::Single(n as f32),
+        Value::Currency(_) => crate::ops::coerce(&crate::ast::VType::Currency, Value::Double(n)).unwrap_or(Value::Double(n)),
+        Value::Date(_) => Value::Date(n),
         _ => Value::Double(n),
     }
+}
+
+/// The names of the arguments of a function, as the catalog that the editor uses has them.
+fn parameters(function: &str) -> &'static [String] {
+    static NAMES: OnceLock<HashMap<String, Vec<String>>> = OnceLock::new();
+    let names = NAMES.get_or_init(|| {
+        let name = |p: &str| p.trim_matches([' ', '[', ']']).to_lowercase();
+        let catalog = crate::ide::Catalog::vba();
+        catalog.globals.iter().map(|g| (g.name.to_lowercase(), g.params.split(',').map(name).collect())).collect()
+    });
+    names.get(function.trim_end_matches('$')).map_or(&[], Vec::as_slice)
+}
+
+/// `args` in the order that the function `name` has them; those left out are missing.
+fn in_order(name: &str, args: &[CallArg]) -> Result<Vec<Value>> {
+    let mut out: Vec<Value> = args.iter().filter(|a| a.name.is_none()).map(|a| a.value.clone()).collect();
+    let names = parameters(name);
+    for a in args {
+        let Some(given) = &a.name else { continue };
+        let at = names.iter().position(|n| n == given).ok_or_else(|| VbError::new(448, crate::errors::message(448)))?;
+        if out.len() <= at {
+            out.resize(at + 1, Value::Missing);
+        }
+        if let Some(slot) = out.get_mut(at) {
+            *slot = a.value.clone();
+        }
+    }
+    Ok(out)
 }
 
 impl Vm<'_> {
     /// A built-in function by lower-case name, or `None` when it is not one.
     pub(crate) fn builtin(&mut self, name: &str, args: &[CallArg]) -> Option<Result<Value>> {
-        let mut v = Vec::with_capacity(args.len());
-        for (i, a) in args.iter().enumerate() {
+        if name == "callbyname" {
+            return Some(self.call_by_name(args));
+        }
+        let given = match in_order(name, args) {
+            Ok(given) => given,
+            // It may be a function of the host's by the same name.
+            Err(_) => return None,
+        };
+        let (fold, base) = (self.fold, self.base);
+        let mut v = Vec::with_capacity(given.len());
+        for (i, a) in given.into_iter().enumerate() {
             // These are given the object itself, and `IIf` and `Choose` can answer with one.
-            let as_it_is = matches!(name, "typename" | "isobject") || (i > 0 && matches!(name, "iif" | "choose"));
+            let as_it_is = matches!(name, "typename" | "isobject" | "array") || (i > 0 && matches!(name, "iif" | "choose" | "switch"));
             if as_it_is {
-                v.push(a.value.clone());
+                v.push(a);
                 continue;
             }
-            match self.rvalue_arg(a.value.clone()) {
+            match self.rvalue_arg(a) {
                 Ok(x) => v.push(x),
                 Err(e) => return Some(Err(e)),
             }
         }
-        if let Some(r) = math(self, name, &v) {
+        if let Some(r) = math(name, &v) {
             return Some(r);
         }
         if let Some(r) = convert(name, &v) {
             return Some(r);
         }
-        if let Some(r) = strings(name, &v) {
+        if let Some(r) = strings(name, &v, fold) {
             return Some(r);
         }
-        if let Some(r) = info(name, &v) {
+        if let Some(r) = info(name, &v, base) {
             return Some(r);
         }
         if let Some(r) = dates(self, name, &v) {
+            return Some(r);
+        }
+        if let Some(r) = crate::finance::call(name, &v) {
             return Some(r);
         }
         self.interaction(name, &v)
@@ -179,7 +230,7 @@ impl Vm<'_> {
     fn rvalue_arg(&mut self, v: Value) -> Result<Value> {
         match v {
             Value::Object(None) | Value::Array(_) => Ok(v),
-            Value::Object(Some(_)) => self.rvalue(v).or_else(|_| Ok(Value::Empty)),
+            Value::Object(Some(_)) => self.rvalue(v.clone()).or(Ok(v)),
             other => Ok(other),
         }
     }
@@ -196,6 +247,10 @@ impl Vm<'_> {
                     (Err(e), _) | (_, Err(e)) => Err(e),
                 }
             }
+            "error" | "error$" => match opt(v, 0) {
+                None => Ok(Value::string(self.err.description.clone())),
+                Some(n) => n.to_i32().map(|n| Value::str(if n == 0 { "" } else { crate::errors::message(n) })),
+            },
             "createobject" => text(v, 0).and_then(|p| self.new_object(&p.to_lowercase().replace("scripting.", ""))),
             "getobject" => Err(VbError::new(429, "ActiveX component can't create object")),
             "freefile" => Ok(Value::Long((1..=255).find(|n| !self.files.contains(n)).unwrap_or(1))),
@@ -243,8 +298,7 @@ impl Vm<'_> {
     }
 }
 
-fn math(vm: &mut Vm<'_>, name: &str, v: &[Value]) -> Option<Result<Value>> {
-    let _ = vm;
+fn math(name: &str, v: &[Value]) -> Option<Result<Value>> {
     Some(match name {
         "abs" => need(v, 0).and_then(|a| a.to_f64().map(|n| same_kind(a, n.abs()))),
         "sqr" => num(v, 0).and_then(|n| if n < 0.0 { Err(VbError::invalid_call()) } else { Ok(Value::Double(n.sqrt())) }),
@@ -277,7 +331,7 @@ fn round(v: &[Value]) -> Result<Value> {
         return Err(VbError::invalid_call());
     }
     let scale = 10f64.powi(digits);
-    Ok(Value::Double(round_even(n * scale) / scale))
+    Ok(same_kind(need(v, 0)?, round_even(n * scale) / scale))
 }
 
 fn convert(name: &str, v: &[Value]) -> Option<Result<Value>> {
@@ -286,7 +340,8 @@ fn convert(name: &str, v: &[Value]) -> Option<Result<Value>> {
     Some(match name {
         "cint" => to(VType::Integer),
         "clng" => to(VType::Long),
-        "cdbl" | "ccur" | "cdec" => to(VType::Double),
+        "cdbl" | "cdec" => to(VType::Double),
+        "ccur" => to(VType::Currency),
         "csng" => to(VType::Single),
         "cstr" => to(VType::String),
         "cbool" => to(VType::Boolean),
@@ -298,22 +353,32 @@ fn convert(name: &str, v: &[Value]) -> Option<Result<Value>> {
             let t = Value::Double(n).to_text()?;
             Ok(Value::string(if n >= 0.0 { format!(" {t}") } else { t }))
         }),
-        "hex" | "hex$" => need(v, 0).and_then(|a| a.to_i64()).map(|n| Value::string(format!("{:X}", n as i32))),
-        "oct" | "oct$" => need(v, 0).and_then(|a| a.to_i64()).map(|n| Value::string(format!("{:o}", n as i32))),
+        "hex" | "hex$" => need(v, 0).and_then(bits).map(|n| Value::string(format!("{n:X}"))),
+        "oct" | "oct$" => need(v, 0).and_then(bits).map(|n| Value::string(format!("{n:o}"))),
         "chr" | "chr$" | "chrw" | "chrw$" => num(v, 0).and_then(|n| {
+            // `ChrW` takes the codes that `AscW` gives, which are negative past &H7FFF.
+            let n = if (-32_768.0..0.0).contains(&n) { n + 65_536.0 } else { n };
             let code = u32::try_from(n as i64).map_err(|_| VbError::invalid_call())?;
             char::from_u32(code).map(|c| Value::string(c.to_string())).ok_or_else(VbError::invalid_call)
         }),
-        "asc" | "ascw" => text(v, 0).and_then(|s| s.chars().next().map(|c| Value::Long(c as i32)).ok_or_else(VbError::invalid_call)),
+        "asc" | "ascw" => text(v, 0).and_then(|s| s.encode_utf16().next().map(|c| Value::Int(c as i16)).ok_or_else(VbError::invalid_call)),
         _ => return None,
     })
 }
 
-fn strings(name: &str, v: &[Value]) -> Option<Result<Value>> {
+/// The bits that `Hex` and `Oct` write: an Integer has 16, others 32.
+fn bits(v: &Value) -> Result<u32> {
+    match v {
+        Value::Int(n) => Ok(u32::from(*n as u16)),
+        other => Ok(other.to_i32()? as u32),
+    }
+}
+
+fn strings(name: &str, v: &[Value], fold: bool) -> Option<Result<Value>> {
     Some(match name {
         "len" | "lenb" => need(v, 0).and_then(|a| match a {
             Value::Null => Ok(Value::Null),
-            other => other.to_text().map(|s| Value::Long(s.chars().count() as i32)),
+            other => other.to_text().map(|s| Value::Long(if name == "lenb" { 2 * s.encode_utf16().count() } else { s.chars().count() } as i32)),
         }),
         "left" | "left$" => left_right(v, true),
         "right" | "right$" => left_right(v, false),
@@ -326,19 +391,23 @@ fn strings(name: &str, v: &[Value]) -> Option<Result<Value>> {
         "space" | "space$" => count(v, 0).map(|n| Value::string(" ".repeat(n))),
         "string" | "string$" => string_fn(v),
         "strreverse" => text(v, 0).map(|s| Value::string(s.chars().rev().collect())),
-        "instr" => instr(v),
-        "instrrev" => instr_rev(v),
-        "replace" | "replace$" => replace(v),
-        "strcomp" => str_comp(v),
+        "instr" => instr(v, fold),
+        "instrrev" => instr_rev(v, fold),
+        "replace" | "replace$" => replace(v, fold),
+        "strcomp" => str_comp(v, fold),
         "strconv" => str_conv(v),
-        "split" => split(v),
+        "split" => split(v, fold),
         "join" => join(v),
+        "filter" => filter(v, fold),
+        "partition" => partition(v),
         "format" | "format$" => need(v, 0).and_then(|a| {
             let code = opt(v, 1).map(Value::to_text).transpose()?.unwrap_or_default();
             crate::format::format(a, &code).map(Value::string)
         }),
-        "formatnumber" => format_fixed(v, false),
-        "formatpercent" => format_fixed(v, true),
+        "formatnumber" => format_fixed(v, "", ""),
+        "formatpercent" => format_fixed(v, "", "%"),
+        "formatcurrency" => format_fixed(v, "$", ""),
+        "formatdatetime" => format_date_time(v),
         _ => return None,
     })
 }
@@ -426,7 +495,7 @@ fn find_from(hay: &[char], needle: &[char], from: usize, fold: bool) -> Option<u
     (from..hay.len().checked_sub(needle.len())? + 1).find(|&i| needle.iter().enumerate().all(|(k, &c)| hay.get(i + k).is_some_and(|&h| same(h, c))))
 }
 
-fn instr(v: &[Value]) -> Result<Value> {
+fn instr(v: &[Value], fold: bool) -> Result<Value> {
     // InStr([start,] hay, needle [, compare]): a numeric first argument is the start.
     let has_start = matches!(v.first(), Some(a) if !matches!(a, Value::Str(_)) && v.len() >= 3) || (v.len() == 4);
     let (start, rest) = if has_start { (need(v, 0)?.to_i32()?, v.get(1..).unwrap_or(&[])) } else { (1, v) };
@@ -435,7 +504,7 @@ fn instr(v: &[Value]) -> Result<Value> {
     }
     let hay: Vec<char> = text(rest, 0)?.chars().collect();
     let needle: Vec<char> = text(rest, 1)?.chars().collect();
-    let fold = int_or(rest, 2, 0)? == 1;
+    let fold = int_or(rest, 2, i32::from(fold))? == 1;
     let from = (start - 1) as usize;
     if from > hay.len() {
         return Ok(Value::Long(0));
@@ -443,11 +512,11 @@ fn instr(v: &[Value]) -> Result<Value> {
     Ok(Value::Long(find_from(&hay, &needle, from, fold).map_or(0, |i| i as i32 + 1)))
 }
 
-fn instr_rev(v: &[Value]) -> Result<Value> {
+fn instr_rev(v: &[Value], fold: bool) -> Result<Value> {
     let hay: Vec<char> = text(v, 0)?.chars().collect();
     let needle: Vec<char> = text(v, 1)?.chars().collect();
     let start = int_or(v, 2, -1)?;
-    let fold = int_or(v, 3, 0)? == 1;
+    let fold = int_or(v, 3, i32::from(fold))? == 1;
     let last = if start < 0 { hay.len() } else { (start as usize).min(hay.len()) };
     if needle.is_empty() {
         return Ok(Value::Long(last as i32));
@@ -464,13 +533,13 @@ fn instr_rev(v: &[Value]) -> Result<Value> {
     Ok(Value::Long(best))
 }
 
-fn replace(v: &[Value]) -> Result<Value> {
+fn replace(v: &[Value], fold: bool) -> Result<Value> {
     let s = text(v, 0)?;
     let find: Vec<char> = text(v, 1)?.chars().collect();
     let with = text(v, 2)?;
     let start = int_or(v, 3, 1)?;
     let limit = int_or(v, 4, -1)?;
-    let fold = int_or(v, 5, 0)? == 1;
+    let fold = int_or(v, 5, i32::from(fold))? == 1;
     if start < 1 {
         return Err(VbError::invalid_call());
     }
@@ -495,22 +564,22 @@ fn replace(v: &[Value]) -> Result<Value> {
     Ok(Value::string(out))
 }
 
-fn str_comp(v: &[Value]) -> Result<Value> {
+fn str_comp(v: &[Value], fold: bool) -> Result<Value> {
     let (a, b) = (text(v, 0)?, text(v, 1)?);
-    let ord = if int_or(v, 2, 0)? == 1 { a.to_lowercase().cmp(&b.to_lowercase()) } else { a.cmp(&b) };
+    let ord = if int_or(v, 2, i32::from(fold))? == 1 { a.to_lowercase().cmp(&b.to_lowercase()) } else { a.cmp(&b) };
     Ok(Value::Int(ord as i16))
 }
 
-fn split(v: &[Value]) -> Result<Value> {
+fn split(v: &[Value], fold: bool) -> Result<Value> {
     let s = text(v, 0)?;
     let delim = match opt(v, 1) {
         Some(d) => d.to_text()?,
         None => " ".to_string(),
     };
     let limit = int_or(v, 2, -1)?;
-    let fold = int_or(v, 3, 0)? == 1;
+    let fold = int_or(v, 3, i32::from(fold))? == 1;
     let parts = split_text(&s, &delim, limit, fold);
-    Ok(Value::array(VArray::from_vec(parts.into_iter().map(Value::string).collect(), 0)))
+    Ok(strings_array(parts))
 }
 
 fn split_text(s: &str, delim: &str, limit: i32, fold: bool) -> Vec<String> {
@@ -543,22 +612,101 @@ fn join(v: &[Value]) -> Result<Value> {
     Ok(Value::string(parts.join(&delim)))
 }
 
-fn format_fixed(v: &[Value], percent: bool) -> Result<Value> {
-    let n = num(v, 0)?;
-    let digits = int_or(v, 1, 2)?.clamp(0, 15) as usize;
-    let code = format!("{}{}{}", if digits > 0 { "#,##0." } else { "#,##0" }, "0".repeat(digits), if percent { "%" } else { "" });
+/// `Filter(strings, match, include, compare)`.
+fn filter(v: &[Value], fold: bool) -> Result<Value> {
+    let Value::Array(a) = need(v, 0)? else { return Err(VbError::type_mismatch()) };
+    let wanted: Vec<char> = text(v, 1)?.chars().collect();
+    let include = opt(v, 2).map_or(Ok(true), Value::to_bool)?;
+    let fold = int_or(v, 3, i32::from(fold))? == 1;
+    let mut found = Vec::new();
+    for x in &a.borrow().data {
+        let x = x.to_text()?;
+        let hay: Vec<char> = x.chars().collect();
+        if find_from(&hay, &wanted, 0, fold).is_some() == include {
+            found.push(x);
+        }
+    }
+    Ok(strings_array(found))
+}
+
+fn strings_array(items: Vec<String>) -> Value {
+    let mut a = VArray::from_vec(items.into_iter().map(Value::string).collect(), 0);
+    a.ty = crate::ast::VType::String;
+    Value::array(a)
+}
+
+/// `Partition(number, start, stop, interval)`: the range that the number falls in, as `"10:19"`.
+fn partition(v: &[Value]) -> Result<Value> {
+    let whole = |i| need(v, i).and_then(Value::to_i32).map(i64::from);
+    let (n, start, stop, interval) = (whole(0)?, whole(1)?, whole(2)?, whole(3)?);
+    if start < 0 || stop <= start || interval < 1 {
+        return Err(VbError::invalid_call());
+    }
+    let wide = (stop + 1).to_string().len().max((start - 1).to_string().len());
+    let (from, to) = if n < start {
+        (String::new(), (start - 1).to_string())
+    } else if n > stop {
+        ((stop + 1).to_string(), String::new())
+    } else {
+        let from = start + (n - start) / interval * interval;
+        (from.to_string(), (from + interval - 1).min(stop).to_string())
+    };
+    Ok(Value::string(format!("{from:>wide$}:{to:>wide$}")))
+}
+
+fn format_fixed(v: &[Value], before: &str, after: &str) -> Result<Value> {
+    let n = need(v, 0)?.to_f64()?;
+    // -1 is the default of the system's settings, which are two decimals here.
+    let digits = match int_or(v, 1, -1)? {
+        -1 => 2,
+        d => d.clamp(0, 15) as usize,
+    };
+    let units = match (int_or(v, 4, -2)?, int_or(v, 2, -2)?) {
+        (0, 0) => "#",
+        (0, _) => "0",
+        (_, 0) => "#,###",
+        _ => "#,##0",
+    };
+    let dot = if digits > 0 { "." } else { "" };
+    let code = format!("{before}{units}{dot}{}{after}", "0".repeat(digits));
+    // Amounts of money put a negative in brackets unless told otherwise.
+    let brackets = int_or(v, 3, if before.is_empty() { 0 } else { -1 })? == -1;
+    let code = if brackets { format!("{code};({code})") } else { code };
     crate::format::format(&Value::Double(n), &code).map(Value::string)
 }
 
-fn info(name: &str, v: &[Value]) -> Option<Result<Value>> {
+fn format_date_time(v: &[Value]) -> Result<Value> {
+    let code = match int_or(v, 1, 0)? {
+        0 => "general date",
+        1 => "long date",
+        2 => "short date",
+        3 => "long time",
+        4 => "short time",
+        _ => return Err(VbError::invalid_call()),
+    };
+    crate::format::format(&Value::Date(moment(v, 0)?), code).map(Value::string)
+}
+
+/// `Mid(text, start, length) = with`: the text with that part written over.
+pub(crate) fn replace_mid(v: &[Value], with: &str) -> Result<String> {
+    let mut s: Vec<char> = text(v, 0)?.chars().collect();
+    let start = need(v, 1)?.to_i32()?;
+    let length = int_or(v, 2, i32::MAX)?;
+    let at = usize::try_from(start).ok().and_then(|n| n.checked_sub(1)).filter(|n| *n < s.len()).ok_or_else(VbError::invalid_call)?;
+    let length = usize::try_from(length).map_err(|_| VbError::invalid_call())?;
+    for (slot, c) in s.iter_mut().skip(at).take(length).zip(with.chars()) {
+        *slot = c;
+    }
+    Ok(s.into_iter().collect())
+}
+
+fn info(name: &str, v: &[Value], base: i32) -> Option<Result<Value>> {
     let first = || need(v, 0);
     let flag = |f: &dyn Fn(&Value) -> bool| first().map(|a| Value::Bool(f(a)));
     Some(match name {
         "isnumeric" => flag(&|a| match a {
             Value::Str(s) => crate::value::parse_number(s).is_some(),
-            Value::Bool(_) | Value::Empty | Value::Null | Value::Date(_) | Value::Error(_) | Value::Array(_) | Value::Object(_) | Value::Missing => {
-                false
-            }
+            Value::Null | Value::Date(_) | Value::Error(_) | Value::Array(_) | Value::Object(_) | Value::Missing => false,
             _ => true,
         }),
         "isdate" => flag(&|a| match a {
@@ -574,11 +722,12 @@ fn info(name: &str, v: &[Value]) -> Option<Result<Value>> {
         "ismissing" => Ok(Value::Bool(matches!(v.first(), Some(Value::Missing) | None))),
         "typename" => first().map(|a| Value::string(a.type_name())),
         "vartype" => first().map(|a| Value::Int(a.var_type() as i16)),
-        "array" => Ok(Value::array(VArray::from_vec(v.to_vec(), 0))),
+        "array" => Ok(Value::array(VArray::from_vec(v.iter().cloned().map(crate::objects::fresh).collect(), base))),
         "lbound" => bound(v, true),
         "ubound" => bound(v, false),
         "iif" => iif(v),
         "choose" => choose(v),
+        "switch" => switch(v),
         "rgb" => rgb(v),
         "cverr" => first().and_then(|a| a.to_i32()).map(Value::Error),
         _ => return None,
@@ -607,6 +756,21 @@ fn choose(v: &[Value]) -> Result<Value> {
     }
 }
 
+/// `Switch(condition, value, …)`: the value after the first condition that holds.
+fn switch(v: &[Value]) -> Result<Value> {
+    if !v.len().is_multiple_of(2) {
+        return Err(VbError::invalid_call());
+    }
+    for pair in v.chunks(2) {
+        if let [condition, value] = pair
+            && condition.to_bool()?
+        {
+            return Ok(value.clone());
+        }
+    }
+    Ok(Value::Null)
+}
+
 fn rgb(v: &[Value]) -> Result<Value> {
     let c = |i| need(v, i).and_then(Value::to_i32).map(|n| n.clamp(0, 255));
     Ok(Value::Long(c(0)? | (c(1)? << 8) | (c(2)? << 16)))
@@ -621,6 +785,10 @@ fn dates(vm: &mut Vm<'_>, name: &str, v: &[Value]) -> Option<Result<Value>> {
             Ok(Value::Date(now - now.floor()))
         }
         "year" | "month" | "day" | "hour" | "minute" | "second" | "weekday" => date_part(name, v),
+        "datepart" => text(v, 0).and_then(|unit| {
+            let first = int_or(v, 2, 1)?;
+            interval_part(&unit.to_lowercase(), moment(v, 1)?, if first == 0 { 1 } else { first.clamp(1, 7) }, int_or(v, 3, 1)?)
+        }),
         "dateserial" => date_serial(v),
         "timeserial" => {
             let (h, m, s) = (num(v, 0), num(v, 1), num(v, 2));
@@ -638,7 +806,7 @@ fn dates(vm: &mut Vm<'_>, name: &str, v: &[Value]) -> Option<Result<Value>> {
         "dateadd" => date_add(v),
         "datediff" => date_diff(v),
         "monthname" => num(v, 0).and_then(|n| month_name(n as i32, opt(v, 1).is_some_and(|a| a.to_bool().unwrap_or(false)))),
-        "weekdayname" => num(v, 0).and_then(|n| weekday_name(n as i32, opt(v, 1).is_some_and(|a| a.to_bool().unwrap_or(false)))),
+        "weekdayname" => num(v, 0).and_then(|n| weekday_name(n as i32, opt(v, 1).is_some_and(|a| a.to_bool().unwrap_or(false)), int_or(v, 2, 1)?)),
         _ => return None,
     })
 }
@@ -647,13 +815,70 @@ fn parts(serial: f64) -> Result<date::DateTime> {
     date::datetime_from_serial(DateSystem::D1900, serial).ok_or_else(VbError::invalid_call)
 }
 
-fn date_part(name: &str, v: &[Value]) -> Result<Value> {
-    let serial = match need(v, 0)? {
-        Value::Str(s) => crate::lexer::parse_date_literal(s).ok_or_else(VbError::type_mismatch)?,
-        other => other.to_f64()?,
-    };
+/// A moment given as a date, a number or the text of one.
+fn moment(v: &[Value], i: usize) -> Result<f64> {
+    match need(v, i)? {
+        Value::Str(s) => crate::lexer::parse_date_literal(s).or_else(|| crate::value::parse_number(s)).ok_or_else(VbError::type_mismatch),
+        other => other.to_f64(),
+    }
+}
+
+/// A part of a date, which is an Integer.
+fn short(n: i32) -> Value {
+    i16::try_from(n).map_or(Value::Long(n), Value::Int)
+}
+
+/// `DatePart`: `first` is the first day of the week, `week` what the first week of a year is.
+fn interval_part(unit: &str, serial: f64, first: i32, week: i32) -> Result<Value> {
     let p = parts(serial)?;
-    Ok(Value::Long(match name {
+    Ok(short(match unit {
+        "yyyy" => p.year,
+        "q" => (p.month as i32 - 1) / 3 + 1,
+        "m" => p.month as i32,
+        "d" => p.day as i32,
+        "h" => p.hour as i32,
+        "n" => p.minute as i32,
+        "s" => p.second as i32,
+        "y" => (serial.floor() - new_year(p.year)?) as i32 + 1,
+        "w" => (p.weekday as i32 + 7 - (first - 1)) % 7 + 1,
+        "ww" => {
+            let day = serial.floor();
+            let mut start = first_week(p.year, first, week)?;
+            if day < start {
+                start = first_week(p.year - 1, first, week)?;
+            } else if week == 2 && day >= first_week(p.year + 1, first, week)? {
+                return Ok(Value::Int(1));
+            }
+            ((day - start) / 7.0).floor() as i32 + 1
+        }
+        _ => return Err(VbError::invalid_call()),
+    }))
+}
+
+fn new_year(year: i32) -> Result<f64> {
+    date::serial_from_ymd(DateSystem::D1900, i64::from(year), 1, 1).ok_or_else(VbError::invalid_call)
+}
+
+/// The day that week 1 of `year` starts on.
+fn first_week(year: i32, first: i32, week: i32) -> Result<f64> {
+    let jan1 = new_year(year)?;
+    let into = (parts(jan1)?.weekday as i32 + 7 - (first - 1)) % 7;
+    let start = jan1 - f64::from(into);
+    // The week of 1 January counts whole, from four days of it, or only when all of it does.
+    let counts = match week {
+        2 => into <= 3,
+        3 => into == 0,
+        _ => true,
+    };
+    Ok(if counts { start } else { start + 7.0 })
+}
+
+fn date_part(name: &str, v: &[Value]) -> Result<Value> {
+    if matches!(v.first(), Some(Value::Null)) {
+        return Ok(Value::Null);
+    }
+    let p = parts(moment(v, 0)?)?;
+    Ok(short(match name {
         "year" => p.year,
         "month" => p.month as i32,
         "day" => p.day as i32,
@@ -671,13 +896,19 @@ fn date_part(name: &str, v: &[Value]) -> Result<Value> {
 
 fn date_serial(v: &[Value]) -> Result<Value> {
     let (y, m, d) = (need(v, 0)?.to_i64()?, need(v, 1)?.to_i64()?, need(v, 2)?.to_i64()?);
+    // Two digits are a year from 1930 to 2029.
+    let y = match y {
+        0..=29 => y + 2000,
+        30..=99 => y + 1900,
+        _ => y,
+    };
     date::serial_from_ymd(DateSystem::D1900, y, m, d).map(Value::Date).ok_or_else(VbError::invalid_call)
 }
 
 fn date_add(v: &[Value]) -> Result<Value> {
     let unit = text(v, 0)?.to_lowercase();
     let n = need(v, 1)?.to_f64()?.trunc();
-    let serial = need(v, 2)?.to_f64()?;
+    let serial = moment(v, 2)?;
     let out = match unit.as_str() {
         "d" | "y" | "w" => serial + n,
         "ww" => serial + 7.0 * n,
@@ -705,18 +936,28 @@ fn date_add(v: &[Value]) -> Result<Value> {
 
 fn date_diff(v: &[Value]) -> Result<Value> {
     let unit = text(v, 0)?.to_lowercase();
-    let (a, b) = (num(v, 1)?, num(v, 2)?);
+    let (a, b) = (moment(v, 1)?, moment(v, 2)?);
+    // How many times a clock passes the hour, or the minute, between the two.
+    let turns = |per_day: f64| ((b * 86_400.0).round() / (86_400.0 / per_day)).floor() - ((a * 86_400.0).round() / (86_400.0 / per_day)).floor();
     let n = match unit.as_str() {
         "d" | "y" => b.floor() - a.floor(),
-        "w" | "ww" => ((b.floor() - a.floor()) / 7.0).trunc(),
-        "h" => ((b - a) * 24.0).trunc(),
-        "n" => ((b - a) * 1440.0).trunc(),
+        "w" => ((b.floor() - a.floor()) / 7.0).trunc(),
+        "ww" => {
+            let first = match int_or(v, 3, 1)? {
+                0 => 1,
+                d => d.clamp(1, 7),
+            };
+            let week = |serial: f64| parts(serial).map(|p| serial.floor() - f64::from((p.weekday as i32 + 7 - (first - 1)) % 7));
+            (week(b)? - week(a)?) / 7.0
+        }
+        "h" => turns(24.0),
+        "n" => turns(1440.0),
         "s" => ((b - a) * 86_400.0).round(),
         "m" | "q" | "yyyy" => {
             let (pa, pb) = (parts(a)?, parts(b)?);
             let months = f64::from((pb.year - pa.year) * 12 + pb.month as i32 - pa.month as i32);
             match unit.as_str() {
-                "q" => (months / 3.0).trunc(),
+                "q" => f64::from((pb.year - pa.year) * 4 + (pb.month as i32 - 1) / 3 - (pa.month as i32 - 1) / 3),
                 "yyyy" => f64::from(pb.year - pa.year),
                 _ => months,
             }
@@ -734,7 +975,9 @@ fn month_name(n: i32, short: bool) -> Result<Value> {
     Ok(Value::str(if short { name.get(..3).unwrap_or(name) } else { name }))
 }
 
-fn weekday_name(n: i32, short: bool) -> Result<Value> {
-    let name = usize::try_from(n - 1).ok().and_then(|i| DAYS.get(i)).ok_or_else(VbError::invalid_call)?;
+fn weekday_name(n: i32, short: bool, first: i32) -> Result<Value> {
+    let first = if first == 0 { 1 } else { first.clamp(1, 7) };
+    let name =
+        usize::try_from(n - 1).ok().filter(|i| *i < 7).and_then(|i| DAYS.get((i + first as usize - 1) % 7)).ok_or_else(VbError::invalid_call)?;
     Ok(Value::str(if short { name.get(..3).unwrap_or(name) } else { name }))
 }

@@ -1,6 +1,6 @@
 # Macros
 
-> **Last updated:** 2026-12-22 · **Change:** minor (VBA macros that ask, variables that stay, change events on undo and on inserting or deleting; earlier: VBA colours, conditional formats, validation, sorting, charts and more events; earlier: VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: VBA events, defined names, multi-area ranges and R1C1 formulas; earlier: form buttons run macros, `macro.run` takes `output`, and a button action kept in a hidden name comes back on reopen only while the file still agrees with it; earlier: a close that waits on the step editor's question runs in the editor's window, and a further close asked meanwhile waits for the answer or is refused; earlier: closing a workbook or quitting asks about the step editor's unsaved draft first; recording macros and the management commands; Record Macro takes a name, shortcut and description; the macro interface: Automate › Macros, the Macros and Record Macro dialogs, the step editor, shortcuts)
+> **Last updated:** 2026-12-22 · **Change:** minor (the whole VBA language: classes with events and interfaces, `Type`, `GoSub`, `Resume`, arguments by reference; earlier: VBA macros that ask, variables that stay, change events on undo and on inserting or deleting; earlier: VBA colours, conditional formats, validation, sorting, charts and more events; earlier: VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: VBA events, defined names, multi-area ranges and R1C1 formulas; earlier: form buttons run macros, `macro.run` takes `output`, and a button action kept in a hidden name comes back on reopen only while the file still agrees with it; earlier: a close that waits on the step editor's question runs in the editor's window, and a further close asked meanwhile waits for the answer or is refused; earlier: closing a workbook or quitting asks about the step editor's unsaved draft first; recording macros and the management commands; Record Macro takes a name, shortcut and description; the macro interface: Automate › Macros, the Macros and Record Macro dialogs, the step editor, shortcuts)
 
 Celdas macros are typed, declarative lists of commands, not VBA. Every step runs a Celdas
 command (the same ids the ribbon, CLI and MCP use) or one of three bounded control steps. A macro
@@ -560,9 +560,32 @@ Macro** ends it and puts everything back.
 **Variables that stay.** Module and `Static` variables keep their value between one macro and the
 next, and between events, until the code changes, `End` runs, a macro fails or the workbook closes.
 
+**The language.** The interpreter covers modules, document modules and class modules:
+
+- `Sub`, `Function` and `Property Get/Let/Set` with `ByRef` (the default) and `ByVal`, `Optional` with
+  defaults, `ParamArray` and named arguments. An argument in brackets (`Save (total)`) goes by value.
+- `Type`, `Enum`, `Const`, `Static`, fixed and dynamic arrays with their own bounds, `ReDim Preserve`,
+  `Erase`, `Option Base`, `Option Compare` and `Option Explicit`, `LSet`, `RSet`, the `Mid` statement.
+- `GoTo`, `GoSub … Return`, `On … GoTo`, `On … GoSub`, line numbers and labels, `On Error` with
+  `Resume`, `Resume Next` and `Resume label`, `Err` and `Erl`. An error inside an active handler goes
+  to the caller, as the language says.
+- Class modules: `New`, `As New`, `Class_Initialize` and `Class_Terminate` (when the last reference
+  goes), `Event`, `RaiseEvent` and `WithEvents`, `Implements`, `TypeOf … Is`, default members,
+  `NewEnum` for `For Each`, `CallByName`. Calls and references are bounded, so endless recursion is
+  error 28 and not a crash.
+- Integer types overflow (error 6) and round to even; `Currency` keeps four decimals; dates and
+  amounts written into a General cell bring their number format.
+- The financial functions (`Pmt`, `FV`, `PV`, `NPer`, `Rate`, `IPmt`, `PPmt`, `NPV`, `IRR`, `MIRR`,
+  `SLN`, `SYD`, `DDB`), `Filter`, `Switch`, `Partition`, `DatePart`, `FormatCurrency`, `FormatDateTime`…
+
+Limits of the language: `Decimal` is kept as a Double; `WithEvents` works on the project's own
+classes, not on Excel objects; a call through an interface finds the public member of the same name
+first; `Range.Value` of a currency cell reads as a Double. The behaviour follows the public language
+specification and is checked by tests, not by comparing with Excel.
+
 Not covered: UserForms (the form designer, `UserForm` modules and `Load`/`Show`: a form in a file
 is kept byte for byte when the project is saved but cannot be opened or run), ActiveX and
-form-control events, `New` on a class module of the project, PivotTables and most built-in Excel
+form-control events, PivotTables and most built-in Excel
 dialogs. A procedure that uses one fails with an error naming it, and changes nothing. The
 project a new workbook gets is written by Celdas and has not been checked against a copy of Excel
 here; Excel may offer to repair a project it does not like, and the code in it is kept.

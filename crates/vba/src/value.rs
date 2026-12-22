@@ -4,18 +4,22 @@ use std::any::Any;
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use crate::ast::VType;
+
 /// A VBA run-time error: its number and description, as `Err.Number` and `Err.Description`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct VbError {
     pub number: i32,
     pub description: String,
+    /// What raised it, when `Err.Raise` said so.
+    pub source: Option<Box<str>>,
 }
 
 pub type Result<T> = std::result::Result<T, VbError>;
 
 impl VbError {
     pub fn new(number: i32, description: impl Into<String>) -> VbError {
-        VbError { number, description: description.into() }
+        VbError { number, description: description.into(), source: None }
     }
     pub fn type_mismatch() -> VbError {
         VbError::new(13, "Type mismatch")
@@ -98,6 +102,10 @@ impl std::fmt::Debug for Obj {
 pub struct VArray {
     pub bounds: Vec<(i32, i32)>,
     pub data: Vec<Value>,
+    /// The type its elements are declared with.
+    pub(crate) ty: VType,
+    /// Its bounds were given with `Dim`, so `Erase` clears it instead of freeing it.
+    pub(crate) fixed: bool,
 }
 
 /// Most elements an array may hold (a hostile `ReDim` must not exhaust memory).
@@ -113,13 +121,18 @@ impl VArray {
             let n = (i64::from(hi) - i64::from(lo) + 1) as usize;
             total = total.checked_mul(n).filter(|t| *t <= MAX_ARRAY_ELEMENTS).ok_or_else(|| VbError::new(7, "Out of memory"))?;
         }
-        Ok(VArray { bounds, data: vec![fill; total] })
+        Ok(VArray { bounds, data: vec![fill; total], ty: VType::Variant, fixed: false })
     }
 
     /// A one-dimensional array holding `items`, from `lo`.
     pub fn from_vec(items: Vec<Value>, lo: i32) -> VArray {
         let hi = lo.saturating_add(items.len() as i32).saturating_sub(1);
-        VArray { bounds: vec![(lo, hi)], data: items }
+        VArray { bounds: vec![(lo, hi)], data: items, ty: VType::Variant, fixed: false }
+    }
+
+    /// A dynamic array that has no elements yet: even its bounds are an error.
+    pub(crate) fn unallocated(ty: VType) -> VArray {
+        VArray { bounds: Vec::new(), data: Vec::new(), ty, fixed: false }
     }
 
     pub fn offset(&self, idx: &[i32]) -> Result<usize> {
@@ -157,6 +170,31 @@ impl VArray {
         }
     }
 
+    /// The elements in the order that `For Each` goes through them: the first index changes
+    /// fastest.
+    pub fn in_turn(&self) -> Vec<Value> {
+        let mut order: Vec<usize> = vec![0];
+        // The last index moves by one element, and each one before by all of those after it.
+        let mut stride = self.data.len();
+        let strides: Vec<(usize, usize)> = self
+            .bounds
+            .iter()
+            .map(|(lo, hi)| {
+                let n = (i64::from(*hi) - i64::from(*lo) + 1).max(0) as usize;
+                stride = stride.checked_div(n).unwrap_or(0);
+                (n, stride)
+            })
+            .collect();
+        if strides.len() < 2 {
+            return self.data.clone();
+        }
+        for (n, stride) in strides {
+            // Those before go on turning inside each step of this one.
+            order = (0..n).flat_map(|i| order.iter().map(move |at| at + i * stride)).collect();
+        }
+        order.into_iter().filter_map(|at| self.data.get(at).cloned()).collect()
+    }
+
     pub fn len(&self) -> usize {
         self.data.len()
     }
@@ -177,6 +215,8 @@ pub enum Value {
     Long(i32),
     Single(f32),
     Double(f64),
+    /// `Currency`, in ten-thousandths.
+    Currency(i64),
     /// A date and time as an Excel serial number (1900 system).
     Date(f64),
     Str(Rc<str>),
@@ -236,12 +276,13 @@ impl Value {
             Value::Long(n) => Some(f64::from(*n)),
             Value::Single(n) => Some(f64::from(*n)),
             Value::Double(n) | Value::Date(n) => Some(*n),
+            Value::Currency(n) => Some(*n as f64 / 10_000.0),
             _ => None,
         }
     }
 
     pub fn is_numeric_type(&self) -> bool {
-        matches!(self, Value::Byte(_) | Value::Int(_) | Value::Long(_) | Value::Single(_) | Value::Double(_))
+        matches!(self, Value::Byte(_) | Value::Int(_) | Value::Long(_) | Value::Single(_) | Value::Double(_) | Value::Currency(_))
     }
 
     pub fn is_empty_like(&self) -> bool {
@@ -257,13 +298,14 @@ impl Value {
             Value::Long(_) => 3,
             Value::Single(_) => 4,
             Value::Double(_) => 5,
+            Value::Currency(_) => 6,
             Value::Date(_) => 7,
             Value::Str(_) => 8,
             Value::Object(_) => 9,
             Value::Error(_) => 10,
             Value::Bool(_) => 11,
             Value::Byte(_) => 17,
-            Value::Array(_) => 8192 | 12,
+            Value::Array(a) => 8192 | type_code(&a.borrow().ty),
         }
     }
 
@@ -278,10 +320,11 @@ impl Value {
             Value::Long(_) => "Long".into(),
             Value::Single(_) => "Single".into(),
             Value::Double(_) => "Double".into(),
+            Value::Currency(_) => "Currency".into(),
             Value::Date(_) => "Date".into(),
             Value::Str(_) => "String".into(),
             Value::Error(_) => "Error".into(),
-            Value::Array(_) => "Variant()".into(),
+            Value::Array(a) => format!("{}()", type_label(&a.borrow().ty)),
             Value::Object(None) => "Nothing".into(),
             Value::Object(Some(o)) => o.class(),
         }
@@ -343,6 +386,7 @@ impl Value {
             Value::Long(n) => n.to_string(),
             Value::Single(n) => number_text(f64::from(*n), 7),
             Value::Double(n) => number_text(*n, 15),
+            Value::Currency(n) => currency_text(*n),
             Value::Date(n) => date_text(*n),
             Value::Str(s) => s.to_string(),
             Value::Error(n) => format!("Error {n}"),
@@ -357,6 +401,49 @@ impl Value {
             other => Ok(Rc::from(other.to_text()?)),
         }
     }
+}
+
+/// The `VarType` of a declared type.
+fn type_code(ty: &VType) -> i32 {
+    match ty {
+        VType::Variant => 12,
+        VType::Boolean => 11,
+        VType::Byte => 17,
+        VType::Integer => 2,
+        VType::Long => 3,
+        VType::Single => 4,
+        VType::Double => 5,
+        VType::Currency => 6,
+        VType::Date => 7,
+        VType::String | VType::FixedString(_) => 8,
+        VType::Object(_) => 9,
+    }
+}
+
+/// A declared type as `TypeName` writes it.
+pub(crate) fn type_label(ty: &VType) -> &'static str {
+    match ty {
+        VType::Variant => "Variant",
+        VType::Boolean => "Boolean",
+        VType::Byte => "Byte",
+        VType::Integer => "Integer",
+        VType::Long => "Long",
+        VType::Single => "Single",
+        VType::Double => "Double",
+        VType::Currency => "Currency",
+        VType::Date => "Date",
+        VType::String | VType::FixedString(_) => "String",
+        VType::Object(_) => "Object",
+    }
+}
+
+fn currency_text(n: i64) -> String {
+    let (whole, part) = (n.unsigned_abs() / 10_000, n.unsigned_abs() % 10_000);
+    let sign = if n < 0 { "-" } else { "" };
+    if part == 0 {
+        return format!("{sign}{whole}");
+    }
+    format!("{sign}{whole}.{}", format!("{part:04}").trim_end_matches('0'))
 }
 
 /// Rounds half to even (VBA's `CLng`, `CInt` and `Round`).

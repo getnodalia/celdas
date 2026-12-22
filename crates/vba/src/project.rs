@@ -70,6 +70,10 @@ impl Project {
         let mut out = Vec::new();
         for m in &self.modules {
             let Ok(parsed) = &m.parsed else { continue };
+            // What a class can do needs an object of it.
+            if m.kind == ModuleKind::Class && parsed.document == Some(false) {
+                continue;
+            }
             for p in &parsed.procs {
                 if !matches!(p.kind, ProcKind::Sub | ProcKind::Function) {
                     continue;
@@ -106,15 +110,15 @@ impl Project {
         {
             return Some(hit);
         }
-        (0..self.modules.len()).find_map(find_in)
-    }
-
-    /// A property procedure (`Property Get`/`Let`/`Set`).
-    pub fn find_property(&self, name: &str, kind: ProcKind) -> Option<(usize, &Proc)> {
-        self.modules
-            .iter()
-            .enumerate()
-            .find_map(|(i, m)| m.parsed.as_ref().ok()?.procs.iter().find(|p| &*p.name == name && p.kind == kind).map(|p| (i, p)))
+        // Then the standard modules, whose procedures are everyone's; private ones come last.
+        let found = |standard: bool, public: bool| {
+            self.modules
+                .iter()
+                .enumerate()
+                .filter(|(_, m)| (m.kind == ModuleKind::Standard) == standard)
+                .find_map(|(i, _)| find_in(i).filter(|(_, p)| p.public == public))
+        };
+        found(true, true).or_else(|| found(false, true)).or_else(|| found(true, false)).or_else(|| found(false, false))
     }
 }
 
