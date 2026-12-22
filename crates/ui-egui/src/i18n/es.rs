@@ -549,6 +549,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Show formula bar" => "Mostrar barra de fórmulas",
         "Highlight the active cell's row" => "Resaltar la fila de la celda activa",
         "Show the Start screen when Celdas starts" => "Mostrar la pantalla de inicio al abrir Celdas",
+        "Show thumbnails of recent files" => "Mostrar miniaturas de los archivos recientes",
+        "Clear thumbnail cache" => "Vaciar la caché de miniaturas",
         "Display options for this workbook" => "Opciones de presentación para este libro",
         "Show horizontal scroll bar" => "Mostrar barra de desplazamiento horizontal",
         "Show vertical scroll bar" => "Mostrar barra de desplazamiento vertical",

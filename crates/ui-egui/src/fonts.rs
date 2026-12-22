@@ -384,8 +384,26 @@ pub fn set_bound(keys: impl IntoIterator<Item = String>) {
     *bound().write().unwrap_or_else(std::sync::PoisonError::into_inner) = keys.into_iter().collect();
 }
 
+thread_local! {
+    /// The families of the font set this thread draws with, while [`with_only`] runs.
+    static ONLY: std::cell::RefCell<Option<HashSet<String>>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Runs `draw` with only the families of `fonts` counting as bound on this thread: a painter off
+/// the UI thread has the font set it was given, which the window's may have outgrown since.
+pub(crate) fn with_only<T>(fonts: &egui::FontDefinitions, draw: impl FnOnce() -> T) -> T {
+    let families = fonts.families.keys().filter_map(|f| if let egui::FontFamily::Name(n) = f { Some(n.to_string()) } else { None });
+    ONLY.set(Some(families.collect()));
+    let out = draw();
+    ONLY.set(None);
+    out
+}
+
 /// Is this exact role family bound to font data?
 pub fn is_bound(role: &str) -> bool {
+    if let Some(known) = ONLY.with_borrow(|only| only.as_ref().map(|families| families.contains(role))) {
+        return known;
+    }
     bound().read().unwrap_or_else(std::sync::PoisonError::into_inner).contains(role)
 }
 
