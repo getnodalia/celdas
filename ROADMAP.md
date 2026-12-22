@@ -135,7 +135,8 @@ Ranked; estimates in Opus 5.5 agent-hours. Detail and the full beta-gate list in
 
 | Date | What landed |
 |---|---|
-| 2026-12-22 | 0.27.0: big workbooks open and AutoSave in the background, a large selection no longer slows every frame, and Find, Replace and the status bar read on every core (measured on a 77 MB workbook of 8 million cells) |
+| 2026-12-22 | 0.28.0: big workbooks open and AutoSave in the background, a large selection no longer slows every frame, and Find, Replace and the status bar read on every core (measured on a 77 MB workbook of 8 million cells) |
+| 2026-12-22 | 0.27.0: the app starts on the Start screen with no workbook behind it, and a template or file replaces a blank workbook that was only looked at (`a_template_replaces_a_blank_workbook_that_was_only_looked_at`, `the_app_starts_with_no_workbook_and_a_template_opens_in_the_only_window`); ribbon icons redrawn in colour and shared by command across Letra, Celdas and Lámina (`commands_shared_by_the_office_apps_use_the_suite_icons`); pens drawn in their colour; borderless active buttons; the shared zoom slider. Scores unchanged. Checked with light and dark screenshots on Linux only |
 | 2026-12-22 | 0.26.0: VBA reaches colours, conditional formats, validation, goal seek, sorting (`Sort`, `SortFields`), chart objects, and the close, print, after-save, click and calculate events ([macros.md](docs/macros.md#vba-macros)); not compared with Excel |
 | 2026-12-22 | 0.25.0: VBA reaches tables (`ListObjects`: rows, columns, totals, resize), filters with criteria (`Range.AutoFilter`, `Worksheet.AutoFilter`), `SpecialCells`, sheets (visibility, copy, move, protection with `UserInterfaceOnly`), regular expressions (own engine) and files (`FileSystemObject`); `Now`, `Date` and `NOW()` give local time instead of UTC; `Debug.Print` and `Print #` take `;`, `Spc` and `Tab`. Rows and columns of a table are also commands (`table.insertRow`…). Checked by synthetic tests, not against Excel |
 | 2026-12-21 | 0.22.0: VBA events ([macros.md](docs/macros.md#vba-macros)): `Workbook_Open`, `Workbook_BeforeSave`, `Worksheet_Change`, `Worksheet_SelectionChange`, activate and new-sheet procedures run on their own, joined to the undo step of what set them off, and only after a separate approval in a workbook opened from a file. Also `Names`, `Union`, `Intersect`, `Areas`, `FormulaR1C1` and `StrConv`; fixed the values of `vbYes`, `vbNo`, the weekday and `VarType` constants, and relative references when a macro gives one formula to several cells. Checked by synthetic tests, not against Excel |
@@ -292,7 +293,7 @@ Ranked; estimates in Opus 5.5 agent-hours. Detail and the full beta-gate list in
 
 | Date | Change | Summary |
 |---|---|---|
-| 2026-12-22 | minor | Progress log: big workbooks (0.27.0) |
+| 2026-12-22 | minor | Progress log: big workbooks (0.28.0) |
 | 2026-12-22 | minor | Progress log: VBA rules, validation, sorting, charts and events (0.26.0); parity scores unchanged |
 | 2026-12-22 | minor | Progress log: VBA tables, filters, sheets, RegExp and files (0.25.0); parity scores unchanged |
 | 2026-12-21 | minor | Progress log: VBA events, names, multi-area ranges and R1C1 (0.22.0); parity scores unchanged |
