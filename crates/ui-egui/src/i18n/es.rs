@@ -414,6 +414,10 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Glide the selection outline to the cell you move to instead of jumping there" => {
             "Desliza el contorno de la selección hasta la celda a la que te mueves en lugar de saltar"
         }
+        "Insert Table Row" => "Insertar fila de tabla",
+        "Insert Table Column" => "Insertar columna de tabla",
+        "Delete Table Row" => "Eliminar fila de tabla",
+        "Delete Table Column" => "Eliminar columna de tabla",
         "Insert Copied Cells" => "Insertar celdas copiadas",
         "Insert Copied Cells…" => "Insertar celdas copiadas…",
         "Insert Cut Cells" => "Insertar celdas cortadas",

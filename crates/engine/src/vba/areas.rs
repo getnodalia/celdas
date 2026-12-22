@@ -21,7 +21,7 @@ pub(super) const MAX_AREAS: usize = 20_000;
 const EACH: &[&str] =
     &["clear", "clearcontents", "clearformats", "clearcomments", "merge", "unmerge", "autofit", "filldown", "fillright", "fillup", "fillleft"];
 /// Methods Excel refuses on a range of several areas, or that Celdas has only for one.
-const ONE_ONLY: &[&str] = &["copy", "cut", "pastespecial", "sort", "autofilter", "insert", "find", "currentregion", "resize"];
+const ONE_ONLY: &[&str] = &["cut", "pastespecial", "sort", "autofilter", "insert", "find", "currentregion", "resize"];
 
 /// Adds an area to a list, leaving out what an area already covers and growing one that the new
 /// area continues, so cells added one by one make one block (`Union` in a loop).
@@ -175,6 +175,20 @@ impl ExcelHost<'_> {
                     self.range_member(&r.area(a), name, args, None)?;
                 }
                 Ok(Value::Empty)
+            }
+            "copy" => Ok(self.range_action(r, name, args, None)?.unwrap_or(Value::Empty)),
+            "specialcells" => {
+                let mut areas = Vec::new();
+                for a in r.areas() {
+                    match self.special_cells(&r.area(a), args) {
+                        Ok(v) => areas
+                            .extend(object_of(&v).into_iter().filter_map(|o| if let XObj::Range(x) = o { Some(x.areas()) } else { None }).flatten()),
+                        Err(e) if e.number == 1004 && e.description == super::filters::NO_CELLS => {}
+                        Err(e) => return Err(e),
+                    }
+                }
+                let found = r.with_areas(areas).map(|r| RangeObj { span: Span::Cells, ..r });
+                found.map(|r| X::value(XObj::Range(r))).ok_or_else(|| VbError::app(super::filters::NO_CELLS))
             }
             _ if ONE_ONLY.contains(&name) => Err(VbError::app("That command cannot be used on multiple selections.")),
             _ => self.range_member(&r.area(r.r), name, args, None),

@@ -309,6 +309,7 @@ impl<'a> Vm<'a> {
             Err(e) => e.message,
             Ok(stmts) => {
                 let stmts: &'static Vec<Stmt> = keep(stmts);
+                self.debug_open = false;
                 let before = self.debug.len();
                 let paused = self.dbg.take();
                 let r = self.exec_block(f, stmts);
