@@ -8,6 +8,7 @@ use std::rc::Rc;
 use crate::ast::*;
 use crate::calls::Place;
 use crate::errors::ErrState;
+use crate::forms::{Part, Returned};
 use crate::host::{CallArg, EventCall, Host};
 use crate::memory::Memory;
 use crate::native::{Collection, DebugObject, Dictionary, ErrObject};
@@ -268,7 +269,8 @@ impl<'a> Vm<'a> {
         };
         self.init_globals()?;
         let argv = args.into_iter().map(CallArg::positional).collect();
-        match self.call_proc(mi, p, argv, None).and_then(|done| self.bury().map(|()| done)) {
+        let ran = self.call_proc(mi, p, argv, None).and_then(|done| self.bury().and_then(|()| self.stay_with_forms()).map(|()| done));
+        match ran {
             Ok(done) => Ok((done.value, done.params.into_iter().map(|(_, end)| end).collect())),
             Err(e) if e.number == END_SIGNAL => {
                 // `End` clears every variable of the project.
@@ -1001,6 +1003,10 @@ impl<'a> Vm<'a> {
     pub(crate) fn assign_var(&mut self, f: &mut Frame<'a>, n: &Name, value: Value, set: bool) -> Result<()> {
         let Some(held) = self.var(f, n) else {
             let want: fn(ProcKind) -> bool = if set { |k| k == ProcKind::PropertySet } else { |k| k == ProcKind::PropertyLet };
+            if self.is_form_word(f, n) {
+                let value = if set { value } else { self.rvalue(value)? };
+                return self.form_word(f, n, &[], Some(value)).unwrap_or_else(|| Err(VbError::not_defined(n))).map(|_| ());
+            }
             if let Some((mi, p)) = self.find(n, f.module, want) {
                 let me = f.me.clone().filter(|_| mi == f.module);
                 return self.call_setter(mi, p, &[], value, me);
@@ -1146,6 +1152,9 @@ impl<'a> Vm<'a> {
             return self.call_setter(mi, p, &argv, value, me);
         }
         let argv = self.eval_args(f, args)?;
+        if self.is_form_word(f, n) {
+            return self.form_word(f, n, &argv, Some(value)).unwrap_or_else(|| Err(VbError::not_defined(n))).map(|_| ());
+        }
         if &**n == "mid"
             && let Some(Expr::Name(_) | Expr::Member(..) | Expr::WithMember(_) | Expr::Call(..)) = args.first().and_then(|a| a.value.as_ref())
             && let Some(target) = args.first().and_then(|a| a.value.as_ref())
@@ -1325,12 +1334,20 @@ impl<'a> Vm<'a> {
         if let Some(v) = crate::builtins::vb_constant(n) {
             return Ok(v);
         }
+        if self.is_form_word(f, n)
+            && let Some(r) = self.form_word(f, n, &[], None)
+        {
+            return r;
+        }
         if let Some((mi, p)) = self.find(n, f.module, |k| matches!(k, ProcKind::Sub | ProcKind::Function | ProcKind::PropertyGet)) {
             let me = f.me.clone().filter(|_| mi == f.module);
             return self.call_proc(mi, p, Vec::new(), me).map(|c| c.value);
         }
         if let Some(r) = self.predeclared(n) {
             return r;
+        }
+        if &**n == "userforms" {
+            return Ok(Vm::user_forms());
         }
         self.free_value(f, n, &[])
     }
@@ -1364,6 +1381,12 @@ impl<'a> Vm<'a> {
     }
 
     fn call_name(&mut self, f: &mut Frame<'a>, n: &Name, args: &[Arg]) -> Result<Value> {
+        if self.is_form_word(f, n) && (&**n != "left" || args.is_empty()) {
+            let argv = self.eval_args(f, args)?;
+            if let Some(r) = self.form_word(f, n, &argv, None) {
+                return r;
+            }
+        }
         if let Some((mi, p)) = self.find(n, f.module, |k| matches!(k, ProcKind::Sub | ProcKind::Function | ProcKind::PropertyGet)) {
             let me = f.me.clone().filter(|_| mi == f.module);
             return self.call_or_index(f, mi, p, args, me);
@@ -1373,6 +1396,14 @@ impl<'a> Vm<'a> {
             return self.at(f, v, args).map(|(v, _)| v);
         }
         let argv = self.eval_args(f, args)?;
+        if let ("load" | "unload", [form]) = (&**n, argv.as_slice())
+            && let Some(r) = self.load_word(n, &form.value)
+        {
+            return r;
+        }
+        if &**n == "userforms" {
+            return self.index_value(Vm::user_forms(), &argv);
+        }
         self.free_value(f, n, &argv)
     }
 
@@ -1470,6 +1501,12 @@ impl<'a> Vm<'a> {
         if let Some(d) = obj.downcast::<Dictionary>() {
             return d.member(name, args, assign);
         }
+        if let Some(p) = obj.downcast::<Part>() {
+            return self.part_member(p, name, args, assign);
+        }
+        if let Some(r) = obj.downcast::<Returned>() {
+            return r.member(name, assign);
+        }
         if let Some(r) = regexp_objects::member(obj, name, args, assign.as_ref()) {
             return r;
         }
@@ -1485,6 +1522,9 @@ impl<'a> Vm<'a> {
         }
         if let Some(d) = obj.downcast::<Dictionary>() {
             return Ok(d.keys());
+        }
+        if let Some(p) = obj.downcast::<Part>() {
+            return self.part_items(p);
         }
         if let Some(items) = regexp_objects::items(obj) {
             return Ok(items);

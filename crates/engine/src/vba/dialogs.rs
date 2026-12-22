@@ -117,6 +117,7 @@ pub(super) fn check(s: &Session, question: &Json, answer: &Json) -> std::result:
             };
             fits(ok, what)
         }
+        "form" => super::forms::actions(question, answer).map(|_| ()),
         "openFile" => {
             let several = |list: &Vec<Json>| !list.is_empty() && list.iter().all(|x| x.as_str().is_some_and(|t| !t.is_empty()));
             let many = question["multiple"] == true && answer.as_array().is_some_and(several);

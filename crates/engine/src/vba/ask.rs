@@ -24,7 +24,7 @@ use crate::cmd::bool_param;
 use crate::{EngineError, GroupToken, Result, Session, UiRequest};
 
 /// The most questions one run asks; each answer runs all of it again.
-const MAX_ANSWERS: usize = 2_000;
+const MAX_ANSWERS: usize = 10_000;
 
 /// What a run calls.
 pub(super) enum Calls {
@@ -247,7 +247,7 @@ fn attempt(s: &mut Session, work: Work, mut tape: Tape, events_off: bool, again:
 fn perform(s: &mut Session, work: &Work, tape: &mut Tape) -> Result<Report> {
     let (project, fingerprint) = match (project_of(s)?, &work.immediate) {
         (Some((p, f)), None) => (p, f),
-        (Some((p, f)), Some(code)) => (with_immediate(modules_of(&p), code), f),
+        (Some((p, f)), Some(code)) => (with_immediate(modules_of(&p), code).with_forms(p.forms), f),
         (None, Some(code)) => (with_immediate(Vec::new(), code), 0),
         (None, None) => return Err(EngineError::Other("The workbook has no VBA project.".into())),
     };

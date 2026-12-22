@@ -15,6 +15,7 @@ pub mod debug;
 mod errors;
 mod finance;
 mod format;
+pub mod forms;
 pub mod host;
 pub mod ide;
 mod interp;

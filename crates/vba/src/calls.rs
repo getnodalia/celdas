@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use std::rc::{Rc, Weak};
 
 use crate::ast::{Arg, Decl, Expr, Module, Name, Param, Proc, ProcKind, VType};
+use crate::forms::{FormState, Part, What};
 use crate::host::CallArg;
 use crate::interp::{Flow, Frame, MAX_CALL_DEPTH, Var, VarKind, Vm};
 use crate::memory::Living;
@@ -41,7 +42,7 @@ enum Member<'a> {
 }
 
 /// The object that listens to an event, or `None` for a standard module.
-type Listener = Option<Weak<dyn HostObject>>;
+pub(crate) type Listener = Option<Weak<dyn HostObject>>;
 
 fn readable(k: ProcKind) -> bool {
     matches!(k, ProcKind::Sub | ProcKind::Function | ProcKind::PropertyGet)
@@ -177,7 +178,11 @@ impl<'a> Vm<'a> {
             }
             return self.member(obj, name, &argv, None);
         };
-        match self.member_of(inst, name).ok_or_else(|| VbError::no_member(name))? {
+        let Some(found) = self.member_of(inst, name) else {
+            let argv = self.eval_args(f, args)?;
+            return self.form_member(obj, inst, name, &argv, None).unwrap_or_else(|| Err(VbError::no_member(name)));
+        };
+        match found {
             Member::Proc(p) => self.call_or_index(f, inst.module, p, args, Some(obj.clone())),
             Member::Var(n) => {
                 let v = self.instance_var(inst.id, &n)?;
@@ -381,6 +386,7 @@ impl<'a> Vm<'a> {
     pub(crate) fn is_a(&self, o: &Obj, class: &str) -> bool {
         class == "object"
             || o.class().to_lowercase() == class
+            || (class == "control" && o.downcast::<Part>().is_some_and(|p| matches!(p.what, What::Control(_))))
             || o.downcast::<Instance>().and_then(|i| self.parsed(i.module)).is_some_and(|m| m.implements.iter().any(|n| &**n == class))
     }
 
@@ -403,12 +409,18 @@ impl<'a> Vm<'a> {
                 vars.insert(item.name.clone(), self.declare(&mut f, item)?);
             }
         }
-        self.memory.instances.insert(id, Living { module, vars, me: Rc::downgrade(&me.0) });
-        self.life_event(&me, module, "class_initialize")?;
+        let form = self.design_of(module).map(|d| Box::new(FormState::new(d)));
+        let is_form = form.is_some();
+        self.memory.instances.insert(id, Living { module, vars, form, me: Rc::downgrade(&me.0) });
+        if is_form {
+            self.load_form(&me, id, module)?
+        } else {
+            self.life_event(&me, module, "class_initialize")?
+        }
         Ok(Value::Object(Some(me)))
     }
 
-    fn life_event(&mut self, me: &Obj, module: usize, name: &str) -> Result<()> {
+    pub(crate) fn life_event(&mut self, me: &Obj, module: usize, name: &str) -> Result<()> {
         match self.parsed(module).and_then(|m| m.procs.iter().find(|p| &*p.name == name && p.params.is_empty())) {
             Some(p) => self.call_proc(module, p, Vec::new(), Some(me.clone())).map(|_| ()),
             None => Ok(()),
@@ -420,12 +432,14 @@ impl<'a> Vm<'a> {
         loop {
             let next = self.memory.graveyard.borrow_mut().pop();
             let Some(id) = next else { return Ok(()) };
-            let Some(module) = self.memory.instances.get(&id).filter(|i| i.me.strong_count() == 0).map(|i| i.module) else { continue };
+            let dead = self.memory.instances.get(&id).filter(|i| i.me.strong_count() == 0);
+            let Some((module, form)) = dead.map(|i| (i.module, i.form.is_some())) else { continue };
             let name = self.project.modules.get(module).map_or("", |m| &m.name);
             let me = Obj::new(Instance { id, module, name: Rc::from(name), graveyard: self.memory.graveyard.clone() });
-            let done = self.life_event(&me, module, "class_terminate");
+            let done = self.life_event(&me, module, if form { "userform_terminate" } else { "class_terminate" });
             drop(me);
             self.memory.statics.retain(|k, _| k.0 != id);
+            self.memory.forms_loaded.retain(|i| *i != id);
             // What it held may be free now too: that joins the queue.
             drop(self.memory.instances.remove(&id));
             done?;
@@ -435,7 +449,7 @@ impl<'a> Vm<'a> {
     /// The object a class with `VB_PredeclaredId` has under its own name.
     pub(crate) fn predeclared(&mut self, name: &str) -> Option<Result<Value>> {
         let module = *self.names.classes.get(name)?;
-        if !self.parsed(module)?.predeclared {
+        if !self.parsed(module)?.predeclared && self.design_of(module).is_none() {
             return None;
         }
         if let Some(o) = self.memory.predeclared.get(&module) {
@@ -492,7 +506,10 @@ impl<'a> Vm<'a> {
             let set = matches!(value, Value::Object(_));
             return self.set_instance_member(obj, inst, name, args, value, set).map(|()| Value::Empty);
         }
-        match self.member_of(inst, name).ok_or_else(|| VbError::no_member(name))? {
+        let Some(found) = self.member_of(inst, name) else {
+            return self.form_member(obj, inst, name, args, None).unwrap_or_else(|| Err(VbError::no_member(name)));
+        };
+        match found {
             Member::Proc(p) if p.params.is_empty() && !args.is_empty() && p.kind != ProcKind::Sub => {
                 let v = self.call_proc(inst.module, p, Vec::new(), Some(obj.clone()))?.value;
                 self.index_value(v, args)
@@ -534,7 +551,7 @@ impl<'a> Vm<'a> {
             let held = self.instance_member(obj, inst, name, &[], None)?;
             return self.set_at(held, args, value);
         }
-        Err(VbError::no_member(name))
+        self.form_member(obj, inst, name, args, Some(value)).unwrap_or_else(|| Err(VbError::no_member(name))).map(|_| ())
     }
 
     /// Runs a `Property Let` or `Property Set`: the value is its last parameter.
@@ -565,23 +582,7 @@ impl<'a> Vm<'a> {
     /// object.
     pub(crate) fn raise_event(&mut self, f: &mut Frame<'a>, name: &Name, args: &[Arg]) -> Result<()> {
         let Some(me) = f.me.clone() else { return Err(VbError::invalid_call()) };
-        let listens = |vars: &HashMap<Name, Var>| -> Vec<Name> {
-            let mut found: Vec<Name> = vars
-                .iter()
-                .filter(|(_, v)| v.kind == VarKind::Events && matches!(&v.value, Value::Object(Some(o)) if o.same(&me)))
-                .map(|(n, _)| Rc::from(format!("{n}_{name}")))
-                .collect();
-            found.sort();
-            found
-        };
-        let mut handlers: Vec<(usize, Listener, Name)> = Vec::new();
-        for (mi, vars) in self.memory.modules.iter().enumerate() {
-            handlers.extend(listens(vars).into_iter().map(|n| (mi, None, n)));
-        }
-        for i in self.memory.instances.values() {
-            handlers.extend(listens(&i.vars).into_iter().map(|n| (i.module, Some(i.me.clone()), n)));
-        }
-        for (module, owner, name) in handlers {
+        for (module, owner, name) in self.listeners(&me, name) {
             let owner = match owner {
                 // One of the handlers before may have let go of it.
                 Some(weak) => match weak.upgrade() {
@@ -595,6 +596,29 @@ impl<'a> Vm<'a> {
             }
         }
         Ok(())
+    }
+
+    /// The procedures that answer to the event `name` of `me`: those of the `WithEvents` variables
+    /// that hold it.
+    pub(crate) fn listeners(&self, me: &Obj, name: &str) -> Vec<(usize, Listener, Name)> {
+        let listens = |vars: &HashMap<Name, Var>| -> Vec<Name> {
+            let mut found: Vec<Name> = vars
+                .iter()
+                .filter(|(_, v)| v.kind == VarKind::Events && matches!(&v.value, Value::Object(Some(o)) if o.same(me)))
+                .map(|(n, _)| Rc::from(format!("{n}_{name}")))
+                .collect();
+            found.sort();
+            found
+        };
+        let mut handlers: Vec<(usize, Listener, Name)> = Vec::new();
+        for (mi, vars) in self.memory.modules.iter().enumerate() {
+            handlers.extend(listens(vars).into_iter().map(|n| (mi, None, n)));
+        }
+        for i in self.memory.instances.values() {
+            handlers.extend(listens(&i.vars).into_iter().map(|n| (i.module, Some(i.me.clone()), n)));
+        }
+        handlers.retain(|(module, _, name)| self.parsed(*module).is_some_and(|m| m.procs.iter().any(|p| p.name == *name)));
+        handlers
     }
 
     /// The items `For Each` goes through when a class says how (`VB_UserMemId = -4`).

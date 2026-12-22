@@ -8,6 +8,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::rc::{Rc, Weak};
 
 use crate::ast::Name;
+use crate::forms::FormState;
 use crate::interp::Var;
 use crate::native::{Collection, Dictionary};
 use crate::objects::{Graveyard, Instance, Record};
@@ -32,6 +33,8 @@ pub struct Memory {
     pub(crate) graveyard: Graveyard,
     /// The object a class with `VB_PredeclaredId` has under its own name.
     pub(crate) predeclared: HashMap<usize, Obj>,
+    /// The forms loaded, by the number of their object, in the order of `UserForms`.
+    pub(crate) forms_loaded: Vec<u64>,
     pub(crate) rng: u64,
     pub(crate) last_rnd: f64,
     pub(crate) ready: bool,
@@ -41,6 +44,8 @@ pub struct Memory {
 pub(crate) struct Living {
     pub(crate) module: usize,
     pub(crate) vars: HashMap<Name, Var>,
+    /// The controls, when it is a form.
+    pub(crate) form: Option<Box<FormState>>,
     /// The object itself, without keeping it alive.
     pub(crate) me: Weak<dyn HostObject>,
 }
@@ -55,6 +60,7 @@ impl Default for Memory {
             last_instance: 0,
             graveyard: Graveyard::default(),
             predeclared: HashMap::new(),
+            forms_loaded: Vec::new(),
             rng: 0x2545_F491_4F6C_DD1D,
             last_rnd: 0.5,
             ready: false,
@@ -102,7 +108,7 @@ impl Memory {
         for (id, i) in &self.instances {
             let Some(me) = i.me.upgrade() else { continue };
             let Some(me) = as_object(c.object(&Obj(me), 0)) else { continue };
-            instances.insert(*id, Living { module: i.module, vars: c.vars(&i.vars), me: Rc::downgrade(&me.0) });
+            instances.insert(*id, Living { module: i.module, vars: c.vars(&i.vars), form: i.form.clone(), me: Rc::downgrade(&me.0) });
         }
         Memory {
             modules,
@@ -110,6 +116,7 @@ impl Memory {
             instances,
             predeclared,
             graveyard,
+            forms_loaded: self.forms_loaded.clone(),
             public: self.public.clone(),
             last_instance: self.last_instance,
             rng: self.rng,

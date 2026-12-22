@@ -196,7 +196,7 @@ impl<'a> Names<'a> {
                 names.types.entry(t.name.clone()).or_default().push((mi, t));
             }
             names.enums.extend(parsed.enums.iter().cloned());
-            if m.kind == ModuleKind::Class && parsed.document != Some(true) && !is_document(&m.name) {
+            if m.kind == ModuleKind::Class && (parsed.document != Some(true) || project.form(&m.name).is_some()) && !is_document(&m.name) {
                 names.classes.insert(Rc::from(m.name.to_lowercase()), mi);
             }
         }

@@ -2,6 +2,7 @@
 //! and files. A host implements [`Host`]; everything else about VBA lives in this crate.
 
 use crate::ast::FileMode;
+use crate::forms::{FormAction, FormView};
 use crate::value::{Obj, Result, Value, VbError};
 
 /// One argument of a call into the host: positional, or `Name:=value` (the name in lower case).
@@ -85,6 +86,16 @@ pub trait Host {
     fn input_box(&mut self, prompt: &str, title: &str, default: &str) -> Result<Option<String>> {
         let _ = (prompt, title);
         Ok(Some(default.to_string()))
+    }
+
+    /// Whether somebody can answer to a form.
+    fn shows_forms(&self) -> bool {
+        false
+    }
+
+    /// Shows a UserForm: what the person did in it, in order. Asked again until the form closes.
+    fn show_form(&mut self, form: &FormView) -> Result<Vec<FormAction>> {
+        Err(VbError::new(1004, format!("The form {} needs somebody to answer it, and this macro runs unattended", form.name)))
     }
 
     fn file_open(&mut self, path: &str, mode: FileMode, number: i32) -> Result<()> {

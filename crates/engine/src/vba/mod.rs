@@ -24,7 +24,10 @@ pub(crate) mod events;
 mod files;
 mod filters;
 #[cfg(test)]
+mod form_tests;
+#[cfg(test)]
 mod format_tests;
+mod forms;
 mod fso;
 #[cfg(test)]
 mod fso_tests;
@@ -141,7 +144,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Answer Macro Question",
             [],
             None,
-            "{answer} | {stop: true} answers what a macro run with ask: true waits for (its answer was {asking: {kind, …}}). The macro runs again from the start with every answer so far, so its changes are never applied twice, and stays one undo step. By kind: message → the name of one of its buttons (ok, cancel, abort, retry, ignore, yes, no); input → the text, or null for Cancel; value (Application.InputBox) → what was typed, or null; openFile → a path, or a list of them, or null; saveFile and folder → a path, or null. stop ends the macro and puts back what it changed. While a macro waits its workbook runs only this, queries and moving around → the answer of the command that started the macro, with command: its id and, when a Before… macro let a command go on, goesOn: the id of the command to run again; or another {asking}",
+            "{answer} | {stop: true} answers what a macro run with ask: true waits for (its answer was {asking: {kind, …}}). The macro runs again from the start with every answer so far, so its changes are never applied twice, and stays one undo step. By kind: message → the name of one of its buttons (ok, cancel, abort, retry, ignore, yes, no); input → the text, or null for Cancel; value (Application.InputBox) → what was typed, or null; openFile → a path, or a list of them, or null; saveFile and folder → a path, or null; form (a UserForm: name, caption, controls [{name, type, left, top, width, height in points, parent?, usable?: false when hidden or disabled, events?: those its code answers to, and by type text|value|index|rows…}]) → what the person does in it, an action or a list of them in order: {set: \"TextBox1\", value: text | bool | row or place | [rows]}, {focus|click|dblclick: name}, {spin: name, up: bool}, {keydown|keyup: name, key: code, shift?: 1 Shift + 2 Ctrl + 4 Alt}, {keypress: name, key: \"a\", at: [caret, selected]}, {close: true}; it is asked again until the form closes. stop ends the macro and puts back what it changed. While a macro waits its workbook runs only this, queries and moving around → the answer of the command that started the macro, with command: its id and, when a Before… macro let a command go on, goesOn: the id of the command to run again; or another {asking}",
             has_doc,
             ask::answer
         ),

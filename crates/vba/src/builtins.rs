@@ -111,7 +111,7 @@ pub fn vb_constant(name: &str) -> Option<Value> {
         "vbdecimal" => long(14),
         "vbuserdefinedtype" => long(36),
         "vbobjecterror" => long(-2_147_221_504),
-        _ => None,
+        _ => crate::forms::constant(name).map(Value::Long),
     }
 }
 

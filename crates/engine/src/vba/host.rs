@@ -11,6 +11,7 @@ use std::rc::Rc;
 
 use celdas_core::{CellError, CellRef, RangeRef, Value as Cv};
 use celdas_vba::ast::FileMode;
+use celdas_vba::forms::{FormAction, FormView};
 use celdas_vba::{CallArg, EventCall, Host, Memory, Obj, Value, VbError, arg};
 use serde_json::{Value as Json, json};
 
@@ -621,6 +622,19 @@ impl Host for ExcelHost<'_> {
 
     fn msg_box(&mut self, prompt: &str, buttons: i32, title: &str) -> Result<i32> {
         self.message_box(prompt, buttons, title)
+    }
+
+    fn shows_forms(&self) -> bool {
+        self.tape.can_ask()
+    }
+
+    fn show_form(&mut self, form: &FormView) -> Result<Vec<FormAction>> {
+        if !self.tape.can_ask() {
+            return Err(VbError::app(format!("The form {} needs somebody to answer it, and this macro runs unattended.", form.name)));
+        }
+        let question = super::forms::question(form);
+        let answer = self.ask(question.clone(), || Json::Null)?;
+        super::forms::actions(&question, &answer).map_err(VbError::app)
     }
 
     fn input_box(&mut self, prompt: &str, title: &str, default: &str) -> Result<Option<String>> {
