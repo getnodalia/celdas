@@ -32,6 +32,7 @@ use find::{find, replace};
 pub(super) use go_to::go_to;
 pub use go_to::go_to_names;
 use go_to::go_to_special;
+pub(crate) use go_to::reference_areas;
 #[cfg(test)]
 use go_to::{GO_TO_MAX_AREAS, GO_TO_RECENT, reference_parts};
 use paste_special::paste_special;
@@ -55,7 +56,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Fill Range With Input",
             [],
             Some("Ctrl+Enter"),
-            "{range?, input}: enters the same input in every selected cell (relative formulas adjust)",
+            "{range?, input, origin?: \"B1\" (the cell the formula is written for; default the active cell)}: enters the same input in every selected cell (relative formulas adjust)",
             has_doc,
             range_fill
         ),

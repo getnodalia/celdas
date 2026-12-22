@@ -213,3 +213,38 @@ fn application_run_of_a_missing_procedure_is_an_error() {
     assert!(fails("Sub Main()\nApplication.Run \"Nope\"\nEnd Sub").contains("Nope"));
     assert!(!fails("Sub Main()\nApplication.Run 5\nEnd Sub").is_empty());
 }
+
+#[test]
+fn constants_have_the_values_of_the_language() {
+    // `If MsgBox(…, vbYesNo) = vbYes` and `Weekday(d) = vbSunday` depend on these numbers.
+    for (name, value) in [
+        ("vbOK", 1),
+        ("vbCancel", 2),
+        ("vbAbort", 3),
+        ("vbRetry", 4),
+        ("vbIgnore", 5),
+        ("vbYes", 6),
+        ("vbNo", 7),
+        ("vbYesNo", 4),
+        ("vbYesNoCancel", 3),
+        ("vbSunday", 1),
+        ("vbMonday", 2),
+        ("vbSaturday", 7),
+        ("vbUseSystemDayOfWeek", 0),
+        ("vbFirstFourDays", 2),
+        ("vbLong", 3),
+        ("vbCurrency", 6),
+        ("vbRed", 255),
+        ("vbBlue", 16_711_680),
+    ] {
+        assert_eq!(run(&format!("Sub Main()\nDebug.Print CStr({name})\nEnd Sub")), [value.to_string()], "{name}");
+    }
+}
+
+#[test]
+fn strconv_changes_the_case() {
+    let out = run(
+        "Sub Main()\nDebug.Print StrConv(\"ana lópez\", vbProperCase)\nDebug.Print StrConv(\"ñu\", vbUpperCase) & StrConv(\"AÉ\", vbLowerCase)\nEnd Sub",
+    );
+    assert_eq!(out, ["Ana López", "ÑUaé"]);
+}
