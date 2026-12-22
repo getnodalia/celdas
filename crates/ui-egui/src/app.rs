@@ -39,6 +39,7 @@ impl SheetApp {
             text_box_editor: None,
             dialog: None,
             backstage: None,
+            starting: false,
             ide: None,
             message: None,
             toast: None,
@@ -162,10 +163,11 @@ impl SheetApp {
         self.request_hidden_paint(ctx);
         // One window always shows a workbook, unless each workbook has a native window of its own
         // (`doc_windows` decides what having none left means).
-        if self.session.active().is_none() && !self.native_windows {
+        if self.session.active().is_none() && !self.native_windows && !self.on_start_screen() {
             self.session.new_workbook();
         }
         self.follow_active_window();
+        self.keep_start_screen();
     }
 
     /// Window title, next to the close/autosave state: `ViewportCommand::Title` is valid outside a
@@ -241,6 +243,7 @@ impl SheetApp {
         if (self.backstage.is_none() && self.ide.is_none()) || self.keytips.prefix().is_some() {
             self.ribbon_keys(&ctx);
         }
+        self.keep_start_screen();
         if self.chrome.title_bar {
             ribbon::title_bar(self, ui);
         }
@@ -380,16 +383,18 @@ mod lifecycle_tests {
     }
 
     #[test]
-    fn a_dock_click_with_no_window_left_opens_a_workbook_on_the_start_screen() {
+    fn a_dock_click_with_no_window_left_opens_the_start_screen() {
         let mut app = app();
         app.run("file.close", json!({"document": true, "force": true})).unwrap();
         assert!(app.session.documents().is_empty(), "everything closed, the app still runs");
         app.reopen();
-        assert_eq!(app.session.documents().len(), 1);
-        assert!(app.backstage.is_some(), "File > Home, as at startup");
+        assert!(app.session.documents().is_empty(), "no blank workbook behind the Start screen");
+        assert!(app.on_start_screen() && app.backstage.is_some(), "File > Home, as at startup");
         assert!(app.bring_forward);
+        app.run("file.new", json!({"sample": "budget"})).unwrap();
+        assert_eq!(app.session.documents().len(), 1, "only the template");
+        assert!(!app.on_start_screen() && app.backstage.is_none());
         // With a window open, a Dock click only brings it forward.
-        app.backstage = None;
         app.bring_forward = false;
         app.reopen();
         assert_eq!(app.session.documents().len(), 1);

@@ -118,6 +118,10 @@ impl SheetApp {
     }
 
     pub fn run_or_alert(&mut self, id: &str, params: Json) {
+        // Close (Cmd+W) on the Start screen, with no workbook to close, closes its window.
+        if self.on_start_screen() && matches!(id, "file.close" | "window.close") {
+            return self.leave_start_screen();
+        }
         // A menu/shortcut opens the settings first; the Print page's button submits explicitly.
         if id == "file.print" {
             if self.services.print_native.is_some() {

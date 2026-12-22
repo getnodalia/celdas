@@ -44,6 +44,11 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
         ui.horizontal_centered(|ui| {
             ui.add_space(insets.left.max(TITLE_PAD));
             app_menu(app, ui, ch);
+            if app.on_start_screen() {
+                // No workbook to save, undo in, share or search: only the app's name.
+                paint_title(ui, rect.center(), "Celdas", false, rect.width(), t.text);
+                return;
+            }
             ui.add_space(4.0);
             // AutoSave toggle (saves after each change when the workbook has a file).
             ui.label(egui::RichText::new(app.ui.language.tr("AutoSave")).font(theme::ui_font(12.5)).color(t.text_dim));

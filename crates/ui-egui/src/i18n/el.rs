@@ -22,6 +22,9 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Run VBA macro '{name}'? It can change this workbook and read and write files on this computer." => {
             "Να εκτελεστεί η μακροεντολή VBA «{name}»; Μπορεί να αλλάξει αυτό το βιβλίο και να διαβάσει και να γράψει αρχεία σε αυτόν τον υπολογιστή."
         }
+        "Turn on the macros of '{name}' that run on their own? They can change this workbook and read and write files on this computer." => {
+            "Να ενεργοποιηθούν οι μακροεντολές του «{name}» που εκτελούνται μόνες τους; Μπορούν να αλλάξουν αυτό το βιβλίο και να διαβάσουν και να γράψουν αρχεία σε αυτόν τον υπολογιστή."
+        }
         "Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer." => {
             "Να εκτελεστεί αυτή η γραμμή; Μπορεί να καλέσει τις μακροεντολές αυτού του βιβλίου, οι οποίες μπορούν να το αλλάξουν και να διαβάσουν και να γράψουν αρχεία σε αυτόν τον υπολογιστή."
         }

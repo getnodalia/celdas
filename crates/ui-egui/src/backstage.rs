@@ -60,6 +60,11 @@ impl Page {
         }
     }
 
+    /// Whether the page is about the open workbook, so there is none without one.
+    fn needs_doc(self) -> bool {
+        matches!(self, Page::Info | Page::SaveAs | Page::Print | Page::Export)
+    }
+
     pub fn parse(id: &str) -> Option<Page> {
         let id = id.trim();
         Page::ALL.into_iter().find(|p| p.id().eq_ignore_ascii_case(id))
@@ -186,12 +191,15 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
     let lang = app.ui.language;
     let mut out = Outcome::default();
     let item = |page: Page| office::Entry::item(page.id(), lang.tr(page.label()), icons::ndl_name(page.icon()));
-    let nav = office::Nav {
-        back: lang.tr("Back"),
-        top: vec![
-            item(Page::Home),
-            item(Page::New),
-            item(Page::Open),
+    // The Start screen has no workbook behind it: nothing to go back to, and only the pages that
+    // open or create one, as in Lámina.
+    let has_doc = app.session.active().is_some();
+    if !has_doc && bs.page.needs_doc() {
+        bs.page = Page::Home;
+    }
+    let mut top = vec![item(Page::Home), item(Page::New), item(Page::Open)];
+    if has_doc {
+        top.extend([
             office::Entry::Separator,
             item(Page::Info),
             office::Entry::item(SAVE, lang.tr("Save"), icons::ndl_name(Icon::Save)),
@@ -199,7 +207,11 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
             item(Page::Print),
             item(Page::Export),
             office::Entry::item(CLOSE, lang.tr("Close"), icons::ndl_name(Icon::Close)),
-        ],
+        ]);
+    }
+    let nav = office::Nav {
+        back: if has_doc { lang.tr("Back") } else { "" },
+        top,
         // Account sits just above Preferences.
         bottom: vec![item(Page::Account), item(Page::Options)],
         selected: Some(bs.page.id()),
@@ -232,6 +244,7 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
     }
     bs.text_edit_focused = ctx.text_edit_focused();
     if !typing
+        && has_doc
         && app.dialog.is_none()
         && app.message.is_none()
         && !egui::Popup::is_any_open(&ctx)
