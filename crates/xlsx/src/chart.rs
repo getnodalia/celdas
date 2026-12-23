@@ -554,7 +554,7 @@ fn str_data(tag: &str, f: &str, wb: &Workbook, si: usize) -> String {
         let _ = write!(s, "<c:strCache><c:ptCount val=\"{}\"/>", vals.len());
         for (i, v) in vals.iter().enumerate() {
             if !v.is_empty() {
-                let _ = write!(s, "<c:pt idx=\"{i}\"><c:v>{}</c:v></c:pt>", esc(&v.display()));
+                let _ = write!(s, "<c:pt idx=\"{i}\"><c:v>{}</c:v></c:pt>", esc(&v.canonical_text()));
             }
         }
         s.push_str("</c:strCache>");
@@ -582,7 +582,7 @@ fn multi_level_cat(f: &str, values: &str, wb: &Workbook, si: usize) -> Option<St
     let (w, h) = (range.width() as usize, range.height() as usize);
     let text = |row: usize, col: usize| -> String {
         let v = range.start.offset(row as i64, col as i64).map(|c| sheet.value(c));
-        v.filter(|v| !v.is_empty()).map(|v| v.display()).unwrap_or_default()
+        v.filter(|v| !v.is_empty()).map(|v| v.canonical_text()).unwrap_or_default()
     };
     // The innermost level (nearest the values), then the outer ones.
     let (n, lvls): (usize, Vec<Vec<String>>) = if levels.by_columns {

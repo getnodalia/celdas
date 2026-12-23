@@ -89,7 +89,7 @@ impl<'h> Evaluator<'h> {
                         Ok(c) => c,
                         Err(e) => return Value::Error(e),
                     };
-                    match celdas_numfmt::text_function(v, &code, sys) {
+                    match celdas_numfmt::text_function_local(v, &code, sys) {
                         Ok(s) => Value::text(s),
                         Err(e) => Value::Error(e),
                     }

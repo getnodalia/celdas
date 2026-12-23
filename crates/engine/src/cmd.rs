@@ -263,6 +263,38 @@ pub(crate) fn bad(cmd: &str, msg: impl Into<String>) -> EngineError {
 pub(crate) fn str_param<'a>(p: &'a Json, key: &str) -> Option<&'a str> {
     p.get(key).and_then(Json::as_str)
 }
+/// A comparison value or rule formula of a command in the spelling files keep: a number, date or
+/// formula typed in the person's region ([`region::entry`](celdas_core::region::entry)) becomes
+/// canonical; other text, and all text of a command with no region, stays as given.
+pub(crate) fn canonical_entry(text: &str, sys: celdas_core::date::DateSystem) -> String {
+    let region = celdas_core::region::entry();
+    if std::ptr::eq(region, celdas_core::region::default_region()) {
+        return text.to_string();
+    }
+    if text.trim_start().starts_with('=') {
+        return typed_formula(text);
+    }
+    match celdas_core::parse::parse_entry(text, sys).value {
+        celdas_core::Value::Number(n) => celdas_core::number_to_text(n),
+        _ => text.to_string(),
+    }
+}
+
+/// A formula typed in a dialog. The canonical spelling is tried first; one that doesn't parse is
+/// read with the separators (and in Spain the function names) of the region it was typed in.
+fn typed_formula(text: &str) -> String {
+    use celdas_formula::FormulaLocale;
+    let region = celdas_core::region::entry();
+    let locale = if region.language() == "es" { FormulaLocale::ES } else { FormulaLocale::EN }.with_decimal_comma(region.decimal == ',');
+    if celdas_formula::parse(text.trim()).is_ok() {
+        return text.to_string();
+    }
+    match celdas_formula::parse_input(text.trim(), locale, |_| false) {
+        Ok(e) => format!("={}", celdas_formula::print(&e)),
+        Err(_) => text.to_string(),
+    }
+}
+
 pub(crate) fn f64_param(p: &Json, key: &str) -> Option<f64> {
     p.get(key).and_then(Json::as_f64)
 }

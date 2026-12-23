@@ -227,6 +227,9 @@ pub fn write_xlsx_named_with(wb: &Workbook, kind: XlsxKind, book_name: &str, fun
 /// CSV import options.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CsvOptions {
+    /// The region the values are spelled in; `None` for the canonical spelling. A file whose
+    /// numbers are plainly written the other way (`1.5` in Spain) is read as it is written.
+    pub region: Option<&'static celdas_core::Region>,
     /// Field separator; `0` auto-detects comma, semicolon or tab.
     pub delimiter: u8,
     pub quote: u8,
@@ -240,7 +243,7 @@ pub struct CsvOptions {
 
 impl Default for CsvOptions {
     fn default() -> Self {
-        CsvOptions { delimiter: b',', quote: b'"', date_system: DateSystem::D1900, parse_values: true, max_used_cells: None }
+        CsvOptions { delimiter: b',', quote: b'"', date_system: DateSystem::D1900, parse_values: true, max_used_cells: None, region: None }
     }
 }
 

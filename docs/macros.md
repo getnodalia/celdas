@@ -461,7 +461,7 @@ is turned into a few range writes, so a macro that fills thousands of cells one 
   workbook has already gets a new name (`Sales (2)`, `Table2`). The code behind the sheet stays.
   `Protect UserInterfaceOnly:=True` lets macros edit the sheet until the workbook closes.
 
-**Files** (since 0.30.0). `Open` in every mode (`Input`, `Output`, `Append`, `Binary`, `Random` with
+**Files** (since 0.31.0). `Open` in every mode (`Input`, `Output`, `Append`, `Binary`, `Random` with
 `Len =`), `Print #`, `Write #`, `Input #`, `Line Input #`, `Get`, `Put` (records of a `Type` and arrays
 included), `Seek`, `Loc`, `LOF`, `EOF`, `FreeFile`, `Reset`, `Name … As`, `FileCopy`, `FileLen`,
 `FileDateTime`, `GetAttr`, `Dir`, `MkDir`, `RmDir` and `Kill`. A file is written whole when it is closed.
@@ -557,7 +557,7 @@ and hover cards, and the messages of the syntax checks (`Syntax error: …`, "Bl
 not defined"…) come out in Spanish when the interface is Spanish; the code, the names of the
 object model and the commands stay in English, as in Excel's editor.
 
-**Macros that ask** (since 0.30.0). In the window `MsgBox`, `InputBox`, `Application.InputBox`,
+**Macros that ask** (since 0.31.0). In the window `MsgBox`, `InputBox`, `Application.InputBox`,
 `GetOpenFilename`, `GetSaveAsFilename` and `FileDialog` put a box on the screen, and the macro goes
 on with what the person answers: a macro can delete rows only after "Yes", or ask for a range that
 is picked on the sheet. While it waits, the sheet shows what the macro has done so far. **Stop
@@ -593,7 +593,7 @@ a button is `msoControlButton` or `msoControlPopup` (no boxes to type in); `Face
 draws its own icon; `Execute` fails. Custom ribbon XML (`customUI`) is not read. Not compared with Excel.
 
 **Cells as values.** `Range("A1") = 1`, `Cells(1, 1) = 1`, `ActiveCell = 1`, `rng.Offset(1) = x` and
-`[A1] = 1` write to the cells, as with `.Value`. Until 0.30.0 they did nothing and said nothing. `[A1]`,
+`[A1] = 1` write to the cells, as with `.Value`. Until 0.31.0 they did nothing and said nothing. `[A1]`,
 `[SUM(A1:A3)]` and `sheet.[Total]` read through `Evaluate`. Giving a value to a property that can only
 be read is an error now.
 
@@ -707,6 +707,6 @@ procedure of the project by name and returns its value. Since 0.22.0 events, `Un
 `Names` and R1C1 formulas work, and the built-in constants of `MsgBox`, `Weekday` and `VarType` have
 Excel's values (`vbYes` is 6; some were wrong before, so `If MsgBox(…) = vbYes` never held). Since
 0.26.0 added conditional formats, validation, sorting, chart objects and more events. 0.25.0 `ListObjects`, filters with criteria, `SpecialCells`, sheet copying and protection, RegExp and
-FileSystemObject work. Since 0.30.0 `MsgBox`, `InputBox` and the file dialogs ask in the window,
-and UserForms open and run. Since 0.31.0 `OnTime`, `OnKey` and `CommandBars` work, and a value given to
+FileSystemObject work. Since 0.31.0 `MsgBox`, `InputBox` and the file dialogs ask in the window,
+and UserForms open and run. Since 0.32.0 `OnTime`, `OnKey` and `CommandBars` work, and a value given to
 a range without `.Value` is written.
