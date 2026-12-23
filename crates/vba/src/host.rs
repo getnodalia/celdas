@@ -45,6 +45,13 @@ pub trait Host {
     /// `Range(...)`, `xlCenter`… `Ok(None)` means the host does not know it either.
     fn global(&mut self, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Option<Value>>;
 
+    /// Whether `name = value`, where the macro has no such variable, writes in the host
+    /// (`ActiveCell = 5`) instead of making the variable.
+    fn takes_value(&self, name: &str) -> bool {
+        let _ = name;
+        false
+    }
+
     /// `Me` inside the module `module` (its real name): the object a document module stands for,
     /// ThisWorkbook or a sheet. `None` for a module that is not behind an object.
     fn module_object(&mut self, module: &str) -> Option<Value> {

@@ -800,6 +800,10 @@ impl<'a> Vm<'a> {
                 }
             }
             None => {
+                // `ActiveCell = 1` writes in the workbook; it does not make a variable.
+                if self.host.takes_value(n) {
+                    return self.host.global(n, &[], Some(value)).map(|_| ());
+                }
                 f.vars.insert(n.clone(), Var { value, ty: VType::Variant });
             }
         }
