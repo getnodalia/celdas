@@ -3,6 +3,58 @@ use super::geo::Geo;
 use super::tables::filter_table_range;
 use super::{Arc, Drag, FillTag, RangeRef, Rect, Sense, Sheet, SheetApp, Stroke, Tokens, col_to_letters, json, pos2, vec2};
 
+/// The periods of the filter menu of a column of dates, and their labels.
+pub(crate) const DATE_FILTERS: [(&str, &str); 16] = [
+    ("today", "Today"),
+    ("yesterday", "Yesterday"),
+    ("tomorrow", "Tomorrow"),
+    ("thisWeek", "This week"),
+    ("lastWeek", "Last week"),
+    ("nextWeek", "Next week"),
+    ("thisMonth", "This month"),
+    ("lastMonth", "Last month"),
+    ("nextMonth", "Next month"),
+    ("thisQuarter", "This quarter"),
+    ("lastQuarter", "Last quarter"),
+    ("nextQuarter", "Next quarter"),
+    ("thisYear", "This year"),
+    ("lastYear", "Last year"),
+    ("nextYear", "Next year"),
+    ("yearToDate", "Year to date"),
+];
+
+/// The period a column is filtered by now.
+fn period_now(sh: &Sheet, col: u32) -> Option<String> {
+    let af = sh.autofilter.as_ref()?;
+    let off = col.checked_sub(af.range.start.col)?;
+    af.criteria.iter().find(|(o, _)| *o == off).and_then(|(_, c)| match c {
+        celdas_engine::model::FilterCriterion::Period(p) => Some(p.clone()),
+        _ => None,
+    })
+}
+
+/// "Date Filters" and, once it is open, the periods in place of the list of values. The one that
+/// was picked is what the column shows.
+fn date_filters(ui: &mut egui::Ui, open: &mut bool, now: Option<&str>) -> Option<&'static str> {
+    if ui.selectable_label(*open, crate::i18n::ui_tr(ui, "Date Filters")).clicked() {
+        *open = !*open;
+    }
+    if !*open {
+        return None;
+    }
+    let mut picked = None;
+    egui::ScrollArea::vertical().max_height(240.0).auto_shrink([false, true]).show(ui, |ui| {
+        ui.with_layout(egui::Layout::top_down_justified(egui::Align::LEFT), |ui| {
+            for (period, label) in DATE_FILTERS {
+                if ui.selectable_label(now == Some(period), crate::i18n::ui_tr(ui, label)).clicked() {
+                    picked = Some(period);
+                }
+            }
+        });
+    });
+    picked
+}
+
 /// Draws the filter-header popup: sort, search/select-all, apply/clear, a lazily installed table autofilter, new-open search focus and dismissal.
 pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_open: bool) {
     let Some((col, row, at)) = app.grid.filter_menu else { return };
@@ -32,6 +84,9 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
     }
     let wb = app.session.active().map(|d| d.wb.clone()).unwrap_or(wb);
     let values = celdas_engine::cmd::data::filter_values(&wb, si, col);
+    let dates = celdas_engine::cmd::data::filters_dates(&wb, si, col);
+    let period = wb.sheet(si).and_then(|sh| period_now(sh, col));
+    let dates_key = egui::Id::unique(("filter_dates", col));
     let key = egui::Id::unique(("filter_sel", col));
     let search_key = egui::Id::unique(("filter_search", col));
     let buttons_key = egui::Id::unique(("filter_buttons", col));
@@ -56,6 +111,23 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
                 close = true;
             }
             ui.separator();
+            if dates {
+                let mut open = ui.ctx().data_mut(|d| d.get_temp(dates_key)).unwrap_or(period.is_some());
+                if let Some(period) = date_filters(ui, &mut open, period.as_deref()) {
+                    let _ = app.run("data.filterBy", json!({"column": col_to_letters(col), "period": period}));
+                    close = true;
+                }
+                ui.ctx().data_mut(|d| d.insert_temp(dates_key, open));
+                ui.separator();
+                if open {
+                    ui.ctx().data_mut(|d| d.insert_temp(buttons_key, vec![ascending.id, descending.id]));
+                    if period.is_some() && ui.button(crate::i18n::ui_tr(ui, "Clear Filter")).clicked() {
+                        let _ = app.run("data.filterBy", json!({"column": col_to_letters(col), "clear": true}));
+                        close = true;
+                    }
+                    return;
+                }
+            }
             ui.label(egui::RichText::new(crate::i18n::ui_tr(ui, "Filter")).strong());
             let mut checks: Vec<(String, bool)> = ui.ctx().data_mut(|d| d.get_temp::<Vec<(String, bool)>>(key)).unwrap_or(values.clone());
             // A search narrows the list; Select All and Apply then only cover the matches.
@@ -115,6 +187,7 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
         ui.ctx().data_mut(|d| {
             d.remove::<Vec<(String, bool)>>(key);
             d.remove::<String>(search_key);
+            d.remove::<bool>(dates_key);
             d.remove::<Vec<egui::Id>>(buttons_key);
         });
         app.grid.filter_menu = None;

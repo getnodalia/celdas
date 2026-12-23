@@ -2086,3 +2086,28 @@ fn remove_personal_information_is_kept_and_honoured() {
     assert_eq!(book.child("workbookPr").and_then(|p| p.attr("filterPrivacy")), None);
     assert!(String::from_utf8(pkg.read("docProps/core.xml").unwrap().unwrap()).unwrap().contains("Jane Example"));
 }
+
+/// The dates ticked in a filter's list and the periods counted from today were dropped on opening.
+#[test]
+fn date_filters_are_kept() {
+    let mut wb = Workbook::new();
+    let filter = AutoFilter {
+        range: rr("A1:C20"),
+        criteria: vec![
+            (0, FilterCriterion::Period("thisMonth".into())),
+            (
+                1,
+                FilterCriterion::Dates {
+                    groups: vec![vec![2026], vec![2025, 3, 15], vec![2025, 4, 1, 10, 30, 5]],
+                    values: vec!["n/a".into()],
+                    blanks: true,
+                },
+            ),
+            (2, FilterCriterion::Period("Q3".into())),
+        ],
+    };
+    wb.sheet_mut(0).unwrap().autofilter = Some(filter.clone());
+    let (back, rep) = read_xlsx(&write_xlsx(&wb).unwrap()).unwrap();
+    assert!(rep.warnings.is_empty(), "{:?}", rep.warnings);
+    assert_eq!(back.sheet(0).unwrap().autofilter, Some(filter));
+}

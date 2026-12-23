@@ -1255,11 +1255,63 @@ pub enum FilterCriterion {
     FillColor(Color),
     FontColor(Color),
     /// Rows whose cell shows icon `id` (0-based; `None` = no icon) of conditional-format icon set
-    /// `set` (`iconFilter`). Kept from files; re-applying the filter leaves those rows as they are.
+    /// `set` (`iconFilter`).
     Icon {
         set: String,
         id: Option<u32>,
     },
+    /// Dates in a period: one of [`DATE_PERIODS`].
+    Period(String),
+    /// Dates in one of these groups (the year, then the month, the day, the hour, the minute and
+    /// the second, as far as it goes), and what [`FilterCriterion::Values`] shows.
+    Dates {
+        groups: Vec<Vec<u32>>,
+        values: Vec<String>,
+        blanks: bool,
+    },
+}
+
+/// The periods of a date filter, as files name them, in the order of `XlDynamicFilterCriteria`
+/// (from 1). `Q1` and `M1` are the first quarter and January of any year.
+pub const DATE_PERIODS: [&str; 32] = [
+    "today",
+    "yesterday",
+    "tomorrow",
+    "thisWeek",
+    "lastWeek",
+    "nextWeek",
+    "thisMonth",
+    "lastMonth",
+    "nextMonth",
+    "thisQuarter",
+    "lastQuarter",
+    "nextQuarter",
+    "thisYear",
+    "lastYear",
+    "nextYear",
+    "yearToDate",
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4",
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "M9",
+    "M10",
+    "M11",
+    "M12",
+];
+
+/// Whether `parts` can be a group of dates of [`FilterCriterion::Dates`].
+pub fn is_date_group(parts: &[u32]) -> bool {
+    const RANGES: [(u32, u32); 6] = [(1900, 9999), (1, 12), (1, 31), (0, 23), (0, 59), (0, 59)];
+    (1..=RANGES.len()).contains(&parts.len()) && parts.iter().zip(RANGES).all(|(n, (low, high))| (low..=high).contains(n))
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

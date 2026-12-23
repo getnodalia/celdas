@@ -139,6 +139,9 @@ pub enum XObj {
     Areas(RangeObj),
     /// The filter of a sheet, or of the table with this id on it.
     AutoFilter(usize, Rc<str>, Option<u32>),
+    /// `AutoFilter.Filters` and what it shows of one column, from 0.
+    Filters(usize, Rc<str>, Option<u32>),
+    Filter(usize, Rc<str>, Option<u32>, u32),
     /// A sheet's tab.
     Tab(usize, Rc<str>),
     /// The tables of a sheet; a table (its workbook and id), its columns and rows, and one of them
@@ -168,6 +171,8 @@ pub enum XObj {
     /// `Workbook.IconSets` and one of them, by its place.
     IconSets(usize),
     IconSet(usize),
+    /// An icon of one of them, by its place, from 0.
+    Icon(usize, u32),
     /// `Range.Validation`.
     Validation(RangeObj),
     /// The sort of a sheet, its filter or a table, its keys, one of them, and the colour it
@@ -226,6 +231,8 @@ impl HostObject for X {
             XObj::Range(_) => "Range",
             XObj::Areas(_) => "Areas",
             XObj::AutoFilter(..) => "AutoFilter",
+            XObj::Filters(..) => "Filters",
+            XObj::Filter(..) => "Filter",
             XObj::Tab(..) => "Tab",
             XObj::ListObjects(..) => "ListObjects",
             XObj::ListObject(..) => "ListObject",
@@ -246,6 +253,7 @@ impl HostObject for X {
             XObj::StopColor(..) => "FormatColor",
             XObj::IconSets(_) => "IconSets",
             XObj::IconSet(_) => "IconSet",
+            XObj::Icon(..) => "Icon",
             XObj::Validation(_) => "Validation",
             XObj::Sort(_) => "Sort",
             XObj::SortFields(_) => "SortFields",

@@ -25,9 +25,12 @@ pub fn arg<'a>(args: &'a [CallArg], index: usize, name: &str) -> Option<&'a Valu
     args.iter().filter(|a| a.name.is_none()).nth(index).map(|a| &a.value).filter(|v| !matches!(v, Value::Missing))
 }
 
-/// An event procedure the host asks to run: `Module.Procedure` and what it is given.
+/// An event the host asks to answer: the procedures to run and what they are given.
 #[derive(Clone, Debug)]
 pub struct EventCall {
+    /// The object it happened to, when it is for the `WithEvents` variables that hold it.
+    pub source: Option<Obj>,
+    /// `Module.Procedure`; with a `source`, the name of the event, in lower case.
     pub procedure: String,
     pub args: Vec<Value>,
 }

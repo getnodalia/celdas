@@ -39,6 +39,7 @@ mod file_view_pages;
 mod fill_handle_double_click;
 mod fill_handle_right_drag;
 mod fill_options_button;
+mod filter_dates;
 mod filter_list_scroll;
 mod filter_menu_enter;
 mod find_dialog_focus;

@@ -173,6 +173,7 @@ impl ExcelHost<'_> {
                 self.books.push(Some(sub));
                 let book = self.books.len();
                 self.active_book = book;
+                self.queue_new_book(book);
                 Ok(X::value(XObj::Workbook(book)))
             }
             "open" | "close" => Err(VbError::new(70, "Permission denied: a macro can't open workbooks here")),

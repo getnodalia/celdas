@@ -230,9 +230,8 @@ impl<'a> ExcelHost<'a> {
     /// Runs engine command `id` on workbook `book` after the buffered writes went in.
     pub(super) fn run(&mut self, book: usize, id: &str, params: Json) -> Result<Json> {
         self.flush()?;
-        // Only the workbook the macro lives in has event procedures to set off.
-        let watch = match &self.handlers {
-            Some(h) if book == 0 && self.events_on => super::events::Watch::start(self.s, h, false),
+        let watch = match self.handlers.clone() {
+            Some(h) if self.tells(book) => super::events::Watch::start(self.session(book)?, &h, false),
             _ => None,
         };
         // What the macro may change anyway (`Protect UserInterfaceOnly:=True`) is open while its
@@ -241,9 +240,9 @@ impl<'a> ExcelHost<'a> {
         let result = self.session(book)?.execute(id, params).map_err(engine_err);
         self.close_again(book, open)?;
         if let Some(watch) = watch {
-            let happened = watch.finish(self.s);
+            let happened = watch.finish(self.session(book)?);
             if result.is_ok() {
-                self.queue_events(happened);
+                self.queue_events(book, happened);
             }
         }
         result
@@ -439,7 +438,7 @@ impl Host for ExcelHost<'_> {
             other => other,
         };
         // `Series.Values(3)`: the third of them.
-        if matches!((&x, name), (XObj::Series(..), "values" | "xvalues"))
+        if matches!((&x, name), (XObj::Series(..), "values" | "xvalues") | (XObj::Filter(..), "criteria1" | "criteria2"))
             && assign.is_none()
             && let Some(i) = arg(args, 0, "index")
         {
@@ -462,6 +461,7 @@ impl Host for ExcelHost<'_> {
             };
         }
         match x {
+            XObj::AutoFilter(b, n, t) if name == "filters" && !args.is_empty() => self.filters_member(b, &n, t, "item", args),
             XObj::Application => self.app_member(name, args, assign),
             XObj::WorksheetFunction => self.function_member(name, args),
             XObj::Workbooks => self.workbooks_member(name, args),
@@ -491,6 +491,8 @@ impl Host for ExcelHost<'_> {
             XObj::Range(r) => self.range_member(&r, name, args, assign),
             XObj::Areas(r) => self.areas_member(&r, name, args),
             XObj::AutoFilter(b, n, t) => self.auto_filter_member(b, &n, t, name),
+            XObj::Filters(b, n, t) => self.filters_member(b, &n, t, name, args),
+            XObj::Filter(b, n, t, i) => self.filter_member(b, &n, t, i, name),
             XObj::Tab(b, n) => self.tab_member(b, &n, name, assign),
             XObj::ListObjects(b, n) => self.list_objects_member(b, &n, name, args),
             XObj::ListObject(b, id) => self.list_object_member(b, id, name, args, assign),
@@ -514,7 +516,8 @@ impl Host for ExcelHost<'_> {
             XObj::Stop(k, i) => self.stop_member(&k, i, name, args, assign),
             XObj::StopColor(k, i) => self.stop_color(&k, i, name, assign),
             XObj::IconSets(b) => self.icon_sets_member(b, name, args),
-            XObj::IconSet(i) => super::rules::icon_set_member(i, name),
+            XObj::IconSet(i) => super::rules::icon_set_member(i, name, args),
+            XObj::Icon(set, i) => super::rules::icon_member(set, i, name),
             XObj::Validation(r) => self.validation_member(&r, name, args, assign),
             XObj::Sort(id) => self.sort_member(&id, name, args, assign),
             XObj::SortFields(id) => self.sort_fields_member(&id, name, args),

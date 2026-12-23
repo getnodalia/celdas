@@ -9,7 +9,7 @@ use std::rc::{Rc, Weak};
 
 use crate::ast::Name;
 use crate::forms::FormState;
-use crate::interp::Var;
+use crate::interp::{Var, VarKind};
 use crate::native::{Collection, Dictionary};
 use crate::objects::{Graveyard, Instance, Record};
 use crate::regexp_objects::RegExp;
@@ -93,6 +93,15 @@ impl Memory {
         self.modules.truncate(n);
         self.public.retain(|_, m| *m < n);
         self.statics.retain(|(_, m, ..), _| *m < n);
+    }
+
+    /// Whether a `WithEvents` variable holds this object of the host.
+    pub fn listens_to(&self, source: &Obj) -> bool {
+        self.modules
+            .iter()
+            .chain(self.instances.values().map(|i| &i.vars))
+            .flat_map(HashMap::values)
+            .any(|v| v.kind == VarKind::Events && matches!(&v.value, Value::Object(Some(o)) if o.same(source)))
     }
 
     /// A copy that shares no array, collection or dictionary with this one, so a run that is

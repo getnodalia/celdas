@@ -3,7 +3,7 @@
 
 use nodalia_cfb::CompoundFile;
 
-use crate::ast::{Module, Proc, ProcKind};
+use crate::ast::{Decl, Module, Proc, ProcKind, VType};
 use crate::forms::{Design, read_forms};
 use crate::lexer::SyntaxError;
 use crate::parser::parse_module;
@@ -96,6 +96,31 @@ impl Project {
                     public: p.public,
                     has_params: !p.params.is_empty(),
                 });
+            }
+        }
+        out
+    }
+
+    /// The procedures that answer to the events of the host's objects through a `WithEvents`
+    /// variable, as (module, procedure, event in lower case).
+    pub fn event_listeners(&self) -> Vec<(String, String, String)> {
+        let mut out = Vec::new();
+        for m in &self.modules {
+            let Ok(parsed) = &m.parsed else { continue };
+            for d in &parsed.decls {
+                let Decl::Var(v) = d else { continue };
+                // The events of the project's own classes are its own business.
+                if !v.with_events || matches!(&v.ty, VType::Object(t) if self.module_index(t).is_some()) {
+                    continue;
+                }
+                let prefix = format!("{}_", v.name);
+                out.extend(
+                    parsed
+                        .procs
+                        .iter()
+                        .filter(|p| p.kind == ProcKind::Sub)
+                        .filter_map(|p| p.name.strip_prefix(&prefix).map(|event| (m.name.clone(), p.display.clone(), event.to_string()))),
+                );
             }
         }
         out

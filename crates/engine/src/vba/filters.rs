@@ -4,13 +4,15 @@
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use celdas_core::{CellRef, RangeRef, Value as Cv};
-use celdas_model::{Color, Sheet};
-use celdas_vba::{CallArg, Value, VbError, arg};
+use celdas_core::date::datetime_from_serial;
+use celdas_core::{CellRef, DateSystem, RangeRef, Value as Cv};
+use celdas_model::{Color, DATE_PERIODS, FilterCriterion, Sheet, Theme};
+use celdas_vba::{CallArg, VArray, Value, VbError, arg};
 use serde_json::{Value as Json, json};
 
+use super::app::object_of;
 use super::areas::MAX_AREAS;
-use super::colors::color_of;
+use super::colors::{color_of, vba_color};
 use super::host::{ExcelHost, array_rows};
 use super::objects::{RangeObj, SortId, SortOf, Span, X, XObj};
 
@@ -39,6 +41,58 @@ fn comparison(text: &str) -> (&'static str, String) {
     ("=", text.to_string())
 }
 
+fn failed() -> VbError {
+    VbError::app("AutoFilter method of Range class failed")
+}
+
+/// The items of an array, or the only one.
+fn items(v: &Value) -> Vec<Value> {
+    array_rows(v).map_or_else(|| vec![v.clone()], |rows| rows.into_iter().flatten().collect())
+}
+
+/// `Criteria1:=Array("Norte", "=")` with `xlFilterValues`.
+fn listed(list: &Value) -> Result<Json> {
+    let mut values = Vec::new();
+    let mut blanks = false;
+    for v in &items(list) {
+        let text = v.to_text()?;
+        match text.strip_prefix('=').unwrap_or(&text) {
+            "" => blanks = true,
+            t => values.push(t.to_string()),
+        }
+    }
+    Ok(json!({"values": values, "blanks": blanks}))
+}
+
+/// `Criteria2:=Array(1, "3/15/2026", 0, "1/1/2024")` with `xlFilterValues`: how much of each date
+/// counts (0 the year, 1 the month… 5 the second) and the date, written as month/day/year.
+fn date_groups(list: &Value) -> Result<Vec<String>> {
+    let items = items(list);
+    let pairs = items.chunks_exact(2);
+    if !pairs.remainder().is_empty() {
+        return Err(failed());
+    }
+    let group = |pair: &[Value]| -> Result<String> {
+        let [level, date] = pair else { return Err(failed()) };
+        let level = usize::try_from(level.to_i32()?).ok().filter(|l| *l < 6).ok_or_else(failed)?;
+        let parts = match date {
+            Value::Date(_) => {
+                let d = datetime_from_serial(DateSystem::D1900, date.to_f64()?).ok_or_else(failed)?;
+                vec![u32::try_from(d.year).map_err(|_| failed())?, d.month, d.day, d.hour, d.minute, d.second]
+            }
+            _ => {
+                let text = date.to_text()?;
+                let n: Vec<u32> = text.split(['/', ' ', ':']).map(str::parse).collect::<std::result::Result<_, _>>().map_err(|_| failed())?;
+                let [month, day, year, time @ ..] = n.as_slice() else { return Err(failed()) };
+                [*year, *month, *day].into_iter().chain((0..3).map(|i| time.get(i).copied().unwrap_or(0))).collect()
+            }
+        };
+        let text = |i: usize, sep: &str| parts.get(i).filter(|_| i <= level).map_or_else(String::new, |n| format!("{sep}{n}"));
+        Ok([text(0, ""), text(1, "-"), text(2, "-"), text(3, " "), text(4, ":"), text(5, ":")].concat())
+    };
+    pairs.map(group).collect()
+}
+
 /// What a filter shows, as `data.filterBy` takes it: `Criteria1`, `Operator` and `Criteria2`.
 fn criterion(first: Option<&Value>, operator: i32, second: Option<&Value>) -> Result<Json> {
     let color = |v: Option<&Value>| -> Result<String> {
@@ -51,6 +105,11 @@ fn criterion(first: Option<&Value>, operator: i32, second: Option<&Value>) -> Re
     Ok(match (operator, first) {
         (12, _) => json!({"fillColor": "auto"}),
         (13, _) => json!({"fontColor": "auto"}),
+        (7, first) if second.is_some() => {
+            let mut p = first.map_or_else(|| Ok(json!({"values": [], "blanks": false})), listed)?;
+            p["dates"] = json!(second.map(date_groups).transpose()?);
+            p
+        }
         (_, None) => json!({"clear": true}),
         (1 | 2, Some(first)) => {
             let first = comparison(&criterion_text(first)?);
@@ -70,28 +129,69 @@ fn criterion(first: Option<&Value>, operator: i32, second: Option<&Value>) -> Re
             }
             json!({"top": {"count": count, "bottom": matches!(operator, 4 | 6), "percent": matches!(operator, 5 | 6)}})
         }
-        (7, Some(first)) => {
-            let list = array_rows(first).map_or_else(|| vec![first.clone()], |rows| rows.into_iter().flatten().collect());
-            let mut values = Vec::new();
-            let mut blanks = false;
-            for v in &list {
-                let text = v.to_text()?;
-                match text.strip_prefix('=').unwrap_or(&text) {
-                    "" => blanks = true,
-                    t => values.push(t.to_string()),
-                }
-            }
-            json!({"values": values, "blanks": blanks})
-        }
+        (7, Some(first)) => listed(first)?,
         (8, first) => json!({"fillColor": color(first)?}),
         (9, first) => json!({"fontColor": color(first)?}),
         (11, Some(first)) => match first.to_i32()? {
             33 => json!({"aboveAverage": true}),
             34 => json!({"aboveAverage": false}),
-            _ => return Err(VbError::app("Celdas can't filter by date periods from a macro yet: compare the dates instead (\">=\" & CLng(date)).")),
+            n => {
+                let period = usize::try_from(n).ok().and_then(|n| DATE_PERIODS.get(n.checked_sub(1)?)).ok_or_else(failed)?;
+                json!({"period": period})
+            }
         },
+        (10, Some(first)) => {
+            let Some(XObj::Icon(set, i)) = object_of(first) else { return Err(failed()) };
+            json!({"icon": {"set": super::rules::icon_set_name(set), "id": i}})
+        }
         _ => return Err(VbError::app("AutoFilter method of Range class failed: Celdas doesn't have that Operator.")),
     })
+}
+
+/// `Criteria1`, `Operator` and `Criteria2` of what a column shows.
+fn described(c: &FilterCriterion, theme: &Theme) -> (Option<Value>, i32, Option<Value>) {
+    let array = |items| Value::array(VArray::from_vec(items, 1));
+    let list = |values: &[String], blanks: bool| {
+        let items = values.iter().map(|v| format!("={v}")).chain(blanks.then(|| "=".to_string())).map(Value::string).collect();
+        Some(array(items)).filter(|_| blanks || !values.is_empty())
+    };
+    match c {
+        FilterCriterion::Values { values, blanks } if values.len() + usize::from(*blanks) <= 1 => {
+            (Some(Value::string(format!("={}", values.first().map_or("", String::as_str)))), 0, None)
+        }
+        FilterCriterion::Values { values, blanks } => (list(values, *blanks), 7, None),
+        FilterCriterion::Dates { groups, values, blanks } => {
+            let part = |g: &[u32], i: usize, blank: u32| g.get(i).copied().unwrap_or(blank);
+            let date = |g: &[u32]| {
+                let time = if g.len() > 3 { format!(" {}:{}:{}", part(g, 3, 0), part(g, 4, 0), part(g, 5, 0)) } else { String::new() };
+                format!("{}/{}/{}{time}", part(g, 1, 1), part(g, 2, 1), part(g, 0, 1900))
+            };
+            let pairs = groups.iter().flat_map(|g| [Value::Long(g.len().saturating_sub(1) as i32), Value::string(date(g))]).collect();
+            (list(values, *blanks), 7, Some(array(pairs)))
+        }
+        FilterCriterion::Custom { a, b, and } => {
+            let text = |(op, v): &(String, String)| Value::string(format!("{op}{v}"));
+            (
+                Some(text(a)),
+                if b.is_none() {
+                    0
+                } else if *and {
+                    1
+                } else {
+                    2
+                },
+                b.as_ref().map(text),
+            )
+        }
+        FilterCriterion::Top10 { bottom, percent, count } => {
+            (Some(Value::string(count.to_string())), 3 + i32::from(*bottom) + 2 * i32::from(*percent), None)
+        }
+        FilterCriterion::AboveAverage(above) => (Some(Value::Long(if *above { 33 } else { 34 })), 11, None),
+        FilterCriterion::Period(p) => (DATE_PERIODS.iter().position(|x| x == p).map(|i| Value::Long(i as i32 + 1)), 11, None),
+        FilterCriterion::FillColor(c) => (Some(vba_color(*c, theme, 0)), 8, None),
+        FilterCriterion::FontColor(c) => (Some(vba_color(*c, theme, 0)), 9, None),
+        FilterCriterion::Icon { set, id } => (super::rules::icon_of(set, *id), 10, None),
+    }
 }
 
 /// The runs of `first..=last` that `hidden` (in order) leaves out.
@@ -281,9 +381,48 @@ impl ExcelHost<'_> {
                 let of = table.map_or(SortOf::Filter, SortOf::Table);
                 Ok(X::value(XObj::Sort(SortId { book, sheet: sheet.clone(), of })))
             }
+            "filters" => Ok(X::value(XObj::Filters(book, sheet.clone(), table))),
             "applyfilter" => self.run_value(book, "data.reapply", json!({"sheet": &**sheet})),
             "parent" => Ok(X::value(table.map_or_else(|| XObj::Sheet(book, sheet.clone()), |id| XObj::ListObject(book, id)))),
             _ => Err(VbError::no_member(name)),
+        }
+    }
+
+    pub(super) fn filters_member(&mut self, book: usize, sheet: &Rc<str>, table: Option<u32>, name: &str, args: &[CallArg]) -> Result<Value> {
+        let parent = X::value(XObj::AutoFilter(book, sheet.clone(), table));
+        let columns = self.with_sheet(book, sheet, |sh, _| sh.autofilter.as_ref().map_or(0, |af| af.range.width()))?;
+        match name {
+            "count" => Ok(Value::Long(i32::try_from(columns).unwrap_or(i32::MAX))),
+            "parent" => Ok(parent),
+            "" | "item" => {
+                let i = arg(args, 0, "index").ok_or_else(VbError::invalid_call)?.to_i32()?;
+                let i = u32::try_from(i).ok().and_then(|i| i.checked_sub(1)).filter(|i| *i < columns).ok_or_else(VbError::subscript)?;
+                Ok(X::value(XObj::Filter(book, sheet.clone(), table, i)))
+            }
+            _ => Err(VbError::no_member(name)),
+        }
+    }
+
+    /// `AutoFilter.Filters(1).Criteria1`: what a column shows, as `Range.AutoFilter` would take it.
+    pub(super) fn filter_member(&mut self, book: usize, sheet: &Rc<str>, table: Option<u32>, column: u32, name: &str) -> Result<Value> {
+        let on = self.with_sheet(book, sheet, |sh, wb| {
+            let af = sh.autofilter.as_ref()?;
+            af.criteria.iter().find(|(o, _)| *o == column).map(|(_, c)| described(c, &wb.theme))
+        })?;
+        match name {
+            "on" => return Ok(Value::Bool(on.is_some())),
+            "parent" => return Ok(X::value(XObj::AutoFilter(book, sheet.clone(), table))),
+            "criteria1" | "criteria2" | "operator" | "count" => {}
+            _ => return Err(VbError::no_member(name)),
+        }
+        let Some((first, operator, second)) = on else {
+            return if matches!(name, "operator" | "count") { Ok(Value::Long(0)) } else { Err(VbError::app("The column has no filter.")) };
+        };
+        match name {
+            "operator" => Ok(Value::Long(operator)),
+            "count" => Ok(Value::Long(if second.is_some() { 2 } else { 1 })),
+            "criteria1" => first.ok_or_else(|| VbError::app("The filter has no first condition.")),
+            _ => second.ok_or_else(|| VbError::app("The filter has no second condition.")),
         }
     }
 

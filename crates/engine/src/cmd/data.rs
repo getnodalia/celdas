@@ -19,13 +19,14 @@ use crate::selection::current_region;
 
 mod filter;
 mod grouping;
+mod periods;
 mod sort;
 mod tools;
 mod validation;
 
-pub use filter::filter_values;
 pub(crate) use filter::{apply_filter, grow_autofilter};
 use filter::{clear_filter, filter_by, reapply, toggle_filter};
+pub use filter::{filter_values, filters_dates};
 use grouping::{detail, group, outline_settings, show_levels, subtotal};
 pub use sort::sort_context;
 use sort::{quick_sort, sort};
@@ -65,7 +66,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Filter Column",
             [],
             None,
-            "{sheet?, range?: the range to filter when it isn't the sheet's filter already, column: \"B\" (or 0-based offset) | field: 1-based column of the filter, values?: [..], blanks?: bool, custom?: {op: \">\", value: \"10\", op2?, value2?, and?}, top?: {count, bottom?, percent?}, aboveAverage?: bool, fillColor?: \"#FFFF00\", fontColor?: \"#FF0000\", clear?: bool}",
+            "{sheet?, range?: the range to filter when it isn't the sheet's filter already, column: \"B\" (or 0-based offset) | field: 1-based column of the filter, values?: [..], blanks?: bool, custom?: {op: \">\", value: \"10\", op2?, value2?, and?}, top?: {count, bottom?, percent?}, aboveAverage?: bool, fillColor?: \"#FFFF00\", fontColor?: \"#FF0000\", icon?: {set: \"3TrafficLights1\", id: 0-based icon, null for the cells with none}, period?: \"today|thisWeek|lastMonth|nextQuarter|yearToDate|Q1|M1..\", dates?: [[2026], [2026, 12], [2026, 12, 23]], clear?: bool}",
             has_doc,
             filter_by
         ),

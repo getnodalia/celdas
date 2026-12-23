@@ -13,7 +13,7 @@
 use std::sync::Arc;
 
 use celdas_model::Workbook;
-use celdas_vba::{EventCall, Memory, ModuleKind, Project, SourceModule, Value, Vm};
+use celdas_vba::{EventCall, Memory, ModuleKind, Obj, Project, SourceModule, Value, Vm};
 use serde_json::{Value as Json, json};
 
 use super::events::{Happened, History};
@@ -134,6 +134,13 @@ pub struct Kept {
     /// that still holds one finds it closed and never another.
     books: usize,
     streams: u32,
+}
+
+impl Kept {
+    /// Whether a `WithEvents` variable that stayed holds this object.
+    pub(super) fn listens_to(&self, source: &Obj) -> bool {
+        self.memory.listens_to(source)
+    }
 }
 
 impl Session {
@@ -259,10 +266,15 @@ fn perform(s: &mut Session, work: &Work, tape: &mut Tape) -> Result<Report> {
     let memory = host.start_from(start);
     let calls: Vec<EventCall> = match &work.calls {
         Calls::Named(list) => {
-            list.iter().map(|(p, args)| EventCall { procedure: p.clone(), args: args.iter().map(|b| Value::Bool(*b)).collect() }).collect()
+            let call = |(p, args): &(String, Vec<bool>)| EventCall {
+                source: None,
+                procedure: p.clone(),
+                args: args.iter().map(|b| Value::Bool(*b)).collect(),
+            };
+            list.iter().map(call).collect()
         }
         Calls::Happened(what) => {
-            host.queue_events(what.clone());
+            host.queue_events(0, what.clone());
             host.events.drain(..).collect()
         }
     };
@@ -275,10 +287,12 @@ fn perform(s: &mut Session, work: &Work, tape: &mut Tape) -> Result<Report> {
         }
         let mut result = Ok(());
         for c in calls {
-            match vm.run_by_ref(&c.procedure, c.args) {
-                Ok((_, finals)) => {
-                    report.procedures.push(c.procedure);
-                    report.last.push(finals.into_iter().next_back());
+            match vm.run_event(c) {
+                Ok(ran) => {
+                    for (procedure, finals) in ran {
+                        report.procedures.push(procedure);
+                        report.last.push(finals.into_iter().next_back());
+                    }
                 }
                 Err(e) => {
                     result = Err(e);

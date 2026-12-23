@@ -583,19 +583,22 @@ impl<'a> Vm<'a> {
     pub(crate) fn raise_event(&mut self, f: &mut Frame<'a>, name: &Name, args: &[Arg]) -> Result<()> {
         let Some(me) = f.me.clone() else { return Err(VbError::invalid_call()) };
         for (module, owner, name) in self.listeners(&me, name) {
-            let owner = match owner {
-                // One of the handlers before may have let go of it.
-                Some(weak) => match weak.upgrade() {
-                    Some(o) => Some(Obj(o)),
-                    None => continue,
-                },
-                None => None,
-            };
-            if let Some(p) = self.parsed(module).and_then(|m| m.procs.iter().find(|p| p.name == name && p.kind == ProcKind::Sub)) {
+            if let Some((p, owner)) = self.listener(module, owner, &name) {
                 self.call_with(f, module, p, args, owner)?;
             }
         }
         Ok(())
+    }
+
+    /// The procedure of a listener and the object it belongs to (`None` in a document module), or
+    /// nothing when a handler before it let go of that object.
+    pub(crate) fn listener(&self, module: usize, owner: Listener, name: &str) -> Option<(&'a Proc, Option<Obj>)> {
+        let owner = match owner {
+            Some(weak) => Some(Obj(weak.upgrade()?)),
+            None => None,
+        };
+        let p = self.parsed(module)?.procs.iter().find(|p| *p.name == *name && p.kind == ProcKind::Sub)?;
+        Some((p, owner))
     }
 
     /// The procedures that answer to the event `name` of `me`: those of the `WithEvents` variables

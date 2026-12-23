@@ -267,8 +267,32 @@ impl<'a> Vm<'a> {
             return Err(VbError::not_defined(name));
         };
         self.init_globals()?;
+        self.run_proc(mi, p, args, None)
+    }
+
+    /// Runs what answers to an event, one after another: each procedure as `Module.procedure`,
+    /// with what it left in its parameters.
+    pub fn run_event(&mut self, event: EventCall) -> Result<Vec<(String, Vec<Value>)>> {
+        let Some(source) = &event.source else {
+            let (_, ends) = self.run_by_ref(&event.procedure, event.args)?;
+            return Ok(vec![(event.procedure, ends)]);
+        };
+        self.site = None;
+        self.init_globals()?;
+        let mut ran = Vec::new();
+        for (module, owner, name) in self.listeners(source, &event.procedure) {
+            let Some((p, me)) = self.listener(module, owner, &name) else { continue };
+            let args = event.args.iter().take(p.params.len()).cloned().collect();
+            let (_, ends) = self.run_proc(module, p, args, me)?;
+            let module = self.project.modules.get(module).map_or("", |m| m.name.as_str());
+            ran.push((format!("{module}.{}", p.display), ends));
+        }
+        Ok(ran)
+    }
+
+    fn run_proc(&mut self, module: usize, p: &'a Proc, args: Vec<Value>, me: Option<Obj>) -> Result<(Value, Vec<Value>)> {
         let argv = args.into_iter().map(CallArg::positional).collect();
-        let ran = self.call_proc(mi, p, argv, None).and_then(|done| self.bury().and_then(|()| self.stay_with_forms()).map(|()| done));
+        let ran = self.call_proc(module, p, argv, me).and_then(|done| self.bury().and_then(|()| self.stay_with_forms()).map(|()| done));
         match ran {
             Ok(done) => {
                 self.close_files()?;
@@ -410,6 +434,14 @@ impl<'a> Vm<'a> {
 
     fn call_event(&mut self, event: EventCall) -> Result<()> {
         let project = self.project;
+        if let Some(source) = &event.source {
+            for (module, owner, name) in self.listeners(source, &event.procedure) {
+                let Some((p, me)) = self.listener(module, owner, &name) else { continue };
+                let args = event.args.iter().take(p.params.len()).cloned().map(CallArg::positional).collect();
+                self.call_proc(module, p, args, me)?;
+            }
+            return Ok(());
+        }
         let Some((module, proc)) = event.procedure.rsplit_once('.') else { return Ok(()) };
         let Some(mi) = project.module_index(module) else { return Ok(()) };
         let Some((found, p)) = project.find_proc(&proc.to_lowercase(), Some(mi)) else { return Ok(()) };

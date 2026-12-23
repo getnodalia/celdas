@@ -34,9 +34,9 @@ fn set(s: &mut Session, cell: &str, input: &str) -> Json {
 const LOG: &str = "Public Sub Note(t As String)\n\
     Application.EnableEvents = False\n\
     Dim n As Long\n\
-    n = Worksheets(\"Ventas\").Range(\"H1\").Value + 1\n\
-    Worksheets(\"Ventas\").Range(\"H1\").Value = n\n\
-    Worksheets(\"Ventas\").Cells(n + 1, 8).Value = t\n\
+    n = ThisWorkbook.Worksheets(\"Ventas\").Range(\"H1\").Value + 1\n\
+    ThisWorkbook.Worksheets(\"Ventas\").Range(\"H1\").Value = n\n\
+    ThisWorkbook.Worksheets(\"Ventas\").Cells(n + 1, 8).Value = t\n\
     Application.EnableEvents = True\n\
 End Sub\n";
 
@@ -407,4 +407,50 @@ fn undo_and_redo_are_changes_and_keep_the_history() {
     assert_eq!((text(&s, 0, "A1"), text(&s, 0, "D1")), (String::new(), "$A$1,$D$1".into()));
     s.execute("edit.redo", json!({"steps": 2})).unwrap();
     assert_eq!((text(&s, 0, "A2"), lens(&s)), ("1".into(), before));
+}
+
+/// Watches a sheet, the workbook and the application from ThisWorkbook and from a class.
+const LISTENERS: &str = "Private WithEvents App As Application\n\
+    Private WithEvents Book As Workbook\n\
+    Private WithEvents Sales As Worksheet\n\
+    Public Sub Listen()\nSet App = Application\nSet Book = ThisWorkbook\nSet Sales = Worksheets(\"Ventas\")\nEnd Sub\n\
+    Public Sub Deaf()\nSet App = Nothing\nSet Book = Nothing\nSet Sales = Nothing\nEnd Sub\n\
+    Private Sub Sales_Change(ByVal Target As Range)\nNote \"sheet \" & Target.Address(False, False)\nEnd Sub\n\
+    Private Sub Book_SheetChange(ByVal Sh As Object, ByVal Target As Range)\nNote \"book \" & Sh.Name\nEnd Sub\n\
+    Private Sub App_SheetChange(ByVal Sh As Object, ByVal Target As Range)\nNote \"app \" & Sh.Name\nEnd Sub\n\
+    Private Sub App_WorkbookBeforePrint(ByVal Wb As Workbook, Cancel As Boolean)\nNote \"print \" & Wb.Sheets.Count\nCancel = True\nEnd Sub\n\
+    Private Sub App_NewWorkbook(ByVal Wb As Workbook)\nNote \"new \" & Wb.Sheets.Count\nEnd Sub\n";
+
+#[test]
+fn variables_with_events_hear_the_sheet_the_workbook_and_the_application() {
+    let mut s = workbook(&[("Module1", LOG), ("ThisWorkbook", LISTENERS)]);
+    let run = |s: &mut Session, name: &str| s.execute("vba.run", json!({"procedure": name})).unwrap();
+    // Nothing holds an object yet: the edit starts no macro.
+    assert!(set(&mut s, "A1", "1").get("vbaEvents").is_none());
+    run(&mut s, "ThisWorkbook.Listen");
+    let r = set(&mut s, "A1", "2");
+    assert_eq!(r["vbaEvents"]["ran"], json!(["ThisWorkbook.Book_SheetChange", "ThisWorkbook.App_SheetChange"]));
+    s.execute("cell.set", json!({"sheet": "Ventas", "cell": "B2", "input": "3"})).unwrap();
+    assert_eq!(log(&s), ["book Sheet1", "app Sheet1", "sheet B2", "book Ventas", "app Ventas"]);
+    let e = s.execute("file.print", json!({})).unwrap_err().to_string();
+    assert!(e.contains("cancelled"), "{e}");
+    assert_eq!(log(&s).last().unwrap(), "print 2");
+    run(&mut s, "ThisWorkbook.Deaf");
+    assert!(set(&mut s, "A1", "4").get("vbaEvents").is_none());
+    assert_eq!(log(&s).len(), 6);
+}
+
+#[test]
+fn a_class_hears_the_changes_of_a_macro_in_every_workbook() {
+    let class = "Public WithEvents App As Application\n\
+        Private Sub App_SheetChange(ByVal Sh As Object, ByVal Target As Range)\nNote Sh.Parent.Sheets.Count & Target.Address\nEnd Sub\n\
+        Private Sub App_NewWorkbook(ByVal Wb As Workbook)\nNote \"new\"\nEnd Sub\n";
+    let module = format!(
+        "{LOG}Public Sub Go()\nDim w As New Watcher\nSet w.App = Application\nRange(\"A1\").Value = 1\nDim b As Workbook\n\
+         Set b = Workbooks.Add\nb.Sheets(1).Range(\"C3\").Value = 2\nSet w = Nothing\nRange(\"A2\").Value = 1\nEnd Sub\n"
+    );
+    let mut s = workbook(&[("Module1", &module)]);
+    s.execute("vba.save", json!({"module": "Watcher", "kind": "class", "code": class})).unwrap();
+    s.execute("vba.run", json!({"procedure": "Go"})).unwrap();
+    assert_eq!(log(&s), ["2$A$1", "new", "1$C$3"]);
 }

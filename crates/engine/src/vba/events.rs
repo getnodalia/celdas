@@ -20,7 +20,7 @@ use std::sync::Arc;
 use celdas_core::{CellRef, MAX_COLS, MAX_ROWS, RangeRef};
 use celdas_formula::adjust::{Axis, Edit};
 use celdas_model::Workbook;
-use celdas_vba::{EventCall, ModuleKind, Project, Value};
+use celdas_vba::{EventCall, ModuleKind, Obj, Project, Value};
 use serde_json::{Value as Json, json};
 
 use super::ask::{self, Calls, Then, Work};
@@ -49,6 +49,8 @@ pub(crate) struct Handlers {
     names: Vec<String>,
     /// `Auto_Open` of a standard module, as `Module.Procedure`.
     auto_open: Option<String>,
+    /// The events, in lower case, that a `WithEvents` variable of the project answers to.
+    heard: HashSet<String>,
 }
 
 impl Handlers {
@@ -68,6 +70,10 @@ impl Handlers {
                 out.auto_open = Some(full);
             }
         }
+        for (module, procedure, event) in project.event_listeners() {
+            out.names.push(format!("{module}.{procedure}"));
+            out.heard.insert(event);
+        }
         out
     }
 
@@ -78,6 +84,12 @@ impl Handlers {
     /// Whether a procedure of that name is behind any sheet or the workbook.
     fn any(&self, procedures: [&str; 2]) -> bool {
         self.procs.iter().any(|(_, p)| procedures.contains(&p.as_str()))
+            || procedures.iter().any(|p| p.split_once('_').is_some_and(|(_, event)| self.heard.contains(event)))
+    }
+
+    /// Whether anything answers to the events of a workbook that is not the macro's own.
+    fn hears_others(&self) -> bool {
+        !self.heard.is_empty()
     }
 
     fn calculates(&self) -> bool {
@@ -146,6 +158,8 @@ pub(super) enum Happened {
         right: bool,
         areas: Vec<RangeRef>,
     },
+    /// Something about the whole workbook (`beforesave`), and what its procedures are given.
+    Book(&'static str, Vec<bool>),
 }
 
 /// The undo and redo history of a workbook.
@@ -342,23 +356,63 @@ impl ExcelHost<'_> {
         if self.with_sheet(r.book, &r.sheet, |sh, _| sh.protection.is_some())? {
             self.flush()?;
         }
-        if r.book == 0 && self.events_on && self.handlers.is_some() {
-            self.queue_events(vec![Happened::Change(r.sheet.to_string(), r.areas())]);
+        if self.tells(r.book) {
+            self.queue_events(r.book, vec![Happened::Change(r.sheet.to_string(), r.areas())]);
         }
         Ok(())
     }
 
+    /// Whether what happens in a workbook may set off a procedure: the ones behind the sheets are
+    /// those of the macro's own workbook, and only a `WithEvents` variable hears another.
+    pub(super) fn tells(&self, book: usize) -> bool {
+        self.events_on && self.handlers.as_ref().is_some_and(|h| book == 0 || h.hears_others())
+    }
+
     /// Puts the procedures that answer to what happened in the queue the interpreter empties.
-    pub(super) fn queue_events(&mut self, happened: Vec<Happened>) {
+    pub(super) fn queue_events(&mut self, book: usize, happened: Vec<Happened>) {
         let Some(h) = self.handlers.clone() else { return };
         for x in happened {
-            self.queue_event(&h, x);
+            self.queue_event(&h, book, x);
         }
     }
 
-    fn queue_event(&mut self, h: &Handlers, x: Happened) {
+    /// `Workbooks.Add`: only the application tells about it.
+    pub(super) fn queue_new_book(&mut self, book: usize) {
+        if self.tells(book) {
+            self.queue_heard(XObj::Application, "newworkbook", vec![X::value(XObj::Workbook(book))]);
+        }
+    }
+
+    /// An event of an object for the `WithEvents` variables that hold it.
+    fn queue_heard(&mut self, source: XObj, event: &str, args: Vec<Value>) {
+        if self.handlers.as_ref().is_some_and(|h| h.heard.contains(event)) {
+            self.events.push_back(EventCall { source: Some(Obj::new(X(source))), procedure: event.to_string(), args });
+        }
+    }
+
+    /// The procedure of ThisWorkbook, then the variables that hold the workbook, then those that
+    /// hold the application, whose events have the workbook as well.
+    fn queue_book_event(&mut self, h: &Handlers, book: usize, event: &str, args: Vec<Value>) {
+        if book == 0 {
+            let module = self.s.active().and_then(|d| d.wb.code_name.clone());
+            if let Some(procedure) = h.find(Some(module.as_deref().unwrap_or("ThisWorkbook")), &format!("workbook_{event}")) {
+                self.events.push_back(EventCall { source: None, procedure, args: args.clone() });
+            }
+        }
+        self.queue_heard(XObj::Workbook(book), event, args.clone());
+        // `SheetChange` is the same for both; the others carry the workbook's name.
+        if event.starts_with("sheet") {
+            self.queue_heard(XObj::Application, event, args);
+        } else {
+            let args = std::iter::once(X::value(XObj::Workbook(book))).chain(args).collect();
+            self.queue_heard(XObj::Application, &format!("workbook{event}"), args);
+        }
+    }
+
+    fn queue_event(&mut self, h: &Handlers, book: usize, x: Happened) {
         let mut cancel = None;
         let (on_sheet, on_workbook, sheet, areas) = match x {
+            Happened::Book(event, args) => return self.queue_book_event(h, book, event, args.into_iter().map(Value::Bool).collect()),
             Happened::NewSheet(n) => ("", "workbook_newsheet", n, None),
             Happened::Deactivate(n) => ("worksheet_deactivate", "workbook_sheetdeactivate", n, None),
             Happened::Activate(n) => ("worksheet_activate", "workbook_sheetactivate", n, None),
@@ -371,26 +425,26 @@ impl ExcelHost<'_> {
                 (on_sheet, on_workbook, sheet, Some(areas))
             }
         };
-        let (sheet_module, book_module) = match self.s.active() {
-            Some(d) => {
-                let wb = &d.wb;
-                (wb.sheet_index(&sheet).and_then(|i| wb.sheet(i)).and_then(|sh| sh.code_name.clone()), wb.code_name.clone())
-            }
-            None => return,
-        };
         let name: Rc<str> = Rc::from(sheet.as_str());
         let target = areas.and_then(|a| {
-            RangeObj { book: 0, sheet: name.clone(), r: RangeRef::default(), span: Span::Cells, more: None }
+            RangeObj { book, sheet: name.clone(), r: RangeRef::default(), span: Span::Cells, more: None }
                 .with_areas(a)
                 .map(|r| X::value(XObj::Range(r)))
         });
-        if let Some(procedure) = h.find(sheet_module.as_deref(), on_sheet) {
-            self.events.push_back(EventCall { procedure, args: target.iter().cloned().chain(cancel.clone()).collect() });
+        let given: Vec<Value> = target.into_iter().chain(cancel).collect();
+        let event = |procedure: &'static str| procedure.split_once('_').map_or("", |(_, event)| event);
+        if !on_sheet.is_empty() {
+            let module = self.s.active().filter(|_| book == 0).and_then(|d| {
+                let wb = &d.wb;
+                wb.sheet_index(&sheet).and_then(|i| wb.sheet(i)).and_then(|sh| sh.code_name.clone())
+            });
+            if let Some(procedure) = h.find(module.as_deref(), on_sheet) {
+                self.events.push_back(EventCall { source: None, procedure, args: given.clone() });
+            }
+            self.queue_heard(XObj::Sheet(book, name.clone()), event(on_sheet), given.clone());
         }
-        if let Some(procedure) = h.find(Some(book_module.as_deref().unwrap_or("ThisWorkbook")), on_workbook) {
-            let args = std::iter::once(X::value(XObj::Sheet(0, name))).chain(target).chain(cancel).collect();
-            self.events.push_back(EventCall { procedure, args });
-        }
+        let args = std::iter::once(X::value(XObj::Sheet(book, name))).chain(given).collect();
+        self.queue_book_event(h, book, event(on_workbook), args);
     }
 }
 
@@ -451,8 +505,9 @@ pub(crate) fn after(s: &mut Session, (watch, h): (Watch, Arc<Handlers>), answer:
         // Most commands set nothing off; only then is the project read again.
         let mut host = ExcelHost::new(s);
         host.handlers = Some(h);
-        host.queue_events(happened.clone());
-        if host.events.is_empty() {
+        host.queue_events(0, happened.clone());
+        let queued = std::mem::take(&mut host.events);
+        if !queued.iter().any(|e| answered(s, doc, e)) {
             return;
         }
     }
@@ -480,23 +535,33 @@ pub(super) fn join_steps(s: &mut Session, doc: u64, before: &Arc<Workbook>) {
     }
 }
 
-/// The procedure of ThisWorkbook with this (lower-case) name, when it may run now.
-fn of_workbook(s: &mut Session, procedure: &str) -> Option<String> {
-    let h = ready(s)?;
-    let module = s.active()?.wb.code_name.clone().unwrap_or_else(|| "ThisWorkbook".into());
-    h.find(Some(&module), procedure)
+/// Whether a procedure answers to this event: one behind the workbook, or that of a variable that
+/// still holds what it happened to after the last macro.
+fn answered(s: &Session, doc: u64, e: &EventCall) -> bool {
+    e.source.as_ref().is_none_or(|source| s.vba_kept.get(&doc).is_some_and(|k| k.listens_to(source)))
 }
 
-/// Runs a procedure of ThisWorkbook that comes before `command`: an error when it cancels it, or
-/// when it waits for an answer.
+/// Whether a procedure that may run now answers to this event of the active workbook.
+fn of_workbook(s: &mut Session, event: &'static str) -> bool {
+    let Some(h) = ready(s) else { return false };
+    let Some(doc) = s.active().map(|d| d.uid) else { return false };
+    let mut host = ExcelHost::new(s);
+    host.handlers = Some(h);
+    host.queue_events(0, vec![Happened::Book(event, Vec::new())]);
+    let queued = std::mem::take(&mut host.events);
+    queued.iter().any(|e| answered(s, doc, e))
+}
+
+/// Runs the procedures that come before `command`: an error when one cancels it, or when it waits
+/// for an answer.
 fn comes_before(
     s: &mut Session,
-    (procedure, args): (String, Vec<bool>),
+    (event, args): (&'static str, Vec<bool>),
     command: Option<(String, Json)>,
     refusal: (&'static str, &'static str),
     closing: Option<u64>,
 ) -> Result<()> {
-    let told = ask::go(s, work(Calls::Named(vec![(procedure, args)]), Then::Before { command, refusal, closing }), None)?;
+    let told = ask::go(s, work(Calls::Happened(vec![Happened::Book(event, args)]), Then::Before { command, refusal, closing }), None)?;
     if told.get("asking").is_some() { Err(EngineError::Asking) } else { Ok(()) }
 }
 
@@ -513,13 +578,17 @@ pub(crate) fn before(s: &mut Session, id: &str, params: &Json) -> Result<()> {
     let command = || Some((id.to_string(), params.clone()));
     match id {
         "file.save" | "file.saveAs" if saves(s, id, params) => {
-            let Some(procedure) = of_workbook(s, "workbook_beforesave") else { return Ok(()) };
+            if !of_workbook(s, "beforesave") {
+                return Ok(());
+            }
             let args = vec![id == "file.saveAs", false];
-            comes_before(s, (procedure, args), command(), ("The workbook was not saved", "Workbook_BeforeSave"), None)
+            comes_before(s, ("beforesave", args), command(), ("The workbook was not saved", "Workbook_BeforeSave"), None)
         }
         "file.print" => {
-            let Some(procedure) = of_workbook(s, "workbook_beforeprint") else { return Ok(()) };
-            comes_before(s, (procedure, vec![false]), command(), ("The workbook was not printed", "Workbook_BeforePrint"), None)
+            if !of_workbook(s, "beforeprint") {
+                return Ok(());
+            }
+            comes_before(s, ("beforeprint", vec![false]), command(), ("The workbook was not printed", "Workbook_BeforePrint"), None)
         }
         "file.close" | "window.close" => {
             let Some(doc) = closes(s, id, params) else { return Ok(()) };
@@ -561,11 +630,11 @@ pub(crate) fn before_close(s: &mut Session, doc: u64, command: Option<(String, J
     // The procedure runs in its workbook; what was in front comes back unless it stays open.
     let front = s.active_window();
     s.set_active(at);
-    let Some(procedure) = of_workbook(s, "workbook_beforeclose") else {
+    if !of_workbook(s, "beforeclose") {
         restore_front(s, front);
         return Ok(());
-    };
-    comes_before(s, (procedure, vec![false]), command, ("The workbook was not closed", "Workbook_BeforeClose"), Some(doc))?;
+    }
+    comes_before(s, ("beforeclose", vec![false]), command, ("The workbook was not closed", "Workbook_BeforeClose"), Some(doc))?;
     restore_front(s, front);
     Ok(())
 }
@@ -581,9 +650,11 @@ pub(crate) fn after_save(s: &mut Session, id: &str, params: &Json, success: bool
     if !matches!(id, "file.save" | "file.saveAs") || !saves(s, id, params) {
         return;
     }
-    let Some(procedure) = of_workbook(s, "workbook_aftersave") else { return };
+    if !of_workbook(s, "aftersave") {
+        return;
+    }
     // The file is written whatever happens here.
-    if let Err(e) = ask::go(s, work(Calls::Named(vec![(procedure, vec![success])]), Then::AfterSave), None) {
+    if let Err(e) = ask::go(s, work(Calls::Happened(vec![Happened::Book("aftersave", vec![success])]), Then::AfterSave), None) {
         s.ui_requests.push(UiRequest::Message(e.to_string()));
     }
 }
