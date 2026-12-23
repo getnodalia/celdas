@@ -496,6 +496,8 @@ pub enum UiRequest {
     Said(Json),
     /// Start editing the active cell (F2) with optional initial text.
     EditCell(Option<String>),
+    /// Open a menu a macro made (`CommandBars(name).ShowPopup`) at the pointer.
+    MacroMenu(String),
     /// Put a defined name at the caret of the cell being edited, in place of selected text; with
     /// no edit under way, start editing the active cell with `=` and the name.
     InsertName(String),
@@ -574,6 +576,8 @@ pub struct Session {
     /// A command whose `Before…` macro asked something and let it go on, and its next run, which
     /// doesn't run that macro again.
     vba_goes_on: Option<(String, Json)>,
+    /// What macros left to be run later: at a time, on a key, from a button.
+    pub(crate) vba_hooks: vba::hooks::Hooks,
     vba_pass: Option<String>,
     /// The last Undo or Redo moved over a step a macro had a part in.
     pub(crate) moved_macro_step: bool,
@@ -721,6 +725,7 @@ impl Session {
                 self.vba_asking = None;
             }
             self.vba_kept.remove(&d.uid);
+            self.vba_hooks.forget(d.uid);
             self.windows.retain(|w| w.doc_uid != d.uid);
             if self.active_window.is_some_and(|w| self.window(w).is_none()) {
                 self.activate_recent();

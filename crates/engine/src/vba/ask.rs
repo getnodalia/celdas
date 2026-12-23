@@ -40,6 +40,10 @@ pub(super) enum Then {
         procedure: String,
     },
     Immediate,
+    /// `vba.trigger`: a procedure that waited for its time, a key or a button.
+    Trigger {
+        procedure: String,
+    },
     /// `vba.enableEvents`: the opening procedures.
     Enable {
         handlers: Vec<String>,
@@ -70,6 +74,7 @@ impl Then {
         match self {
             Then::Run { .. } => "vba.run",
             Then::Immediate => "vba.immediate",
+            Then::Trigger { .. } => "vba.trigger",
             Then::Enable { .. } => "vba.enableEvents",
             Then::Click { .. } => "vba.cellClick",
             Then::After { .. } | Then::AfterSave => "events",
@@ -83,6 +88,8 @@ pub(super) struct Work {
     pub label: String,
     pub calls: Calls,
     pub caller: Option<String>,
+    /// The button of a command bar that was clicked.
+    pub control: Option<u32>,
     /// The code of the Immediate window's own module.
     pub immediate: Option<String>,
     pub max_steps: Option<u64>,
@@ -91,7 +98,7 @@ pub(super) struct Work {
 
 impl Work {
     pub(super) fn new(label: impl Into<String>, calls: Calls, then: Then) -> Work {
-        Work { label: label.into(), calls, caller: None, immediate: None, max_steps: None, then }
+        Work { label: label.into(), calls, caller: None, control: None, immediate: None, max_steps: None, then }
     }
 }
 
@@ -262,6 +269,7 @@ fn perform(s: &mut Session, work: &Work, tape: &mut Tape) -> Result<Report> {
     let start = recall(s, doc, fingerprint, tape.keeps());
     let mut host = ExcelHost::new(s);
     host.caller = work.caller.clone();
+    host.action_control = work.control;
     host.tape = std::mem::take(tape);
     let memory = host.start_from(start);
     let calls: Vec<EventCall> = match &work.calls {
@@ -354,6 +362,10 @@ fn tell(s: &mut Session, then: Then, ran: Result<Report>, again: bool) -> Result
         Then::Run { procedure } => {
             let r = ran?;
             Ok(json!({"procedure": procedure, "messages": r.messages, "files": r.files, "steps": r.steps, "output": r.output}))
+        }
+        Then::Trigger { procedure } => {
+            let r = ran?;
+            Ok(json!({"ran": procedure, "messages": r.messages, "files": r.files, "steps": r.steps, "output": r.output}))
         }
         Then::Immediate => {
             let r = ran?;

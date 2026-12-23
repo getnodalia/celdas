@@ -938,13 +938,15 @@ impl<'a> Vm<'a> {
                 let me = f.me.clone().filter(|_| mi == f.module);
                 return self.call_setter(mi, p, &[], value, me);
             }
+            if !set && self.host.takes_value(n) {
+                return self.host.global(n, &[], Some(value)).map(|_| ());
+            }
             f.vars.insert(n.clone(), Var::new(fresh(value), VType::Variant));
             return Ok(());
         };
         // Without `Set`, what an object variable holds takes the value (`cell = 5`).
         if !set
             && matches!(held.ty, VType::Object(_))
-            && !matches!(value, Value::Object(_))
             && let Value::Object(Some(o)) = &held.value
             && o.downcast::<Record>().is_none()
         {

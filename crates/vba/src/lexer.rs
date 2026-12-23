@@ -151,7 +151,16 @@ fn lex_line(text: &str, line: u32, out: &mut Vec<Token>) -> Result<(), SyntaxErr
                 j += 1;
             }
             i = j + 1;
-            Tok::Ident(Rc::from(name.as_str()), None)
+            if is_formula(&name) {
+                // `[A1]`, `[SUM(B:B)]`, `Sheet1.[Total]`: short for `Evaluate("A1")`.
+                out.push(Token { tok: Tok::Ident(Rc::from("Evaluate"), None), line, space });
+                out.push(Token { tok: Tok::P("("), line, space: false });
+                out.push(Token { tok: Tok::Str(Rc::from(name.as_str())), line, space: false });
+                space = false;
+                Tok::P(")")
+            } else {
+                Tok::Ident(Rc::from(name.as_str()), None)
+            }
         } else if c == '#' {
             match lex_date_or_hash(&chars, &mut i) {
                 Some(t) => t,
@@ -167,6 +176,13 @@ fn lex_line(text: &str, line: u32, out: &mut Vec<Token>) -> Result<(), SyntaxErr
         out.push(Token { tok: Tok::Eol, line, space: false });
     }
     Ok(())
+}
+
+/// Whether what is between square brackets is for the application to work out. The rest are names
+/// VBA would not take as they are: hidden members (`[_NewEnum]`) and words of its own (`[End]`).
+fn is_formula(text: &str) -> bool {
+    const WORDS: &[&str] = &["date", "end", "get", "let", "name", "next", "print", "property", "select", "set", "string", "type"];
+    !text.trim().is_empty() && !text.starts_with('_') && !WORDS.contains(&text.to_ascii_lowercase().as_str())
 }
 
 fn lex_string(chars: &[char], i: &mut usize, line: u32) -> Result<Tok, SyntaxError> {

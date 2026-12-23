@@ -34,6 +34,7 @@ pub mod value;
 
 pub use host::{CallArg, Disk, EventCall, HOLD_SIGNAL, Host, NoHost, arg};
 pub use interp::{DEFAULT_MAX_STEPS, ErrorSite, Vm};
+pub use lexer::parse_date_literal;
 pub use memory::Memory;
 pub use project::{ModuleKind, ProcInfo, Project, SourceModule};
 pub use rewrite::rewrite_bin;

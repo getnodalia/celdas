@@ -10,6 +10,7 @@ mod areas;
 pub mod ask;
 #[cfg(test)]
 mod ask_tests;
+mod bars;
 mod charts;
 mod checks;
 mod colors;
@@ -31,6 +32,9 @@ mod forms;
 mod fso;
 #[cfg(test)]
 mod fso_tests;
+#[cfg(test)]
+mod hook_tests;
+pub mod hooks;
 mod host;
 pub mod ide;
 #[cfg(test)]
@@ -66,6 +70,7 @@ use crate::{EngineError, Result, Session, Trust};
 
 use ask::{Calls, Then, Work};
 
+pub use bars::MenuItem;
 pub use host::{ExcelHost, Message};
 
 pub fn specs() -> Vec<CommandSpec> {
@@ -75,7 +80,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "List VBA Procedures",
             [],
             None,
-            "{} → {present, modules: [{name, kind: standard|class, lines}], procedures: [{module, name, kind: sub|function, public, takesArguments}], errors: [{module, message}], events: {handlers: [\"Sheet1.Worksheet_Change\"], on: bool (they run on their own; see vba.enableEvents)}}",
+            "{} → {present, modules: [{name, kind: standard|class, lines}], procedures: [{module, name, kind: sub|function, public, takesArguments}], errors: [{module, message}], events: {handlers: [\"Sheet1.Worksheet_Change\"], on: bool (they run on their own; see vba.enableEvents)}, left: {scheduled: [{procedure, at, until, workbook}], keys: [{key, procedure, workbook}], menus: [{control, bar, in, text, menu, procedure, enabled, visible, workbook}]} (what macros of any open workbook left for later; see vba.trigger)}",
             has_doc,
             list
         ),
@@ -114,6 +119,15 @@ pub fn specs() -> Vec<CommandSpec> {
             "{procedure: \"Name\" | \"Module.Name\", caller?: \"Shape 1\" (what Application.Caller answers: the shape that was clicked), approve?: bool, ask?: bool (true: stop at a question and answer {asking: {kind, …, messages}}, see vba.answer; false: every question takes its default answer)} runs as one undo step; an error rolls it all back → {procedure, messages: [{title, text, icon}], files: [paths], steps, output: [what Debug.Print wrote]}. A workbook opened from a file asks first (an approval) because a macro can write files",
             has_doc,
             run
+        ),
+        cmd!(
+            undoable "vba.trigger",
+            "Run Waiting Macro",
+            [],
+            None,
+            "{} | {key: \"^+k\"} | {control: 3}, early?: bool, approve?, ask? (see vba.run) runs a procedure a macro left for later, in the workbook it belongs to: with nothing, the next one scheduled with Application.OnTime whose time has come (early: true runs it before); key, the one Application.OnKey gave a key, written the same way; control, the one of a button of CommandBars (its number in vba.list). vba.list tells what waits, in left. One undo step → {ran: \"Name\" | null (nothing to run), missed?: the procedure whose LatestTime went by, messages: [{title, text, icon}], files, steps, output}",
+            has_doc,
+            hooks::trigger
         ),
         cmd!(
             noundo "vba.enableEvents",
@@ -254,7 +268,7 @@ fn list(s: &mut Session, _: &Json) -> Result<Json> {
         .collect();
     let errors: Vec<Json> = project.syntax_errors().into_iter().map(|(m, e)| json!({"module": m, "message": e.to_string()})).collect();
     let events = events::describe(s);
-    Ok(json!({"present": true, "modules": modules, "procedures": procedures, "errors": errors, "events": events}))
+    Ok(json!({"present": true, "modules": modules, "procedures": procedures, "errors": errors, "events": events, "left": hooks::describe(s)}))
 }
 
 fn source(s: &mut Session, p: &Json) -> Result<Json> {

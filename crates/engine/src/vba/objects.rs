@@ -141,6 +141,11 @@ pub enum XObj {
     Application,
     WorksheetFunction,
     Workbooks,
+    /// `Application.CommandBars`, a bar by its name, what is in it (or in a menu of it) and one of those.
+    CommandBars,
+    CommandBar(Rc<str>),
+    CommandBarControls(Rc<str>, Option<u32>),
+    CommandBarControl(u32),
     Shell,
     /// `Scripting.FileSystemObject`, and a file, a folder, the files or folders in one (`true` for
     /// folders) and an open text stream.
@@ -248,6 +253,10 @@ impl HostObject for X {
             XObj::Application => "Application",
             XObj::WorksheetFunction => "WorksheetFunction",
             XObj::Workbooks => "Workbooks",
+            XObj::CommandBars => "CommandBars",
+            XObj::CommandBar(_) => "CommandBar",
+            XObj::CommandBarControls(..) => "CommandBarControls",
+            XObj::CommandBarControl(_) => "CommandBarControl",
             XObj::Shell => "IWshShell3",
             XObj::FileSystem => "FileSystemObject",
             XObj::File(_) => "File",

@@ -40,6 +40,10 @@ impl ExcelHost<'_> {
             "inputbox" => self.input_value(args),
             "getopenfilename" => self.open_file_name(args),
             "getsaveasfilename" => self.save_file_name(args),
+            "ontime" => self.on_time(args),
+            "onkey" => self.on_key(args),
+            "commandbars" if args.is_empty() => Ok(X::value(XObj::CommandBars)),
+            "commandbars" => self.command_bars_member("item", args),
             "filedialog" => self.file_dialog(args),
             "enableevents" => match assign {
                 Some(v) => {
@@ -100,6 +104,10 @@ impl ExcelHost<'_> {
     /// Evaluates formula text on a sheet, as `Application.Evaluate` does.
     pub(super) fn evaluate(&mut self, book: usize, sheet: &str, text: &str) -> Result<Value> {
         self.flush()?;
+        // What names cells gives the cells (`Evaluate("A1").Interior`), not what they hold.
+        if let Ok(r) = self.range_from(book, &Rc::from(sheet), &Value::str(text)) {
+            return Ok(X::value(XObj::Range(r)));
+        }
         let s: &mut Session = self.session(book)?;
         let d = s.doc().map_err(engine_err)?;
         let i = d.wb.sheets.iter().position(|sh| sh.name == sheet).ok_or_else(VbError::subscript)?;

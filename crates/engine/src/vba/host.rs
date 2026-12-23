@@ -87,6 +87,10 @@ pub struct ExcelHost<'a> {
     pub(super) events: VecDeque<EventCall>,
     /// What the run was answered and found out, when it may be run again ([`super::ask`]).
     pub(super) tape: Tape,
+    /// What macros left to be run later; the session takes it when the run ends well.
+    pub(super) hooks: super::hooks::Hooks,
+    /// The button that started the macro (`CommandBars.ActionControl`).
+    pub(super) action_control: Option<u32>,
     /// `Application.FileDialog`, by type.
     pub(super) dialogs: HashMap<i32, Dialog>,
 }
@@ -178,8 +182,11 @@ pub(super) fn array_rows(v: &Value) -> Option<Vec<Vec<Value>>> {
 impl<'a> ExcelHost<'a> {
     pub fn new(s: &'a mut Session) -> ExcelHost<'a> {
         let (events_on, handlers) = (!s.vba_events_off, super::events::active(s));
+        let hooks = s.vba_hooks.clone();
         ExcelHost {
             s,
+            hooks,
+            action_control: None,
             books: Vec::new(),
             active_book: 0,
             pending: BTreeMap::new(),
@@ -372,7 +379,9 @@ impl<'a> ExcelHost<'a> {
         self.flush()?;
         self.order_rules()?;
         self.s.vba_events_off = !self.events_on;
-        self.close_streams()
+        self.close_streams()?;
+        self.s.vba_hooks = std::mem::take(&mut self.hooks);
+        Ok(())
     }
 
     pub(super) fn range_obj(&self, book: usize, sheet: Rc<str>, r: RangeRef, span: Span) -> Value {
@@ -427,8 +436,27 @@ fn blocks(cells: &BTreeMap<(u32, u32), Json>) -> Vec<(CellRef, Vec<Vec<Json>>)> 
     out.into_iter().map(|(at, rows, ..)| (at, rows)).collect()
 }
 
-impl Host for ExcelHost<'_> {
-    fn member(&mut self, obj: &Obj, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Value> {
+impl ExcelHost<'_> {
+    /// What is left of `… = value` once a property answered: one that took the value answers
+    /// nothing, one that gave cells (`Range("A1") = 1`, `c.Offset(1, 0) = 2`) has it written in
+    /// them, and any other can only be read.
+    fn assigned(&mut self, name: &str, got: Value, assign: Option<Value>) -> Result<Value> {
+        let Some(value) = assign else { return Ok(got) };
+        match super::app::object_of(&got) {
+            _ if matches!(got, Value::Empty) => Ok(got),
+            Some(XObj::Range(r)) => {
+                let value = match super::app::object_of(&value) {
+                    Some(XObj::Range(from)) => self.range_member(&from, "value", &[], None)?,
+                    _ => value,
+                };
+                self.range_member(&r, "value", &[], Some(value))
+            }
+            _ if name.is_empty() => Err(VbError::no_member("=")),
+            _ => Err(VbError::app(format!("The property '{name}' can only be read."))),
+        }
+    }
+
+    fn member_of(&mut self, obj: &Obj, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Value> {
         let Some(x) = obj.downcast::<X>() else { return Err(VbError::no_member(name)) };
         let x = x.0.clone();
         // A range assigned to a property stands for its value, except where the property takes the range itself.
@@ -471,6 +499,10 @@ impl Host for ExcelHost<'_> {
             XObj::Application => self.application(name, args, assign),
             XObj::WorksheetFunction => self.function_member(name, args),
             XObj::Workbooks => self.workbooks_member(name, args),
+            XObj::CommandBars => self.command_bars_member(name, args),
+            XObj::CommandBar(b) => self.command_bar_member(&b, name, args, assign),
+            XObj::CommandBarControls(b, parent) => self.bar_controls_member(&b, parent, name, args),
+            XObj::CommandBarControl(id) => self.control_member(id, name, args, assign),
             XObj::Shell => self.shell_member(name, args),
             XObj::FileDialog(kind) => self.file_dialog_member(kind, name, args, assign),
             XObj::FileFilters(kind) => self.file_filters_member(kind, name, args),
@@ -548,6 +580,14 @@ impl Host for ExcelHost<'_> {
             XObj::ChartTitle(k) => self.chart_title_member(&k, name, assign),
         }
     }
+}
+
+impl Host for ExcelHost<'_> {
+    fn member(&mut self, obj: &Obj, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Value> {
+        let value = assign.clone();
+        let got = self.member_of(obj, name, args, assign)?;
+        self.assigned(name, got, value)
+    }
 
     fn global(&mut self, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Option<Value>> {
         if args.is_empty()
@@ -571,17 +611,19 @@ impl Host for ExcelHost<'_> {
             "sheets" | "worksheets" => self.sheets_member(book, "item", args)?,
             "range" | "cells" | "rows" | "columns" | "selection" | "activecell" | "usedrange" => {
                 let n = self.active_sheet_name(book)?;
-                return self.sheet_member(book, &n, name, args, assign).map(Some);
+                let got = self.sheet_member(book, &n, name, args, None)?;
+                return self.assigned(name, got, assign).map(Some);
             }
             _ => match self.code_name_object(name) {
                 Some(v) => v,
                 // Every member of Application can be written without `Application.`
                 // (`WorksheetFunction.Sum`, `Evaluate("1+1")`, `Calculation = xlCalculationManual`).
                 None => {
-                    return match self.app_member(name, args, assign) {
-                        Err(e) if e.number == 438 => Ok(None),
-                        r => r.map(Some),
+                    let got = match self.app_member(name, args, assign.clone()) {
+                        Err(e) if e.number == 438 => return Ok(None),
+                        r => r?,
                     };
+                    return self.assigned(name, got, assign).map(Some);
                 }
             },
         };
@@ -592,6 +634,10 @@ impl Host for ExcelHost<'_> {
             ));
         }
         Ok(Some(v))
+    }
+
+    fn takes_value(&self, name: &str) -> bool {
+        matches!(name, "activecell" | "selection" | "cells" | "rows" | "columns")
     }
 
     fn module_object(&mut self, module: &str) -> Option<Value> {
@@ -626,6 +672,8 @@ impl Host for ExcelHost<'_> {
             }
             XObj::Entries(p, folders) => self.on_disk(false, |_| super::fso::entry_list(&p, folders)),
             XObj::SelectedItems(kind) => Ok(self.selected_items(kind)),
+            XObj::CommandBars => Ok(self.bar_list()),
+            XObj::CommandBarControls(b, parent) => Ok(self.control_list(&b, parent)),
             XObj::Workbooks => Ok(std::iter::once(0)
                 .chain(self.books.iter().enumerate().filter(|(_, s)| s.is_some()).map(|(i, _)| i + 1))
                 .map(|b| X::value(XObj::Workbook(b)))

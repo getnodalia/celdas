@@ -639,7 +639,7 @@ pub(crate) fn before_close(s: &mut Session, doc: u64, command: Option<(String, J
     Ok(())
 }
 
-fn restore_front(s: &mut Session, front: Option<u64>) {
+pub(super) fn restore_front(s: &mut Session, front: Option<u64>) {
     if let Some(w) = front.filter(|w| s.active_window() != Some(*w)) {
         s.activate_window(w);
     }
