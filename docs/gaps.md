@@ -34,7 +34,7 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
   refuses them (2026-12-10).
 
 ### 2. Large workbooks open slowly; recalc is single-threaded (P, H)
-- **Done in 0.31.0:** a 77 MB workbook (8 million cells) opens in about 13 s on 4 cores, in the
+- **Done in 0.30.1:** a 77 MB workbook (8 million cells) opens in about 13 s on 4 cores, in the
   background; AutoSave writes in the background; a frame takes 8 ms idle and 17 ms scrolling with it; Find,
   Replace and the status bar's statistics read on every core.
 - **Missing:** a faster XLSX reader (one thread per sheet today); multi-threaded recalc;
