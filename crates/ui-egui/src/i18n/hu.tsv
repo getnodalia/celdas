@@ -2055,3 +2055,27 @@ isn't empty	nem üres
 Macros preserved (not executed)	Makrók megőrizve (nem futtatva)
 blank translation for {english:?}	üres fordítás ehhez: {english:?}
 empty translation for {english:?}	üres fordítás ehhez: {english:?}
+Sort Smallest to Largest	Rendezés a legkisebbtől a legnagyobbig
+Sort Largest to Smallest	Rendezés a legnagyobbtól a legkisebbig
+Repeat All Item Labels	Minden elemfelirat ismétlése
+Date Filters	Dátumszűrők
+(Select All)	(Az összes kijelölése)
+(Select All Search Results)	(Az összes keresési eredmény kijelölése)
+This quarter	Ez a negyedév
+Last quarter	Előző negyedév
+Next quarter	Következő negyedév
+This year	Ez az év
+Last year	Előző év
+Next year	Következő év
+Year to date	Az év elejétől
+Yes	Igen
+No	Nem
+Retry	Újra
+Abort	Megszakítás
+Ignore	Kihagyás
+Stop Macro	Makró leállítása
+The macro was stopped.	A makró leállt.
+File name:	Fájlnév:
+The number is not valid.	A szám érvénytelen.
+The reference is not valid.	A hivatkozás érvénytelen.
+The entry is not valid.	A bejegyzés érvénytelen.

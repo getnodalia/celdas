@@ -194,6 +194,7 @@ fn insert_word_art(s: &mut Session, p: &Json) -> Result<Json> {
         text: text.clone(),
         format: ShapeFormat { no_line: true, align: Some(ShapeTextAlign::Center), anchor: Some(ShapeTextAnchor::Middle), ..Default::default() },
         math: Default::default(),
+        source: Default::default(),
         name: String::new(),
         macro_name: String::new(),
     };

@@ -162,3 +162,14 @@ fn ignores_out_of_range_axis_values() {
     assert!(a.min.is_none_or(f64::is_finite) && a.max.is_none_or(f64::is_finite));
     assert!(a.log_base.is_none());
 }
+
+#[test]
+fn an_axis_format_with_text_in_it_leaves_a_readable_chart() {
+    let own = ChartAxis { number_format: Some("0\"°\" & <x>".into()), ..ChartAxis::default() };
+    let mut s = Sheet::new("Data");
+    s.charts.push(chart(1, ChartKind::Line, None, ChartAxes { value: own.clone(), ..ChartAxes::default() }));
+    let bytes = write_xlsx(&Workbook { sheets: vec![Arc::new(s)], ..Workbook::default() }).unwrap();
+    // The format was written with its quotes bare, which no XML reader accepts.
+    assert!(chart_parts(&bytes)[0].contains("formatCode=\"0&quot;°&quot; &amp; &lt;x&gt;\""), "{}", chart_parts(&bytes)[0]);
+    assert_eq!(read_xlsx(&bytes).unwrap().0.sheets[0].charts[0].axes.value, own);
+}

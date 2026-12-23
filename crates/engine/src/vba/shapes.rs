@@ -248,6 +248,7 @@ impl ExcelHost<'_> {
                         text: String::new(),
                         format: Default::default(),
                         math: Default::default(),
+                        source: Default::default(),
                         name: String::new(),
                         macro_name: String::new(),
                     });

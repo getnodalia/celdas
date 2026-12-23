@@ -206,6 +206,7 @@ fn services() -> Services {
                 .pick_file()
                 .and_then(|p| p.to_str().map(str::to_string))
         })),
+        pick_files: Some(Box::new(pick_for_macro)),
         pick_picture: Some(Box::new(|| {
             rfd::FileDialog::new()
                 .add_filter("Pictures (PNG, JPEG)", &["png", "jpg", "jpeg"])
@@ -231,6 +232,40 @@ fn services() -> Services {
         print_native: Some(print::submit()),
         ..Default::default()
     }
+}
+
+/// The system's file or folder picker for what a macro asks.
+fn pick_for_macro(q: &serde_json::Value) -> Option<Vec<String>> {
+    let text = |k: &str| q[k].as_str().filter(|t| !t.is_empty());
+    let mut dialog = rfd::FileDialog::new();
+    if let Some(t) = text("title") {
+        dialog = dialog.set_title(t);
+    }
+    if let Some(folder) = text("folder") {
+        dialog = dialog.set_directory(folder);
+    }
+    if let Some(name) = text("name") {
+        dialog = dialog.set_file_name(name);
+    }
+    // The picker proposes its first filter, so the macro's choice goes first.
+    let mut filters: Vec<&serde_json::Value> = q["filters"].as_array().into_iter().flatten().collect();
+    let first = q["filter"].as_u64().and_then(|n| usize::try_from(n).ok()).and_then(|n| n.checked_sub(1)).filter(|n| *n < filters.len());
+    if let Some(first) = first {
+        let chosen = filters.remove(first);
+        filters.insert(0, chosen);
+    }
+    for f in filters {
+        let patterns = f["patterns"].as_array().into_iter().flatten().filter_map(serde_json::Value::as_str);
+        let types: Vec<&str> = patterns.filter_map(|p| p.rsplit_once('.').map(|(_, x)| x)).collect();
+        dialog = dialog.add_filter(f["name"].as_str().unwrap_or("*"), if types.is_empty() { &["*"] } else { types.as_slice() });
+    }
+    let picked = match q["kind"].as_str()? {
+        "folder" => vec![dialog.pick_folder()?],
+        "saveFile" => vec![dialog.save_file()?],
+        _ if q["multiple"] == true => dialog.pick_files()?,
+        _ => vec![dialog.pick_file()?],
+    };
+    Some(picked.iter().filter_map(|p| p.to_str().map(str::to_string)).collect())
 }
 
 /// Opens a URL or file with the system's default application.
@@ -365,9 +400,11 @@ fn main() -> eframe::Result<()> {
         viewport = viewport.with_fullsize_content_view(true).with_titlebar_shown(false).with_title_shown(false);
     }
     // Linux and the BSDs: Celdas's own title bar with Nodalia's window controls, unless the
-    // preferences ask for the desktop's. macOS and Windows keep their native controls.
+    // preferences ask for the desktop's. Windows: the same bar with caption buttons in its own
+    // style, always. macOS keeps its native controls.
     app.linux_desktop = cfg!(all(unix, not(target_os = "macos")));
-    app.ndl_window_controls = app.linux_desktop && app.ui.window_controls == celdas_ui_egui::window_controls::WindowControls::Nodalia;
+    app.ndl_window_controls =
+        cfg!(windows) || (app.linux_desktop && app.ui.window_controls == celdas_ui_egui::window_controls::WindowControls::Nodalia);
     if app.ndl_window_controls {
         viewport = viewport.with_decorations(false);
     }

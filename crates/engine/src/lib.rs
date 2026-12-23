@@ -64,6 +64,10 @@ pub enum EngineError {
     /// Active content (a macro) asks to run; run it again with `approve: true` to allow it.
     #[error("approve: {0} (run again with `approve: true`)")]
     Approve(String),
+    /// A macro that comes before the command asks something first: once `vba.answer` answered it,
+    /// the command can be run again.
+    #[error("A macro is waiting for an answer (vba.answer)")]
+    Asking,
     #[error("internal error in `{0}` (the workbook was kept as it was): {1}")]
     Internal(String, String),
 }
@@ -77,6 +81,9 @@ pub struct HistoryEntry {
     pub selection: Selection,
     /// Estimate of storage this snapshot retains beyond the next workbook version.
     pub retained_bytes: usize,
+    /// Whether VBA code made changes in this step. Taking it back or doing it again then sets off
+    /// no `Worksheet_Change`: what the procedures did comes and goes with the step.
+    pub by_macro: bool,
 }
 
 /// An undo group opened with [`Session::group_begin`]. Hand it back to [`Session::group_end`]
@@ -300,7 +307,14 @@ fn push_history_with_budget(
 /// command to collapse its steps (see [`Session::trim_history`]).
 fn push_entry(history: &mut Vec<HistoryEntry>, label: String, wb: Arc<Workbook>, next: &Workbook, selection: Selection) {
     let retained_bytes = history_retained_bytes(&wb, next);
-    history.push(HistoryEntry { label, wb, selection, retained_bytes });
+    history.push(HistoryEntry { label, wb, selection, retained_bytes, by_macro: false });
+}
+
+/// Says of the latest step whether VBA code made its changes.
+fn mark_by_macro(history: &mut [HistoryEntry], by_macro: bool) {
+    if let Some(e) = history.last_mut() {
+        e.by_macro = by_macro;
+    }
 }
 
 /// Drops the oldest steps past `limit` or `byte_budget`, always keeping the latest one
@@ -511,8 +525,12 @@ impl Default for Prefs {
 pub enum UiRequest {
     Dialog(String, Json),
     Message(String),
+    /// What a VBA macro said with `MsgBox`: `{title, text, icon}`, `icon` as in its answers.
+    Said(Json),
     /// Start editing the active cell (F2) with optional initial text.
     EditCell(Option<String>),
+    /// Open a menu a macro made (`CommandBars(name).ShowPopup`) at the pointer.
+    MacroMenu(String),
     /// Put a defined name at the caret of the cell being edited, in place of selected text; with
     /// no edit under way, start editing the active cell with `=` and the name.
     InsertName(String),
@@ -581,6 +599,21 @@ pub struct Session {
     pub(crate) vba_events_off: bool,
     /// Workbooks whose `Workbook_BeforeClose` already ran for the close that is being asked about.
     pub(crate) vba_closing: std::collections::HashSet<u64>,
+    /// Somebody answers what a VBA macro asks (the desktop and web apps set it). Otherwise every
+    /// question takes its default answer.
+    pub vba_interactive: bool,
+    /// A VBA macro that waits for an answer.
+    pub vba_asking: Option<vba::ask::Asking>,
+    /// The variables each workbook's VBA project keeps between macros, by document uid.
+    vba_kept: std::collections::HashMap<u64, vba::ask::Kept>,
+    /// A command whose `Before…` macro asked something and let it go on, and its next run, which
+    /// doesn't run that macro again.
+    vba_goes_on: Option<(String, Json)>,
+    /// What macros left to be run later: at a time, on a key, from a button.
+    pub(crate) vba_hooks: vba::hooks::Hooks,
+    vba_pass: Option<String>,
+    /// The last Undo or Redo moved over a step a macro had a part in.
+    pub(crate) moved_macro_step: bool,
     /// Where the macro recorder started (beside `recorder`, its buffer).
     pub macro_recording: Option<macros::recorder::RecordingStart>,
     /// Draw tab tool: "" (select), "pen" or "eraser"; pen colour and width.
@@ -731,6 +764,11 @@ impl Session {
             if self.vba_debug.as_ref().is_some_and(|m| m.doc == d.uid) {
                 self.vba_debug = None;
             }
+            if self.vba_asking.as_ref().is_some_and(|a| a.doc == d.uid) {
+                self.vba_asking = None;
+            }
+            self.vba_kept.remove(&d.uid);
+            self.vba_hooks.forget(d.uid);
             self.windows.retain(|w| w.doc_uid != d.uid);
             if self.active_window.is_some_and(|w| self.window(w).is_none()) {
                 self.activate_recent();
@@ -807,7 +845,7 @@ impl Session {
     /// Runs the `Workbook_BeforeClose` macro of an open workbook that is about to close with the
     /// app, once per round. An error (`Cancel = True`, or the macro failed) keeps it open.
     pub fn before_close(&mut self, doc: u64) -> Result<()> {
-        vba::events::before_close(self, doc)
+        vba::events::before_close(self, doc, None)
     }
 
     /// Whether the active workbook has a macro for a double click (or a right click) on a cell
@@ -837,8 +875,10 @@ impl Session {
         if let Some(params) = saving {
             vba::events::after_save(self, id, &params, result.is_ok());
         }
-        if let (Some(watch), Ok(answer)) = (watch, &mut result) {
-            vba::events::after(self, watch, answer);
+        match (watch, &mut result) {
+            (Some(watch), Ok(answer)) => vba::events::after(self, watch, answer),
+            (Some(watch), Err(_)) => vba::events::drop_watch(self, watch),
+            (None, _) => {}
         }
         result
     }
@@ -856,6 +896,7 @@ impl Session {
         if id != "vba.debug" {
             vba::debug::drop_if_ended(self);
         }
+        vba::ask::drop_if_ended(self);
         let query = !spec.journal && !spec.undoable;
         // While a macro is being debugged its undo group is open, and its workbook is locked:
         // between steps only the debugger, queries and commands that look around run there
@@ -869,6 +910,10 @@ impl Session {
         let vba_locked = self.active().is_some_and(|d| self.vba_debug.as_ref().is_some_and(|m| m.locks(d.uid) && !m.running()));
         if vba_locked && !vba::debug::runs_while_locked(id, query) {
             return Err(EngineError::Disabled(id.to_string(), macros::debug::BUSY.into()));
+        }
+        let asked = self.active().is_some_and(|d| self.vba_asking.as_ref().is_some_and(|a| a.doc == d.uid));
+        if asked && !vba::ask::runs_while_asking(id, query) {
+            return Err(EngineError::Disabled(id.to_string(), "Answer the macro first".into()));
         }
         let before = self.active().map(|d| (d.uid, d.wb.clone(), d.selection.clone()));
         // A dry run inside this command that a panic cuts short leaves journaling paused and its
@@ -1057,6 +1102,7 @@ impl Session {
                     d.undo.truncate(len);
                 }
                 push_entry(&mut d.undo, label, wb, &d.wb, sel);
+                mark_by_macro(&mut d.undo, id.starts_with("vba."));
                 d.redo.clear();
             }
             // Inside a group the redo history waits for the group: `group_end` clears it when the

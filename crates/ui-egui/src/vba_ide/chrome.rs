@@ -17,7 +17,7 @@ pub(super) const STARTER: &str =
 /// The keys of the Visual Basic editor.
 pub fn keys(app: &mut SheetApp, ctx: &Context, ide: &mut Ide, leave: &mut bool) {
     // A dialog, a message or a question over the editor has the keyboard.
-    if app.dialog.is_some() || app.message.is_some() || app.macros.question.is_some() || ide.ask.is_some() {
+    if app.dialog.is_some() || app.message.is_some() || app.macros.question.is_some() || crate::macro_ask::asking(app) || ide.ask.is_some() {
         return;
     }
     let hit = |mods: Modifiers, key: Key| ctx.input_mut(|i| i.consume_key(mods, key));

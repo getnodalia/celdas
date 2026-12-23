@@ -6,11 +6,11 @@
 use std::collections::BTreeSet;
 
 use crate::ast::{Stmt, StmtKind, VType};
-use crate::interp::{Frame, Vm};
+use crate::interp::{Frame, Var, VarKind, Vm};
 use crate::value::{Result, Value, VbError};
 
 /// The error number that unwinds a run to its pause. Like `End` it cannot be caught.
-pub(crate) const PAUSE_SIGNAL: i32 = -2;
+pub(crate) const PAUSE_SIGNAL: i32 = i32::MIN + 2;
 /// Most text of one value a pause shows.
 const MAX_SHOWN: usize = 200;
 /// Most immediate statements one process compiles (their syntax trees are kept for the process's life).
@@ -134,6 +134,7 @@ pub(crate) fn show(v: &Value) -> String {
         Value::Null => "Null".into(),
         Value::Object(None) => "Nothing".into(),
         Value::Object(Some(o)) => format!("<{}>", o.class()),
+        Value::Array(a) if a.borrow().bounds.is_empty() => "Array()".into(),
         Value::Error(n) => format!("Error {n}"),
         Value::Array(a) => {
             let dims: Vec<String> = a.borrow().bounds.iter().map(|(lo, hi)| format!("{lo} To {hi}")).collect();
@@ -144,19 +145,12 @@ pub(crate) fn show(v: &Value) -> String {
     if text.chars().count() > MAX_SHOWN { format!("{}…", text.chars().take(MAX_SHOWN).collect::<String>()) } else { text }
 }
 
-fn type_label(ty: &VType, v: &Value) -> String {
-    match ty {
-        VType::Variant => format!("Variant/{}", v.type_name()),
-        VType::Boolean => "Boolean".into(),
-        VType::Byte => "Byte".into(),
-        VType::Integer => "Integer".into(),
-        VType::Long => "Long".into(),
-        VType::Single => "Single".into(),
-        VType::Double => "Double".into(),
-        VType::Currency => "Currency".into(),
-        VType::Date => "Date".into(),
-        VType::String => "String".into(),
-        VType::Object(n) => v.type_name().chars().next().map_or(n.to_string(), |_| v.type_name()),
+fn type_label(var: &Var) -> String {
+    match (&var.ty, &var.value) {
+        (_, Value::Array(_)) if var.kind == VarKind::Array => var.value.type_name(),
+        (VType::Variant, v) => format!("Variant/{}", v.type_name()),
+        (VType::Object(_), v) => v.type_name(),
+        (ty, _) => crate::value::type_label(ty).into(),
     }
 }
 
@@ -178,15 +172,21 @@ impl<'a> Vm<'a> {
         }
     }
 
-    pub(crate) fn variables(f: &Frame) -> Vec<Variable> {
-        let mut out: Vec<Variable> =
-            f.vars.iter().map(|(n, v)| Variable { name: n.to_string(), ty: type_label(&v.ty, &v.value), value: show(&v.value) }).collect();
+    pub(crate) fn variables(&self, f: &Frame<'a>) -> Vec<Variable> {
+        let kept = f.statics.iter().filter_map(|n| self.memory.statics.get(&f.static_key(n)).map(|v| (n, v)));
+        let mut out: Vec<Variable> = f
+            .vars
+            .iter()
+            .chain(kept)
+            .chain(self.memory.instances.get(&f.id).iter().flat_map(|i| &i.vars))
+            .map(|(n, v)| Variable { name: n.to_string(), ty: type_label(v), value: show(&v.value) })
+            .collect();
         out.sort_by(|a, b| a.name.cmp(&b.name));
         out
     }
 
     /// Called before each statement of a debugged run; `Some` pauses it.
-    pub(crate) fn debug_hook(&mut self, f: &mut Frame, s: &'a Stmt) -> Option<VbError> {
+    pub(crate) fn debug_hook(&mut self, f: &mut Frame<'a>, s: &'a Stmt) -> Option<VbError> {
         let depth = self.depth;
         let module_name = self.project.modules.get(f.module).map(|m| m.name.to_lowercase()).unwrap_or_default();
         let st = self.dbg.as_mut()?;
@@ -246,6 +246,7 @@ impl<'a> Vm<'a> {
         } else {
             Reason::Step
         };
+        self.host.pausing();
         let watches: Vec<String> = self.dbg.as_ref().map(|st| st.plan.watches.clone()).unwrap_or_default();
         let watches = watches.into_iter().map(|w| self.watch(f, &w)).collect();
         let mut globals = self.global_variables();
@@ -259,23 +260,24 @@ impl<'a> Vm<'a> {
     }
 
     /// Adds the procedure being left to the pause that is unwinding through it.
-    pub(crate) fn debug_frame(&mut self, f: &Frame, procedure: &str) {
+    pub(crate) fn debug_frame(&mut self, f: &Frame<'a>, procedure: &str) {
         let module = self.project.modules.get(f.module).map(|m| m.name.clone()).unwrap_or_default();
+        let locals = self.variables(f);
         let Some(st) = self.dbg.as_mut() else { return };
         let line = st.lines.last().copied().unwrap_or(0);
         if let Some(p) = st.pending.as_mut() {
-            p.frames.push(StackFrame { module, procedure: procedure.to_string(), line, locals: Vm::variables(f) });
+            p.frames.push(StackFrame { module, procedure: procedure.to_string(), line, locals });
         }
     }
 
     fn global_variables(&self) -> Vec<Variable> {
         let mut out: Vec<Variable> =
-            self.globals_iter().map(|(n, v)| Variable { name: n.to_string(), ty: type_label(&v.ty, &v.value), value: show(&v.value) }).collect();
+            self.globals_iter().map(|(n, v)| Variable { name: n.to_string(), ty: type_label(v), value: show(&v.value) }).collect();
         out.sort_by(|a, b| a.name.cmp(&b.name));
         out
     }
 
-    fn watch(&mut self, f: &mut Frame, text: &str) -> (String, std::result::Result<String, String>) {
+    fn watch(&mut self, f: &mut Frame<'a>, text: &str) -> (String, std::result::Result<String, String>) {
         let shown = match crate::parser::parse_expression(text) {
             Err(e) => Err(e.message),
             Ok(expr) => {
@@ -290,7 +292,7 @@ impl<'a> Vm<'a> {
     }
 
     /// Runs one line of the Immediate window in the paused procedure and says what it printed.
-    fn immediate(&mut self, f: &mut Frame, text: &str) -> String {
+    fn immediate(&mut self, f: &mut Frame<'a>, text: &str) -> String {
         if self.snippets >= MAX_SNIPPETS {
             return "Too many statements were run in this session".into();
         }

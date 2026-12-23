@@ -158,6 +158,29 @@ impl Ctx<'_> {
         (it.value.clone(), fmt, it.label.clone())
     }
 
+    /// Whether the groups of the row field at `depth` show their subtotals.
+    fn subtotals_at(&self, depth: usize) -> bool {
+        self.pt.subtotals && self.rows.get(depth).is_some_and(|f| !f.no_subtotal)
+    }
+
+    /// Repeat All Item Labels: every item row also carries the labels of the groups it is in.
+    pub(super) fn repeat_labels(&self, lines: &mut [Line]) {
+        for line in lines.iter_mut().filter(|l| matches!(l.kind, LineKind::Item(_))) {
+            for (depth, item) in line.path.iter().enumerate() {
+                let col = depth + usize::from(line.vi.is_some() && self.vpos.is_some_and(|p| p <= depth));
+                if !line.labels.iter().any(|(c, ..)| *c == col) {
+                    let (v, fmt, _) = self.label_cell(depth, *item);
+                    line.labels.push((col, v, 0, fmt));
+                }
+            }
+            if let (Some(name), Some(col)) = (line.vi.and_then(|vi| self.val_names.get(vi)), self.vpos)
+                && !line.labels.iter().any(|(c, ..)| *c == col)
+            {
+                line.labels.push((col, Value::text(name.as_str()), 0, None));
+            }
+        }
+    }
+
     /// (column, indent) of a row level (Σ Values counts as a level) in Compact/Outline form.
     fn level_cell(&self, level: usize) -> (usize, u8) {
         if self.pt.layout == PivotLayout::Outline { (level, 0) } else { (0, level.min(250) as u8) }
@@ -243,11 +266,11 @@ impl Ctx<'_> {
                     vi,
                 });
                 self.flatten(&node.children, depth + 1, None, prefix, out);
-                if self.pt.subtotals {
+                if self.subtotals_at(depth) {
                     self.value_subtotals(col, indent, &label, prefix, out);
                 }
             } else {
-                let top = self.pt.subtotals && self.pt.subtotals_top;
+                let top = self.subtotals_at(depth) && self.pt.subtotals_top;
                 out.push(Line {
                     kind: LineKind::Item(true),
                     leaf: false,
@@ -257,7 +280,7 @@ impl Ctx<'_> {
                     vi,
                 });
                 self.flatten(&node.children, depth + 1, vi, prefix, out);
-                if self.pt.subtotals && !self.pt.subtotals_top {
+                if self.subtotals_at(depth) && !self.pt.subtotals_top {
                     out.push(Line {
                         kind: LineKind::Subtotal,
                         leaf: false,
@@ -322,9 +345,9 @@ impl Ctx<'_> {
                 }
             } else {
                 self.flatten_tabular(&node.children, depth + 1, vi, prefix, &labels, out);
-                if self.pt.subtotals && values_below {
+                if self.subtotals_at(depth) && values_below {
                     self.value_subtotals(col, 0, &label, prefix, out);
-                } else if self.pt.subtotals {
+                } else if self.subtotals_at(depth) {
                     out.push(Line {
                         kind: LineKind::Subtotal,
                         leaf: false,
@@ -358,7 +381,7 @@ pub(super) fn flatten_cols(
             out.push(ColSpec { kind: ColKind::Leaf, path: prefix.clone() });
         } else {
             flatten_cols(&node.children, depth + 1, fields, items, subtotals, prefix, out);
-            if subtotals {
+            if subtotals && fields.get(depth).is_some_and(|f| !f.no_subtotal) {
                 out.push(ColSpec { kind: ColKind::Subtotal, path: prefix.clone() });
             }
         }

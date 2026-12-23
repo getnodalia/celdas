@@ -186,6 +186,38 @@ fn a_sheet_goes_to_a_workbook_of_its_own() {
 }
 
 #[test]
+fn a_sheet_goes_to_another_open_workbook() {
+    let mut s = list();
+    s.execute("home.bold", json!({"range": "B2"})).unwrap();
+    s.execute("formulas.defineName", json!({"name": "Doble", "refersTo": "=2"})).unwrap();
+    s.execute("formulas.defineName", json!({"name": "Sobra", "refersTo": "=9"})).unwrap();
+    s.execute("insert.table", json!({"range": "A1:C6"})).unwrap();
+    let out = run(
+        &mut s,
+        "Dim otro As Workbook\nThisWorkbook.Worksheets.Add(After:=ThisWorkbook.Sheets(1)).Name = \"Dos\"\nRange(\"A1\").Value = 5\n\
+         ThisWorkbook.Sheets(1).Range(\"E1\").Formula = \"=Dos!A1*3\"\nThisWorkbook.Sheets(1).Range(\"E2\").Formula = \"=B2*Doble\"\n\
+         ThisWorkbook.Sheets(1).Range(\"E3\").Formula = \"=ROWS(Table1)\"\n\
+         Set otro = Workbooks.Add\nDim nombre As String\nnombre = ThisWorkbook.Sheets(1).Name\n\
+         ThisWorkbook.Sheets(1).Copy After:=otro.Sheets(1)\n\
+         Debug.Print ActiveWorkbook Is ThisWorkbook, otro.Sheets.Count, ActiveSheet.Name = nombre & \" (2)\", Range(\"A2\").Value, Range(\"B2\").Font.Bold, Range(\"B3\").Font.Bold\n\
+         Debug.Print Range(\"E1\").Value, Range(\"E1\").HasFormula, Range(\"E2\").Formula, Range(\"E2\").Value, Range(\"E3\").Formula, Range(\"E3\").Value\n\
+         ThisWorkbook.Sheets(1).Copy Before:=otro.Sheets(1)\n\
+         Debug.Print otro.Sheets.Count, ActiveSheet.Index, ActiveSheet.ListObjects(1).Name, Range(\"E3\").Formula, otro.Names.Count\n\
+         ThisWorkbook.Sheets(\"Dos\").Move Before:=otro.Sheets(1)\n\
+         Debug.Print otro.Sheets(1).Name, otro.Sheets(1).Range(\"A1\").Value, ThisWorkbook.Sheets.Count, ThisWorkbook.Sheets(1).Range(\"E1\").Formula\n\
+         On Error Resume Next\nThisWorkbook.Sheets(1).Move Before:=otro.Sheets(1)\nDebug.Print Err.Number, otro.Sheets.Count",
+    )
+    .unwrap();
+    assert_eq!(out[0], "False\t2\tTrue\tNorte\tTrue\tFalse");
+    assert!(out[1].starts_with("15\tFalse\t=B2*Doble\t"), "{out:?}");
+    assert!(out[1].ends_with("\t=ROWS(Table1)\t5"), "{out:?}");
+    // The second copy finds its table's name and the workbook's taken.
+    assert_eq!(out[2], "3\t1\tTable2\t=ROWS(Table2)\t2");
+    assert_eq!(out[3], "Dos\t5\t1\t=#REF!*3");
+    assert_eq!(out[4], "1004\t4");
+}
+
+#[test]
 fn a_macro_edits_a_sheet_protected_from_the_person_only() {
     let mut s = list();
     let out = run(
@@ -212,4 +244,61 @@ fn a_range_is_indexed_like_a_collection() {
          r(2, 2) = 11\nr.Item(3, 2).Value = 21\nDebug.Print Range(\"B2\").Value, Range(\"B3\").Value",
     );
     assert_eq!(out, ["10\tNorte\t$A$3\t20\t$A$2:$C$2", "11\t21"]);
+}
+
+#[test]
+fn a_filter_shows_dates_by_period_and_by_group() {
+    let list = "Range(\"A1\").Value = \"Fecha\"\nFor i = 2 To 6\nCells(i, 1).Value = Array(Date, Date - 1, DateSerial(1999, 3, 15), DateSerial(1999, 4, 2), \"sin fecha\")(i - 2)\nNext\n";
+    let shown = "\nFor i = 2 To 6\nIf Not Rows(i).Hidden Then Debug.Print i;\nNext\nDebug.Print";
+    for (filter, rows) in [
+        ("1, xlFilterToday, xlFilterDynamic", " 2 "),
+        ("1, xlFilterYesterday, xlFilterDynamic", " 3 "),
+        ("1, Operator:=xlFilterValues, Criteria2:=Array(0, \"1/1/1999\")", " 4  5 "),
+        ("1, Operator:=xlFilterValues, Criteria2:=Array(1, \"4/1/1999\", 2, \"3/15/1999\")", " 4  5 "),
+        ("1, Array(\"sin fecha\"), xlFilterValues, Array(1, DateSerial(1999, 3, 1))", " 4  6 "),
+    ] {
+        assert_eq!(printed(&format!("Cells.Clear\n{list}Range(\"A1:A6\").AutoFilter {filter}{shown}")).concat(), rows, "{filter}");
+    }
+    let march = printed(&format!(
+        "Cells.Clear\n{list}Range(\"A1:A6\").AutoFilter 1, xlFilterAllDatesInPeriodFebruray, xlFilterDynamic\nRange(\"A1:A6\").AutoFilter 1, xlFilterAllDatesInPeriodMarch, xlFilterDynamic\nDebug.Print Rows(4).Hidden, Rows(5).Hidden"
+    ));
+    assert_eq!(march, ["False\tTrue"]);
+}
+
+#[test]
+fn what_each_column_shows_can_be_read() {
+    let out = printed(
+        "Dim f As Object\nRange(\"A1:C6\").AutoFilter 2, \">=20\", xlAnd, \"<50\"\n\
+         Set f = ActiveSheet.AutoFilter.Filters\nDebug.Print f.Count, f(1).On, f(2).On, f(2).Criteria1, f(2).Operator, f(2).Criteria2\n\
+         Range(\"A1:C6\").AutoFilter 1, Array(\"Sur\", \"Este\"), xlFilterValues\nDebug.Print f(1).Operator, f(1).Criteria1(1), f(1).Criteria1(2)\n\
+         Range(\"A1:C6\").AutoFilter 1, \"Norte\"\nDebug.Print f(1).Criteria1\n\
+         On Error Resume Next\nDebug.Print f(3).Criteria1\nDebug.Print Err.Number\nErr.Clear\nDebug.Print f(9).On\nDebug.Print Err.Number",
+    );
+    assert_eq!(out, ["3\tFalse\tTrue\t>=20\t1\t<50", "7\t=Sur\t=Este", "=Norte", "1004", "9"]);
+}
+
+#[test]
+fn a_filter_shows_the_rows_with_an_icon() {
+    let out = printed(
+        "Range(\"B2:B6\").FormatConditions.AddIconSetCondition.IconSet = ActiveWorkbook.IconSets(xl3TrafficLights1)\n\
+         Range(\"A1:C6\").AutoFilter 2, ActiveWorkbook.IconSets(xl3TrafficLights1).Item(3), xlFilterIcon\n\
+         For i = 2 To 6\nIf Not Rows(i).Hidden Then Debug.Print Cells(i, 2).Value;\nNext\nDebug.Print\n\
+         Debug.Print ActiveSheet.AutoFilter.Filters(2).Criteria1.Index",
+    );
+    assert_eq!(out, [" 40  50 ", "3"]);
+}
+
+#[test]
+fn application_calls_a_worksheet_function_and_gives_its_error_back() {
+    let out = printed(
+        "Debug.Print Application.Match(\"Sur\", Range(\"A1:A6\"), 0), IsError(Application.Match(\"Nada\", Range(\"A1:A6\"), 0)), Application.Sum(Range(\"B2:B6\"))\n\
+         Debug.Print Application.Pi, WorksheetFunction.Norm_S_Dist(0, True), Application.StDev_P(1, 3)",
+    );
+    assert_eq!(out, ["3\tTrue\t150", "3.14159265358979\t0.5\t1"]);
+    assert!(
+        run(&mut list(), "Debug.Print WorksheetFunction.Match(\"Nada\", Range(\"A1:A6\"), 0)")
+            .unwrap_err()
+            .contains("Unable to get the match property")
+    );
+    assert!(run(&mut list(), "Application.Nothing_Like_It").unwrap_err().contains("438"));
 }

@@ -555,7 +555,8 @@ fn handle_press(app: &mut SheetApp, input: &InteractionInput<'_>) {
     let now = crate::now_ms();
     // While a reference box picks, a click only picks: a second click on a cell does not edit it,
     // and a link is not followed nor a checkbox toggled.
-    let ref_box_picks = app.dialog.as_ref().is_some_and(|d| d.ref_box_picks());
+    // The same while a macro asks for a range.
+    let ref_box_picks = app.dialog.as_ref().is_some_and(|d| d.ref_box_picks()) || crate::macro_ask::asking(app);
     let acts = primary_clicked && !ref_box_picks;
     if !ref_box_picks && handle_cell_double_click(app, input, c, now) {
         return;
@@ -655,7 +656,8 @@ fn click_macro(app: &mut SheetApp, right: bool, range: RangeRef) -> bool {
         return false;
     }
     match app.run("vba.cellClick", json!({"range": range.a1(), "button": if right { "right" } else { "double" }})) {
-        Ok(r) => r["cancel"] == true,
+        // A macro that asks something says what happens once it is answered.
+        Ok(r) => r["cancel"] == true || r.get("asking").is_some(),
         Err(e) => {
             app.message = Some(("Celdas".into(), crate::clean_error(&e)));
             true
@@ -704,10 +706,14 @@ fn handle_context_menu_and_keyboard(app: &mut SheetApp, input: &InteractionInput
                 let range = if rows { RangeRef::rows(idx, idx) } else { RangeRef::cols(idx, idx) };
                 let _ = app.session.run("selection.set", json!({"range": range.a1()}));
             }
+            app.macros.asks.menu = Some((geo.mirror_pos(p), Some(rows)));
             if !right_click_macro(app) {
                 app.grid.header_menu = Some((geo.mirror_pos(p), rows));
             }
-        } else if !(in_cells && right_click_macro(app)) {
+        } else if !(in_cells && {
+            app.macros.asks.menu = Some((geo.mirror_pos(p), None));
+            right_click_macro(app)
+        }) {
             app.grid.context_menu = Some(geo.mirror_pos(p));
             app.grid.context_menu_frame = input.ui.ctx().cumulative_frame_nr();
         }

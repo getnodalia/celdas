@@ -165,6 +165,7 @@ pub(super) fn insert_shape(s: &mut Session, p: &Json) -> Result<Json> {
         text: str_param(p, "text").unwrap_or("").into(),
         format: Default::default(),
         math: Default::default(),
+        source: Default::default(),
         name: String::new(),
         macro_name: String::new(),
     };

@@ -277,6 +277,33 @@ pub(super) fn build_tree(paths: &[&[u32]], depth: usize, fields: &[&PivotField],
     nodes
 }
 
+/// Sorts each level whose field sorts by a value field: `value` gives a group's total for a value
+/// field's caption. Groups with no number go last.
+pub(super) fn sort_by_values(nodes: &mut [Node], prefix: &mut Vec<u32>, fields: &[&PivotField], value: &dyn Fn(&[u32], &str) -> Option<f64>) {
+    let Some(field) = fields.get(prefix.len()) else { return };
+    if let Some(by) = field.sort_by.as_deref().filter(|_| field.sort != PivotSort::None) {
+        let totals: HashMap<u32, f64> = nodes
+            .iter()
+            .filter_map(|n| {
+                prefix.push(n.item);
+                let v = value(prefix, by).filter(|v| v.is_finite());
+                prefix.pop();
+                v.map(|v| (n.item, v))
+            })
+            .collect();
+        nodes.sort_by(|a, b| match (totals.get(&a.item), totals.get(&b.item)) {
+            (Some(x), Some(y)) if field.sort == PivotSort::Desc => y.total_cmp(x),
+            (Some(x), Some(y)) => x.total_cmp(y),
+            (x, y) => y.is_some().cmp(&x.is_some()),
+        });
+    }
+    for n in nodes {
+        prefix.push(n.item);
+        sort_by_values(&mut n.children, prefix, fields, value);
+        prefix.pop();
+    }
+}
+
 pub(super) fn is_collapsed(field: &PivotField, label: &str) -> bool {
     field.collapsed_items.iter().any(|c| c.eq_ignore_ascii_case(label))
 }

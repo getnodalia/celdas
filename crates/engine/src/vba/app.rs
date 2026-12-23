@@ -37,6 +37,14 @@ impl ExcelHost<'_> {
             "intersect" => self.intersect(args),
             "names" => self.names_or_item(self.active_book, None, args),
             "activechart" => self.active_chart(),
+            "inputbox" => self.input_value(args),
+            "getopenfilename" => self.open_file_name(args),
+            "getsaveasfilename" => self.save_file_name(args),
+            "ontime" => self.on_time(args),
+            "onkey" => self.on_key(args),
+            "commandbars" if args.is_empty() => Ok(X::value(XObj::CommandBars)),
+            "commandbars" => self.command_bars_member("item", args),
+            "filedialog" => self.file_dialog(args),
             "enableevents" => match assign {
                 Some(v) => {
                     self.events_on = v.to_bool()?;
@@ -96,6 +104,10 @@ impl ExcelHost<'_> {
     /// Evaluates formula text on a sheet, as `Application.Evaluate` does.
     pub(super) fn evaluate(&mut self, book: usize, sheet: &str, text: &str) -> Result<Value> {
         self.flush()?;
+        // What names cells gives the cells (`Evaluate("A1").Interior`), not what they hold.
+        if let Ok(r) = self.range_from(book, &Rc::from(sheet), &Value::str(text)) {
+            return Ok(X::value(XObj::Range(r)));
+        }
         let s: &mut Session = self.session(book)?;
         let d = s.doc().map_err(engine_err)?;
         let i = d.wb.sheets.iter().position(|sh| sh.name == sheet).ok_or_else(VbError::subscript)?;
@@ -105,21 +117,31 @@ impl ExcelHost<'_> {
 
     /// `Application.WorksheetFunction.Name(args)`: the function evaluated on the arguments.
     pub(super) fn function_member(&mut self, name: &str, args: &[CallArg]) -> Result<Value> {
-        if name == "pi" {
-            return Ok(Value::Double(std::f64::consts::PI));
+        match self.call_function(name, args)? {
+            Value::Error(_) => Err(VbError::app(format!("Unable to get the {name} property of the WorksheetFunction class"))),
+            v => Ok(v),
         }
+    }
+
+    /// A member of `Application`. A worksheet function can be called there too, and then an error is a
+    /// value the macro can look at (`If IsError(Application.Match(…))`) instead of a run-time error.
+    pub(super) fn application(&mut self, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Value> {
+        let reads = assign.is_none();
+        match self.app_member(name, args, assign) {
+            Err(e) if e.number == 438 && reads && celdas_functions::lookup(&function_name(name)).is_some() => self.call_function(name, args),
+            r => r,
+        }
+    }
+
+    fn call_function(&mut self, name: &str, args: &[CallArg]) -> Result<Value> {
         let mut parts = Vec::new();
         for a in args {
             parts.push(self.formula_argument(&a.value)?);
         }
-        let text = format!("{}({})", name.to_uppercase(), parts.join(","));
+        let text = format!("{}({})", function_name(name), parts.join(","));
         let book = self.active_book;
         let sheet = self.active_sheet_name(book)?;
-        let v = self.evaluate(book, &sheet, &text)?;
-        match v {
-            Value::Error(_) => Err(VbError::app(format!("Unable to get the {name} property of the WorksheetFunction class"))),
-            v => Ok(v),
-        }
+        self.evaluate(book, &sheet, &text)
     }
 
     /// An argument written into a formula.
@@ -169,6 +191,7 @@ impl ExcelHost<'_> {
                 self.books.push(Some(sub));
                 let book = self.books.len();
                 self.active_book = book;
+                self.queue_new_book(book);
                 Ok(X::value(XObj::Workbook(book)))
             }
             "open" | "close" => Err(VbError::new(70, "Permission denied: a macro can't open workbooks here")),
@@ -235,6 +258,9 @@ impl ExcelHost<'_> {
             }
             "application" => Ok(X::value(XObj::Application)),
             "names" => self.names_or_item(book, None, args),
+            "pivotcaches" if args.is_empty() => Ok(X::value(XObj::PivotCaches(book))),
+            "pivotcaches" => self.pivot_caches_member(book, "item", args),
+            "refreshall" => self.run(book, "data.refreshAll", json!({})).map(|_| Value::Empty),
             "iconsets" if args.is_empty() => Ok(X::value(XObj::IconSets(book))),
             "iconsets" => self.icon_sets_member(book, "item", args),
             "activechart" if book == self.active_book => self.active_chart(),
@@ -267,7 +293,7 @@ impl ExcelHost<'_> {
 
     fn save_as(&mut self, book: usize, args: &[CallArg]) -> Result<Value> {
         let path = text_arg(args, 0, "filename")?.ok_or_else(VbError::invalid_call)?;
-        let path = super::files::norm(&path);
+        let path = self.files.place(&path);
         let format = arg(args, 1, "fileformat").map(Value::to_i32).transpose()?;
         // A name without an extension takes the one the format has.
         let has_ext = path.rsplit(['/', '\\']).next().is_some_and(|f| f.contains('.'));
@@ -482,4 +508,9 @@ fn line_range(v: &Value, cols: bool) -> Result<RangeRef> {
         return Err(VbError::subscript());
     }
     Ok(make(n, n))
+}
+
+/// The worksheet function a member of `WorksheetFunction` stands for: VBA writes `Norm_Dist` for `NORM.DIST`.
+fn function_name(member: &str) -> String {
+    member.to_uppercase().replace('_', ".")
 }

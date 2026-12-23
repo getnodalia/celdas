@@ -7,11 +7,16 @@
 
 mod app;
 mod areas;
+pub mod ask;
+#[cfg(test)]
+mod ask_tests;
+mod bars;
 mod charts;
 mod checks;
 mod colors;
 mod consts;
 pub mod debug;
+mod dialogs;
 #[cfg(test)]
 mod document_tests;
 #[cfg(test)]
@@ -20,16 +25,25 @@ pub(crate) mod events;
 mod files;
 mod filters;
 #[cfg(test)]
+mod form_tests;
+#[cfg(test)]
 mod format_tests;
+mod forms;
 mod fso;
 #[cfg(test)]
 mod fso_tests;
+#[cfg(test)]
+mod hook_tests;
+pub mod hooks;
 mod host;
 pub mod ide;
 #[cfg(test)]
 mod name_tests;
 mod names;
 mod objects;
+#[cfg(test)]
+mod pivot_tests;
+mod pivots;
 mod r1c1;
 mod range;
 mod range_ops;
@@ -44,15 +58,19 @@ mod sorting;
 #[cfg(test)]
 mod table_tests;
 mod tables;
+mod tape;
 
 use std::hash::{Hash, Hasher};
 
-use celdas_vba::{Project, SourceModule, Vm};
+use celdas_vba::{Project, SourceModule};
 use serde_json::{Value as Json, json};
 
 use crate::cmd::{CommandSpec, bool_param, cmd, has_doc, str_param};
 use crate::{EngineError, Result, Session, Trust};
 
+use ask::{Calls, Then, Work};
+
+pub use bars::MenuItem;
 pub use host::{ExcelHost, Message};
 
 pub fn specs() -> Vec<CommandSpec> {
@@ -62,7 +80,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "List VBA Procedures",
             [],
             None,
-            "{} → {present, modules: [{name, kind: standard|class, lines}], procedures: [{module, name, kind: sub|function, public, takesArguments}], errors: [{module, message}], events: {handlers: [\"Sheet1.Worksheet_Change\"], on: bool (they run on their own; see vba.enableEvents)}}",
+            "{} → {present, modules: [{name, kind: standard|class, lines}], procedures: [{module, name, kind: sub|function, public, takesArguments}], errors: [{module, message}], events: {handlers: [\"Sheet1.Worksheet_Change\"], on: bool (they run on their own; see vba.enableEvents)}, left: {scheduled: [{procedure, at, until, workbook}], keys: [{key, procedure, workbook}], menus: [{control, bar, in, text, menu, procedure, enabled, visible, workbook}]} (what macros of any open workbook left for later; see vba.trigger)}",
             has_doc,
             list
         ),
@@ -98,16 +116,25 @@ pub fn specs() -> Vec<CommandSpec> {
             "Run VBA Macro",
             [],
             None,
-            "{procedure: \"Name\" | \"Module.Name\", caller?: \"Shape 1\" (what Application.Caller answers: the shape that was clicked), approve?: bool} runs as one undo step; an error rolls it all back → {procedure, messages: [{title, text}], files: [paths], steps, output: [what Debug.Print wrote]}. A workbook opened from a file asks first (an approval) because a macro can write files",
+            "{procedure: \"Name\" | \"Module.Name\", caller?: \"Shape 1\" (what Application.Caller answers: the shape that was clicked), approve?: bool, ask?: bool (true: stop at a question and answer {asking: {kind, …, messages}}, see vba.answer; false: every question takes its default answer)} runs as one undo step; an error rolls it all back → {procedure, messages: [{title, text, icon}], files: [paths], steps, output: [what Debug.Print wrote]}. A workbook opened from a file asks first (an approval) because a macro can write files",
             has_doc,
             run
+        ),
+        cmd!(
+            undoable "vba.trigger",
+            "Run Waiting Macro",
+            [],
+            None,
+            "{} | {key: \"^+k\"} | {control: 3}, early?: bool, approve?, ask? (see vba.run) runs a procedure a macro left for later, in the workbook it belongs to: with nothing, the next one scheduled with Application.OnTime whose time has come (early: true runs it before); key, the one Application.OnKey gave a key, written the same way; control, the one of a button of CommandBars (its number in vba.list). vba.list tells what waits, in left. One undo step → {ran: \"Name\" | null (nothing to run), missed?: the procedure whose LatestTime went by, messages: [{title, text, icon}], files, steps, output}",
+            has_doc,
+            hooks::trigger
         ),
         cmd!(
             noundo "vba.enableEvents",
             "Turn On Automatic Macros",
             [],
             None,
-            "{approve?: bool} lets the workbook's event procedures run on their own (Worksheet_Change, Worksheet_SelectionChange, Worksheet_Activate, Worksheet_Deactivate, Worksheet_Calculate, Worksheet_BeforeDoubleClick, Worksheet_BeforeRightClick, their Workbook_Sheet… forms, Workbook_NewSheet, Workbook_BeforeSave, Workbook_AfterSave, Workbook_BeforePrint, Workbook_BeforeClose) and runs Workbook_Open and Auto_Open now, once. A workbook opened from a file asks first (an approval), and asks again after its code changes; until then none of them run. In a workbook made here they run without asking → {handlers: [\"Sheet1.Worksheet_Change\"], ran: [\"ThisWorkbook.Workbook_Open\"], messages: [{title, text}], error?}",
+            "{approve?: bool, ask?: bool (see vba.run)} lets the workbook's event procedures run on their own (Worksheet_Change, Worksheet_SelectionChange, Worksheet_Activate, Worksheet_Deactivate, Worksheet_Calculate, Worksheet_BeforeDoubleClick, Worksheet_BeforeRightClick, their Workbook_Sheet… forms, Workbook_NewSheet, Workbook_BeforeSave, Workbook_AfterSave, Workbook_BeforePrint, Workbook_BeforeClose) and runs Workbook_Open and Auto_Open now, once. A workbook opened from a file asks first (an approval), and asks again after its code changes; until then none of them run. In a workbook made here they run without asking → {handlers: [\"Sheet1.Worksheet_Change\"], ran: [\"ThisWorkbook.Workbook_Open\"], messages: [{title, text, icon}], error?}",
             has_doc,
             events::enable
         ),
@@ -116,7 +143,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Run Click Macros",
             [],
             None,
-            "{range?: \"B2\" (default: the selection), button?: double|right} runs Worksheet_BeforeDoubleClick or Worksheet_BeforeRightClick (and the Workbook_SheetBefore… form) of the active sheet, as a click there does before it edits the cell or opens the menu → {ran: [\"Sheet1.Worksheet_BeforeDoubleClick\"], cancel: bool (a macro said Cancel = True: the click does nothing else), messages: [{title, text}]}. Runs nothing until the workbook's automatic macros are on (vba.enableEvents)",
+            "{range?: \"B2\" (default: the selection), button?: double|right, ask?: bool (see vba.run)} runs Worksheet_BeforeDoubleClick or Worksheet_BeforeRightClick (and the Workbook_SheetBefore… form) of the active sheet, as a click there does before it edits the cell or opens the menu → {ran: [\"Sheet1.Worksheet_BeforeDoubleClick\"], cancel: bool (a macro said Cancel = True: the click does nothing else), messages: [{title, text, icon}]}. Runs nothing until the workbook's automatic macros are on (vba.enableEvents)",
             has_doc,
             events::cell_click
         ),
@@ -125,16 +152,25 @@ pub fn specs() -> Vec<CommandSpec> {
             "Debug VBA Macro",
             [],
             None,
-            "{action: start|step|immediate|stop|state, procedure: \"Name\" | \"Module.Name\" (start), approve?, kind?: into|over|out|continue (step; default into), text?: \"i = 3\" | \"?i * 2\" (immediate: a statement, or an expression after ?), keep?: bool (stop; default true: the changes become one undo step), breakpoints?: [{module, line}] (lines of the code an editor shows), watches?: [\"i + 1\"]} debugs a VBA macro one statement at a time. The macro pauses before its first statement; each step runs it again from the start on the workbook as it was, so a macro is debugged by replay and its writes are never applied twice. Runs on its own, never as a step of a script or macro. While paused its workbook runs only vba.debug, queries, selection and sheet changes, Go To, Find, Copy, zoom, Switch Window, Close and Stop Action → {state: paused|finished|failed|stopped, reason?: step|breakpoint|stop, frames?: [{module, procedure, line, locals: [{name, type, value}]}] (innermost first), globals?, watches?: [{expression, value|error}], output?: [Debug.Print lines], immediate?: [results of the Immediate lines at this pause], messages?, files?, breakpoints, error?: {number, message, at?: {module, procedure, line}}, kept?}",
+            "{action: start|step|immediate|stop|state, procedure: \"Name\" | \"Module.Name\" (start), approve?, kind?: into|over|out|continue (step; default into), text?: \"i = 3\" | \"?i * 2\" (immediate: a statement, or an expression after ?), keep?: bool (stop; default true: the changes become one undo step), breakpoints?: [{module, line}] (lines of the code an editor shows), watches?: [\"i + 1\"], ask?: bool (start; see vba.run)} debugs a VBA macro one statement at a time. The macro pauses before its first statement; each step runs it again from the start on the workbook as it was, so a macro is debugged by replay and its writes are never applied twice. Runs on its own, never as a step of a script or macro. While paused its workbook runs only vba.debug, queries, selection and sheet changes, Go To, Find, Copy, zoom, Switch Window, Close and Stop Action → {state: paused|asking|finished|failed|stopped, asking?: {kind, …} (vba.answer answers it), reason?: step|breakpoint|stop, frames?: [{module, procedure, line, locals: [{name, type, value}]}] (innermost first), globals?, watches?: [{expression, value|error}], output?: [Debug.Print lines], immediate?: [results of the Immediate lines at this pause], messages?, files?, breakpoints, error?: {number, message, at?: {module, procedure, line}}, kept?}",
             has_doc,
             debug::debug
+        ),
+        cmd!(
+            undoable "vba.answer",
+            "Answer Macro Question",
+            [],
+            None,
+            "{answer} | {stop: true} answers what a macro run with ask: true waits for (its answer was {asking: {kind, …}}). The macro runs again from the start with every answer so far, so its changes are never applied twice, and stays one undo step. By kind: message → the name of one of its buttons (ok, cancel, abort, retry, ignore, yes, no); input → the text, or null for Cancel; value (Application.InputBox) → what was typed, or null; openFile → a path, or a list of them, or null; saveFile and folder → a path, or null; form (a UserForm: name, caption, controls [{name, type, left, top, width, height in points, parent?, usable?: false when hidden or disabled, events?: those its code answers to, and by type text|value|index|rows…}]) → what the person does in it, an action or a list of them in order: {set: \"TextBox1\", value: text | bool | row or place | [rows]}, {focus|click|dblclick: name}, {spin: name, up: bool}, {keydown|keyup: name, key: code, shift?: 1 Shift + 2 Ctrl + 4 Alt}, {keypress: name, key: \"a\", at: [caret, selected]}, {close: true}; it is asked again until the form closes. stop ends the macro and puts back what it changed. While a macro waits its workbook runs only this, queries and moving around → the answer of the command that started the macro, with command: its id and, when a Before… macro let a command go on, goesOn: the id of the command to run again; or another {asking}",
+            has_doc,
+            ask::answer
         ),
         cmd!(
             "vba.immediate",
             "Run Immediate VBA",
             [],
             None,
-            "{text: \"Range(\\\"A1\\\").Value = 3\" | \"?Sum(2, 3)\", approve?: bool} runs one line the way the Immediate window does while no macro is paused: a statement, or an expression after ? whose value is printed. The project's procedures can be called. One undo step → {output: [lines printed], messages: [{title, text}], files, steps}",
+            "{text: \"Range(\\\"A1\\\").Value = 3\" | \"?Sum(2, 3)\", approve?: bool, ask?: bool (see vba.run)} runs one line the way the Immediate window does while no macro is paused: a statement, or an expression after ? whose value is printed. The project's procedures can be called. One undo step → {output: [lines printed], messages: [{title, text, icon}], files, steps}",
             has_doc,
             immediate
         ),
@@ -232,7 +268,7 @@ fn list(s: &mut Session, _: &Json) -> Result<Json> {
         .collect();
     let errors: Vec<Json> = project.syntax_errors().into_iter().map(|(m, e)| json!({"module": m, "message": e.to_string()})).collect();
     let events = events::describe(s);
-    Ok(json!({"present": true, "modules": modules, "procedures": procedures, "errors": errors, "events": events}))
+    Ok(json!({"present": true, "modules": modules, "procedures": procedures, "errors": errors, "events": events, "left": hooks::describe(s)}))
 }
 
 fn source(s: &mut Session, p: &Json) -> Result<Json> {
@@ -470,27 +506,10 @@ fn target(s: &mut Session, p: &Json, command: &str) -> Result<(Project, String)>
 }
 
 fn run(s: &mut Session, p: &Json) -> Result<Json> {
-    let (project, name) = target(s, p, "vba.run")?;
-    let caller = str_param(p, "caller").map(str::to_string);
-    let label = format!("Run VBA: {name}");
-    s.grouped(&label, |s| {
-        let mut host = ExcelHost::new(s);
-        host.caller = caller;
-        let (result, steps, site, output) = {
-            let mut vm = Vm::new(&project, &mut host);
-            let r = vm.run(&name, Vec::new());
-            (r, vm.steps(), vm.error_site().cloned(), vm.debug.clone())
-        };
-        match result {
-            Ok(_) => host.finish().map_err(|e| EngineError::Other(e.to_string()))?,
-            Err(e) => {
-                let at = site.map(|x| debug::site_text(&project, &x)).unwrap_or_default();
-                return Err(EngineError::Other(format!("{e}{at}")));
-            }
-        }
-        let messages: Vec<Json> = host.messages.iter().map(|m| json!({"title": m.title, "text": m.text})).collect();
-        Ok(json!({"procedure": name, "messages": messages, "files": host.written, "steps": steps, "output": output}))
-    })
+    let (_, name) = target(s, p, "vba.run")?;
+    let mut work = Work::new(format!("Run VBA: {name}"), Calls::Named(vec![(name.clone(), Vec::new())]), Then::Run { procedure: name });
+    work.caller = str_param(p, "caller").map(str::to_string);
+    ask::go(s, work, bool_param(p, "ask"))
 }
 
 /// What `vba.immediate` runs a line in: a module of its own, so the project's names are in reach.
@@ -505,22 +524,15 @@ fn immediate(s: &mut Session, p: &Json) -> Result<Json> {
         return Err(EngineError::Other("vba.immediate: `text` is one line of at most 4000 characters".into()));
     }
     let text = text.to_string();
-    let (mut sources, fingerprint) = match project_of(s)? {
-        Some((project, fingerprint)) => (modules_of(&project), Some(fingerprint)),
-        None => (Vec::new(), None),
-    };
-    sources.retain(|m| !m.name.eq_ignore_ascii_case(IMMEDIATE_MODULE));
+    let fingerprint = project_of(s)?.map(|(_, fingerprint)| fingerprint);
     let statement = match text.strip_prefix('?') {
         Some(expr) => format!("Debug.Print {}", expr.trim()),
         None => text.clone(),
     };
-    sources.push(celdas_vba::SourceModule {
-        name: IMMEDIATE_MODULE.into(),
-        kind: celdas_vba::ModuleKind::Standard,
-        source: format!("Public Sub {IMMEDIATE_PROCEDURE}()\r\n{statement}\r\nEnd Sub\r\n"),
-    });
-    let project = Project::from_sources(sources);
-    if let Some((_, e)) = project.syntax_errors().into_iter().find(|(m, _)| m.eq_ignore_ascii_case(IMMEDIATE_MODULE)) {
+    let code = format!("Public Sub {IMMEDIATE_PROCEDURE}()\r\n{statement}\r\nEnd Sub\r\n");
+    let line =
+        Project::from_sources(vec![SourceModule { name: IMMEDIATE_MODULE.into(), kind: celdas_vba::ModuleKind::Standard, source: code.clone() }]);
+    if let Some((_, e)) = line.syntax_errors().into_iter().next() {
         return Err(EngineError::Other(format!("{e}")));
     }
     // A workbook opened from a file asks once, as running one of its macros does.
@@ -539,25 +551,10 @@ fn immediate(s: &mut Session, p: &Json) -> Result<Json> {
             s.macro_approvals.insert(key);
         }
     }
-    let label = format!("Immediate: {text}");
-    s.grouped(&label, |s| {
-        let mut host = ExcelHost::new(s);
-        let (result, steps, site, output) = {
-            let mut vm = Vm::new(&project, &mut host);
-            let r = vm.run(IMMEDIATE_PROCEDURE, Vec::new());
-            (r, vm.steps(), vm.error_site().cloned(), vm.debug.clone())
-        };
-        match result {
-            Ok(_) => host.finish().map_err(|e| EngineError::Other(e.to_string()))?,
-            Err(e) => {
-                let at =
-                    site.filter(|x| !x.module.eq_ignore_ascii_case(IMMEDIATE_MODULE)).map(|x| debug::site_text(&project, &x)).unwrap_or_default();
-                return Err(EngineError::Other(format!("{e}{at}")));
-            }
-        }
-        let messages: Vec<Json> = host.messages.iter().map(|m| json!({"title": m.title, "text": m.text})).collect();
-        Ok(json!({"output": output, "messages": messages, "files": host.written, "steps": steps}))
-    })
+    let calls = Calls::Named(vec![(format!("{IMMEDIATE_MODULE}.{IMMEDIATE_PROCEDURE}"), Vec::new())]);
+    let mut work = Work::new(format!("Immediate: {text}"), calls, Then::Immediate);
+    work.immediate = Some(code);
+    ask::go(s, work, bool_param(p, "ask"))
 }
 
 #[cfg(test)]

@@ -217,9 +217,17 @@ pub fn small_button(ui: &mut Ui, icon: Icon, label: &str, tip: &str, dropdown: b
 /// Small ribbon button whose icon takes an accent colour (see [`icons::paint_accent`]); `None`
 /// draws it like [`small_button`]. A labelled button reports its label to accessibility.
 pub fn small_button_accent(ui: &mut Ui, icon: Icon, accent: Option<Color32>, label: &str, tip: &str, dropdown: bool) -> Response {
+    let label = tr(ui, label);
+    // The accessible name is the label, or the tooltip for an icon-only button.
+    let name = if label.is_empty() { tr(ui, tip) } else { label };
+    small_button_as_is(ui, (icon, accent), label, name, dropdown).on_hover_text(tip_text(ui, tip))
+}
+
+/// [`small_button_accent`] without its tooltip, and with its texts as they are, not translated:
+/// for those a macro wrote.
+pub(crate) fn small_button_as_is(ui: &mut Ui, (icon, accent): (Icon, Option<Color32>), label: &str, name: &str, dropdown: bool) -> Response {
     let t = Tokens::get(ui.ctx());
     let font = theme::ui_font(12.5);
-    let label = tr(ui, label);
     let tw = if label.is_empty() { 0.0 } else { ui.painter().layout_no_wrap(label.to_string(), font.clone(), t.text).size().x + 6.0 };
     let w = 24.0 + tw + if dropdown { 12.0 } else { 0.0 };
     let (rect, resp) = ui.allocate_exact_size(vec2(w, 23.0), Sense::click());
@@ -240,11 +248,9 @@ pub fn small_button_accent(ui: &mut Ui, icon: Icon, accent: Option<Color32>, lab
             t.text_dim,
         );
     }
-    // The accessible name is the label, or the tooltip for an icon-only button.
-    let name = if label.is_empty() { tr(ui, tip) } else { label };
     let enabled = ui.is_enabled();
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, name));
-    resp.on_hover_text(tip_text(ui, tip))
+    resp
 }
 
 /// Small labelled toggle button (Use Relative References): drawn pressed while `on`. Its
@@ -619,26 +625,28 @@ fn palette(ui: &mut Ui, theme_colors: &[u32; 12], none_label: &str, more_colors:
 /// Draws the modal warning/error message; OK, Enter or Esc clears it and restores editor focus when an edit exists.
 pub fn message_box(app: &mut SheetApp, ctx: &egui::Context) {
     let Some((title, msg)) = app.message.clone() else { return };
-    let title = app.ui.language.tr(&title).to_owned();
-    let msg = app.ui.language.tr_error(&msg);
+    // A macro's own words are not the app's to translate, and its icon is the one it asked for.
+    let said = crate::macro_ask::said_icon(app);
+    let (title, msg) = if said.is_some() { (title, msg) } else { (app.ui.language.tr(&title).to_owned(), app.ui.language.tr_error(&msg)) };
     let mut close = false;
-    egui::Modal::new(egui::Id::unique("message_box")).show(ctx, |ui| {
+    egui::Modal::new(egui::Id::unique("message_box")).frame(crate::macro_ask::frame(ctx)).show(ctx, |ui| {
         ui.set_width(380.0);
         ui.horizontal(|ui| {
-            let (r, _) = ui.allocate_exact_size(vec2(36.0, 36.0), Sense::hover());
-            let t = Tokens::get(ui.ctx());
-            ui.painter().circle_filled(r.center(), 16.0, t.warning);
-            ui.painter().text(r.center(), Align2::CENTER_CENTER, "!", theme::ui_bold(20.0), t.on_warning);
+            if let Some(icon) = said.unwrap_or_else(|| Some("exclamation".into())) {
+                crate::macro_ask::paint_icon(ui, &icon);
+                ui.add_space(6.0);
+            }
             ui.vertical(|ui| {
-                ui.label(egui::RichText::new(title).strong());
+                ui.label(crate::macro_ask::heading(&title));
                 ui.add(egui::Label::new(msg).wrap());
             });
         });
-        ui.add_space(8.0);
+        ui.add_space(14.0);
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if ui.button(format!("  {}  ", crate::i18n::ui_tr(ui, "OK"))).clicked()
-                || ui.input(|i| i.key_pressed(egui::Key::Enter) || i.key_pressed(egui::Key::Escape))
-            {
+            let pal = theme::palette_of(&Tokens::get(ui.ctx()));
+            nodalia_theme::office_chrome::footer_style(ui, &pal);
+            let ok = nodalia_theme::office_chrome::primary_button(&pal, crate::i18n::ui_tr(ui, "OK")).min_size(vec2(72.0, 0.0));
+            if ui.add(ok).clicked() || ui.input(|i| i.key_pressed(egui::Key::Enter) || i.key_pressed(egui::Key::Escape)) {
                 close = true;
             }
         });

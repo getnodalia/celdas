@@ -1,4 +1,5 @@
 use super::fields::{AreaPlacement, add_to_area, in_axes};
+use super::layout::relink_charts;
 use super::params::{func_name, func_param, group_name, group_param, layout_name, show_as_name, sort_name};
 use super::{
     Arc, Cell, CellRef, Ctx, EngineError, Json, NumFmt, PivotDateGroup, PivotTable, RangeRef, Result, Session, Sheet, StyleId, Workbook, bad,
@@ -100,6 +101,8 @@ pub(super) fn insert_pivot(s: &mut Session, p: &Json) -> Result<Json> {
         return Err(other("The workbook is protected and cannot be changed."));
     }
     let replace = bool_param(p, "replace").unwrap_or(false);
+    // A new sheet always comes to the front.
+    let activate = target.is_none() || bool_param(p, "activate").unwrap_or(true);
     let rows = field_list(p.get("rows"));
     let columns = field_list(p.get("columns"));
     let values = field_list(p.get("values"));
@@ -157,8 +160,10 @@ pub(super) fn insert_pivot(s: &mut Session, p: &Json) -> Result<Json> {
         sh.pivots.push(pt);
         let pi = sh.pivots.len() - 1;
         let area = pv::refresh(&mut cx.wb, si, pi, replace).map_err(other)?;
-        cx.wb.set_active_sheet(si);
-        *cx.sel = crate::Selection::at(anchor);
+        if activate {
+            cx.wb.set_active_sheet(si);
+            *cx.sel = crate::Selection::at(anchor);
+        }
         cx.structural = true;
         let sheet_name = cx.wb.sheet(si).map(|s| s.name.clone()).unwrap_or_default();
         Ok(json!({
@@ -288,26 +293,40 @@ pub(super) fn show_details(s: &mut Session, p: &Json) -> Result<Json> {
 /// The message Show Details gives while Enable show details is off.
 const SHOW_DETAILS_OFF: &str = "Show Details is turned off for this PivotTable.";
 
-/// PivotTable Options: Enable show details (Data). Changes only the option; the report is not
-/// refreshed. Without params it returns the current setting.
+/// PivotTable Options: its name and Enable show details (Data). The report is not refreshed.
+/// Without params it returns the current settings.
 pub(super) fn options(s: &mut Session, p: &Json) -> Result<Json> {
+    const C: &str = "pivot.options";
     let (si, pi) = find_pivot(s, p)?;
     let enable = bool_param(p, "enableShowDetails");
     if p.get("enableShowDetails").is_some_and(|v| !v.is_null()) && enable.is_none() {
-        return Err(bad("pivot.options", "`enableShowDetails` must be true or false"));
+        return Err(bad(C, "`enableShowDetails` must be true or false"));
     }
-    let current = |s: &Session| -> Result<Json> {
-        let pt = s.doc()?.wb.sheet(si).and_then(|sh| sh.pivots.get(pi)).ok_or_else(|| other("There's no such PivotTable."))?;
-        Ok(json!({"enableShowDetails": pt.enable_show_details}))
-    };
-    let Some(on) = enable else { return current(s) };
-    if current(s)?["enableShowDetails"] == json!(on) {
-        return current(s);
+    let name = str_param(p, "name").map(str::trim);
+    if name.is_some_and(|n| n.is_empty() || n.chars().count() > 255) {
+        return Err(bad(C, "`name` must be 1 to 255 characters"));
+    }
+    let d = s.doc()?;
+    let pt = d.wb.sheet(si).and_then(|sh| sh.pivots.get(pi)).ok_or_else(|| other("There's no such PivotTable."))?;
+    let (was, id, details) = (pt.name.clone(), pt.id, pt.enable_show_details);
+    let name = name.unwrap_or(&was).to_string();
+    let enable = enable.unwrap_or(details);
+    let out = json!({"name": name, "enableShowDetails": enable});
+    if name == was && enable == details {
+        return Ok(out);
+    }
+    if d.wb.sheets.iter().any(|sh| sh.pivots.iter().any(|x| x.id != id && x.name.eq_ignore_ascii_case(&name))) {
+        return Err(other("A PivotTable with that name already exists."));
     }
     edit(s, |cx| {
+        if name != was {
+            let sheet = cx.wb.sheet(si).map(|sh| sh.name.clone()).unwrap_or_default();
+            relink_charts(cx, &sheet, &was, Some(&pv::chart_link(&sheet, &name)))?;
+        }
         let pt = cx.sheet_mut(si)?.pivots.get_mut(pi).ok_or_else(|| other("There's no such PivotTable."))?;
-        pt.enable_show_details = on;
-        Ok(json!({"enableShowDetails": on}))
+        pt.enable_show_details = enable;
+        pt.name = name;
+        Ok(out)
     })
 }
 
@@ -335,8 +354,8 @@ pub(super) fn pivot_json(wb: &Workbook, si: usize, pt: &PivotTable) -> Json {
         "anchor": pt.anchor.a1(),
         "range": pt.last_range.map(|r| r.a1()),
         "source": pt.source,
-        "rows": pt.rows.iter().map(|f| json!({"field": f.source_col, "sort": sort_name(f.sort), "group": group_name(f.date_group), "collapsed": f.collapsed_items})).collect::<Vec<_>>(),
-        "columns": pt.columns.iter().map(|f| json!({"field": f.source_col, "sort": sort_name(f.sort), "group": group_name(f.date_group), "collapsed": f.collapsed_items})).collect::<Vec<_>>(),
+        "rows": pt.rows.iter().map(|f| json!({"field": f.source_col, "sort": sort_name(f.sort), "group": group_name(f.date_group), "collapsed": f.collapsed_items, "sortBy": f.sort_by, "subtotals": !f.no_subtotal})).collect::<Vec<_>>(),
+        "columns": pt.columns.iter().map(|f| json!({"field": f.source_col, "sort": sort_name(f.sort), "group": group_name(f.date_group), "collapsed": f.collapsed_items, "sortBy": f.sort_by, "subtotals": !f.no_subtotal})).collect::<Vec<_>>(),
         "values": pt.values.iter().map(|v| json!({"field": v.source_col, "func": func_name(v.func), "name": v.name, "showAs": show_as_name(v.show_as), "numberFormat": v.number_format})).collect::<Vec<_>>(),
         "filters": pt.filters.iter().map(|f| json!({"field": f.source_col, "selected": f.selected, "report": !in_axes(pt, &f.source_col)})).collect::<Vec<_>>(),
         "layout": layout_name(pt.layout),
@@ -345,6 +364,7 @@ pub(super) fn pivot_json(wb: &Workbook, si: usize, pt: &PivotTable) -> Json {
         "subtotals": if !pt.subtotals { "none" } else if pt.subtotals_top { "top" } else { "bottom" },
         "style": pt.style,
         "showHeaders": pt.show_headers,
+        "repeatLabels": pt.repeat_labels,
         "calculatedFields": pt.calculated_fields.iter().map(|c| json!({"name": c.name, "formula": c.formula})).collect::<Vec<_>>(),
         "valuesOnRows": pt.values_on_rows,
         "valuesPosition": pt.values_position,

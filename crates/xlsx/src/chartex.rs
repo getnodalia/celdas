@@ -8,7 +8,7 @@ use celdas_core::RangeRef;
 use celdas_formula::{Expr, SheetSel};
 use celdas_model::{Chart, ChartKind, LegendPos, QuartileMethod, Series, Workbook};
 
-use crate::drawing::{dml_color, srgb};
+use crate::drawing::{color_xml, dml_color};
 use crate::xml::{El, esc, esc_attr};
 
 pub const CT_CHARTEX: &str = "application/vnd.ms-office.chartex+xml";
@@ -290,7 +290,7 @@ pub fn write_chartex(wb: &Workbook, si: usize, ch: &Chart, names: &mut Vec<Strin
         }
         // Fills are written out: they don't come from the style part. Waterfall decreases and
         // treemap/sunburst boxes get their own colours.
-        let color = ser.color.as_ref().and_then(|c| srgb(c, &wb.theme)).unwrap_or_else(|| accent(i));
+        let color = ser.color.as_ref().and_then(|c| color_xml(c, &wb.theme)).unwrap_or_else(|| accent(i));
         s.push_str(&fill_xml(&color, ch.kind == ChartKind::BoxWhisker));
         let points = || crate::chart::ref_values(wb, si, &ser.values).unwrap_or_default().into_iter().take(10_000).enumerate();
         match ch.kind {

@@ -114,11 +114,38 @@ pub struct ShapeKey {
     pub id: u32,
 }
 
+/// The fields of a PivotTable a collection holds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PivotSet {
+    All,
+    Row,
+    Column,
+    Page,
+    Data,
+    Visible,
+    Hidden,
+    Calculated,
+}
+
+/// A field of a PivotTable: a column of its source (or a calculated field), one of its values by
+/// its caption, or Σ Values.
+#[derive(Clone, Debug, PartialEq)]
+pub enum PivotKey {
+    Source(Rc<str>),
+    Data(Rc<str>),
+    Values,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum XObj {
     Application,
     WorksheetFunction,
     Workbooks,
+    /// `Application.CommandBars`, a bar by its name, what is in it (or in a menu of it) and one of those.
+    CommandBars,
+    CommandBar(Rc<str>),
+    CommandBarControls(Rc<str>, Option<u32>),
+    CommandBarControl(u32),
     Shell,
     /// `Scripting.FileSystemObject`, and a file, a folder, the files or folders in one (`true` for
     /// folders) and an open text stream.
@@ -127,6 +154,10 @@ pub enum XObj {
     Folder(Rc<str>),
     Entries(Rc<str>, bool),
     TextStream(u32),
+    /// `Application.FileDialog` of a type, its filters and what was picked in it.
+    FileDialog(i32),
+    FileFilters(i32),
+    SelectedItems(i32),
     Workbook(usize),
     Sheets(usize),
     Sheet(usize, Rc<str>),
@@ -135,6 +166,9 @@ pub enum XObj {
     Areas(RangeObj),
     /// The filter of a sheet, or of the table with this id on it.
     AutoFilter(usize, Rc<str>, Option<u32>),
+    /// `AutoFilter.Filters` and what it shows of one column, from 0.
+    Filters(usize, Rc<str>, Option<u32>),
+    Filter(usize, Rc<str>, Option<u32>, u32),
     /// A sheet's tab.
     Tab(usize, Rc<str>),
     /// The tables of a sheet; a table (its workbook and id), its columns and rows, and one of them
@@ -145,6 +179,17 @@ pub enum XObj {
     ListColumn(usize, u32, u32),
     ListRows(usize, u32),
     ListRow(usize, u32, u32),
+    /// The data of a workbook's PivotTables, one by what it reads, the PivotTables of a sheet and
+    /// one by its id.
+    PivotCaches(usize),
+    PivotCache(usize, Rc<str>),
+    PivotTables(usize, Rc<str>),
+    PivotTable(usize, u32),
+    PivotFields(usize, u32, PivotSet),
+    PivotField(usize, u32, PivotKey),
+    /// The items of a field: all, those that show (`true`) or those that don't; and one by its label.
+    PivotItems(usize, u32, Rc<str>, Option<bool>),
+    PivotItem(usize, u32, Rc<str>, Rc<str>),
     /// The defined names of a workbook, or of one sheet of it.
     Names(usize, Option<Rc<str>>),
     /// A defined name: its workbook, the sheet it belongs to (`None` for the workbook) and its name.
@@ -164,6 +209,8 @@ pub enum XObj {
     /// `Workbook.IconSets` and one of them, by its place.
     IconSets(usize),
     IconSet(usize),
+    /// An icon of one of them, by its place, from 0.
+    Icon(usize, u32),
     /// `Range.Validation`.
     Validation(RangeObj),
     /// The sort of a sheet, its filter or a table, its keys, one of them, and the colour it
@@ -206,6 +253,10 @@ impl HostObject for X {
             XObj::Application => "Application",
             XObj::WorksheetFunction => "WorksheetFunction",
             XObj::Workbooks => "Workbooks",
+            XObj::CommandBars => "CommandBars",
+            XObj::CommandBar(_) => "CommandBar",
+            XObj::CommandBarControls(..) => "CommandBarControls",
+            XObj::CommandBarControl(_) => "CommandBarControl",
             XObj::Shell => "IWshShell3",
             XObj::FileSystem => "FileSystemObject",
             XObj::File(_) => "File",
@@ -213,12 +264,17 @@ impl HostObject for X {
             XObj::Entries(_, false) => "Files",
             XObj::Entries(_, true) => "Folders",
             XObj::TextStream(_) => "TextStream",
+            XObj::FileDialog(_) => "FileDialog",
+            XObj::FileFilters(_) => "FileDialogFilters",
+            XObj::SelectedItems(_) => "FileDialogSelectedItems",
             XObj::Workbook(_) => "Workbook",
             XObj::Sheets(_) => "Sheets",
             XObj::Sheet(..) => "Worksheet",
             XObj::Range(_) => "Range",
             XObj::Areas(_) => "Areas",
             XObj::AutoFilter(..) => "AutoFilter",
+            XObj::Filters(..) => "Filters",
+            XObj::Filter(..) => "Filter",
             XObj::Tab(..) => "Tab",
             XObj::ListObjects(..) => "ListObjects",
             XObj::ListObject(..) => "ListObject",
@@ -226,6 +282,15 @@ impl HostObject for X {
             XObj::ListColumn(..) => "ListColumn",
             XObj::ListRows(..) => "ListRows",
             XObj::ListRow(..) => "ListRow",
+            XObj::PivotCaches(_) => "PivotCaches",
+            XObj::PivotCache(..) => "PivotCache",
+            XObj::PivotTables(..) => "PivotTables",
+            XObj::PivotTable(..) => "PivotTable",
+            XObj::PivotFields(_, _, PivotSet::Calculated) => "CalculatedFields",
+            XObj::PivotFields(..) => "PivotFields",
+            XObj::PivotField(..) => "PivotField",
+            XObj::PivotItems(..) => "PivotItems",
+            XObj::PivotItem(..) => "PivotItem",
             XObj::Names(..) => "Names",
             XObj::Name(..) => "Name",
             XObj::Font(_) => "Font",
@@ -239,6 +304,7 @@ impl HostObject for X {
             XObj::StopColor(..) => "FormatColor",
             XObj::IconSets(_) => "IconSets",
             XObj::IconSet(_) => "IconSet",
+            XObj::Icon(..) => "Icon",
             XObj::Validation(_) => "Validation",
             XObj::Sort(_) => "Sort",
             XObj::SortFields(_) => "SortFields",

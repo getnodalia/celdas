@@ -31,6 +31,7 @@ mod pivot_tests;
 mod richdata_tests;
 mod roundtrip;
 mod shape_macro;
+mod shape_source;
 mod shape_text_rtl;
 mod shared_media;
 mod sheet_data_pin;

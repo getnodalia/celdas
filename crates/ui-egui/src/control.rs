@@ -151,6 +151,7 @@ pub fn inspect(app: &SheetApp, ctx: &egui::Context) -> Json {
         "dialog": app.dialog.as_ref().map(|d| json!({"name": d.name, "title": d.title, "values": d.values, "tab": d.tab})),
         "backstage": app.backstage.as_ref().map(|b| b.page.id()),
         "message": app.message.as_ref().map(|(t, m)| json!({"title": t, "text": m})),
+        "asking": app.session.vba_question(),
         "selectedObject": app.selected_object,
         // The id when the selection is a chart, as before `selectedObject`.
         "selectedChart": app.selected_chart(),
@@ -245,6 +246,14 @@ fn filter_commands(commands: Vec<Json>, search: Option<&str>) -> Vec<Json> {
 
 /// Dispatches one control request: commands, inspection, UI state, dialogs, editing, synthetic input, open/save/quit and screenshots. Unknown methods (and unknown command ids) return an error. Immediate answers request a repaint; `ui.screenshot` is admitted asynchronously instead of being answered here.
 pub fn handle(app: &mut SheetApp, ctx: &egui::Context, method: &str, p: &Json) -> Outcome {
+    // Nobody sits at a programmatic call: a macro it runs asks only when the call says `ask`.
+    let person = std::mem::replace(&mut app.session.vba_interactive, false);
+    let out = dispatch(app, ctx, method, p);
+    app.session.vba_interactive = person;
+    out
+}
+
+fn dispatch(app: &mut SheetApp, ctx: &egui::Context, method: &str, p: &Json) -> Outcome {
     let s = |k: &str| p.get(k).and_then(Json::as_str);
     let f = |k: &str| p.get(k).and_then(Json::as_f64).unwrap_or(0.0) as f32;
     let out = match method {

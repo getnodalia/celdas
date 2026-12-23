@@ -2055,3 +2055,27 @@ isn't empty	ei ole tyhjä
 Macros preserved (not executed)	Makrot säilytetty (ei suoritettu)
 blank translation for {english:?}	tyhjä käännös kohteelle {english:?}
 empty translation for {english:?}	käännös on tyhjä kohteelle {english:?}
+Sort Smallest to Largest	Lajittele pienimmästä suurimpaan
+Sort Largest to Smallest	Lajittele suurimmasta pienimpään
+Repeat All Item Labels	Toista kaikkien kohteiden otsikot
+Date Filters	Päivämääräsuodattimet
+(Select All)	(Valitse kaikki)
+(Select All Search Results)	(Valitse kaikki hakutulokset)
+This quarter	Tämä neljännes
+Last quarter	Viime neljännes
+Next quarter	Ensi neljännes
+This year	Tämä vuosi
+Last year	Viime vuosi
+Next year	Ensi vuosi
+Year to date	Vuoden alusta
+Yes	Kyllä
+No	Ei
+Retry	Yritä uudelleen
+Abort	Keskeytä
+Ignore	Ohita
+Stop Macro	Pysäytä makro
+The macro was stopped.	Makro pysäytettiin.
+File name:	Tiedostonimi:
+The number is not valid.	Luku ei kelpaa.
+The reference is not valid.	Viittaus ei kelpaa.
+The entry is not valid.	Syöte ei kelpaa.

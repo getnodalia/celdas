@@ -2055,3 +2055,27 @@ isn't empty	不為空白
 Macros preserved (not executed)	已保留巨集（未執行）
 blank translation for {english:?}	{english:?} 的空白譯文
 empty translation for {english:?}	{english:?} 的空譯文
+Sort Smallest to Largest	從最小到最大排序
+Sort Largest to Smallest	從最大到最小排序
+Repeat All Item Labels	重複所有項目標籤
+Date Filters	日期篩選
+(Select All)	(全選)
+(Select All Search Results)	(選取所有搜尋結果)
+This quarter	本季
+Last quarter	上季
+Next quarter	下季
+This year	今年
+Last year	去年
+Next year	明年
+Year to date	年初至今
+Yes	是
+No	否
+Retry	重試
+Abort	中止
+Ignore	忽略
+Stop Macro	停止巨集
+The macro was stopped.	巨集已停止。
+File name:	檔案名稱：
+The number is not valid.	數字無效。
+The reference is not valid.	參照無效。
+The entry is not valid.	輸入的內容無效。

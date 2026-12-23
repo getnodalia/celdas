@@ -537,7 +537,7 @@ fn push_fragment(out: &mut SheetScan, frag: &str, local: &[u8], decls: &[(String
 }
 
 /// Adds the root's namespace declarations a fragment doesn't declare itself.
-fn with_decls(frag: &str, decls: &[(String, String)]) -> String {
+pub fn with_decls(frag: &str, decls: &[(String, String)]) -> String {
     let Some(name_end) = frag.char_indices().skip(1).find(|(_, c)| c.is_whitespace() || *c == '/' || *c == '>').map(|(i, _)| i) else {
         return frag.to_string();
     };

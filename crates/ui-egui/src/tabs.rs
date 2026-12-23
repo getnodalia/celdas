@@ -8,6 +8,7 @@ use serde_json::json;
 
 use crate::SheetApp;
 use crate::icons::{self, Icon};
+use crate::macro_bars::Extra;
 use crate::theme::{self, Tokens};
 
 /// The rename field asks for focus only while it has not got it yet. Asking again on the frame it lost focus (Enter or a click elsewhere)
@@ -313,24 +314,31 @@ pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
                                             app.run_or_alert("sheet.move", params);
                                         }
                                     }
-                                    resp.context_menu(|ui| {
+                                    let extra = Extra::of(app, "Ply");
+                                    let menu = |ui: &mut Ui, extra: &mut Extra, app: &mut SheetApp| {
                                         ui.set_min_width(180.0);
+                                        extra.next(ui);
                                         if ui.button(app.ui.language.tr("Insert Sheet")).clicked() {
                                             app.run_or_alert("home.insertSheet", json!({"before": i}));
                                         }
+                                        extra.next(ui);
                                         if ui.button(app.ui.language.tr("Delete")).clicked() {
                                             app.run_or_alert("home.deleteSheet", json!({"sheet": i}));
                                         }
+                                        extra.next(ui);
                                         if ui.button(app.ui.language.tr("Rename")).clicked() {
                                             app.grid.renaming_tab = Some(i);
                                             app.grid.rename_text = name.clone();
                                         }
+                                        extra.next(ui);
                                         if ui.button(app.ui.language.tr("Move or Copy…")).clicked() {
                                             app.open_dialog("moveSheet", json!({"sheet": i}));
                                         }
+                                        extra.next(ui);
                                         if ui.button(app.ui.language.tr("Duplicate")).clicked() {
                                             app.run_or_alert("sheet.move", json!({"sheet": i, "to": i + 1, "copy": true}));
                                         }
+                                        extra.next(ui);
                                         ui.menu_button(app.ui.language.tr("Tab Color"), |ui| {
                                             let colors = app.session.active().map(|d| d.wb.theme.colors).unwrap_or_default();
                                             if let Some(c) = crate::widgets::color_palette_fixed(ui, &colors, app.ui.language.tr("No Color")) {
@@ -339,14 +347,17 @@ pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
                                             }
                                         });
                                         ui.separator();
+                                        extra.next(ui);
                                         if ui.button(app.ui.language.tr("Hide")).clicked() {
                                             app.run_or_alert("sheet.hide", json!({"sheet": i}));
                                         }
+                                        extra.next(ui);
                                         if ui.button(app.ui.language.tr("Unhide…")).clicked() {
                                             app.run_or_alert("sheet.unhide", json!({}));
                                         }
                                         ui.separator();
                                         let protected = app.active_sheet_protected();
+                                        extra.next(ui);
                                         if ui
                                             .button(if protected {
                                                 app.ui.language.tr("Unprotect Sheet…")
@@ -357,10 +368,16 @@ pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
                                         {
                                             app.open_dialog("protectSheet", json!({}));
                                         }
+                                        extra.next(ui);
                                         if ui.button(app.ui.language.tr("Select All Sheets")).clicked() {
                                             ui.close();
                                         }
-                                    });
+                                        extra.rest(ui);
+                                    };
+                                    if let Some(mut extra) = extra {
+                                        resp.context_menu(|ui| menu(ui, &mut extra, app));
+                                        extra.run(app);
+                                    }
                                 }
                             });
                         });
