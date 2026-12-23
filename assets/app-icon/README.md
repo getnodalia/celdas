@@ -2,28 +2,28 @@
 
 **Figure:** Blaise Pascal. He built the first mechanical calculator, a fitting figure for a spreadsheet.
 
-**Style:** a black-and-white portrait cut out over a full-bleed colour field, head and shoulders, in
-the Nodalia icon family (one historical figure per app, one colour per app).
+**Style:** the figure drawn in four flat tones, head and shoulders, in one ink on
+paper, in front of a grid of cells. Pure vector: no
+raster, no gradients. Nodalia icon family: one historical figure per app, one treatment per suite.
 
 **Tile:** 512 × 512 viewBox, rounded square `rx=112`, clipped; no border or roundel.
 
-**Provenance:** the portrait is "Portrait of Blaise Pascal MET DP828975.jpg" from
-[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Portrait_of_Blaise_Pascal_MET_DP828975.jpg) (CC0). The figure was separated from its
-background, converted to black and white and placed over the app colour.
+**Provenance:** the portrait is "Blaise Pascal Versailles.JPG", a 17th-century painting, from
+[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Blaise_Pascal_Versailles.JPG) (public domain).
+It was redrawn as flat tone planes.
 Licence: see [LICENSE.txt](LICENSE.txt).
 
 **Linux:** the hicolor icons (`hicolor/scalable` and every PNG size) put the tile on the Nodalix
 app grid, like the Colloid icons around it: a 224 px tile inside a 256 px canvas (16 px margin),
-a 51.5 px corner radius and a soft shadow. The scalable SVG is made by `tools/nodalia-app-icon.py`
-in [nodalix-icon-theme](https://github.com/danielmigueltejedor/nodalix-icon-theme) and
-`packaging/icons.sh` renders the PNG sizes from it. macOS, Windows and the 1024 px render keep the
+a 51.5 px corner radius and a soft shadow. Every file is made by
+`tools/app-icon` in [nodalia-design](https://github.com/getnodalia/nodalia-design). macOS, Windows and the 1024 px render keep the
 full-bleed tile.
 
 ## Files
 
 | File | Use |
 |---|---|
-| `celdas.svg` | master: the portrait as a 1024 px image embedded in an SVG with the tile clip (canonical) |
+| `celdas.svg` | master: the vector drawing on the full-bleed tile (canonical) |
 | `celdas-1024.png` | 1024 px render of the full tile |
 | `celdas-macos-512.png` | Runtime Dock icon on macOS (for `apps/celdas` to embed) |
 | `celdas.icns` | macOS bundle icon (`CFBundleIconFile`) |
@@ -37,7 +37,10 @@ ID and `packaging/linux/dev.danielmiguelt.Celdas.desktop`.
 
 ## Regenerate
 
-The icon is a raster portrait, so the SVG files embed an image instead of traced paths. The
-derived files in this directory were rendered directly from the portrait. `packaging/icons.sh`
-still works on `celdas.svg` (resvg renders embedded images), but its output will differ slightly
-from the committed files in resampling.
+From a checkout of [nodalia-design](https://github.com/getnodalia/nodalia-design):
+
+```bash
+python3 tools/app-icon/apply.py celdas PATH/TO/celdas --old PATH/TO/celdas/assets/app-icon/celdas-1024.png
+```
+
+It writes every file here again, each in its own format, size and grid.
