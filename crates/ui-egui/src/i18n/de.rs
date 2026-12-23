@@ -1570,6 +1570,45 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "einfügen",
         "true" => "wahr",
         "false" => "falsch",
+        "All Methods" => "Alle Methoden",
+        "Answer" => "Antwort",
+        "Ask (overwrite, shift down or shift right)" => "Nachfragen (überschreiben, nach unten oder nach rechts verschieben)",
+        "Convergence:" => "Konvergenz:",
+        "Current step" => "Aktueller Schritt",
+        "Don't run" => "Nicht ausführen",
+        "Evolutionary" => "Evolutionär",
+        "Inputs" => "Eingaben",
+        "Integer Optimality (%):" => "Ganzzahlige Optimalität (%):",
+        "Limits" => "Grenzwerte",
+        "Max Evaluations:" => "Max. Auswertungen:",
+        "Maximum Generations without Improvement:" => "Max. Generationen ohne Verbesserung:",
+        "Mutation Rate:" => "Mutationsrate:",
+        "Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints." => {
+            "Erfordert Simplex LP oder GRG Nichtlinear, eine Zielfunktion Max oder Min und keine Ganzzahl-Nebenbedingungen."
+        }
+        "Needs an optimal or converged solution: Solver stopped before reaching one." => {
+            "Erfordert eine optimale oder konvergierte Lösung: Solver wurde beendet, bevor eine erreicht wurde."
+        }
+        "Overwrite the data" => "Daten überschreiben",
+        "Population Size:" => "Populationsgröße:",
+        "Random Seed:" => "Zufallsstartwert:",
+        "Sensitivity" => "Sensitivität",
+        "Shift the data down" => "Daten nach unten verschieben",
+        "Shift the data right" => "Daten nach rechts verschieben",
+        "Writes" => "Schreibt",
+        "Writes over data" => "Überschreibt Daten",
+        "any" => "beliebig",
+        "at least " => "mindestens ",
+        "at most " => "höchstens ",
+        "contains" => "enthält",
+        "doesn't equal" => "ist ungleich",
+        "equals" => "ist gleich",
+        "is at least" => "ist mindestens",
+        "is at most" => "ist höchstens",
+        "is empty" => "ist leer",
+        "is greater than" => "ist größer als",
+        "is less than" => "ist kleiner als",
+        "isn't empty" => "ist nicht leer",
         _ => return None,
     })
 }

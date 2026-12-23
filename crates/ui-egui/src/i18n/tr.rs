@@ -1559,6 +1559,45 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "ekle",
         "true" => "doğru",
         "false" => "yanlış",
+        "All Methods" => "Tüm yöntemler",
+        "Answer" => "Yanıt",
+        "Ask (overwrite, shift down or shift right)" => "Sor (üzerine yaz, aşağı kaydır veya sağa kaydır)",
+        "Convergence:" => "Yakınsama:",
+        "Current step" => "Geçerli adım",
+        "Don't run" => "Çalıştırma",
+        "Evolutionary" => "Evrimsel",
+        "Inputs" => "Girişler",
+        "Integer Optimality (%):" => "Tamsayı optimalliği (%):",
+        "Limits" => "Sınırlar",
+        "Max Evaluations:" => "En fazla değerlendirme:",
+        "Maximum Generations without Improvement:" => "İyileşme olmadan en fazla nesil:",
+        "Mutation Rate:" => "Mutasyon oranı:",
+        "Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints." => {
+            "Simplex LP veya GRG Doğrusal Olmayan gerekir; Max veya Min hedef ve tam sayı kısıtı olmamalıdır."
+        }
+        "Needs an optimal or converged solution: Solver stopped before reaching one." => {
+            "En iyi veya yakınsamış bir çözüm gerekir: Çözücü buna ulaşmadan durdu."
+        }
+        "Overwrite the data" => "Verileri üzerine yaz",
+        "Population Size:" => "Popülasyon boyutu:",
+        "Random Seed:" => "Rastgele tohum:",
+        "Sensitivity" => "Duyarlılık",
+        "Shift the data down" => "Verileri aşağı kaydır",
+        "Shift the data right" => "Verileri sağa kaydır",
+        "Writes" => "Yazar",
+        "Writes over data" => "Verilerin üzerine yazar",
+        "any" => "herhangi",
+        "at least " => "en az ",
+        "at most " => "en fazla ",
+        "contains" => "içerir",
+        "doesn't equal" => "eşit değil",
+        "equals" => "eşittir",
+        "is at least" => "en az",
+        "is at most" => "en fazla",
+        "is empty" => "boştur",
+        "is greater than" => "büyüktür",
+        "is less than" => "küçüktür",
+        "isn't empty" => "boş değildir",
         _ => return None,
     })
 }

@@ -1393,7 +1393,7 @@ fn status_line(app: &SheetApp, ui: &mut Ui, ed: &Editor, t: &Tokens) {
             ] {
                 let (r, _) = ui.allocate_exact_size(vec2(12.0, 12.0), Sense::hover());
                 ui.painter().rect_filled(r, 2.0, c);
-                ui.label(egui::RichText::new(label).small().color(t.text_dim));
+                ui.label(egui::RichText::new(crate::i18n::ui_tr(ui, label)).small().color(t.text_dim));
                 ui.add_space(6.0);
             }
         });
@@ -1956,8 +1956,9 @@ fn step_tab(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) {
                 (CompareOp::Contains, "contains"),
             ];
             let label = ops.iter().find(|(o, _)| *o == op).map_or("", |x| x.1);
-            nodalia_ui::ComboBox::from_id_salt(("me_op", &path)).selected_text(label).show_ui(ui, |ui| {
+            nodalia_ui::ComboBox::from_id_salt(("me_op", &path)).selected_text(crate::i18n::ui_tr(ui, label)).show_ui(ui, |ui| {
                 for (o, l) in ops {
+                    let l = crate::i18n::ui_tr(ui, l).to_string();
                     ui.selectable_value(&mut op2, o, l);
                 }
             });
@@ -2161,25 +2162,24 @@ fn inputs_tab(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) 
         });
         ui.end_row();
         if i.kind == InputKind::Range {
+            let any = crate::i18n::ui_tr(ui, "any").to_string();
             ui.label(crate::i18n::ui_tr(ui, "Data rows:"));
             ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut i.rows[0]).range(0..=1_048_576).prefix("at least "));
-                ui.add(
-                    egui::DragValue::new(&mut i.rows[1])
-                        .range(0..=1_048_576)
-                        .prefix("at most ")
-                        .custom_formatter(|v, _| if v == 0.0 { "any".into() } else { format!("{v}") }),
-                );
+                ui.add(egui::DragValue::new(&mut i.rows[0]).range(0..=1_048_576).prefix(crate::i18n::ui_tr(ui, "at least ")));
+                ui.add(egui::DragValue::new(&mut i.rows[1]).range(0..=1_048_576).prefix(crate::i18n::ui_tr(ui, "at most ")).custom_formatter({
+                    let any = any.clone();
+                    move |v, _| if v == 0.0 { any.clone() } else { format!("{v}") }
+                }));
             });
             ui.end_row();
             ui.label(crate::i18n::ui_tr(ui, "Columns:"));
             ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut i.cols[0]).range(0..=16_384).prefix("at least "));
+                ui.add(egui::DragValue::new(&mut i.cols[0]).range(0..=16_384).prefix(crate::i18n::ui_tr(ui, "at least ")));
                 ui.add(
                     egui::DragValue::new(&mut i.cols[1])
                         .range(0..=16_384)
-                        .prefix("at most ")
-                        .custom_formatter(|v, _| if v == 0.0 { "any".into() } else { format!("{v}") }),
+                        .prefix(crate::i18n::ui_tr(ui, "at most "))
+                        .custom_formatter(move |v, _| if v == 0.0 { any.clone() } else { format!("{v}") }),
                 );
             });
             ui.end_row();
@@ -2375,6 +2375,7 @@ fn output_tab(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) 
         (OnConflict::ShiftDown, "Shift the data down"),
         (OnConflict::ShiftRight, "Shift the data right"),
     ] {
+        let label = crate::i18n::ui_tr(ui, label).to_string();
         ui.radio_value(&mut rule, r, label);
     }
     if rule != ed.draft.output.on_conflict {

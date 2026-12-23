@@ -1569,6 +1569,45 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "inserir",
         "true" => "verdadeiro",
         "false" => "falso",
+        "All Methods" => "Todos os métodos",
+        "Answer" => "Resposta",
+        "Ask (overwrite, shift down or shift right)" => "Perguntar (substituir, deslocar para baixo ou para a direita)",
+        "Convergence:" => "Convergência:",
+        "Current step" => "Etapa atual",
+        "Don't run" => "Não executar",
+        "Evolutionary" => "Evolucionário",
+        "Inputs" => "Entradas",
+        "Integer Optimality (%):" => "Otimalidade inteira (%):",
+        "Limits" => "Limites",
+        "Max Evaluations:" => "Máximo de avaliações:",
+        "Maximum Generations without Improvement:" => "Máximo de gerações sem melhoria:",
+        "Mutation Rate:" => "Taxa de mutação:",
+        "Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints." => {
+            "Requer Simplex LP ou GRG Não Linear, uma função objetivo Max ou Min e nenhuma restrição de inteiros."
+        }
+        "Needs an optimal or converged solution: Solver stopped before reaching one." => {
+            "Requer uma solução ótima ou convergida: o Solver parou antes de alcançá-la."
+        }
+        "Overwrite the data" => "Substituir os dados",
+        "Population Size:" => "Tamanho da população:",
+        "Random Seed:" => "Semente aleatória:",
+        "Sensitivity" => "Sensibilidade",
+        "Shift the data down" => "Deslocar os dados para baixo",
+        "Shift the data right" => "Deslocar os dados para a direita",
+        "Writes" => "Grava",
+        "Writes over data" => "Substitui os dados",
+        "any" => "qualquer",
+        "at least " => "pelo menos ",
+        "at most " => "no máximo ",
+        "contains" => "contém",
+        "doesn't equal" => "não é igual a",
+        "equals" => "é igual a",
+        "is at least" => "é pelo menos",
+        "is at most" => "é no máximo",
+        "is empty" => "está vazia",
+        "is greater than" => "é maior que",
+        "is less than" => "é menor que",
+        "isn't empty" => "não está vazia",
         _ => return None,
     })
 }

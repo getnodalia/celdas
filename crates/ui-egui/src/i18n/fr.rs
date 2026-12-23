@@ -1572,6 +1572,45 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "insérer",
         "true" => "vrai",
         "false" => "faux",
+        "All Methods" => "Toutes les méthodes",
+        "Answer" => "Réponse",
+        "Ask (overwrite, shift down or shift right)" => "Demander (écraser, décaler vers le bas ou vers la droite)",
+        "Convergence:" => "Convergence :",
+        "Current step" => "Étape actuelle",
+        "Don't run" => "Ne pas exécuter",
+        "Evolutionary" => "Évolutionnaire",
+        "Inputs" => "Entrées",
+        "Integer Optimality (%):" => "Optimalité en nombres entiers (%) :",
+        "Limits" => "Limites",
+        "Max Evaluations:" => "Évaluations max. :",
+        "Maximum Generations without Improvement:" => "Générations max. sans amélioration :",
+        "Mutation Rate:" => "Taux de mutation :",
+        "Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints." => {
+            "Nécessite Simplex LP ou GRG non linéaire, une fonction objectif Max ou Min et aucune contrainte entière."
+        }
+        "Needs an optimal or converged solution: Solver stopped before reaching one." => {
+            "Nécessite une solution optimale ou convergée : le Solveur s'est arrêté avant d'en atteindre une."
+        }
+        "Overwrite the data" => "Écraser les données",
+        "Population Size:" => "Taille de la population :",
+        "Random Seed:" => "Graine aléatoire :",
+        "Sensitivity" => "Sensibilité",
+        "Shift the data down" => "Décaler les données vers le bas",
+        "Shift the data right" => "Décaler les données vers la droite",
+        "Writes" => "Écrit",
+        "Writes over data" => "Écrase les données",
+        "any" => "tout",
+        "at least " => "au moins ",
+        "at most " => "au plus ",
+        "contains" => "contient",
+        "doesn't equal" => "est différent de",
+        "equals" => "est égal à",
+        "is at least" => "est au moins",
+        "is at most" => "est au plus",
+        "is empty" => "est vide",
+        "is greater than" => "est supérieur à",
+        "is less than" => "est inférieur à",
+        "isn't empty" => "n'est pas vide",
         _ => return None,
     })
 }
