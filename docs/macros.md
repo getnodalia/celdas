@@ -593,7 +593,7 @@ a button is `msoControlButton` or `msoControlPopup` (no boxes to type in); `Face
 draws its own icon; `Execute` fails. Custom ribbon XML (`customUI`) is not read. Not compared with Excel.
 
 **Cells as values.** `Range("A1") = 1`, `Cells(1, 1) = 1`, `ActiveCell = 1`, `rng.Offset(1) = x` and
-`[A1] = 1` write to the cells, as with `.Value`. Until 0.31.0 they did nothing and said nothing. `[A1]`,
+`[A1] = 1` write to the cells, as with `.Value`. Until 0.30.0 they did nothing and said nothing. `[A1]`,
 `[SUM(A1:A3)]` and `sheet.[Total]` read through `Evaluate`. Giving a value to a property that can only
 be read is an error now.
 
@@ -708,5 +708,5 @@ procedure of the project by name and returns its value. Since 0.22.0 events, `Un
 Excel's values (`vbYes` is 6; some were wrong before, so `If MsgBox(…) = vbYes` never held). Since
 0.26.0 added conditional formats, validation, sorting, chart objects and more events. 0.25.0 `ListObjects`, filters with criteria, `SpecialCells`, sheet copying and protection, RegExp and
 FileSystemObject work. Since 0.31.0 `MsgBox`, `InputBox` and the file dialogs ask in the window,
-and UserForms open and run. Since 0.32.0 `OnTime`, `OnKey` and `CommandBars` work, and a value given to
+and UserForms open and run. Since 0.31.0 `OnTime`, `OnKey` and `CommandBars` work, and a value given to
 a range without `.Value` is written.
