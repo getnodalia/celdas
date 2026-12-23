@@ -137,7 +137,7 @@ language (none so far) and of localized function names.
    per language, and `cargo xtask ci` runs it first. Language switching and the system-language default already exist (#31).
 2. Locale-aware formulas: localized function-name tables and separators at the formula-bar
    boundary only (files keep en-US invariant names). Number and date formats and the list
-   separators of formulas and CSV follow the region since 0.28.0; function names exist in Spanish
+   separators of formulas and CSV follow the region since 0.30.0; function names exist in Spanish
    alone.
 3. Text shaping and fallback: a shaping engine for grid, editor and PDF text (Arabic, Devanagari,
    Thai), system font fallback for CJK, bidirectional runs, right-to-left sheet tabs and printing;

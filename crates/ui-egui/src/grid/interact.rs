@@ -226,58 +226,106 @@ pub(super) fn interact(app: &mut SheetApp, ui: &mut egui::Ui, resp: &egui::Respo
     handle_context_menu_and_keyboard(app, &input);
 }
 
+/// A point of the stroke being drawn: where it is on the sheet (points), and the pen pressure there
+/// if a pen draws.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct InkPoint {
+    pub at: [f32; 2],
+    pub pressure: Option<f32>,
+}
+
+/// The pen and the eraser of the Draw tab. They take every point the pointer goes through, from the
+/// press on: with one point a frame, a quick stroke has corners.
 fn handle_draw_tool(app: &mut SheetApp, input: &InteractionInput<'_>) -> bool {
-    let (in_cells, pos, resp, geo, sh, primary_clicked) =
-        (input.in_cells, input.position, input.response, input.geo, input.sheet, input.primary_clicked);
+    use egui::{
+        PointerButton::Primary,
+        PointerPathKind::{Moved, Pressed, Released},
+    };
+    let (in_cells, resp, geo, sh) = (input.in_cells, input.response, input.geo, input.sheet);
+    let drawing = !app.grid.ink.is_empty() || app.grid.erasing;
+    if app.session.draw_tool.is_empty() || !(in_cells || drawing) {
+        return false;
+    }
     let ctx = input.context.clone();
-    if !app.session.draw_tool.is_empty() && in_cells {
-        ctx.set_cursor_icon(CursorIcon::Crosshair);
-        if app.session.draw_tool == "pen" {
-            if let Some(p) = pos
-                && resp.dragged()
-            {
-                // Through the cell under the pointer, so frozen panes and pages map right.
-                let c = geo.cell_at(sh, p);
-                let sx = sh.col_left(c.col) as f32 + (p.x - geo.x(sh, c.col)) / geo.z;
-                let sy = sh.row_top(c.row) as f32 + (p.y - geo.y(sh, c.row)) / geo.z;
-                app.grid.ink.push([sx, sy]);
+    ctx.set_cursor_icon(CursorIcon::Crosshair);
+    let sheet_point = |p: Pos2| {
+        // Through the cell under the pointer, so frozen panes and pages map right.
+        let c = geo.cell_at(sh, p);
+        [sh.col_left(c.col) as f32 + (p.x - geo.x(sh, c.col)) / geo.z, sh.row_top(c.row) as f32 + (p.y - geo.y(sh, c.row)) / geo.z]
+    };
+    for q in ctx.input(egui::InputState::pointer_path) {
+        let p = geo.mirror_pos(q.pos);
+        match q.kind {
+            Pressed(Primary) if in_cells && resp.contains_pointer() => {
+                // The eraser end of a pen erases with the pen in hand too.
+                app.grid.erasing = app.session.draw_tool == "eraser" || q.is_eraser();
+                app.grid.ink.clear();
+                if !app.grid.erasing {
+                    app.grid.ink.push(InkPoint { at: sheet_point(p), pressure: q.pressure() });
+                }
             }
-            if !app.grid.ink.is_empty() {
-                // Live preview.
-                let pts: Vec<Pos2> = app
-                    .grid
-                    .ink
-                    .iter()
-                    .map(|q| {
-                        let (col, row) = (sh.col_at(q[0].max(0.0) as f64), sh.row_at(q[1].max(0.0) as f64));
-                        geo.mirror_pos(pos2(
-                            geo.x(sh, col) + (q[0] - sh.col_left(col) as f32) * geo.z,
-                            geo.y(sh, row) + (q[1] - sh.row_top(row) as f32) * geo.z,
-                        ))
-                    })
-                    .collect();
-                // The line under the pointer is the ink the stroke will commit (#1786).
-                let theme = app.session.active().map(|d| d.wb.theme.clone()).unwrap_or_default();
-                let (color, width) = pen_ink(&app.session.draw_color, app.session.draw_width, &theme);
-                input.ui.painter().add(egui::epaint::PathShape::line(pts, egui::epaint::PathStroke::new(width * geo.z, color)));
+            Moved if !app.grid.ink.is_empty() => app.grid.ink.push(InkPoint { at: sheet_point(p), pressure: q.pressure() }),
+            Released(Primary) => {
+                app.grid.erasing = false;
+                commit_ink(app);
             }
-            if resp.drag_stopped() && app.grid.ink.len() >= 2 {
-                let pts: Vec<[f32; 2]> = std::mem::take(&mut app.grid.ink);
-                let _ = app.run("draw.stroke", json!({"points": pts}));
-            }
-            return true;
+            _ => {}
         }
-        if app.session.draw_tool == "eraser" && (primary_clicked || resp.dragged()) {
-            if let Some(p) = pos
-                && let Some((ObjRef { kind: ObjKind::Shape, id }, _)) = crate::chartview::hit(app, geo, sh, p)
-                && sh.shapes.iter().any(|s| s.id == id && s.kind == celdas_engine::model::ShapeKind::Ink)
-            {
-                let _ = app.run("object.delete", json!({"kind": "shape", "id": id}));
-            }
-            return true;
+        if app.grid.erasing {
+            erase_ink(app, geo, p);
         }
     }
-    false
+    if !app.grid.ink.is_empty() {
+        // Live preview.
+        let pts: Vec<(Pos2, f32)> = app
+            .grid
+            .ink
+            .iter()
+            .map(|InkPoint { at, pressure }| {
+                let (col, row) = (sh.col_at(at[0].max(0.0) as f64), sh.row_at(at[1].max(0.0) as f64));
+                let on_screen = geo.mirror_pos(pos2(
+                    geo.x(sh, col) + (at[0] - sh.col_left(col) as f32) * geo.z,
+                    geo.y(sh, row) + (at[1] - sh.row_top(row) as f32) * geo.z,
+                ));
+                (on_screen, pressure.unwrap_or(1.0))
+            })
+            .collect();
+        // The line under the pointer is the ink the stroke will commit (#1786).
+        let theme = app.session.active().map(|d| d.wb.theme.clone()).unwrap_or_default();
+        let (color, width) = pen_ink(&app.session.draw_color, app.session.draw_width, &theme);
+        crate::chartview::paint_ink(input.ui.painter(), &pts, width * geo.z, color);
+    }
+    true
+}
+
+/// The pen lifted: the stroke goes on the sheet. A tap is a dot as wide as the pen.
+fn commit_ink(app: &mut SheetApp) {
+    let mut ink = std::mem::take(&mut app.grid.ink);
+    if let Some(first) = ink.first().copied()
+        && ink.iter().all(|q| q.at == first.at)
+    {
+        let half = app.session.draw_width.max(2.0) / 2.0;
+        let end = |dx: f32| InkPoint { at: [first.at[0] + dx, first.at[1]], ..first };
+        ink = vec![end(-half), end(half)];
+    }
+    if ink.len() < 2 {
+        return;
+    }
+    let point = |q: &InkPoint| match q.pressure {
+        Some(p) => json!([q.at[0], q.at[1], p]),
+        None => json!(q.at),
+    };
+    let _ = app.run("draw.stroke", json!({"points": ink.iter().map(point).collect::<Vec<_>>()}));
+}
+
+/// Erase the ink stroke under `p`, on the sheet as it is now: an earlier point of the same frame may
+/// have erased another.
+fn erase_ink(app: &mut SheetApp, geo: &Geo, p: Pos2) {
+    let Some(sheet) = app.session.active().and_then(|d| d.wb.active()) else { return };
+    let Some((ObjRef { kind: ObjKind::Shape, id }, _)) = crate::chartview::hit(app, geo, sheet, p) else { return };
+    if sheet.shapes.iter().any(|s| s.id == id && s.kind == celdas_engine::model::ShapeKind::Ink) {
+        let _ = app.run("object.delete", json!({"kind": "shape", "id": id}));
+    }
 }
 
 /// The colour and width (points) of the ink a pen stroke commits, as `draw.stroke` stores it (the

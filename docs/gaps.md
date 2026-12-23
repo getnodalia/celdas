@@ -131,7 +131,7 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
   view and menus. The remaining dialogs, menus and messages are English; en-US function names and
   separators (#45); German in PR #163.
 - Regional formats: numbers, dates, money, list separators and CSV follow the system's region
-  (0.28.0). Left: the custom-format box shows canonical codes (`#,##0.00`, `m/d/yyyy`), macros
+  (0.30.0). Left: the custom-format box shows canonical codes (`#,##0.00`, `m/d/yyyy`), macros
   read and write numbers canonically, and only Spanish has localized function names. **Estimate:**
   100–165 h including #5. [localization-parity.md](localization-parity.md)
 
@@ -180,10 +180,10 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
   writes raw instead of displayed values; templates saved with the workbook content type.
   **Estimate:** 15–23 h.
 
-### 20. Multiple windows; pen pressure (H)
+### 20. Multiple windows; pen tilt (H)
 - Desktop windows done: a native window per workbook window, New Window on the same workbook,
   Switch Windows, Arrange All. Left: Arrange All across monitors, one window on the web, no
-  pressure or tilt in ink. **Estimate:** 5–8 h.
+  tilt in ink, and pen pressure (kept in the workbook) checked only with simulated pens. **Estimate:** 5–8 h.
   [hardware-parity.md](hardware-parity.md)
 
 ### 21. Automation and add-ins (F)
