@@ -3,7 +3,8 @@
 
 use nodalia_cfb::CompoundFile;
 
-use crate::ast::{Module, Proc, ProcKind};
+use crate::ast::{Decl, Module, Proc, ProcKind, VType};
+use crate::forms::{Design, read_forms};
 use crate::lexer::SyntaxError;
 use crate::parser::parse_module;
 
@@ -46,6 +47,8 @@ pub struct ProcInfo {
 
 pub struct Project {
     pub modules: Vec<LoadedModule>,
+    /// The design of its UserForms; the code of each is the class module with its name.
+    pub forms: Vec<Design>,
 }
 
 impl Project {
@@ -57,12 +60,20 @@ impl Project {
                 LoadedModule { name: m.name, kind: m.kind, source: m.source, parsed }
             })
             .collect();
-        Project { modules }
+        Project { modules, forms: Vec::new() }
+    }
+
+    /// The same project with these UserForms.
+    pub fn with_forms(mut self, forms: Vec<Design>) -> Project {
+        self.forms = forms;
+        self
     }
 
     /// Reads the project from the bytes of `vbaProject.bin`.
     pub fn from_bin(bin: &[u8]) -> Result<Project, String> {
-        Ok(Project::from_sources(read_modules(bin)?))
+        let sources = read_modules(bin)?;
+        let forms = read_form_designs(bin, &sources)?;
+        Ok(Project::from_sources(sources).with_forms(forms))
     }
 
     /// The public and private procedures of every module that parsed.
@@ -70,6 +81,10 @@ impl Project {
         let mut out = Vec::new();
         for m in &self.modules {
             let Ok(parsed) = &m.parsed else { continue };
+            // What a class can do needs an object of it.
+            if m.kind == ModuleKind::Class && (parsed.document == Some(false) || self.form(&m.name).is_some()) {
+                continue;
+            }
             for p in &parsed.procs {
                 if !matches!(p.kind, ProcKind::Sub | ProcKind::Function) {
                     continue;
@@ -86,9 +101,39 @@ impl Project {
         out
     }
 
+    /// The procedures that answer to the events of the host's objects through a `WithEvents`
+    /// variable, as (module, procedure, event in lower case).
+    pub fn event_listeners(&self) -> Vec<(String, String, String)> {
+        let mut out = Vec::new();
+        for m in &self.modules {
+            let Ok(parsed) = &m.parsed else { continue };
+            for d in &parsed.decls {
+                let Decl::Var(v) = d else { continue };
+                // The events of the project's own classes are its own business.
+                if !v.with_events || matches!(&v.ty, VType::Object(t) if self.module_index(t).is_some()) {
+                    continue;
+                }
+                let prefix = format!("{}_", v.name);
+                out.extend(
+                    parsed
+                        .procs
+                        .iter()
+                        .filter(|p| p.kind == ProcKind::Sub)
+                        .filter_map(|p| p.name.strip_prefix(&prefix).map(|event| (m.name.clone(), p.display.clone(), event.to_string()))),
+                );
+            }
+        }
+        out
+    }
+
     /// Modules that could not be parsed, with the error.
     pub fn syntax_errors(&self) -> Vec<(String, SyntaxError)> {
         self.modules.iter().filter_map(|m| m.parsed.as_ref().err().map(|e| (m.name.clone(), e.clone()))).collect()
+    }
+
+    /// The design of the form `name`.
+    pub fn form(&self, name: &str) -> Option<&Design> {
+        self.forms.iter().find(|d| d.name().eq_ignore_ascii_case(name))
     }
 
     pub fn module_index(&self, name: &str) -> Option<usize> {
@@ -106,15 +151,15 @@ impl Project {
         {
             return Some(hit);
         }
-        (0..self.modules.len()).find_map(find_in)
-    }
-
-    /// A property procedure (`Property Get`/`Let`/`Set`).
-    pub fn find_property(&self, name: &str, kind: ProcKind) -> Option<(usize, &Proc)> {
-        self.modules
-            .iter()
-            .enumerate()
-            .find_map(|(i, m)| m.parsed.as_ref().ok()?.procs.iter().find(|p| &*p.name == name && p.kind == kind).map(|p| (i, p)))
+        // Then the standard modules, whose procedures are everyone's; private ones come last.
+        let found = |standard: bool, public: bool| {
+            self.modules
+                .iter()
+                .enumerate()
+                .filter(|(_, m)| (m.kind == ModuleKind::Standard) == standard)
+                .find_map(|(i, _)| find_in(i).filter(|(_, p)| p.public == public))
+        };
+        found(true, true).or_else(|| found(false, true)).or_else(|| found(true, false)).or_else(|| found(false, false))
     }
 }
 
@@ -285,6 +330,12 @@ pub(crate) fn read_modules(bin: &[u8]) -> Result<Vec<SourceModule>, String> {
         out.push(SourceModule { name: m.name, kind: m.kind, source: decode_text(code_page, &code) });
     }
     Ok(out)
+}
+
+/// The UserForms of the project: the modules with a designer of their own.
+fn read_form_designs(bin: &[u8], modules: &[SourceModule]) -> Result<Vec<Design>, String> {
+    let cf = CompoundFile::open(bin).map_err(|e| format!("the VBA project is not readable: {e}"))?;
+    Ok(read_forms(&cf, 1252, modules.iter().filter(|m| m.kind == ModuleKind::Class).map(|m| m.name.as_str())))
 }
 
 /// Builds the `vbaProject.bin` of a project made of `modules` (used to test the reader, and so

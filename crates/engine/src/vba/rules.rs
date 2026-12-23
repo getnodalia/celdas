@@ -70,12 +70,37 @@ pub(super) fn formula_text(v: Option<&Value>) -> Result<Option<String>> {
     v.filter(|v| !matches!(v, Value::Missing | Value::Empty)).map(Value::to_text).transpose()
 }
 
-pub(super) fn icon_set_member(i: usize, name: &str) -> Result<Value> {
+pub(super) fn icon_set_member(i: usize, name: &str, args: &[CallArg]) -> Result<Value> {
     match name {
+        "" | "item" => {
+            let n = arg(args, 0, "index").ok_or_else(VbError::invalid_call)?.to_i32()?;
+            let icons = ICON_SETS.get(i).map_or(3, |s| celdas_model::icon_count(s));
+            let n = usize::try_from(n).ok().filter(|n| (1..=icons).contains(n)).ok_or_else(VbError::subscript)?;
+            Ok(X::value(XObj::Icon(i, n as u32 - 1)))
+        }
         "id" => Ok(Value::Long(i as i32 + 1)),
         "count" => Ok(Value::Long(ICON_SETS.get(i).map_or(3, |s| celdas_model::icon_count(s)) as i32)),
         _ => Err(VbError::no_member(name)),
     }
+}
+
+pub(super) fn icon_member(set: usize, i: u32, name: &str) -> Result<Value> {
+    match name {
+        "" | "index" => Ok(Value::Long(i as i32 + 1)),
+        "parent" => Ok(X::value(XObj::IconSet(set))),
+        _ => Err(VbError::no_member(name)),
+    }
+}
+
+/// The set with this place, by its name in files.
+pub(super) fn icon_set_name(set: usize) -> &'static str {
+    ICON_SETS.get(set).copied().unwrap_or("3Arrows")
+}
+
+/// The icon `id` (from 0) of the set a file names; none for "no icon" or a set VBA has no number for.
+pub(super) fn icon_of(set: &str, id: Option<u32>) -> Option<Value> {
+    let set = ICON_SETS.iter().position(|s| *s == set)?;
+    id.map(|id| X::value(XObj::Icon(set, id)))
 }
 
 fn unsupported(what: &str) -> VbError {

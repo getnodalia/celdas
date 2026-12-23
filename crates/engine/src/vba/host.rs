@@ -10,15 +10,17 @@ use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::rc::Rc;
 
 use celdas_core::{CellError, CellRef, RangeRef, Value as Cv};
-use celdas_vba::ast::FileMode;
-use celdas_vba::{CallArg, EventCall, Host, Obj, Value, VbError, arg};
+use celdas_vba::forms::{FormAction, FormView};
+use celdas_vba::{CallArg, Disk, EventCall, Host, Memory, Obj, Value, VbError, arg};
 use serde_json::{Value as Json, json};
 
 use super::consts::excel_constant;
+use super::dialogs::Dialog;
 use super::events::Handlers;
 use super::files::Files;
 use super::fso::Streams;
 use super::objects::{RangeObj, ShapeKey, SortId, Span, X, XObj};
+use super::tape::Tape;
 use crate::{EngineError, Session};
 
 type Result<T> = std::result::Result<T, VbError>;
@@ -28,6 +30,14 @@ type Result<T> = std::result::Result<T, VbError>;
 pub struct Message {
     pub title: String,
     pub text: String,
+    /// `stop`, `question`, `exclamation` or `information`.
+    pub icon: Option<&'static str>,
+}
+
+impl Message {
+    pub fn json(&self) -> Json {
+        json!({"title": self.title, "text": self.text, "icon": self.icon})
+    }
 }
 
 /// Most cells a macro may hold in its write buffer before it goes into the workbook.
@@ -54,6 +64,8 @@ pub struct ExcelHost<'a> {
     pub caller: Option<String>,
     /// Properties of `Application` a macro sets and reads back (`ScreenUpdating`…).
     pub(super) props: HashMap<String, Value>,
+    /// The caption a value field of a PivotTable got after the one a macro holds it by (lower case).
+    pub(super) pivot_captions: HashMap<(usize, u32, String), Rc<str>>,
     pub(super) files: Files,
     /// The text streams of its FileSystemObject.
     pub(super) streams: Streams,
@@ -73,6 +85,14 @@ pub struct ExcelHost<'a> {
     pub(super) handlers: Option<std::sync::Arc<Handlers>>,
     /// Event procedures to run after the current statement.
     pub(super) events: VecDeque<EventCall>,
+    /// What the run was answered and found out, when it may be run again ([`super::ask`]).
+    pub(super) tape: Tape,
+    /// What macros left to be run later; the session takes it when the run ends well.
+    pub(super) hooks: super::hooks::Hooks,
+    /// The button that started the macro (`CommandBars.ActionControl`).
+    pub(super) action_control: Option<u32>,
+    /// `Application.FileDialog`, by type.
+    pub(super) dialogs: HashMap<i32, Dialog>,
 }
 
 pub(super) fn engine_err(e: EngineError) -> VbError {
@@ -137,6 +157,7 @@ pub(super) fn to_json(v: &Value) -> Result<Json> {
         Value::Long(n) => json!(*n),
         Value::Single(n) => number_json(f64::from(*n)),
         Value::Double(n) | Value::Date(n) => number_json(*n),
+        Value::Currency(_) => number_json(v.to_f64()?),
         Value::Str(s) => Json::String(s.to_string()),
         Value::Error(n) => Json::String(error_from_number(*n).as_str().to_string()),
         Value::Array(_) | Value::Object(_) => return Err(VbError::type_mismatch()),
@@ -161,8 +182,11 @@ pub(super) fn array_rows(v: &Value) -> Option<Vec<Vec<Value>>> {
 impl<'a> ExcelHost<'a> {
     pub fn new(s: &'a mut Session) -> ExcelHost<'a> {
         let (events_on, handlers) = (!s.vba_events_off, super::events::active(s));
+        let hooks = s.vba_hooks.clone();
         ExcelHost {
             s,
+            hooks,
+            action_control: None,
             books: Vec::new(),
             active_book: 0,
             pending: BTreeMap::new(),
@@ -170,6 +194,7 @@ impl<'a> ExcelHost<'a> {
             messages: Vec::new(),
             caller: None,
             props: HashMap::new(),
+            pivot_captions: HashMap::new(),
             files: Files::default(),
             streams: Streams::default(),
             smooth: Default::default(),
@@ -180,7 +205,22 @@ impl<'a> ExcelHost<'a> {
             events_on,
             handlers,
             events: VecDeque::new(),
+            tape: Tape::default(),
+            dialogs: HashMap::new(),
         }
+    }
+
+    /// Takes over the variables of earlier runs, with what those used up: the workbooks they made
+    /// are closed.
+    pub(super) fn start_from(&mut self, (memory, books, streams): (Memory, usize, u32)) -> Memory {
+        self.books.resize_with(books, || None);
+        self.streams.next = streams;
+        memory
+    }
+
+    /// How many workbooks were made and how many streams were opened, up to now.
+    pub(super) fn used(&self) -> (usize, u32) {
+        (self.books.len(), self.streams.next)
     }
 
     pub(super) fn session(&mut self, book: usize) -> Result<&mut Session> {
@@ -200,9 +240,8 @@ impl<'a> ExcelHost<'a> {
     /// Runs engine command `id` on workbook `book` after the buffered writes went in.
     pub(super) fn run(&mut self, book: usize, id: &str, params: Json) -> Result<Json> {
         self.flush()?;
-        // Only the workbook the macro lives in has event procedures to set off.
-        let watch = match &self.handlers {
-            Some(h) if book == 0 && self.events_on => super::events::Watch::start(self.s, h),
+        let watch = match self.handlers.clone() {
+            Some(h) if self.tells(book) => super::events::Watch::start(self.session(book)?, &h, false),
             _ => None,
         };
         // What the macro may change anyway (`Protect UserInterfaceOnly:=True`) is open while its
@@ -211,12 +250,26 @@ impl<'a> ExcelHost<'a> {
         let result = self.session(book)?.execute(id, params).map_err(engine_err);
         self.close_again(book, open)?;
         if let Some(watch) = watch {
-            let happened = watch.finish(self.s);
+            let happened = watch.finish(self.session(book)?);
             if result.is_ok() {
-                self.queue_events(happened);
+                self.queue_events(book, happened);
             }
         }
         result
+    }
+
+    /// Does something with the disk that a run that starts again must not do, or see, a second time.
+    /// What opens a stream (`opens`) runs again: the parts of it that reach the disk are kept apart.
+    fn on_disk<T: Clone + 'static>(&mut self, opens: bool, f: impl FnOnce(&mut Self) -> Result<T>) -> Result<T> {
+        if opens {
+            return f(self);
+        }
+        if let Some(known) = self.tape.recall("files") {
+            return known;
+        }
+        let r = f(self);
+        self.tape.record("files", &r);
+        r
     }
 
     /// `args` with each object as its value: a cell's value, a file's or folder's path.
@@ -326,8 +379,9 @@ impl<'a> ExcelHost<'a> {
         self.flush()?;
         self.order_rules()?;
         self.s.vba_events_off = !self.events_on;
-        let files = self.files.close_all(&mut self.written).map_err(|e| VbError::new(75, e));
-        files.and(self.close_streams())
+        self.close_streams()?;
+        self.s.vba_hooks = std::mem::take(&mut self.hooks);
+        Ok(())
     }
 
     pub(super) fn range_obj(&self, book: usize, sheet: Rc<str>, r: RangeRef, span: Span) -> Value {
@@ -382,8 +436,27 @@ fn blocks(cells: &BTreeMap<(u32, u32), Json>) -> Vec<(CellRef, Vec<Vec<Json>>)> 
     out.into_iter().map(|(at, rows, ..)| (at, rows)).collect()
 }
 
-impl Host for ExcelHost<'_> {
-    fn member(&mut self, obj: &Obj, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Value> {
+impl ExcelHost<'_> {
+    /// What is left of `… = value` once a property answered: one that took the value answers
+    /// nothing, one that gave cells (`Range("A1") = 1`, `c.Offset(1, 0) = 2`) has it written in
+    /// them, and any other can only be read.
+    fn assigned(&mut self, name: &str, got: Value, assign: Option<Value>) -> Result<Value> {
+        let Some(value) = assign else { return Ok(got) };
+        match super::app::object_of(&got) {
+            _ if matches!(got, Value::Empty) => Ok(got),
+            Some(XObj::Range(r)) => {
+                let value = match super::app::object_of(&value) {
+                    Some(XObj::Range(from)) => self.range_member(&from, "value", &[], None)?,
+                    _ => value,
+                };
+                self.range_member(&r, "value", &[], Some(value))
+            }
+            _ if name.is_empty() => Err(VbError::no_member("=")),
+            _ => Err(VbError::app(format!("The property '{name}' can only be read."))),
+        }
+    }
+
+    fn member_of(&mut self, obj: &Obj, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Value> {
         let Some(x) = obj.downcast::<X>() else { return Err(VbError::no_member(name)) };
         let x = x.0.clone();
         // A range assigned to a property stands for its value, except where the property takes the range itself.
@@ -396,7 +469,7 @@ impl Host for ExcelHost<'_> {
             other => other,
         };
         // `Series.Values(3)`: the third of them.
-        if matches!((&x, name), (XObj::Series(..), "values" | "xvalues"))
+        if matches!((&x, name), (XObj::Series(..), "values" | "xvalues") | (XObj::Filter(..), "criteria1" | "criteria2"))
             && assign.is_none()
             && let Some(i) = arg(args, 0, "index")
         {
@@ -411,31 +484,44 @@ impl Host for ExcelHost<'_> {
             };
         }
         // `ListRows(2).Range(1, 2)`: the arguments are the range's, not the property's.
-        let of_a_table = matches!(&x, XObj::ListObject(..) | XObj::ListColumn(..) | XObj::ListRow(..) | XObj::AutoFilter(..));
-        if of_a_table && !args.is_empty() && (name.ends_with("range") || name == "total") {
+        let of_a_table = matches!(
+            &x,
+            XObj::ListObject(..) | XObj::ListColumn(..) | XObj::ListRow(..) | XObj::AutoFilter(..) | XObj::PivotTable(..) | XObj::PivotField(..)
+        );
+        if of_a_table && !args.is_empty() && (name.ends_with("range") || name.starts_with("tablerange") || name == "total") {
             return match super::app::object_of(&self.member(obj, name, &[], None)?) {
                 Some(XObj::Range(r)) => self.range_member(&r, "item", args, assign),
                 _ => Err(VbError::new(91, "Object variable or With block variable not set")),
             };
         }
         match x {
-            XObj::Application => self.app_member(name, args, assign),
+            XObj::AutoFilter(b, n, t) if name == "filters" && !args.is_empty() => self.filters_member(b, &n, t, "item", args),
+            XObj::Application => self.application(name, args, assign),
             XObj::WorksheetFunction => self.function_member(name, args),
             XObj::Workbooks => self.workbooks_member(name, args),
+            XObj::CommandBars => self.command_bars_member(name, args),
+            XObj::CommandBar(b) => self.command_bar_member(&b, name, args, assign),
+            XObj::CommandBarControls(b, parent) => self.bar_controls_member(&b, parent, name, args),
+            XObj::CommandBarControl(id) => self.control_member(id, name, args, assign),
             XObj::Shell => self.shell_member(name, args),
+            XObj::FileDialog(kind) => self.file_dialog_member(kind, name, args, assign),
+            XObj::FileFilters(kind) => self.file_filters_member(kind, name, args),
+            XObj::SelectedItems(kind) => self.selected_items_member(kind, name, args),
             XObj::FileSystem => {
                 let args = self.plain_args(args)?;
-                self.fso_member(name, &args)
+                let opens = matches!(name, "createtextfile" | "opentextfile");
+                self.on_disk(opens, |h| h.fso_member(name, &args))
             }
             XObj::File(_) | XObj::Folder(_) | XObj::Entries(..) | XObj::TextStream(_) => {
                 let args = self.plain_args(args)?;
-                match x {
-                    XObj::File(p) => self.entry_member(&p, false, name, &args, assign),
-                    XObj::Folder(p) => self.entry_member(&p, true, name, &args, assign),
-                    XObj::Entries(p, folders) => self.entries_member(&p, folders, name, &args),
-                    XObj::TextStream(id) => self.stream_member(id, name, &args),
+                let opens = matches!(x, XObj::TextStream(_)) || matches!(name, "createtextfile" | "openastextstream");
+                self.on_disk(opens, |h| match x {
+                    XObj::File(p) => h.entry_member(&p, false, name, &args, assign),
+                    XObj::Folder(p) => h.entry_member(&p, true, name, &args, assign),
+                    XObj::Entries(p, folders) => h.entries_member(&p, folders, name, &args),
+                    XObj::TextStream(id) => h.stream_member(id, name, &args),
                     _ => Err(VbError::no_member(name)),
-                }
+                })
             }
             XObj::Workbook(b) => self.workbook_member(b, name, args, assign),
             XObj::Sheets(b) => self.sheets_member(b, name, args),
@@ -443,6 +529,8 @@ impl Host for ExcelHost<'_> {
             XObj::Range(r) => self.range_member(&r, name, args, assign),
             XObj::Areas(r) => self.areas_member(&r, name, args),
             XObj::AutoFilter(b, n, t) => self.auto_filter_member(b, &n, t, name),
+            XObj::Filters(b, n, t) => self.filters_member(b, &n, t, name, args),
+            XObj::Filter(b, n, t, i) => self.filter_member(b, &n, t, i, name),
             XObj::Tab(b, n) => self.tab_member(b, &n, name, assign),
             XObj::ListObjects(b, n) => self.list_objects_member(b, &n, name, args),
             XObj::ListObject(b, id) => self.list_object_member(b, id, name, args, assign),
@@ -450,6 +538,14 @@ impl Host for ExcelHost<'_> {
             XObj::ListColumn(b, id, i) => self.list_column_member(b, id, i, name, assign),
             XObj::ListRows(b, id) => self.list_rows_member(b, id, name, args),
             XObj::ListRow(b, id, i) => self.list_row_member(b, id, i, name),
+            XObj::PivotCaches(b) => self.pivot_caches_member(b, name, args),
+            XObj::PivotCache(b, source) => self.pivot_cache_member(b, &source, name, args, assign),
+            XObj::PivotTables(b, n) => self.pivot_tables_member(b, &n, name, args),
+            XObj::PivotTable(b, id) => self.pivot_table_member(b, id, name, args, assign),
+            XObj::PivotFields(b, id, set) => self.pivot_fields_member(b, id, set, name, args),
+            XObj::PivotField(b, id, key) => self.pivot_field_member(b, id, &key, name, args, assign),
+            XObj::PivotItems(b, id, f, shown) => self.pivot_items_member(b, id, &f, shown, name, args),
+            XObj::PivotItem(b, id, f, label) => self.pivot_item_member(b, id, &f, &label, name, assign),
             XObj::Names(b, n) => self.names_member(b, n, name, args),
             XObj::Name(b, n, d) => self.name_member(b, n, &d, name, assign),
             XObj::Font(r) => self.font_member(&r, name, assign),
@@ -466,7 +562,8 @@ impl Host for ExcelHost<'_> {
             XObj::Stop(k, i) => self.stop_member(&k, i, name, args, assign),
             XObj::StopColor(k, i) => self.stop_color(&k, i, name, assign),
             XObj::IconSets(b) => self.icon_sets_member(b, name, args),
-            XObj::IconSet(i) => super::rules::icon_set_member(i, name),
+            XObj::IconSet(i) => super::rules::icon_set_member(i, name, args),
+            XObj::Icon(set, i) => super::rules::icon_member(set, i, name),
             XObj::Validation(r) => self.validation_member(&r, name, args, assign),
             XObj::Sort(id) => self.sort_member(&id, name, args, assign),
             XObj::SortFields(id) => self.sort_fields_member(&id, name, args),
@@ -482,6 +579,14 @@ impl Host for ExcelHost<'_> {
             XObj::Series(k, i) => self.series_member(&k, i, name, assign),
             XObj::ChartTitle(k) => self.chart_title_member(&k, name, assign),
         }
+    }
+}
+
+impl Host for ExcelHost<'_> {
+    fn member(&mut self, obj: &Obj, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Value> {
+        let value = assign.clone();
+        let got = self.member_of(obj, name, args, assign)?;
+        self.assigned(name, got, value)
     }
 
     fn global(&mut self, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Option<Value>> {
@@ -506,17 +611,19 @@ impl Host for ExcelHost<'_> {
             "sheets" | "worksheets" => self.sheets_member(book, "item", args)?,
             "range" | "cells" | "rows" | "columns" | "selection" | "activecell" | "usedrange" => {
                 let n = self.active_sheet_name(book)?;
-                return self.sheet_member(book, &n, name, args, assign).map(Some);
+                let got = self.sheet_member(book, &n, name, args, None)?;
+                return self.assigned(name, got, assign).map(Some);
             }
             _ => match self.code_name_object(name) {
                 Some(v) => v,
                 // Every member of Application can be written without `Application.`
                 // (`WorksheetFunction.Sum`, `Evaluate("1+1")`, `Calculation = xlCalculationManual`).
                 None => {
-                    return match self.app_member(name, args, assign) {
-                        Err(e) if e.number == 438 => Ok(None),
-                        r => r.map(Some),
+                    let got = match self.app_member(name, args, assign.clone()) {
+                        Err(e) if e.number == 438 => return Ok(None),
+                        r => r?,
                     };
+                    return self.assigned(name, got, assign).map(Some);
                 }
             },
         };
@@ -527,6 +634,10 @@ impl Host for ExcelHost<'_> {
             ));
         }
         Ok(Some(v))
+    }
+
+    fn takes_value(&self, name: &str) -> bool {
+        matches!(name, "activecell" | "selection" | "cells" | "rows" | "columns")
     }
 
     fn module_object(&mut self, module: &str) -> Option<Value> {
@@ -552,7 +663,17 @@ impl Host for ExcelHost<'_> {
             XObj::ListObjects(b, n) => Ok(self.table_ids(b, &n)?.into_iter().map(|id| X::value(XObj::ListObject(b, id))).collect()),
             XObj::ListColumns(b, id) => Ok((0..self.table(b, id, |_, t| t.range.width())?).map(|i| X::value(XObj::ListColumn(b, id, i))).collect()),
             XObj::ListRows(b, id) => Ok((0..self.table_rows(b, id)?).map(|i| X::value(XObj::ListRow(b, id, i))).collect()),
-            XObj::Entries(p, folders) => super::fso::entry_list(&p, folders),
+            XObj::PivotCaches(b) => Ok(self.cache_list(b)?.into_iter().map(|s| X::value(XObj::PivotCache(b, s))).collect()),
+            XObj::PivotTables(b, n) => self.pivot_list(b, &n),
+            XObj::PivotFields(b, id, set) => Ok(self.field_keys(b, id, set)?.into_iter().map(|k| X::value(XObj::PivotField(b, id, k))).collect()),
+            XObj::PivotItems(b, id, f, shown) => {
+                let items = self.item_list(b, id, &f, shown)?;
+                Ok(items.into_iter().map(|l| X::value(XObj::PivotItem(b, id, f.clone(), l))).collect())
+            }
+            XObj::Entries(p, folders) => self.on_disk(false, |_| super::fso::entry_list(&p, folders)),
+            XObj::SelectedItems(kind) => Ok(self.selected_items(kind)),
+            XObj::CommandBars => Ok(self.bar_list()),
+            XObj::CommandBarControls(b, parent) => Ok(self.control_list(&b, parent)),
             XObj::Workbooks => Ok(std::iter::once(0)
                 .chain(self.books.iter().enumerate().filter(|(_, s)| s.is_some()).map(|(i, _)| i + 1))
                 .map(|b| X::value(XObj::Workbook(b)))
@@ -569,59 +690,55 @@ impl Host for ExcelHost<'_> {
         }
     }
 
-    fn msg_box(&mut self, prompt: &str, buttons: i32, title: &str) -> i32 {
-        self.messages.push(Message { title: title.to_string(), text: prompt.to_string() });
-        // A question answers with its default button; a macro cannot wait for a person here.
-        let answers: &[i32] = match buttons & 0xF {
-            1 => &[1, 2],
-            2 => &[3, 4, 5],
-            3 => &[6, 7, 2],
-            4 => &[6, 7],
-            5 => &[4, 2],
-            _ => &[1],
-        };
-        let default = usize::try_from((buttons >> 8) & 3).unwrap_or(0);
-        answers.get(default).or(answers.first()).copied().unwrap_or(1)
+    fn msg_box(&mut self, prompt: &str, buttons: i32, title: &str) -> Result<i32> {
+        self.message_box(prompt, buttons, title)
     }
 
-    fn input_box(&mut self, _prompt: &str, _title: &str, default: &str) -> Option<String> {
-        Some(default.to_string())
+    fn shows_forms(&self) -> bool {
+        self.tape.can_ask()
     }
 
-    fn file_open(&mut self, path: &str, mode: FileMode, number: i32) -> Result<()> {
-        self.files.open(path, mode, number).map_err(|e| VbError::new(76, e))
+    fn show_form(&mut self, form: &FormView) -> Result<Vec<FormAction>> {
+        if !self.tape.can_ask() {
+            return Err(VbError::app(format!("The form {} needs somebody to answer it, and this macro runs unattended.", form.name)));
+        }
+        let question = super::forms::question(form);
+        let answer = self.ask(question.clone(), || Json::Null)?;
+        super::forms::actions(&question, &answer).map_err(VbError::app)
     }
 
-    fn file_write(&mut self, number: i32, text: &str) -> Result<()> {
-        self.files.write(number, text).map_err(|e| VbError::new(52, e))
+    fn input_box(&mut self, prompt: &str, title: &str, default: &str) -> Result<Option<String>> {
+        let question = json!({"kind": "input", "text": prompt, "title": title, "default": default});
+        let answer = self.ask(question, || Json::String(default.to_string()))?;
+        Ok(answer.as_str().map(str::to_string))
     }
 
-    fn file_read_line(&mut self, number: i32) -> Result<Option<String>> {
-        self.files.read_line(number).map_err(|e| VbError::new(52, e))
+    fn now(&mut self) -> f64 {
+        self.tape.now()
     }
 
-    fn file_eof(&mut self, number: i32) -> Result<bool> {
-        self.files.at_eof(number).map_err(|e| VbError::new(52, e))
+    fn pausing(&mut self) {
+        self.tape.pause();
     }
 
-    fn file_close(&mut self, number: Option<i32>) -> Result<()> {
-        let r = match number {
-            Some(n) => self.files.close(n, &mut self.written),
-            None => self.files.close_all(&mut self.written),
-        };
-        r.map_err(|e| VbError::new(52, e))
+    fn read_file(&mut self, path: &str) -> Result<Vec<u8>> {
+        self.files.read(&mut self.tape, path)
+    }
+
+    fn write_file(&mut self, path: &str, bytes: &[u8], done: bool) -> Result<()> {
+        let path = self.files.write(&mut self.tape, path, bytes)?;
+        if done {
+            self.written.push(path);
+        }
+        Ok(())
+    }
+
+    fn disk(&mut self, what: Disk<'_>) -> Result<Value> {
+        self.files.disk(&mut self.tape, what)
     }
 
     fn dir(&mut self, pattern: &str, attributes: i32) -> Result<String> {
-        self.files.dir(pattern, attributes).map_err(|e| VbError::new(52, e))
-    }
-
-    fn make_dir(&mut self, path: &str) -> Result<()> {
-        super::files::make_dir(path).map_err(|e| VbError::new(75, e))
-    }
-
-    fn remove_file(&mut self, path: &str) -> Result<()> {
-        super::files::remove_file(path).map_err(|e| VbError::new(53, e))
+        self.files.dir(&mut self.tape, pattern, attributes)
     }
 
     fn environ(&mut self, name: &str) -> String {

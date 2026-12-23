@@ -95,6 +95,7 @@ fn insert_equation(s: &mut Session, p: &Json) -> Result<Json> {
         text: latex.to_string(),
         format: Default::default(),
         math: Default::default(),
+        source: Default::default(),
         name: String::new(),
         macro_name: String::new(),
     };

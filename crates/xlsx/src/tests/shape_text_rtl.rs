@@ -46,6 +46,7 @@ fn text_box(text: &str, format: ShapeFormat) -> Workbook {
         text: text.into(),
         format,
         math: Default::default(),
+        source: Default::default(),
         name: String::new(),
         macro_name: String::new(),
     });

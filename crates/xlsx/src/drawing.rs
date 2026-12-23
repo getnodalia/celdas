@@ -17,6 +17,8 @@ use crate::tables::EMU_PER_PX;
 use crate::xml::{El, esc, esc_attr};
 
 mod ink;
+mod kept;
+mod text;
 
 // ---------------------------------------------------------------- reading
 
@@ -160,8 +162,10 @@ fn mime_for(name: &str) -> &'static str {
 pub fn read_drawing(cx: &mut Ctx<'_>, part: &str, sheet: &mut Sheet) -> Result<(), IoError> {
     let Some(x) = cx.optional_xml(part)? else { return Ok(()) };
     let rels = cx.pkg.rels(part)?;
+    let mut sources = if x.children.iter().any(|a| a.children.iter().any(kept::is_shape)) { kept::sources(cx, part, &x)? } else { Vec::new() };
     for (n, a) in x.children.iter().enumerate() {
         let Some(anchor) = read_anchor(a, sheet) else { continue };
+        let mut own = sources.get_mut(n).map(std::mem::take).unwrap_or_default();
         let n = n + 1;
         // Objects in markup-compatibility blocks: the first choice (chartex frames, or Office Math
         // that converts to LaTeX), else the fallback.
@@ -242,9 +246,17 @@ pub fn read_drawing(cx: &mut Ctx<'_>, part: &str, sheet: &mut Sheet) -> Result<(
                     }
                 }
                 "sp" | "cxnSp" => {
-                    if let Some(s) = read_shape(obj, anchor) {
-                        let id = cx.next_object_id();
-                        sheet.shapes.push(Shape { id, ..s });
+                    if let Some(mut s) = read_shape(obj, anchor) {
+                        s.id = cx.next_object_id();
+                        // The XML of a shape that sits in the anchor itself (not in a compatibility
+                        // block, whose other choice would be lost).
+                        if !matches!(s.kind, ShapeKind::Equation | ShapeKind::Ink)
+                            && let Some(at) = a.children.iter().position(|c| std::ptr::eq(c, obj))
+                            && let Some(xml) = own.get_mut(at).and_then(Option::take)
+                        {
+                            s.keep_source(xml);
+                        }
+                        sheet.shapes.push(s);
                     }
                 }
                 "grpSp" => cx.warn(format!("grouped shapes are not supported and were skipped ({part}, object {n})")),
@@ -318,6 +330,7 @@ fn read_shape(obj: &El, anchor: Anchor) -> Option<Shape> {
             text,
             format: Default::default(),
             math: Default::default(),
+            source: Default::default(),
             name: String::new(),
             macro_name: String::new(),
         });
@@ -378,9 +391,9 @@ fn read_shape(obj: &El, anchor: Anchor) -> Option<Shape> {
         }
     }
     format.runs = obj.child("txBody").map(read_runs).unwrap_or_default();
-    let name = obj.path(&["nvSpPr", "cNvPr"]).and_then(|c| c.attr("name")).unwrap_or("").to_string();
+    let name = obj.path(&["nvSpPr", "cNvPr"]).or_else(|| obj.path(&["nvCxnSpPr", "cNvPr"])).and_then(|c| c.attr("name")).unwrap_or("").to_string();
     let macro_name = macro_target(obj.attr("macro").unwrap_or(""));
-    Some(Shape { id: 0, kind, anchor, fill, line, text, format, math: Default::default(), name, macro_name })
+    Some(Shape { id: 0, kind, anchor, fill, line, text, format, math: Default::default(), source: Default::default(), name, macro_name })
 }
 
 /// The formatting of each run of a text body, when the runs differ (see `ShapeFormat::runs`).
@@ -502,7 +515,7 @@ fn write_equation(s: &mut String, sh: &Shape, id: usize, theme: &Theme) {
         .filter(|v| v.is_finite() && *v >= 1.0)
         .unwrap_or(11.0)
         .min(409.0);
-    let fill = srgb(&sh.line, theme).map(|c| format!("<a:solidFill>{c}</a:solidFill>")).unwrap_or_default();
+    let fill = color_xml(&sh.line, theme).map(|c| format!("<a:solidFill>{c}</a:solidFill>")).unwrap_or_default();
     let sz = (size_pt * 100.0).round() as u32;
     // Each box carries the marker of its own body beside the source in its description, the
     // Office Math box and the plain-text fallback alike; the reader takes the source only while
@@ -598,7 +611,20 @@ fn xfrm(a: &Anchor, tag: &str) -> String {
     format!("<{tag}><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{}\" cy=\"{}\"/></{tag}>", e(a.width), e(a.height))
 }
 
-pub fn srgb(c: &Color, theme: &Theme) -> Option<String> {
+/// A colour as DrawingML: a theme colour as its slot, so it still follows the theme, with the tint as
+/// Excel's "lighter" and "darker" transforms ([`dml_color`] reads them back); any other as RGB.
+pub fn color_xml(c: &Color, theme: &Theme) -> Option<String> {
+    const SLOTS: [&str; 12] = ["bg1", "tx1", "bg2", "tx2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "hlink", "folHlink"];
+    if let Color::Theme(i, tint) = c
+        && let Some(slot) = SLOTS.get(usize::from(*i))
+    {
+        let t = i32::from(*tint).clamp(-1000, 1000) * 100;
+        return Some(match t {
+            0 => format!("<a:schemeClr val=\"{slot}\"/>"),
+            1.. => format!("<a:schemeClr val=\"{slot}\"><a:lumMod val=\"{}\"/><a:lumOff val=\"{t}\"/></a:schemeClr>", 100_000 - t),
+            _ => format!("<a:schemeClr val=\"{slot}\"><a:lumMod val=\"{}\"/></a:schemeClr>", 100_000 + t),
+        });
+    }
     let [r, g, b] = c.resolve(theme)?;
     Some(format!("<a:srgbClr val=\"{r:02X}{g:02X}{b:02X}\"/>"))
 }
@@ -615,6 +641,7 @@ pub fn write_drawing(sheet: &Sheet, theme: &Theme, objs: &[Obj<'_>]) -> String {
     let mut s = String::from(
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<xdr:wsDr xmlns:xdr=\"http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\">",
     );
+    let ids = kept::new_ids(objs);
     for (i, o) in objs.iter().enumerate() {
         let id = i + 2;
         let close_tag;
@@ -672,7 +699,7 @@ pub fn write_drawing(sheet: &Sheet, theme: &Theme, objs: &[Obj<'_>]) -> String {
                 let (open, close) = anchor_open(sheet, &sh.anchor);
                 close_tag = close;
                 s.push_str(&open);
-                if let Some(xml) = ink::write(sh, theme, id) {
+                if let Some(xml) = kept::write(sh, id, &ids).or_else(|| ink::write(sh, theme, id)) {
                     s.push_str(&xml);
                     s.push_str("<xdr:clientData/>");
                     s.push_str(close_tag);
@@ -696,10 +723,10 @@ pub fn write_drawing(sheet: &Sheet, theme: &Theme, objs: &[Obj<'_>]) -> String {
                     if tx { " txBox=\"1\"" } else { "" },
                     xfrm(&sh.anchor, "a:xfrm")
                 );
-                if let Some(c) = srgb(&sh.fill, theme) {
+                if let Some(c) = color_xml(&sh.fill, theme) {
                     let _ = write!(s, "<a:solidFill>{c}</a:solidFill>");
                 }
-                let line_c = srgb(&sh.line, theme);
+                let line_c = color_xml(&sh.line, theme);
                 if sh.format.no_line {
                     s.push_str("<a:ln><a:noFill/></a:ln>");
                 } else {
@@ -730,14 +757,15 @@ pub fn write_drawing(sheet: &Sheet, theme: &Theme, objs: &[Obj<'_>]) -> String {
                         None if sh.kind == ShapeKind::TextBox => " anchor=\"t\"",
                         None => "",
                     };
+                    let insets = text::insets(f);
                     if sh.kind == ShapeKind::WordArt {
                         // Our WordArt marker: a (non-warping) text warp, which the reader maps back to WordArt.
                         let _ = write!(
                             s,
-                            "<xdr:txBody><a:bodyPr wrap=\"square\" rtlCol=\"0\"{anchor}><a:prstTxWarp prst=\"textNoShape\"><a:avLst/></a:prstTxWarp></a:bodyPr><a:lstStyle/>"
+                            "<xdr:txBody><a:bodyPr wrap=\"square\" rtlCol=\"0\"{anchor}{insets}><a:prstTxWarp prst=\"textNoShape\"><a:avLst/></a:prstTxWarp></a:bodyPr><a:lstStyle/>"
                         );
                     } else {
-                        let _ = write!(s, "<xdr:txBody><a:bodyPr wrap=\"square\" rtlCol=\"0\"{anchor}/><a:lstStyle/>");
+                        let _ = write!(s, "<xdr:txBody><a:bodyPr wrap=\"square\" rtlCol=\"0\"{anchor}{insets}/><a:lstStyle/>");
                     }
                     let algn = match f.align {
                         None => "",
@@ -747,17 +775,7 @@ pub fn write_drawing(sheet: &Sheet, theme: &Theme, objs: &[Obj<'_>]) -> String {
                     };
                     let rtl = if f.rtl { " rtl=\"1\"" } else { "" };
                     let ppr = if algn.is_empty() && rtl.is_empty() { String::new() } else { format!("<a:pPr{algn}{rtl}/>") };
-                    let (rpr_attrs, rpr_body) = run_props(f, theme);
-                    for line in sh.text.split('\n') {
-                        if line.is_empty() {
-                            let _ = write!(s, "<a:p>{ppr}<a:endParaRPr lang=\"en-US\"{rpr_attrs}/></a:p>");
-                        } else if rpr_body.is_empty() {
-                            let _ = write!(s, "<a:p>{ppr}<a:r><a:rPr lang=\"en-US\"{rpr_attrs}/><a:t>{}</a:t></a:r></a:p>", esc(line));
-                        } else {
-                            let _ =
-                                write!(s, "<a:p>{ppr}<a:r><a:rPr lang=\"en-US\"{rpr_attrs}>{rpr_body}</a:rPr><a:t>{}</a:t></a:r></a:p>", esc(line));
-                        }
-                    }
+                    text::paragraphs(&mut s, &sh.text, f, &ppr, theme);
                     s.push_str("</xdr:txBody>");
                 }
                 s.push_str("</xdr:sp>");
@@ -768,41 +786,6 @@ pub fn write_drawing(sheet: &Sheet, theme: &Theme, objs: &[Obj<'_>]) -> String {
     }
     s.push_str("</xdr:wsDr>");
     s
-}
-
-/// A text run's `a:rPr` attributes (size, bold, italic) and children in schema order (outline,
-/// fill, typeface).
-fn run_props(f: &ShapeFormat, theme: &Theme) -> (String, String) {
-    let mut attrs = String::new();
-    if let Some(sz) = f.font_size.filter(|v| v.is_finite()) {
-        let _ = write!(attrs, " sz=\"{}\"", (sz.clamp(1.0, 4000.0) * 100.0).round() as u32);
-    }
-    if f.bold {
-        attrs.push_str(" b=\"1\"");
-    }
-    if f.italic {
-        attrs.push_str(" i=\"1\"");
-    }
-    let mut body = String::new();
-    if let Some((c, w)) = &f.text_outline
-        && let Some(c) = srgb(c, theme)
-    {
-        let emu = (w.clamp(0.0, 100.0) * 12700.0).round() as u32;
-        let _ = write!(body, "<a:ln w=\"{emu}\"><a:solidFill>{c}</a:solidFill></a:ln>");
-    }
-    if let Some(c) = f.text_color.as_ref().and_then(|c| srgb(c, theme)) {
-        let _ = write!(body, "<a:solidFill>{c}</a:solidFill>");
-    }
-    if let Some(c) = f.text_shadow.as_ref().and_then(|c| srgb(c, theme)) {
-        let _ = write!(
-            body,
-            "<a:effectLst><a:outerShdw blurRad=\"38100\" dist=\"38100\" dir=\"2700000\" algn=\"tl\" rotWithShape=\"0\">{c}</a:outerShdw></a:effectLst>"
-        );
-    }
-    if let Some(font) = &f.font {
-        let _ = write!(body, "<a:latin typeface=\"{}\"/>", esc_attr(font));
-    }
-    (attrs, body)
 }
 
 /// File extension for an image MIME type.

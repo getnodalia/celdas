@@ -81,6 +81,62 @@ End Sub
 }
 
 #[test]
+fn cells_take_a_value_without_naming_their_property() {
+    let mut s = session(
+        r#"
+Sub Pon()
+    Dim ws As Worksheet, c As Range, d As Range
+    Set ws = ActiveSheet
+    Range("A1") = 1
+    Cells(2, 1) = 2
+    ws.Range("A3") = Range("A1")
+    ws.Cells(4, 1) = "=A2*2"
+    ThisWorkbook.Worksheets(1).Cells(5, 1) = 5
+    Set c = Range("B1")
+    c = "b1"
+    c.Offset(1, 0) = "b2"
+    c.Offset(0, 1) = "c1"
+    Set d = c.Offset(1, 1)
+    d = c
+    c.Cells(3, 1) = "b3"
+    c(4, 1) = "b4"
+    c.Resize(1, 2).Offset(4, 0) = "b5"
+    Application.Range("D1") = "d1"
+    Range("D2").Select
+    ActiveCell = "d2"
+    Selection.Offset(1) = "d3"
+    With ws
+        .Range("D4") = "d4"
+        .Cells(5, 4) = Array("d5", "no")
+        .Rows(7) = 7
+    End With
+    [E1] = "e1"
+    ws.[E2] = "e" & [SUM(A1:A2)-1]
+    [E3:F3].Value = [E1]
+End Sub
+Sub Mal()
+    Range("A1").Address = "B2"
+End Sub
+Sub Peor()
+    ActiveSheet.Index = 3
+End Sub
+"#,
+    );
+    run(&mut s, "Pon");
+    let column = |a: &str| (1..=5).map(|r| text(&s, 0, &format!("{a}{r}"))).collect::<Vec<_>>();
+    assert_eq!(column("A"), ["1", "2", "1", "4", "5"]);
+    assert_eq!(column("B"), ["b1", "b2", "b3", "b4", "b5"]);
+    assert_eq!(column("D"), ["d1", "d2", "d3", "d4", "d5"]);
+    assert_eq!((text(&s, 0, "C1"), text(&s, 0, "C2")), ("c1".into(), "b1".into()));
+    assert_eq!((text(&s, 0, "C5"), text(&s, 0, "XFD7"), text(&s, 0, "F3")), ("b5".into(), "7".into(), "e1".into()));
+    assert_eq!((text(&s, 0, "E1"), text(&s, 0, "E2")), ("e1".into(), "e2".into()));
+    // A property that can only be read says so instead of taking the value and losing it.
+    for name in ["Mal", "Peor"] {
+        assert!(s.execute("vba.run", json!({"procedure": name})).unwrap_err().to_string().contains("only be read"), "{name}");
+    }
+}
+
+#[test]
 fn a_cell_by_cell_loop_goes_in_as_blocks_and_one_undo_step() {
     let mut s =
         session("Sub Llena()\nDim i As Long, j As Long\nFor i = 1 To 200\nFor j = 1 To 20\nCells(i, j).Value = i + j\nNext j\nNext i\nEnd Sub\n");
@@ -347,6 +403,54 @@ End Sub
 }
 
 #[test]
+fn files_and_folders_are_copied_renamed_and_looked_at() {
+    let dir = temp_dir("disk");
+    let d = dir.to_string_lossy().replace('\\', "/");
+    let mut s = session(&format!(
+        r#"
+Sub Disco()
+    ChDir "{d}"
+    Debug.Print Right(CurDir, 4) = Right("{d}", 4)
+    Open "a.txt" For Output As #1
+    Print #1, "hola"
+    Close
+    FileCopy "a.txt", "b.txt"
+    Name "b.txt" As "c.txt"
+    Debug.Print FileLen("c.txt") & " " & (FileDateTime("c.txt") > Date - 1) & " " & (GetAttr("c.txt") And vbDirectory) & " " & GetAttr("{d}")
+    SetAttr "c.txt", vbReadOnly
+    Debug.Print GetAttr("c.txt") And vbReadOnly
+    SetAttr "c.txt", vbNormal
+    MkDir "sub"
+    Name "c.txt" As "sub/c.txt"
+    On Error Resume Next
+    RmDir "sub"
+    Debug.Print Err.Number
+    Err.Clear
+    Name "a.txt" As "sub/c.txt"
+    Debug.Print Err.Number
+    Err.Clear
+    Open "nada.txt" For Input As #1
+    Debug.Print Err.Number
+    Err.Clear
+    Open "nada/nada.txt" For Output As #1
+    Debug.Print Err.Number
+    Err.Clear
+    Kill "nada*.txt"
+    Debug.Print Err.Number
+    On Error GoTo 0
+    Kill "sub/*.txt"
+    RmDir "sub"
+    Debug.Print Dir("*.txt") & Dir("sub", vbDirectory)
+End Sub
+"#
+    ));
+    let r = run(&mut s, "Disco");
+    let lines: Vec<&str> = r["output"].as_array().unwrap().iter().filter_map(|l| l.as_str()).collect();
+    assert_eq!(lines, ["True", "6 True 0 16", "1", "75", "58", "53", "76", "53", "a.txt"]);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn print_to_a_file_keeps_its_zones_and_spaces() {
     let dir = temp_dir("zones");
     let d = dir.to_string_lossy().replace('\\', "/");
@@ -406,7 +510,7 @@ fn message_boxes_are_collected_and_application_settings_remembered() {
         "Sub Avisa()\nApplication.ScreenUpdating = False\nApplication.DisplayAlerts = False\nIf Application.ScreenUpdating Then MsgBox \"mal\"\nMsgBox \"Listo \" & 3, vbInformation, \"Titulo\"\nApplication.ScreenUpdating = True\nEnd Sub\n",
     );
     let r = run(&mut s, "Avisa");
-    assert_eq!(r["messages"], json!([{"title": "Titulo", "text": "Listo 3"}]));
+    assert_eq!(r["messages"], json!([{"title": "Titulo", "text": "Listo 3", "icon": "information"}]));
 }
 
 #[test]
@@ -627,4 +731,74 @@ fn find_bare_worksheetfunction_and_hidden_getter() {
     assert_eq!(text(&s, 0, "B2"), "none");
     assert_eq!(text(&s, 0, "B3"), "10");
     assert_eq!(text(&s, 0, "B4"), "TRUE");
+}
+
+#[test]
+fn a_date_or_an_amount_written_in_a_plain_cell_brings_its_format() {
+    let mut s = session(
+        r#"
+Sub Escribe()
+    Range("A1").Value = DateSerial(2024, 3, 5)
+    Range("A2").Value = TimeSerial(13, 30, 0)
+    Range("A3").Value = DateSerial(2024, 3, 5) + TimeSerial(6, 0, 0)
+    Range("A4").Value = CCur(12.5)
+    Range("A5").NumberFormat = "yyyy"
+    Range("A5").Value = DateSerial(2024, 3, 5)
+    Dim v(1 To 3, 1 To 2)
+    v(1, 1) = "x": v(2, 1) = DateSerial(2025, 1, 2): v(3, 1) = DateSerial(2025, 1, 3)
+    v(1, 2) = 1: v(2, 2) = 2: v(3, 2) = CCur(3)
+    Range("C1:D3").Value = v
+    Range("F1").Value = TypeName(Range("A1").Value) & TypeName(Range("A1").Value2)
+    Range("B1").Value = Date
+    Range("F2").Value = TypeName(Range("B1").Value)
+End Sub
+"#,
+    );
+    run(&mut s, "Escribe");
+    let shown = |a1: &str| {
+        let d = s.doc().unwrap();
+        let sh = d.wb.sheet(0).unwrap();
+        let at = celdas_core::CellRef::parse(a1).unwrap();
+        d.wb.styles.get(sh.style_id(at)).num_fmt.as_str().to_string()
+    };
+    let formats: Vec<String> = ["A1", "A2", "A3", "A4", "A5", "C1", "C2", "C3", "D1", "D3", "F1"].iter().map(|c| shown(c)).collect();
+    assert_eq!(
+        formats,
+        ["m/d/yyyy", "h:mm:ss AM/PM", "m/d/yyyy h:mm", "$#,##0.00", "yyyy", "General", "m/d/yyyy", "m/d/yyyy", "General", "$#,##0.00", "General"]
+    );
+    assert_eq!(text(&s, 0, "F1"), "DateDouble");
+    assert_eq!(text(&s, 0, "F2"), "Date");
+}
+
+#[test]
+fn the_classes_of_a_workbook_run() {
+    let mut s = Session::new();
+    s.new_workbook();
+    let module = |name: &str, kind, source: &str| SourceModule { name: name.into(), kind, source: source.into() };
+    let bin = write_bin(&[
+        module("ThisWorkbook", ModuleKind::Class, "Public Function Saluda()\nSaluda = \"libro\"\nEnd Function\n"),
+        module("Sheet1", ModuleKind::Class, "Public Sub Pinta(t)\nMe.Range(\"B2\").Value = t\nEnd Sub\n"),
+        module(
+            "Cuenta",
+            ModuleKind::Class,
+            "Public Event Cambia(ByVal saldo As Double)\nPrivate mSaldo As Double\nPublic Property Get Saldo() As Double\nSaldo = mSaldo\nEnd Property\nPublic Sub Ingresa(ByVal n As Double)\nmSaldo = mSaldo + n\nRaiseEvent Cambia(mSaldo)\nEnd Sub\n",
+        ),
+        module(
+            "Vigia",
+            ModuleKind::Class,
+            "Public WithEvents c As Cuenta\nPrivate Sub c_Cambia(ByVal saldo As Double)\nRange(\"A1\").Value = saldo\nEnd Sub\n",
+        ),
+        module(
+            "Module1",
+            ModuleKind::Standard,
+            "Sub Prueba()\nDim a As New Cuenta, v As New Vigia\nSet v.c = a\na.Ingresa 10\na.Ingresa 5\nRange(\"A2\").Value = a.Saldo\nSheet1.Pinta \"hoja\"\nRange(\"A3\").Value = ThisWorkbook.Saluda\nEnd Sub\n",
+        ),
+    ])
+    .unwrap();
+    let wb = Arc::make_mut(&mut s.doc_mut().unwrap().wb);
+    wb.vba_project = Some(Arc::new(bin));
+    wb.code_name = Some("ThisWorkbook".into());
+    wb.sheet_mut(0).unwrap().code_name = Some("Sheet1".into());
+    run(&mut s, "Prueba");
+    assert_eq!([text(&s, 0, "A1"), text(&s, 0, "A2"), text(&s, 0, "A3"), text(&s, 0, "B2")], ["15", "15", "libro", "hoja"]);
 }

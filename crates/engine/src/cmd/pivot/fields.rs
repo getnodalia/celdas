@@ -190,7 +190,11 @@ fn remove_from_area(cmd: &str, pt: &mut PivotTable, field: &str, area: &str) -> 
                 .position(|v| v.name.eq_ignore_ascii_case(field))
                 .or_else(|| pt.values.iter().position(|v| v.source_col.eq_ignore_ascii_case(field)))
                 .ok_or_else(|| bad(cmd, format!("`{field}` isn't in the values area")))?;
-            Ok(pt.values.remove(i).source_col)
+            let gone = pt.values.remove(i);
+            for f in pt.rows.iter_mut().chain(pt.columns.iter_mut()) {
+                f.sort_by = f.sort_by.take().filter(|by| !by.eq_ignore_ascii_case(&gone.name));
+            }
+            Ok(gone.source_col)
         }
         _ => {
             let i = pt
@@ -518,8 +522,8 @@ pub(super) fn value_settings(s: &mut Session, p: &Json) -> Result<Json> {
             }
         }
         if let Some(n) = &name {
-            let n = n.trim();
-            if n.is_empty() {
+            // Spaces around it stay: `Sales ` is how a value field takes the name of its column.
+            if n.trim().is_empty() {
                 return Err(other("The name isn't valid."));
             }
             if src.col(n).is_some() {
@@ -528,7 +532,7 @@ pub(super) fn value_settings(s: &mut Session, p: &Json) -> Result<Json> {
             if pt.values.iter().enumerate().any(|(j, x)| j != i && x.name.eq_ignore_ascii_case(n)) {
                 return Err(other("PivotTable field name already exists."));
             }
-            v.name = n.to_string();
+            v.name = n.clone();
         }
         if let Some(sa) = show {
             v.show_as = sa;
@@ -541,6 +545,10 @@ pub(super) fn value_settings(s: &mut Session, p: &Json) -> Result<Json> {
             None => {}
         }
         let name = v.name.clone();
+        // What sorts by it follows its new caption.
+        for f in pt.rows.iter_mut().chain(pt.columns.iter_mut()).filter(|f| f.sort_by.as_ref().is_some_and(|by| by.eq_ignore_ascii_case(&cur.name))) {
+            f.sort_by = Some(name.clone());
+        }
         if let Some(slot) = pt.values.get_mut(i) {
             *slot = v;
         }

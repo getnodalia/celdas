@@ -56,6 +56,25 @@ fn filter_operator(op: &str) -> &'static str {
     }
 }
 
+/// The parts of a date in a `dateGroupItem`, from the largest.
+pub(crate) const DATE_PARTS: [&str; 6] = ["year", "month", "day", "hour", "minute", "second"];
+
+fn date_groups_xml(s: &mut String, groups: &[Vec<u32>], values: &[String], blanks: bool) {
+    let _ = write!(s, "<filters{}>", if blanks { " blank=\"1\"" } else { "" });
+    for v in values {
+        let _ = write!(s, "<filter val=\"{}\"/>", esc_attr(v));
+    }
+    for g in groups {
+        let Some(last) = g.len().checked_sub(1).and_then(|i| DATE_PARTS.get(i)) else { continue };
+        s.push_str("<dateGroupItem");
+        for (name, n) in DATE_PARTS.iter().zip(g) {
+            let _ = write!(s, " {name}=\"{n}\"");
+        }
+        let _ = write!(s, " dateTimeGrouping=\"{last}\"/>");
+    }
+    s.push_str("</filters>");
+}
+
 pub(super) fn autofilter_xml(range: RangeRef, criteria: &[(u32, FilterCriterion)], out: &mut Out) -> String {
     let mut s = format!("<autoFilter ref=\"{}\"", range.a1());
     if criteria.is_empty() {
@@ -103,6 +122,10 @@ pub(super) fn autofilter_xml(range: RangeRef, criteria: &[(u32, FilterCriterion)
                 }
                 s.push_str("/>");
             }
+            FilterCriterion::Period(period) => {
+                let _ = write!(s, "<dynamicFilter type=\"{}\"/>", esc_attr(period));
+            }
+            FilterCriterion::Dates { groups, values, blanks } => date_groups_xml(&mut s, groups, values, *blanks),
         }
         s.push_str("</filterColumn>");
     }

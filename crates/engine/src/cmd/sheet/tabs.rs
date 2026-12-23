@@ -1,3 +1,5 @@
+use celdas_model::Workbook;
+
 use super::{Arc, CellRef, Ctx, EngineError, Json, Result, Session, Sheet, Visibility, bad, bool_param, edit, json, ok, str_param, target_sheet};
 
 pub(super) fn insert_sheet(s: &mut Session, p: &Json) -> Result<Json> {
@@ -139,6 +141,160 @@ pub(super) fn rename_sheet(s: &mut Session, p: &Json) -> Result<Json> {
     })
 }
 
+/// `Name (2)`, or the next number that is free: the name is shortened so the suffix fits in
+/// Excel's 31 characters.
+fn copy_name(wb: &Workbook, base: &str) -> String {
+    (2..)
+        .map(|k| {
+            let suffix = format!(" ({k})");
+            let keep = 31usize.saturating_sub(suffix.chars().count());
+            format!("{}{suffix}", base.chars().take(keep).collect::<String>().trim_end())
+        })
+        .find(|nm| wb.sheet_index(nm).is_none())
+        .unwrap_or_else(|| base.to_string())
+}
+
+/// Gives the objects of a sheet that is about to join `wb` ids that nothing there has.
+fn fresh_object_ids(wb: &Workbook, sh: &mut Sheet) -> Result<()> {
+    // Object ids are unique across the workbook (selection and the `{kind, id}` commands
+    // rely on it), so the copied objects get fresh ones (free ones, even when a file used
+    // the largest id).
+    let count = sh.charts.len() + sh.images.len() + sh.shapes.len() + sh.slicers.len() + sh.controls.len() + sh.tables.len();
+    let ids = wb.free_object_ids(count);
+    if ids.len() < count {
+        return Err(bad("sheet.move", "no free object ids are left for the copied objects"));
+    }
+    let mut ids = ids.into_iter();
+    let mut fresh = || ids.next().unwrap_or(u32::MAX);
+    sh.charts.iter_mut().for_each(|o| o.id = fresh());
+    sh.images.iter_mut().for_each(|o| o.id = fresh());
+    sh.shapes.iter_mut().for_each(|o| o.id = fresh());
+    sh.slicers.iter_mut().for_each(|o| o.id = fresh());
+    sh.controls.iter_mut().for_each(|o| o.id = fresh());
+    sh.tables.iter_mut().for_each(|o| o.id = fresh());
+    Ok(())
+}
+
+fn table_name_taken(wb: &Workbook, name: &str) -> bool {
+    wb.table(name).is_some() || wb.names.iter().any(|x| x.name.eq_ignore_ascii_case(name)) || CellRef::parse(name).is_some()
+}
+
+/// The name of a table's copy: the same word with the first number from 2 that is free.
+fn table_copy_name(name: &str, taken: impl Fn(&str) -> bool) -> String {
+    let stem = name.trim_end_matches(|c: char| c.is_ascii_digit());
+    let stem = if stem.is_empty() { "Table" } else { stem };
+    (2u32..).map(|k| format!("{stem}{k}")).find(|n| !taken(n)).unwrap_or_else(|| format!("{stem}_copy"))
+}
+
+/// The only sheet of the workbook in `from`, with nothing left in it that reads another sheet, as a
+/// sheet of the workbook in `s` at `at`, where it becomes the active one. Its name and its
+/// tables' change if the workbook has them already; a name of the workbook that is taken becomes
+/// the sheet's own, as in Excel.
+pub(crate) fn adopt_sheet(s: &mut Session, from: &mut Session, at: usize) -> Result<()> {
+    let into = s.doc()?.wb.clone();
+    if into.protected_structure {
+        return Err(EngineError::Other("The workbook is protected and cannot be changed.".into()));
+    }
+    let wb = from.doc()?.wb.clone();
+    let sh = wb.sheet(0).ok_or_else(|| bad("sheet.move", "no such sheet"))?;
+    // Renamed where they are, so that everything that says their name follows.
+    if into.sheet_index(&sh.name).is_some() {
+        from.execute("sheet.rename", json!({"sheet": 0, "name": copy_name(&into, &sh.name)}))?;
+    }
+    for t in &sh.tables {
+        if table_name_taken(&into, &t.name) {
+            let name = table_copy_name(&t.name, |n| table_name_taken(&into, n) || table_name_taken(&wb, n));
+            from.execute("table.rename", json!({"table": t.name, "name": name}))?;
+        }
+    }
+    let wb = from.doc()?.wb.clone();
+    let mut sh = wb.sheet(0).cloned().ok_or_else(|| bad("sheet.move", "no such sheet"))?;
+    sh.uid = celdas_model::SheetUid::fresh();
+    sh.file_id = 0;
+    sh.code_name = None;
+    sh.preserved = None; // kept file content (OLE objects, query tables…) stays with the original
+    let names = names_that_travel(&wb, &sh);
+    edit(s, |cx| {
+        fresh_object_ids(&cx.wb, &mut sh)?;
+        restyle(&wb, &mut cx.wb, &mut sh);
+        let at = at.min(cx.wb.sheets.len());
+        for sc in cx.wb.names.iter_mut().filter_map(|nm| nm.scope.as_mut()) {
+            if *sc >= at {
+                *sc += 1;
+            }
+        }
+        for mut nm in names {
+            let taken = cx.wb.names.iter().any(|x| x.scope.is_none() && x.name.eq_ignore_ascii_case(&nm.name)) || cx.wb.table(&nm.name).is_some();
+            if nm.scope.is_some() || taken {
+                nm.scope = Some(at);
+            }
+            cx.wb.names.push(nm);
+        }
+        for ph in &wb.phonetics {
+            if !cx.wb.phonetics.iter().any(|x| x.text == ph.text) {
+                cx.wb.phonetics.push(ph.clone());
+            }
+        }
+        cx.wb.sheets.insert(at, Arc::new(sh));
+        cx.wb.set_active_sheet(at);
+        *cx.sel = crate::Selection::default();
+        cx.structural = true;
+        cx.recalc_all = true;
+        Ok(())
+    })
+}
+
+/// The sheet's styles, found or added in the workbook it goes to.
+fn restyle(from: &Workbook, to: &mut Workbook, sh: &mut Sheet) {
+    let mut known: std::collections::HashMap<celdas_model::StyleId, celdas_model::StyleId> = std::collections::HashMap::new();
+    let mut find = |id: celdas_model::StyleId| *known.entry(id).or_insert_with(|| to.styles.intern(from.styles.get(id).clone()));
+    let cells: Vec<CellRef> = sh.cells.iter().map(|(at, _)| at).collect();
+    for at in cells {
+        if let Some(cell) = sh.cells.get_mut(at) {
+            cell.style = find(cell.style);
+        }
+    }
+    for id in sh.cols.values_mut().chain(sh.rows.values_mut()).filter_map(|line| line.style.as_mut()) {
+        *id = find(*id);
+    }
+}
+
+fn note_names(e: celdas_formula::Expr, into: &mut std::collections::HashSet<String>) {
+    e.map(&mut |x| {
+        if let celdas_formula::Expr::Name(n) = &x {
+            into.insert(n.to_lowercase());
+        }
+        x
+    });
+}
+
+/// The names that go with a sheet to another workbook: its own, those that point at it and those
+/// its formulas use.
+fn names_that_travel(wb: &Workbook, sh: &Sheet) -> Vec<celdas_model::DefinedName> {
+    let mut used: std::collections::HashSet<String> = std::collections::HashSet::new();
+    for f in sh.cells.iter().filter_map(|(_, c)| c.formula.as_ref()) {
+        if let Some(e) = f.expr() {
+            note_names(e, &mut used);
+        }
+    }
+    let quoted = format!("'{}'!", sh.name.replace('\'', "''"));
+    let plain = format!("{}!", sh.name);
+    let points = |n: &celdas_model::DefinedName| n.formula.contains(&quoted) || n.formula.contains(&plain);
+    // A name may be made of others.
+    for _ in 0..8 {
+        let more: Vec<_> =
+            wb.names.iter().filter(|n| used.contains(&n.name.to_lowercase())).filter_map(|n| celdas_formula::parse_name(&n.formula).ok()).collect();
+        let before = used.len();
+        for e in more {
+            note_names(e, &mut used);
+        }
+        if used.len() == before {
+            break;
+        }
+    }
+    wb.names.iter().filter(|n| n.scope.is_some() || points(n) || used.contains(&n.name.to_lowercase())).cloned().collect()
+}
+
 pub(super) fn move_sheet(s: &mut Session, p: &Json) -> Result<Json> {
     if s.doc()?.wb.protected_structure {
         return Err(EngineError::Other("The workbook is protected and cannot be changed.".into()));
@@ -156,45 +312,13 @@ pub(super) fn move_sheet(s: &mut Session, p: &Json) -> Result<Json> {
             // The code behind the original stays with it; a project gives the copy its own.
             sh.code_name = None;
             let base = sh.name.clone();
-            // `Name (2)`: the name is shortened so the suffix fits in Excel's 31 characters.
-            let name = (2..)
-                .map(|k| {
-                    let suffix = format!(" ({k})");
-                    let keep = 31usize.saturating_sub(suffix.chars().count());
-                    format!("{}{suffix}", base.chars().take(keep).collect::<String>().trim_end())
-                })
-                .find(|nm| cx.wb.sheet_index(nm).is_none())
-                .unwrap_or(base.clone());
-            sh.name = name;
+            sh.name = copy_name(&cx.wb, &base);
             sh.preserved = None; // kept file content (form controls, OLE objects…) stays with the original
-            // Object ids are unique across the workbook (selection and the `{kind, id}` commands
-            // rely on it), so the copied objects get fresh ones (free ones, even when a file used
-            // the largest id).
-            let count = sh.charts.len() + sh.images.len() + sh.shapes.len() + sh.slicers.len() + sh.controls.len() + sh.tables.len();
-            let ids = cx.wb.free_object_ids(count);
-            if ids.len() < count {
-                return Err(bad("sheet.move", "no free object ids are left for the copied objects"));
-            }
-            let mut ids = ids.into_iter();
-            let mut fresh = || ids.next().unwrap_or(u32::MAX);
-            sh.charts.iter_mut().for_each(|o| o.id = fresh());
-            sh.images.iter_mut().for_each(|o| o.id = fresh());
-            sh.shapes.iter_mut().for_each(|o| o.id = fresh());
-            sh.slicers.iter_mut().for_each(|o| o.id = fresh());
-            sh.controls.iter_mut().for_each(|o| o.id = fresh());
-            sh.tables.iter_mut().for_each(|o| o.id = fresh());
+            fresh_object_ids(&cx.wb, &mut sh)?;
             // The copied tables get names of their own, and what the copy says about them follows.
             let mut given: Vec<(String, String)> = Vec::new();
             for t in &sh.tables {
-                let stem = t.name.trim_end_matches(|c: char| c.is_ascii_digit());
-                let stem = if stem.is_empty() { "Table" } else { stem };
-                let free = |n: &String| {
-                    cx.wb.table(n).is_none()
-                        && !cx.wb.names.iter().any(|x| x.name.eq_ignore_ascii_case(n))
-                        && !given.iter().any(|(_, x)| x.eq_ignore_ascii_case(n))
-                        && celdas_core::CellRef::parse(n).is_none()
-                };
-                let name = (2u32..).map(|k| format!("{stem}{k}")).find(free).unwrap_or_else(|| format!("{stem}_copy"));
+                let name = table_copy_name(&t.name, |n| table_name_taken(&cx.wb, n) || given.iter().any(|(_, x)| x.eq_ignore_ascii_case(n)));
                 given.push((t.name.clone(), name));
             }
             for (old, new) in &given {

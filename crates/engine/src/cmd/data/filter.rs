@@ -1,7 +1,8 @@
+use super::periods::{groups_param, in_groups, in_period, period_param};
 use super::sort::sort_key;
 use super::{
     AutoFilter, CellRef, EngineError, FilterCriterion, Json, Ordering, RangeRef, Result, Session, Sheet, Value, Workbook, bad, bool_param, col_param,
-    current_region, data_target, edit, json, target_range, target_sheet,
+    current_region, data_target, edit, json, str_param, target_range, target_sheet,
 };
 
 // ---------------------------------------------------------------- filter
@@ -113,11 +114,10 @@ fn filter_column(s: &mut Session, p: &Json) -> Result<Json> {
     let off = col - af.range.start.col;
     let crit = if bool_param(p, "clear").unwrap_or(false) {
         None
-    } else if let Some(vals) = p.get("values").and_then(Json::as_array) {
-        Some(FilterCriterion::Values {
-            values: vals.iter().map(crate::cmd::edit::json_to_input).collect(),
-            blanks: bool_param(p, "blanks").unwrap_or(false),
-        })
+    } else if let Some(period) = period_param(p)? {
+        Some(FilterCriterion::Period(period))
+    } else if let Some(c) = list_criterion(p)? {
+        Some(c)
     } else if let Some(c) = p.get("custom") {
         let sys = s.doc()?.wb.date_system;
         let value = |key: &str| c.get(key).map(|v| crate::cmd::canonical_entry(&crate::cmd::edit::json_to_input(v), sys)).unwrap_or_default();
@@ -134,6 +134,9 @@ fn filter_column(s: &mut Session, p: &Json) -> Result<Json> {
         Some(FilterCriterion::FillColor(c))
     } else if let Some(c) = crate::cmd::format::color_param(p.get("fontColor")) {
         Some(FilterCriterion::FontColor(c))
+    } else if let Some(i) = p.get("icon") {
+        let set = str_param(i, "set").ok_or_else(|| bad("data.filterBy", "`icon` needs `set`, such as \"3TrafficLights1\""))?;
+        Some(FilterCriterion::Icon { set: set.to_string(), id: i.get("id").and_then(Json::as_u64).and_then(|n| u32::try_from(n).ok()) })
     } else {
         bool_param(p, "aboveAverage").map(FilterCriterion::AboveAverage)
     };
@@ -151,6 +154,17 @@ fn filter_column(s: &mut Session, p: &Json) -> Result<Json> {
     })?;
     let hidden = s.doc()?.wb.sheet(sheet).map(|sh| sh.rows.values().filter(|r| r.hidden).count()).unwrap_or(0);
     Ok(json!({"hiddenRows": hidden}))
+}
+
+/// The criterion of a list of texts, of dates, or of both.
+fn list_criterion(p: &Json) -> Result<Option<FilterCriterion>> {
+    let values = p.get("values").and_then(Json::as_array).map(|l| l.iter().map(crate::cmd::edit::json_to_input).collect::<Vec<_>>());
+    let blanks = bool_param(p, "blanks").unwrap_or(false);
+    Ok(match (groups_param(p)?, values) {
+        (Some(groups), values) => Some(FilterCriterion::Dates { groups, values: values.unwrap_or_default(), blanks }),
+        (None, Some(values)) => Some(FilterCriterion::Values { values, blanks }),
+        (None, None) => None,
+    })
 }
 
 /// Does a value pass a custom comparison (`>`, `=*abc*`, `<>x`…)?
@@ -219,6 +233,15 @@ fn same_color(wb: &Workbook, a: celdas_model::Color, b: celdas_model::Color) -> 
     a == b || a.resolve(&wb.theme).is_some_and(|x| b.resolve(&wb.theme) == Some(x))
 }
 
+/// Whether the list of a filter has this cell's text.
+fn listed(v: &Value, text: &str, values: &[String], blanks: bool) -> bool {
+    if filter_blank(v) {
+        blanks
+    } else {
+        values.iter().any(|x| x.eq_ignore_ascii_case(text) || x.eq_ignore_ascii_case(&v.display()) || x.eq_ignore_ascii_case(&v.canonical_text()))
+    }
+}
+
 /// Hides rows of the autofilter range that fail any criterion.
 pub(crate) fn apply_filter(wb: &mut Workbook, sheet: usize) {
     let Some(sh) = wb.sheet(sheet) else { return };
@@ -245,6 +268,8 @@ pub(crate) fn apply_filter(wb: &mut Workbook, sheet: usize) {
             col_stats.insert(i, (thr, avg));
         }
     }
+    let now = celdas_calc::now_serial();
+    let mut icons = crate::cf::CfCache::new();
     for row in r.start.row + 1..=r.end.row {
         let mut visible = true;
         for (i, (off, crit)) in af.criteria.iter().enumerate() {
@@ -252,15 +277,9 @@ pub(crate) fn apply_filter(wb: &mut Workbook, sheet: usize) {
             let v = sh.value(c);
             let text = crate::display::cell_text(wb, sh, c);
             let ok = match crit {
-                FilterCriterion::Values { values, blanks } => {
-                    if filter_blank(&v) {
-                        *blanks
-                    } else {
-                        values.iter().any(|x| {
-                            x.eq_ignore_ascii_case(&text) || x.eq_ignore_ascii_case(&v.display()) || x.eq_ignore_ascii_case(&v.canonical_text())
-                        })
-                    }
-                }
+                FilterCriterion::Values { values, blanks } => listed(&v, &text, values, *blanks),
+                FilterCriterion::Dates { groups, values, blanks } => listed(&v, &text, values, *blanks) || in_groups(groups, &v, wb.date_system),
+                FilterCriterion::Period(period) => in_period(period, &v, wb.date_system, now),
                 FilterCriterion::Custom { a, b, and } => {
                     let x = custom_ok(&v, &text, &a.0, &a.1);
                     match b {
@@ -290,8 +309,13 @@ pub(crate) fn apply_filter(wb: &mut Workbook, sheet: usize) {
                 },
                 FilterCriterion::FillColor(col) => same_color(wb, wb.styles.get(sh.style_id(c)).fill.fg, *col),
                 FilterCriterion::FontColor(col) => same_color(wb, wb.styles.get(sh.style_id(c)).font.color, *col),
-                // Icons are not evaluated here: the row keeps its current visibility.
-                FilterCriterion::Icon { .. } => !sh.is_row_hidden(row),
+                FilterCriterion::Icon { set, id } => {
+                    let shown = icons.look(wb, sheet, c).and_then(|l| l.icon);
+                    match id {
+                        Some(id) => shown.is_some_and(|(s, i)| s == *set && u32::try_from(i) == Ok(*id)),
+                        None => shown.is_none(),
+                    }
+                }
             };
             if !ok {
                 visible = false;
@@ -334,6 +358,23 @@ pub(super) fn reapply(s: &mut Session, p: &Json) -> Result<Json> {
     })
 }
 
+/// Whether most of what a filter column holds is dates, so that filtering by period makes sense.
+pub fn filters_dates(wb: &Workbook, sheet: usize, col: u32) -> bool {
+    let Some(sh) = wb.sheet(sheet) else { return false };
+    let Some(af) = &sh.autofilter else { return false };
+    // Enough to know: the menu asks on every frame.
+    let rows = af.range.start.row.saturating_add(1)..=af.range.end.row.min(af.range.start.row.saturating_add(200));
+    let (mut dates, mut filled) = (0_u32, 0_u32);
+    for c in rows.map(|row| CellRef::new(row, col)) {
+        let v = sh.value(c);
+        if !filter_blank(&v) {
+            filled += 1;
+            dates += u32::from(v.as_f64().is_some() && crate::fill::is_date_format(wb.styles.get(sh.style_id(c)).num_fmt.as_str()));
+        }
+    }
+    dates > filled / 2
+}
+
 /// Distinct display values of a filter column (for the dropdown list).
 pub fn filter_values(wb: &Workbook, sheet: usize, col: u32) -> Vec<(String, bool)> {
     let Some(sh) = wb.sheet(sheet) else { return vec![] };
@@ -354,6 +395,7 @@ pub fn filter_values(wb: &Workbook, sheet: usize, col: u32) -> Vec<(String, bool
                     values.iter().any(|x| x.eq_ignore_ascii_case(&t))
                 }
             }
+            Some(FilterCriterion::Dates { groups, values, blanks }) => listed(&v, &t, values, *blanks) || in_groups(groups, &v, wb.date_system),
             _ => true,
         };
         let key = if blank { sort_key(&Value::Empty) } else { sort_key(&v) };

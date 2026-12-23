@@ -121,6 +121,7 @@ fn forbidden_commands_are_refused_and_hidden() {
         "macro.run",
         "vba.immediate",
         "vba.run",
+        "vba.trigger",
         "view.switchWindows",
         "automate.stopAction",
     ] {

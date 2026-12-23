@@ -501,7 +501,7 @@ impl CeldasHost<'_> {
                 if let Some(range) = input.get("range").and_then(Value::as_str) {
                     self.edit("selection.set", json!({"range": range}))?;
                 }
-                self.edit("data.filterBy", pick(input, &["column", "values", "custom", "top", "blanks", "clear"]))
+                self.edit("data.filterBy", pick(input, &["column", "values", "custom", "top", "blanks", "period", "dates", "clear"]))
             }
             "build_sheet" => self.build_sheet(input),
             "layout_sheet" => self.layout_sheet(input),
@@ -742,7 +742,7 @@ impl Host for CeldasHost<'_> {
             ),
             tool(
                 "filter",
-                "Filter rows by a column, turning AutoFilter on when needed. Give `values` to keep, `custom` ({op, value}), `top` ({count, bottom?, percent?}) or clear=true.",
+                "Filter rows by a column, turning AutoFilter on when needed. Give `values` to keep, `custom` ({op, value}), `top` ({count, bottom?, percent?}), `period` or `dates` (for dates) or clear=true.",
                 object(
                     json!({
                         "column": text("Column letter, e.g. \"C\""),
@@ -751,6 +751,8 @@ impl Host for CeldasHost<'_> {
                         "custom": {"type": "object", "description": "{op: \"=\"|\"<>\"|\">\"|\">=\"|\"<\"|\"<=\"|\"beginsWith\"|\"contains\", value, op2?, value2?, and?}"},
                         "top": {"type": "object", "description": "{count, bottom?, percent?}"},
                         "blanks": flag("Also keep blank cells"),
+                        "period": text("Keep the dates of a period: today, yesterday, tomorrow, thisWeek, lastWeek, nextWeek, and the same with Month, Quarter and Year, yearToDate, Q1 to Q4 or M1 to M12"),
+                        "dates": {"type": "array", "items": {"type": "array", "items": {"type": "integer"}}, "description": "Keep dates by year, month or day: [[2026], [2026, 12], [2026, 12, 23]]"},
                         "clear": flag("Remove this column's filter"),
                     }),
                     &["column"],

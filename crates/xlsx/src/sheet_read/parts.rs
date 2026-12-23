@@ -3,6 +3,7 @@ use super::{
     MAX_HYPERLINK_TARGET, MAX_ROWS, MAX_TOOLTIP_CHARS, NoteBox, NoteCorner, RangeRef, Rel, Sheet, Table, TableColumn, TotalsFn, XmlColumnPr,
     from_file, truncate_chars, xml,
 };
+use celdas_model::{DATE_PERIODS, is_date_group};
 
 /// `budget` counts the cells and bytes this sheet's hyperlinks have copied so far, across
 /// `<hyperlinks>` blocks.
@@ -59,16 +60,23 @@ fn filter_op(s: Option<&str>) -> &'static str {
     }
 }
 
+/// The parts of a date a `dateGroupItem` gives, down to its `dateTimeGrouping`.
+fn date_group(e: &El) -> Option<Vec<u32>> {
+    let parts = crate::sheet_write::DATE_PARTS;
+    let last = parts.iter().position(|p| e.attr("dateTimeGrouping") == Some(*p))?;
+    let group: Vec<u32> = parts.iter().take(last + 1).map(|p| e.attr_u32(p)).collect::<Option<_>>()?;
+    is_date_group(&group).then_some(group)
+}
+
 pub fn read_autofilter(cx: &mut Ctx<'_>, e: &El) -> Option<AutoFilter> {
     let range = e.attr("ref").and_then(RangeRef::parse)?;
     let mut criteria = vec![];
     for fc in e.kids("filterColumn") {
         let Some(col) = fc.attr_u32("colId") else { continue };
         let crit = if let Some(f) = fc.child("filters") {
-            FilterCriterion::Values {
-                values: f.kids("filter").filter_map(|x| x.attr("val")).map(str::to_string).collect(),
-                blanks: f.flag("blank", false),
-            }
+            let values = f.kids("filter").filter_map(|x| x.attr("val")).map(str::to_string).collect();
+            let (groups, blanks) = (f.kids("dateGroupItem").filter_map(date_group).collect::<Vec<_>>(), f.flag("blank", false));
+            if groups.is_empty() { FilterCriterion::Values { values, blanks } } else { FilterCriterion::Dates { groups, values, blanks } }
         } else if let Some(cf) = fc.child("customFilters") {
             let mut it = cf.kids("customFilter").map(|c| (filter_op(c.attr("operator")).to_string(), c.attr("val").unwrap_or("").to_string()));
             let Some(a) = it.next() else { continue };
@@ -83,8 +91,9 @@ pub fn read_autofilter(cx: &mut Ctx<'_>, e: &El) -> Option<AutoFilter> {
             match d.attr("type") {
                 Some("aboveAverage") => FilterCriterion::AboveAverage(true),
                 Some("belowAverage") => FilterCriterion::AboveAverage(false),
+                Some(period) if DATE_PERIODS.contains(&period) => FilterCriterion::Period(period.to_string()),
                 _ => {
-                    cx.warn("date filters in AutoFilters are not supported");
+                    cx.warn("an AutoFilter by an unknown period was dropped");
                     continue;
                 }
             }
