@@ -2,15 +2,15 @@
 
 **Figure:** Blaise Pascal. He built the first mechanical calculator, a fitting figure for a spreadsheet.
 
-**Style:** the figure drawn in four flat tones, head and shoulders, in one ink on
-paper, in front of a grid of cells. Pure vector: no
+**Style:** the figure in flat colours, head and shoulders, with skin, hair and clothes each in
+their own tones and the features in a layer of ink, in one ink, in front of a spreadsheet. Pure vector: no
 raster, no gradients. Nodalia icon family: one historical figure per app, one treatment per suite.
 
 **Tile:** 512 × 512 viewBox, rounded square `rx=112`, clipped; no border or roundel.
 
 **Provenance:** the portrait is "Blaise Pascal Versailles.JPG", a 17th-century painting, from
 [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Blaise_Pascal_Versailles.JPG) (public domain).
-It was redrawn as flat tone planes.
+It was redrawn in flat pieces.
 Licence: see [LICENSE.txt](LICENSE.txt).
 
 **Linux:** the hicolor icons (`hicolor/scalable` and every PNG size) put the tile on the Nodalix
