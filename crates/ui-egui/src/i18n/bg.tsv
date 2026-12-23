@@ -2055,3 +2055,27 @@ isn't empty	не е празно
 Macros preserved (not executed)	Макросите са запазени (не са изпълнени)
 blank translation for {english:?}	празен превод за {english:?}
 empty translation for {english:?}	празен превод за {english:?}
+Sort Smallest to Largest	Сортиране от най-малко към най-голямо
+Sort Largest to Smallest	Сортиране от най-голямо към най-малко
+Repeat All Item Labels	Повтаряне на всички етикети на елементи
+Date Filters	Филтри за дати
+(Select All)	(Избиране на всички)
+(Select All Search Results)	(Избиране на всички резултати от търсенето)
+This quarter	Това тримесечие
+Last quarter	Миналото тримесечие
+Next quarter	Следващото тримесечие
+This year	Тази година
+Last year	Миналата година
+Next year	Следващата година
+Year to date	От началото на годината
+Yes	Да
+No	Не
+Retry	Повторен опит
+Abort	Прекратяване
+Ignore	Пренебрегване
+Stop Macro	Спиране на макроса
+The macro was stopped.	Макросът беше спрян.
+File name:	Име на файл:
+The number is not valid.	Числото не е валидно.
+The reference is not valid.	Препратката не е валидна.
+The entry is not valid.	Въведеното не е валидно.

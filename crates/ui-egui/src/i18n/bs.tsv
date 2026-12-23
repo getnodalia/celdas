@@ -2055,3 +2055,27 @@ isn't empty	nije prazno
 Macros preserved (not executed)	Makroi sačuvani (nisu izvršeni)
 blank translation for {english:?}	Prazan prijevod za {english:?}
 empty translation for {english:?}	Prijevod je prazan za {english:?}
+Sort Smallest to Largest	Sortiraj od najmanjeg do najvećeg
+Sort Largest to Smallest	Sortiraj od najvećeg do najmanjeg
+Repeat All Item Labels	Ponovi sve oznake stavki
+Date Filters	Filteri datuma
+(Select All)	(Odaberi sve)
+(Select All Search Results)	(Odaberi sve rezultate pretrage)
+This quarter	Ovaj kvartal
+Last quarter	Prošli kvartal
+Next quarter	Sljedeći kvartal
+This year	Ova godina
+Last year	Prošla godina
+Next year	Sljedeća godina
+Year to date	Od početka godine
+Yes	Da
+No	Ne
+Retry	Pokušaj ponovo
+Abort	Prekini
+Ignore	Zanemari
+Stop Macro	Zaustavi makro
+The macro was stopped.	Makro je zaustavljen.
+File name:	Naziv datoteke:
+The number is not valid.	Broj nije ispravan.
+The reference is not valid.	Referenca nije ispravna.
+The entry is not valid.	Unos nije ispravan.
