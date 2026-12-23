@@ -271,7 +271,7 @@ impl ExcelHost<'_> {
 
     fn save_as(&mut self, book: usize, args: &[CallArg]) -> Result<Value> {
         let path = text_arg(args, 0, "filename")?.ok_or_else(VbError::invalid_call)?;
-        let path = super::files::norm(&path);
+        let path = self.files.place(&path);
         let format = arg(args, 1, "fileformat").map(Value::to_i32).transpose()?;
         // A name without an extension takes the one the format has.
         let has_ext = path.rsplit(['/', '\\']).next().is_some_and(|f| f.contains('.'));

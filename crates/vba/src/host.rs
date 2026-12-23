@@ -1,7 +1,6 @@
 //! What the interpreter needs from the program around it: the application's object model, dialogs
 //! and files. A host implements [`Host`]; everything else about VBA lives in this crate.
 
-use crate::ast::FileMode;
 use crate::forms::{FormAction, FormView};
 use crate::value::{Obj, Result, Value, VbError};
 
@@ -98,48 +97,28 @@ pub trait Host {
         Err(VbError::new(1004, format!("The form {} needs somebody to answer it, and this macro runs unattended", form.name)))
     }
 
-    fn file_open(&mut self, path: &str, mode: FileMode, number: i32) -> Result<()> {
-        let _ = (path, mode, number);
+    /// The bytes of a file; error 53 when there is none.
+    fn read_file(&mut self, path: &str) -> Result<Vec<u8>> {
+        let _ = path;
         Err(unsupported("File access"))
     }
 
-    /// Appends `text` to the file open as `number`.
-    fn file_write(&mut self, number: i32, text: &str) -> Result<()> {
-        let _ = (number, text);
+    /// Writes a file whole. Not `done`: the macro only opened it, and will write it again when it
+    /// closes it.
+    fn write_file(&mut self, path: &str, bytes: &[u8], done: bool) -> Result<()> {
+        let _ = (path, bytes, done);
         Err(unsupported("File access"))
     }
 
-    /// The next line of the file, or `None` at its end.
-    fn file_read_line(&mut self, number: i32) -> Result<Option<String>> {
-        let _ = number;
+    /// Everything else that is done with the disk.
+    fn disk(&mut self, what: Disk<'_>) -> Result<Value> {
+        let _ = what;
         Err(unsupported("File access"))
-    }
-
-    /// `EOF(number)`: whether the file open for input has nothing left to read.
-    fn file_eof(&mut self, number: i32) -> Result<bool> {
-        let _ = number;
-        Err(unsupported("File access"))
-    }
-
-    /// Closes file `number`, or every open file with `None`.
-    fn file_close(&mut self, number: Option<i32>) -> Result<()> {
-        let _ = number;
-        Ok(())
     }
 
     /// `Dir(pattern, attributes)`; an empty pattern continues the previous search.
     fn dir(&mut self, pattern: &str, attributes: i32) -> Result<String> {
         let _ = (pattern, attributes);
-        Err(unsupported("File access"))
-    }
-
-    fn make_dir(&mut self, path: &str) -> Result<()> {
-        let _ = path;
-        Err(unsupported("File access"))
-    }
-
-    fn remove_file(&mut self, path: &str) -> Result<()> {
-        let _ = path;
         Err(unsupported("File access"))
     }
 
@@ -161,6 +140,32 @@ pub trait Host {
     fn now(&mut self) -> f64 {
         celdas_core::date::unix_now_ms().map_or(0.0, celdas_core::date::local_serial_from_unix_ms)
     }
+}
+
+/// What a macro does with the disk besides reading and writing files.
+#[derive(Clone, Copy, Debug)]
+pub enum Disk<'p> {
+    /// `Kill`, which takes `*` and `?`.
+    Delete(&'p str),
+    /// `FileCopy from, to`
+    Copy(&'p str, &'p str),
+    /// `Name from As to`
+    Rename(&'p str, &'p str),
+    /// `FileLen`
+    Length(&'p str),
+    /// `FileDateTime`
+    Changed(&'p str),
+    /// `GetAttr`
+    Attributes(&'p str),
+    /// `SetAttr`
+    SetAttributes(&'p str, i32),
+    MakeFolder(&'p str),
+    /// `RmDir`: only an empty one.
+    RemoveFolder(&'p str),
+    /// `CurDir`
+    Folder,
+    /// `ChDir`
+    GoTo(&'p str),
 }
 
 /// A host that knows nothing: for running pure VBA code (and the tests of it).

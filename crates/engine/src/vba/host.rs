@@ -10,9 +10,8 @@ use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::rc::Rc;
 
 use celdas_core::{CellError, CellRef, RangeRef, Value as Cv};
-use celdas_vba::ast::FileMode;
 use celdas_vba::forms::{FormAction, FormView};
-use celdas_vba::{CallArg, EventCall, Host, Memory, Obj, Value, VbError, arg};
+use celdas_vba::{CallArg, Disk, EventCall, Host, Memory, Obj, Value, VbError, arg};
 use serde_json::{Value as Json, json};
 
 use super::consts::excel_constant;
@@ -371,8 +370,7 @@ impl<'a> ExcelHost<'a> {
         self.flush()?;
         self.order_rules()?;
         self.s.vba_events_off = !self.events_on;
-        let files = self.files.close_all(&mut self.tape, &mut self.written).map_err(|e| VbError::new(75, e));
-        files.and(self.close_streams())
+        self.close_streams()
     }
 
     pub(super) fn range_obj(&self, book: usize, sheet: Rc<str>, r: RangeRef, span: Span) -> Value {
@@ -651,40 +649,24 @@ impl Host for ExcelHost<'_> {
         self.tape.pause();
     }
 
-    fn file_open(&mut self, path: &str, mode: FileMode, number: i32) -> Result<()> {
-        self.files.open(&mut self.tape, path, mode, number).map_err(|e| VbError::new(76, e))
+    fn read_file(&mut self, path: &str) -> Result<Vec<u8>> {
+        self.files.read(&mut self.tape, path)
     }
 
-    fn file_write(&mut self, number: i32, text: &str) -> Result<()> {
-        self.files.write(number, text).map_err(|e| VbError::new(52, e))
+    fn write_file(&mut self, path: &str, bytes: &[u8], done: bool) -> Result<()> {
+        let path = self.files.write(&mut self.tape, path, bytes)?;
+        if done {
+            self.written.push(path);
+        }
+        Ok(())
     }
 
-    fn file_read_line(&mut self, number: i32) -> Result<Option<String>> {
-        self.files.read_line(number).map_err(|e| VbError::new(52, e))
-    }
-
-    fn file_eof(&mut self, number: i32) -> Result<bool> {
-        self.files.at_eof(number).map_err(|e| VbError::new(52, e))
-    }
-
-    fn file_close(&mut self, number: Option<i32>) -> Result<()> {
-        let r = match number {
-            Some(n) => self.files.close(&mut self.tape, n, &mut self.written),
-            None => self.files.close_all(&mut self.tape, &mut self.written),
-        };
-        r.map_err(|e| VbError::new(52, e))
+    fn disk(&mut self, what: Disk<'_>) -> Result<Value> {
+        self.files.disk(&mut self.tape, what)
     }
 
     fn dir(&mut self, pattern: &str, attributes: i32) -> Result<String> {
-        self.files.dir(&mut self.tape, pattern, attributes).map_err(|e| VbError::new(52, e))
-    }
-
-    fn make_dir(&mut self, path: &str) -> Result<()> {
-        self.tape.fact("mkdir", || super::files::make_dir(path)).map_err(|e| VbError::new(75, e))
-    }
-
-    fn remove_file(&mut self, path: &str) -> Result<()> {
-        self.tape.fact("kill", || super::files::remove_file(path)).map_err(|e| VbError::new(53, e))
+        self.files.dir(&mut self.tape, pattern, attributes)
     }
 
     fn environ(&mut self, name: &str) -> String {

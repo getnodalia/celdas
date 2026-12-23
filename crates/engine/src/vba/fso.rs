@@ -70,7 +70,7 @@ fn flag(args: &[CallArg], i: usize, name: &str, default: bool) -> Result<bool> {
 }
 
 /// `path` without `.`, `..` or a trailing separator, from the current folder when it is relative.
-fn absolute(path: &str) -> String {
+pub(super) fn absolute(path: &str) -> String {
     let whole = std::path::absolute(path).unwrap_or_else(|_| PathBuf::from(path));
     let mut out = PathBuf::new();
     for c in whole.components() {
@@ -166,14 +166,14 @@ pub(super) fn delete_folder(path: &str) -> Result<()> {
     if link { std::fs::remove_file(path) } else { std::fs::remove_dir_all(path) }.map_err(|e| denied(&e))
 }
 
-fn delete_file(path: &str, force: bool) -> Result<()> {
+pub(super) fn delete_file(path: &str, force: bool) -> Result<()> {
     if !force && std::fs::metadata(path).is_ok_and(|m| m.permissions().readonly()) {
         return Err(VbError::new(70, "Permission denied"));
     }
     std::fs::remove_file(path).map_err(|e| denied(&e))
 }
 
-fn copy_file(from: &str, to: &str, overwrite: bool) -> Result<()> {
+pub(super) fn copy_file(from: &str, to: &str, overwrite: bool) -> Result<()> {
     if !is_file(from) {
         return Err(no_file());
     }
@@ -221,7 +221,7 @@ fn copy_folder(from: &str, to: &str, overwrite: bool) -> Result<()> {
     copy_tree(Path::new(from), Path::new(to), overwrite, 0, &mut MAX_TREE_ENTRIES.clone())
 }
 
-fn move_to(from: &str, to: &str, folder: bool) -> Result<()> {
+pub(super) fn move_to(from: &str, to: &str, folder: bool) -> Result<()> {
     if folder && is_vital(from) {
         return Err(VbError::new(70, format!("Permission denied: a macro can't delete or move '{from}'")));
     }
@@ -260,11 +260,11 @@ fn tree_size(folder: &Path, depth: usize, left: &mut usize) -> u64 {
     n
 }
 
-fn size_value(n: u64) -> Value {
+pub(super) fn size_value(n: u64) -> Value {
     i32::try_from(n).map_or(Value::Double(n as f64), Value::Long)
 }
 
-fn date_value(t: std::io::Result<std::time::SystemTime>) -> Result<Value> {
+pub(super) fn date_value(t: std::io::Result<std::time::SystemTime>) -> Result<Value> {
     let ms = match t.map_err(|e| denied(&e))?.duration_since(std::time::UNIX_EPOCH) {
         Ok(d) => d.as_millis() as f64,
         Err(before) => -(before.duration().as_millis() as f64),
@@ -273,8 +273,13 @@ fn date_value(t: std::io::Result<std::time::SystemTime>) -> Result<Value> {
     Ok(Value::Date(celdas_core::date::local_serial_from_unix_ms((ms / 1000.0).floor() * 1000.0)))
 }
 
+/// What the system says of a file or a folder.
+pub(super) fn meta(path: &str) -> Result<std::fs::Metadata> {
+    std::fs::metadata(path).map_err(|e| if e.kind() == std::io::ErrorKind::NotFound { no_file() } else { denied(&e) })
+}
+
 /// `GetFile(...).Attributes`: read-only, hidden, folder.
-fn attributes(path: &str, m: &std::fs::Metadata) -> i32 {
+pub(super) fn attributes(path: &str, m: &std::fs::Metadata) -> i32 {
     i32::from(m.permissions().readonly()) | if file_name(path).starts_with('.') { 2 } else { 0 } | if m.is_dir() { 16 } else { 32 }
 }
 

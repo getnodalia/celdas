@@ -1,12 +1,17 @@
-//! The files a macro opens with `Open … For Output`, `Print #`, `Line Input #`, `Dir`, `MkDir`
-//! and `Kill`. A file written is held in memory and goes to disk, whole and atomically, when the
-//! macro closes it, so a macro that fails half way leaves no half-written file behind.
+//! What a macro does with the disk: the files it opens (`celdas_vba` keeps them in memory while
+//! they are open), `Dir`, `Kill`, `Name`, `FileCopy`, folders and attributes. Each is done once,
+//! however many times the run starts again ([`super::tape`]), and only where macros may use files.
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::VecDeque;
+use std::path::Path;
 
-use celdas_vba::ast::FileMode;
+use celdas_vba::host::Disk;
+use celdas_vba::{Value, VbError};
 
+use super::fso;
 use super::tape::Tape;
+
+type Result<T> = std::result::Result<T, VbError>;
 
 /// The path as the platform spells it: a macro written on Windows uses backslashes.
 pub(super) fn norm(path: &str) -> String {
@@ -14,19 +19,15 @@ pub(super) fn norm(path: &str) -> String {
 }
 
 /// Refuses `path` where no command may touch the file system, as reading and writing files do.
-pub(super) fn allowed(path: &str) -> Result<(), String> {
+pub(super) fn allowed(path: &str) -> std::result::Result<(), String> {
     crate::io::script_sandbox_check(path).map_err(|e| e.to_string())
-}
-
-enum OpenFile {
-    Out { path: String, text: String },
-    In { lines: VecDeque<String> },
 }
 
 #[derive(Default)]
 pub struct Files {
-    open: HashMap<i32, OpenFile>,
     listing: VecDeque<String>,
+    /// The folder `ChDir` went to; the application's own when it is empty.
+    folder: String,
 }
 
 /// How many bytes one file a macro writes may hold.
@@ -40,100 +41,164 @@ pub(super) fn text_of(bytes: &[u8]) -> String {
     }
 }
 
+/// Why a file can't be read or written.
+fn refused(path: &str, reading: bool, why: &str) -> VbError {
+    let there = Path::new(path).exists();
+    if reading && !there && in_a_folder(path) {
+        VbError::new(53, format!("File not found: {path}"))
+    } else if !there && !in_a_folder(path) {
+        VbError::new(76, format!("Path not found: {path}"))
+    } else {
+        VbError::new(75, format!("Path/File access error: {why}"))
+    }
+}
+
+fn in_a_folder(path: &str) -> bool {
+    match Path::new(path).parent() {
+        Some(p) if !p.as_os_str().is_empty() => p.is_dir(),
+        _ => true,
+    }
+}
+
 impl Files {
-    pub fn open(&mut self, tape: &mut Tape, path: &str, mode: FileMode, number: i32) -> Result<(), String> {
-        if self.open.contains_key(&number) {
-            return Err("File already open".into());
-        }
+    /// `path` as the platform spells it, from the folder `ChDir` went to.
+    pub(super) fn place(&self, path: &str) -> String {
         let path = norm(path);
-        let file = match mode {
-            FileMode::Output => OpenFile::Out { path, text: String::new() },
-            FileMode::Append => {
-                let text = match tape.read_file(&path) {
-                    Ok(b) => text_of(&b),
-                    Err(_) => String::new(),
-                };
-                OpenFile::Out { path, text }
-            }
-            FileMode::Input => {
-                let bytes = tape.read_file(&path).map_err(|e| format!("Bad file name or number: {e}"))?;
-                let text = text_of(&bytes);
-                OpenFile::In { lines: text.lines().map(str::to_string).collect() }
-            }
-            FileMode::Binary | FileMode::Random => return Err("Only text files can be opened".into()),
-        };
-        // A write that can't land (a folder that doesn't exist, no permission) fails at Open, as it does in Excel.
-        if let OpenFile::Out { path, text } = &file
-            && text.is_empty()
-        {
-            tape.write_file(path, b"")?;
+        if self.folder.is_empty() || path.is_empty() || Path::new(&path).is_absolute() {
+            return path;
         }
-        self.open.insert(number, file);
-        Ok(())
+        Path::new(&self.folder).join(path).to_string_lossy().into_owned()
     }
 
-    pub fn write(&mut self, number: i32, text: &str) -> Result<(), String> {
-        match self.open.get_mut(&number) {
-            Some(OpenFile::Out { text: buf, .. }) => {
-                if buf.len().saturating_add(text.len()) > MAX_FILE_BYTES {
-                    return Err("Disk full".into());
-                }
-                buf.push_str(text);
-                Ok(())
-            }
-            Some(OpenFile::In { .. }) => Err("Bad file mode".into()),
-            None => Err("Bad file name or number".into()),
+    pub fn read(&mut self, tape: &mut Tape, path: &str) -> Result<Vec<u8>> {
+        let path = self.place(path);
+        allowed(&path).map_err(|e| VbError::new(70, e))?;
+        match tape.read_file(&path) {
+            Ok(b) => Ok(b.to_vec()),
+            Err(e) => Err(tape.fact("unread", || refused(&path, true, &e))),
         }
     }
 
-    pub fn read_line(&mut self, number: i32) -> Result<Option<String>, String> {
-        match self.open.get_mut(&number) {
-            Some(OpenFile::In { lines }) => Ok(lines.pop_front()),
-            Some(OpenFile::Out { .. }) => Err("Bad file mode".into()),
-            None => Err("Bad file name or number".into()),
+    pub fn write(&mut self, tape: &mut Tape, path: &str, bytes: &[u8]) -> Result<String> {
+        let path = self.place(path);
+        allowed(&path).map_err(|e| VbError::new(70, e))?;
+        match tape.write_file(&path, bytes) {
+            Ok(()) => Ok(path),
+            Err(e) => Err(tape.fact("unwritten", || refused(&path, false, &e))),
         }
-    }
-
-    pub fn at_eof(&self, number: i32) -> Result<bool, String> {
-        match self.open.get(&number) {
-            Some(OpenFile::In { lines }) => Ok(lines.is_empty()),
-            Some(OpenFile::Out { .. }) => Err("Bad file mode".into()),
-            None => Err("Bad file name or number".into()),
-        }
-    }
-
-    pub fn close(&mut self, tape: &mut Tape, number: i32, written: &mut Vec<String>) -> Result<(), String> {
-        match self.open.remove(&number) {
-            Some(OpenFile::Out { path, text }) => {
-                tape.write_file(&path, text.as_bytes())?;
-                written.push(path);
-                Ok(())
-            }
-            _ => Ok(()),
-        }
-    }
-
-    pub fn close_all(&mut self, tape: &mut Tape, written: &mut Vec<String>) -> Result<(), String> {
-        let mut numbers: Vec<i32> = self.open.keys().copied().collect();
-        numbers.sort_unstable();
-        let mut first_error = None;
-        for n in numbers {
-            if let Err(e) = self.close(tape, n, written) {
-                first_error.get_or_insert(e);
-            }
-        }
-        first_error.map_or(Ok(()), Err)
     }
 
     /// `Dir(pattern, attributes)`: the first match, or with no pattern the next one.
-    pub fn dir(&mut self, tape: &mut Tape, pattern: &str, attributes: i32) -> Result<String, String> {
+    pub fn dir(&mut self, tape: &mut Tape, pattern: &str, attributes: i32) -> Result<String> {
         if pattern.is_empty() {
             return Ok(self.listing.pop_front().unwrap_or_default());
         }
-        allowed(pattern)?;
-        self.listing = tape.fact("dir", || list(&norm(pattern), attributes & 16 != 0)).into();
+        let pattern = self.place(pattern);
+        allowed(&pattern).map_err(|e| VbError::new(70, e))?;
+        self.listing = tape.fact("dir", || list(&pattern, attributes & 16 != 0)).into();
         Ok(self.listing.pop_front().unwrap_or_default())
     }
+
+    pub fn disk(&mut self, tape: &mut Tape, what: Disk<'_>) -> Result<Value> {
+        let at = |path: &str| {
+            let path = self.place(path);
+            allowed(&path).map_err(|e| VbError::new(70, e))?;
+            if path.is_empty() { Err(VbError::new(75, "Path/File access error")) } else { Ok(path) }
+        };
+        let done = |r: Result<()>| r.map(|()| Value::Empty);
+        match what {
+            Disk::Delete(p) => {
+                let p = at(p)?;
+                tape.fact("kill", || done(kill(&p)))
+            }
+            Disk::Copy(from, to) => {
+                let (from, to) = (at(from)?, at(to)?);
+                tape.fact("copy", || done(fso::copy_file(&from, &to, true)))
+            }
+            Disk::Rename(from, to) => {
+                let (from, to) = (at(from)?, at(to)?);
+                tape.fact("rename", || done(rename(&from, &to)))
+            }
+            Disk::Length(p) => {
+                let p = at(p)?;
+                tape.fact("length", || {
+                    if Path::new(&p).is_file() { fso::meta(&p).map(|m| fso::size_value(m.len())) } else { Err(VbError::new(53, "File not found")) }
+                })
+            }
+            Disk::Changed(p) => {
+                let p = at(p)?;
+                tape.fact("changed", || fso::meta(&p).and_then(|m| fso::date_value(m.modified())))
+            }
+            Disk::Attributes(p) => {
+                let p = at(p)?;
+                tape.fact("attributes", || fso::meta(&p).map(|m| Value::Long(fso::attributes(p.trim_end_matches(['/', '\\']), &m))))
+            }
+            Disk::SetAttributes(p, to) => {
+                let p = at(p)?;
+                tape.fact("set attributes", || done(set_attributes(&p, to)))
+            }
+            Disk::MakeFolder(p) => {
+                let p = at(p)?;
+                tape.fact("mkdir", || done(make_dir(&p)))
+            }
+            Disk::RemoveFolder(p) => {
+                let p = at(p)?;
+                tape.fact("rmdir", || done(remove_dir(&p)))
+            }
+            Disk::Folder => Ok(Value::string(if self.folder.is_empty() { tape.fact("folder", current_folder) } else { self.folder.clone() })),
+            Disk::GoTo(p) => {
+                let p = at(p)?;
+                let whole = tape.fact("chdir", || Path::new(&p).is_dir().then(|| fso::absolute(&p)));
+                self.folder = whole.ok_or_else(|| VbError::new(76, "Path not found"))?;
+                Ok(Value::Empty)
+            }
+        }
+    }
+}
+
+fn current_folder() -> String {
+    std::env::current_dir().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default()
+}
+
+fn kill(path: &str) -> Result<()> {
+    let folder = path.rfind(['/', '\\']).and_then(|i| path.get(..=i)).unwrap_or("");
+    let names = list(path, false);
+    if names.is_empty() {
+        return Err(VbError::new(53, format!("File not found: {path}")));
+    }
+    names.iter().try_for_each(|n| fso::delete_file(&format!("{folder}{n}"), false))
+}
+
+/// `Name from As to`, which moves the file when the folder is another.
+fn rename(from: &str, to: &str) -> Result<()> {
+    let source = Path::new(from);
+    if !source.exists() {
+        return Err(VbError::new(53, format!("File not found: {from}")));
+    }
+    fso::move_to(from, to, source.is_dir())
+}
+
+fn remove_dir(path: &str) -> Result<()> {
+    if !Path::new(path).is_dir() {
+        return Err(VbError::new(76, format!("Path not found: {path}")));
+    }
+    if fso::is_vital(path) {
+        return Err(VbError::new(70, format!("Permission denied: a macro can't delete or move '{path}'")));
+    }
+    std::fs::remove_dir(path).map_err(|e| VbError::new(75, format!("Path/File access error: {e}")))
+}
+
+/// Read-only, on or off; the others are the system's.
+fn set_attributes(path: &str, to: i32) -> Result<()> {
+    let mut may = fso::meta(path)?.permissions();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        may.set_mode(if to & 1 != 0 { may.mode() & !0o222 } else { may.mode() | 0o200 });
+    }
+    #[cfg(not(unix))]
+    may.set_readonly(to & 1 != 0);
+    std::fs::set_permissions(path, may).map_err(|e| VbError::new(75, format!("Path/File access error: {e}")))
 }
 
 /// Whether `name` matches `pattern`, where `*` is any run of characters and `?` any one; case does not matter.
@@ -147,7 +212,7 @@ pub(super) fn glob(pattern: &[char], name: &[char]) -> bool {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn list(pattern: &str, directories: bool) -> Vec<String> {
-    let (dir, file) = pattern.rsplit_once('/').map_or((".", pattern), |(d, f)| (if d.is_empty() { "/" } else { d }, f));
+    let (dir, file) = pattern.rsplit_once(['/', '\\']).map_or((".", pattern), |(d, f)| (if d.is_empty() { "/" } else { d }, f));
     if file.is_empty() {
         return if directories && std::path::Path::new(dir).is_dir() { vec![".".into()] } else { Vec::new() };
     }
@@ -170,32 +235,12 @@ fn list(_pattern: &str, _directories: bool) -> Vec<String> {
     Vec::new()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
-pub fn make_dir(path: &str) -> Result<(), String> {
-    allowed(path)?;
-    let path = norm(path);
+fn make_dir(path: &str) -> Result<()> {
     // `MkDir` needs the parent to exist and refuses a folder that is there already.
-    std::fs::create_dir(&path).map_err(|e| match e.kind() {
-        std::io::ErrorKind::AlreadyExists => "Path/File access error: the folder already exists".to_string(),
-        _ => format!("Path not found: {path}"),
+    std::fs::create_dir(path).map_err(|e| match e.kind() {
+        std::io::ErrorKind::AlreadyExists => VbError::new(75, "Path/File access error: the folder already exists"),
+        _ => VbError::new(76, format!("Path not found: {path}")),
     })
-}
-
-#[cfg(target_arch = "wasm32")]
-pub fn make_dir(path: &str) -> Result<(), String> {
-    Err(format!("{path}: no file system in the browser"))
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-pub fn remove_file(path: &str) -> Result<(), String> {
-    allowed(path)?;
-    let path = norm(path);
-    std::fs::remove_file(&path).map_err(|_| format!("File not found: {path}"))
-}
-
-#[cfg(target_arch = "wasm32")]
-pub fn remove_file(path: &str) -> Result<(), String> {
-    Err(format!("{path}: no file system in the browser"))
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -233,28 +278,5 @@ mod tests {
         assert!(g("Rebanada_??.xlsx", "Rebanada_01.xlsx"));
         assert!(!g("*.txt", "a.xlsx"));
         assert!(g("*", "anything"));
-    }
-
-    #[test]
-    fn a_written_file_lands_when_it_is_closed() {
-        let dir = std::env::temp_dir().join(format!("celdas-vba-files-{}", std::process::id()));
-        let _ = std::fs::create_dir_all(&dir);
-        let path = dir.join("out.txt").to_string_lossy().to_string();
-        let (mut f, t) = (Files::default(), &mut Tape::default());
-        let mut written = Vec::new();
-        f.open(t, &path, FileMode::Output, 1).unwrap();
-        f.write(1, "a\r\n").unwrap();
-        f.write(1, "b\r\n").unwrap();
-        assert_eq!(std::fs::read_to_string(&path).unwrap(), "");
-        f.close(t, 1, &mut written).unwrap();
-        assert_eq!(std::fs::read_to_string(&path).unwrap(), "a\r\nb\r\n");
-        assert_eq!(written, vec![path.clone()]);
-        f.open(t, &path, FileMode::Input, 2).unwrap();
-        assert_eq!(f.read_line(2).unwrap().as_deref(), Some("a"));
-        assert_eq!(f.read_line(2).unwrap().as_deref(), Some("b"));
-        assert_eq!(f.read_line(2).unwrap(), None);
-        assert_eq!(f.dir(t, &format!("{}/*.txt", dir.to_string_lossy()), 0).unwrap(), "out.txt");
-        assert_eq!(f.dir(t, "", 0).unwrap(), "");
-        let _ = std::fs::remove_dir_all(&dir);
     }
 }

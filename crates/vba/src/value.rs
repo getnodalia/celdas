@@ -173,6 +173,22 @@ impl VArray {
     /// The elements in the order that `For Each` goes through them: the first index changes
     /// fastest.
     pub fn in_turn(&self) -> Vec<Value> {
+        if self.bounds.len() < 2 {
+            return self.data.clone();
+        }
+        self.turn().into_iter().filter_map(|at| self.data.get(at).cloned()).collect()
+    }
+
+    /// The elements of a `Byte()`.
+    pub(crate) fn bytes(&self) -> Vec<u8> {
+        self.data.iter().map(|b| if let Value::Byte(b) = b { *b } else { 0 }).collect()
+    }
+
+    /// Where each element is in `data`, in the order that the language stores them.
+    pub(crate) fn turn(&self) -> Vec<usize> {
+        if self.bounds.len() < 2 {
+            return (0..self.data.len()).collect();
+        }
         let mut order: Vec<usize> = vec![0];
         // The last index moves by one element, and each one before by all of those after it.
         let mut stride = self.data.len();
@@ -185,14 +201,11 @@ impl VArray {
                 (n, stride)
             })
             .collect();
-        if strides.len() < 2 {
-            return self.data.clone();
-        }
         for (n, stride) in strides {
             // Those before go on turning inside each step of this one.
             order = (0..n).flat_map(|i| order.iter().map(move |at| at + i * stride)).collect();
         }
-        order.into_iter().filter_map(|at| self.data.get(at).cloned()).collect()
+        order
     }
 
     pub fn len(&self) -> usize {
@@ -390,6 +403,16 @@ impl Value {
             Value::Date(n) => date_text(*n),
             Value::Str(s) => s.to_string(),
             Value::Error(n) => format!("Error {n}"),
+            // The bytes of a `Byte()` are the text as it is in memory.
+            Value::Array(a) if a.borrow().ty == VType::Byte => {
+                let units: Vec<u16> = a
+                    .borrow()
+                    .bytes()
+                    .chunks(2)
+                    .map(|c| u16::from(c.first().copied().unwrap_or(0)) | u16::from(c.get(1).copied().unwrap_or(0)) << 8)
+                    .collect();
+                String::from_utf16_lossy(&units)
+            }
             Value::Array(_) => return Err(VbError::type_mismatch()),
             Value::Object(_) => return Err(VbError::new(438, "Object doesn't support this property or method")),
         })

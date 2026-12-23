@@ -203,6 +203,62 @@ pub enum PrintItem {
     Column(Expr),
 }
 
+/// A statement about a file.
+#[derive(Clone, Debug)]
+pub enum FileStmt {
+    Open {
+        path: Expr,
+        mode: FileMode,
+        /// `Access Read`, `Access Write` or both.
+        reads: bool,
+        writes: bool,
+        number: Expr,
+        /// `Len = n`
+        record: Option<Expr>,
+    },
+    Close(Vec<Expr>),
+    /// `Print #n, …` and `Write #n, …` (`quoted`).
+    Print {
+        number: Expr,
+        items: Vec<PrintItem>,
+        quoted: bool,
+    },
+    LineInput {
+        number: Expr,
+        target: Expr,
+    },
+    /// `Input #n, a, b…`
+    Input {
+        number: Expr,
+        targets: Vec<Expr>,
+    },
+    Get {
+        number: Expr,
+        at: Option<Expr>,
+        target: Expr,
+    },
+    Put {
+        number: Expr,
+        at: Option<Expr>,
+        value: Expr,
+    },
+    Seek {
+        number: Expr,
+        to: Expr,
+    },
+    Width {
+        number: Expr,
+        to: Expr,
+    },
+    /// `Lock #n …` and `Unlock #n …`
+    Lock(Expr),
+    /// `Name a As b`
+    Name {
+        from: Expr,
+        to: Expr,
+    },
+}
+
 #[derive(Clone, Debug)]
 pub enum StmtKind {
     Dim {
@@ -268,22 +324,8 @@ pub enum StmtKind {
         right: bool,
     },
     RaiseEvent(Name, Vec<Arg>),
-    Open {
-        path: Expr,
-        mode: FileMode,
-        number: Expr,
-    },
-    Close(Vec<Expr>),
-    /// `Print #n, …` and `Write #n, …` (`quoted`), or `Debug.Print …` without a number.
-    Print {
-        number: Option<Expr>,
-        items: Vec<PrintItem>,
-        quoted: bool,
-    },
-    LineInput {
-        number: Expr,
-        target: Expr,
-    },
+    File(FileStmt),
+    DebugPrint(Vec<PrintItem>),
     Erase(Vec<Expr>),
     End,
     /// `Stop`: ends the run, except under a debugger, where it is a breakpoint.

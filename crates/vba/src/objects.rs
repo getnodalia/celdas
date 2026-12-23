@@ -142,6 +142,11 @@ pub(crate) fn fit(ty: &VType, held: &Value, value: Value) -> Result<Option<Value
         r.take(as_record(&value).ok_or_else(VbError::type_mismatch)?)?;
         return Ok(None);
     }
+    let bytes_as_text = matches!((&value, ty), (Value::Array(a), VType::String | VType::FixedString(_)) if a.borrow().ty == VType::Byte)
+        && !matches!(held, Value::Array(_));
+    if bytes_as_text {
+        return ops::coerce(ty, Value::string(value.to_text()?)).map(Some);
+    }
     if matches!(value, Value::Array(_)) || as_record(&value).is_some() {
         return if matches!(ty, VType::Variant) || matches!(held, Value::Array(_)) { Ok(Some(fresh(value))) } else { Err(VbError::type_mismatch()) };
     }
@@ -161,6 +166,10 @@ pub(crate) fn put_element(a: &Rc<RefCell<VArray>>, idx: &[i32], value: Value) ->
 
 /// An array assigned to one declared with elements of type `ty`.
 pub(crate) fn retype(ty: &VType, a: Value) -> Result<Value> {
+    if let (VType::Byte, Value::Str(s)) = (ty, &a) {
+        let bytes: Vec<u8> = s.encode_utf16().flat_map(u16::to_le_bytes).collect();
+        return Ok(crate::files::byte_array(&bytes));
+    }
     let Value::Array(rc) = &a else { return Err(VbError::new(13, "Type mismatch: an array is expected")) };
     {
         let mut inner = rc.borrow_mut();

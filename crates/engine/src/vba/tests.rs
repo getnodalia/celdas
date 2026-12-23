@@ -347,6 +347,54 @@ End Sub
 }
 
 #[test]
+fn files_and_folders_are_copied_renamed_and_looked_at() {
+    let dir = temp_dir("disk");
+    let d = dir.to_string_lossy().replace('\\', "/");
+    let mut s = session(&format!(
+        r#"
+Sub Disco()
+    ChDir "{d}"
+    Debug.Print Right(CurDir, 4) = Right("{d}", 4)
+    Open "a.txt" For Output As #1
+    Print #1, "hola"
+    Close
+    FileCopy "a.txt", "b.txt"
+    Name "b.txt" As "c.txt"
+    Debug.Print FileLen("c.txt") & " " & (FileDateTime("c.txt") > Date - 1) & " " & (GetAttr("c.txt") And vbDirectory) & " " & GetAttr("{d}")
+    SetAttr "c.txt", vbReadOnly
+    Debug.Print GetAttr("c.txt") And vbReadOnly
+    SetAttr "c.txt", vbNormal
+    MkDir "sub"
+    Name "c.txt" As "sub/c.txt"
+    On Error Resume Next
+    RmDir "sub"
+    Debug.Print Err.Number
+    Err.Clear
+    Name "a.txt" As "sub/c.txt"
+    Debug.Print Err.Number
+    Err.Clear
+    Open "nada.txt" For Input As #1
+    Debug.Print Err.Number
+    Err.Clear
+    Open "nada/nada.txt" For Output As #1
+    Debug.Print Err.Number
+    Err.Clear
+    Kill "nada*.txt"
+    Debug.Print Err.Number
+    On Error GoTo 0
+    Kill "sub/*.txt"
+    RmDir "sub"
+    Debug.Print Dir("*.txt") & Dir("sub", vbDirectory)
+End Sub
+"#
+    ));
+    let r = run(&mut s, "Disco");
+    let lines: Vec<&str> = r["output"].as_array().unwrap().iter().filter_map(|l| l.as_str()).collect();
+    assert_eq!(lines, ["True", "6 True 0 16", "1", "75", "58", "53", "76", "53", "a.txt"]);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn print_to_a_file_keeps_its_zones_and_spaces() {
     let dir = temp_dir("zones");
     let d = dir.to_string_lossy().replace('\\', "/");

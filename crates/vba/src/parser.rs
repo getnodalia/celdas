@@ -882,7 +882,7 @@ impl Parser {
                         break;
                     }
                 }
-                StmtKind::Close(v)
+                StmtKind::File(FileStmt::Close(v))
             }
             "print" | "write" if matches!(self.peek_at(1), Some(Tok::P("#"))) => self.print_statement(k == "write")?,
             "debug" if matches!(self.peek_at(1), Some(Tok::P("."))) && self.word_at(2) == Some("print") => self.debug_print()?,
@@ -892,7 +892,22 @@ impl Parser {
                 self.accept_p("#");
                 let number = self.expr()?;
                 self.expect_p(",")?;
-                StmtKind::LineInput { number, target: self.postfix()? }
+                StmtKind::File(FileStmt::LineInput { number, target: self.postfix()? })
+            }
+            "input" | "width" | "lock" | "unlock" if matches!(self.peek_at(1), Some(Tok::P("#"))) => {
+                let what = k.to_string();
+                StmtKind::File(self.numbered_file_statement(&what)?)
+            }
+            // Words of the language: nothing of the macro's own can have these names.
+            "get" | "put" | "seek" if !matches!(self.peek_at(1), None | Some(Tok::Eol | Tok::P("=" | "." | "(" | ":"))) => {
+                let what = k.to_string();
+                StmtKind::File(self.numbered_file_statement(&what)?)
+            }
+            "name" if matches!(self.peek_at(1), Some(Tok::Str(_) | Tok::Ident(..))) => {
+                self.advance();
+                let from = self.expr()?;
+                self.expect_word("as")?;
+                StmtKind::File(FileStmt::Name { from, to: self.expr()? })
             }
             "erase" => {
                 self.advance();
@@ -1132,22 +1147,64 @@ impl Parser {
             _ => return self.err("expected Input, Output or Append"),
         };
         self.advance();
-        // Access / Lock clauses.
+        let (mut reads, mut writes) = (true, true);
+        if self.accept_word("access") {
+            reads = self.accept_word("read");
+            writes = self.accept_word("write");
+        }
+        // `Shared`, `Lock Read`…: nobody else has the file while it is in memory.
         while !self.is_word("as") && !self.at_eol() {
             self.advance();
         }
         self.expect_word("as")?;
         self.accept_p("#");
         let number = self.expr()?;
-        Ok(StmtKind::Open { path, mode, number })
+        let record = if self.accept_word("len") {
+            self.expect_p("=")?;
+            Some(self.expr()?)
+        } else {
+            None
+        };
+        Ok(StmtKind::File(FileStmt::Open { path, mode, reads, writes, number, record }))
+    }
+
+    /// `Get`, `Put`, `Seek`, `Input`, `Width`, `Lock` and `Unlock`: the file number and what follows.
+    fn numbered_file_statement(&mut self, what: &str) -> PResult<FileStmt> {
+        self.advance();
+        self.accept_p("#");
+        let number = self.expr()?;
+        if matches!(what, "lock" | "unlock") {
+            // Which records: it makes no difference.
+            while !self.at_eol() && !self.is_p(":") {
+                self.advance();
+            }
+            return Ok(FileStmt::Lock(number));
+        }
+        self.expect_p(",")?;
+        Ok(match what {
+            "seek" => FileStmt::Seek { number, to: self.expr()? },
+            "width" => FileStmt::Width { number, to: self.expr()? },
+            "input" => {
+                let mut targets = vec![self.postfix()?];
+                while self.accept_p(",") {
+                    targets.push(self.postfix()?);
+                }
+                FileStmt::Input { number, targets }
+            }
+            _ => {
+                let at = if self.is_p(",") { None } else { Some(self.expr()?) };
+                self.expect_p(",")?;
+                if what == "get" { FileStmt::Get { number, at, target: self.postfix()? } } else { FileStmt::Put { number, at, value: self.expr()? } }
+            }
+        })
     }
 
     fn print_statement(&mut self, quoted: bool) -> PResult<StmtKind> {
         self.advance();
         self.expect_p("#")?;
-        let number = Some(self.expr()?);
+        let number = self.expr()?;
         let items = if self.accept_p(",") { self.print_items()? } else { Vec::new() };
-        Ok(StmtKind::Print { number, items, quoted })
+        Ok(StmtKind::File(FileStmt::Print { number, items, quoted }))
     }
 
     /// `Debug.Print …`
@@ -1155,7 +1212,7 @@ impl Parser {
         for _ in 0..3 {
             self.advance();
         }
-        Ok(StmtKind::Print { number: None, items: self.print_items()?, quoted: false })
+        Ok(StmtKind::DebugPrint(self.print_items()?))
     }
 
     fn print_items(&mut self) -> PResult<Vec<PrintItem>> {
@@ -1222,6 +1279,8 @@ impl Parser {
     }
 
     fn arg(&mut self) -> PResult<Arg> {
+        // `Input(5, #1)`
+        self.accept_p("#");
         if matches!(self.peek(), Some(Tok::Ident(..))) && matches!(self.peek_at(1), Some(Tok::P(":="))) {
             let name = self.ident()?;
             self.advance();
@@ -1518,8 +1577,8 @@ mod tests {
     #[test]
     fn file_statements() {
         let m = parse("Sub S()\nOpen p For Output As #n\nPrint #n, \"a\" & vbTab & b\nClose #n\nEnd Sub");
-        assert!(matches!(m.procs[0].body[0].kind, StmtKind::Open { .. }));
-        assert!(matches!(m.procs[0].body[1].kind, StmtKind::Print { .. }));
+        assert!(matches!(m.procs[0].body[0].kind, StmtKind::File(FileStmt::Open { .. })));
+        assert!(matches!(m.procs[0].body[1].kind, StmtKind::File(FileStmt::Print { .. })));
     }
 
     #[test]

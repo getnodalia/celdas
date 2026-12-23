@@ -1,13 +1,14 @@
 //! The tree-walking interpreter: runs a [`Project`]'s procedures against a [`Host`].
 
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 
 #[allow(clippy::wildcard_imports)]
 use crate::ast::*;
 use crate::calls::Place;
 use crate::errors::ErrState;
+use crate::files::OpenFile;
 use crate::forms::{Part, Returned};
 use crate::host::{CallArg, EventCall, Host};
 use crate::memory::Memory;
@@ -160,7 +161,6 @@ pub struct Vm<'a> {
     /// Whether the last line of `debug` goes on: its `Debug.Print` ended in `;` or `,`.
     pub(crate) debug_open: bool,
     /// How many characters the line being printed to each file has.
-    print_columns: HashMap<i32, usize>,
     steps: u64,
     max_steps: u64,
     pub(crate) depth: u32,
@@ -172,8 +172,8 @@ pub struct Vm<'a> {
     /// Event procedures running, one inside the other.
     event_depth: u32,
     nested_events: u32,
-    /// File numbers currently open.
-    pub(crate) files: Vec<i32>,
+    /// The files the macro has open, by number.
+    pub(crate) files: BTreeMap<i32, OpenFile>,
     /// The procedure and line that raised the error that ended the run.
     pub(crate) site: Option<ErrorSite>,
     pub(crate) current: Vec<(usize, Name)>,
@@ -194,7 +194,6 @@ impl<'a> Vm<'a> {
             err: ErrState::default(),
             debug: Vec::new(),
             debug_open: false,
-            print_columns: HashMap::new(),
             steps: 0,
             max_steps: DEFAULT_MAX_STEPS,
             depth: 0,
@@ -203,7 +202,7 @@ impl<'a> Vm<'a> {
             base: 0,
             event_depth: 0,
             nested_events: 0,
-            files: Vec::new(),
+            files: BTreeMap::new(),
             site: None,
             current: Vec::new(),
             dbg: None,
@@ -271,8 +270,12 @@ impl<'a> Vm<'a> {
         let argv = args.into_iter().map(CallArg::positional).collect();
         let ran = self.call_proc(mi, p, argv, None).and_then(|done| self.bury().and_then(|()| self.stay_with_forms()).map(|()| done));
         match ran {
-            Ok(done) => Ok((done.value, done.params.into_iter().map(|(_, end)| end).collect())),
+            Ok(done) => {
+                self.close_files()?;
+                Ok((done.value, done.params.into_iter().map(|(_, end)| end).collect()))
+            }
             Err(e) if e.number == END_SIGNAL => {
+                self.close_files()?;
                 // `End` clears every variable of the project.
                 self.memory = Memory::default();
                 Ok((Value::Empty, Vec::new()))
@@ -526,118 +529,10 @@ impl<'a> Vm<'a> {
                 }
                 Ok(())
             }
-            StmtKind::Open { path, mode, number } => {
-                let path = self.eval_r(f, path)?.to_text()?;
-                let n = self.eval_r(f, number)?.to_i32()?;
-                if self.files.contains(&n) {
-                    return Err(VbError::new(55, "File already open"));
-                }
-                self.host.file_open(&path, *mode, n)?;
-                self.print_columns.remove(&n);
-                self.files.push(n);
-                Ok(())
-            }
-            StmtKind::Close(numbers) => {
-                if numbers.is_empty() {
-                    self.files.clear();
-                    return self.host.file_close(None);
-                }
-                for e in numbers {
-                    let n = self.eval_r(f, e)?.to_i32()?;
-                    self.files.retain(|x| *x != n);
-                    self.host.file_close(Some(n))?;
-                }
-                Ok(())
-            }
-            StmtKind::Print { number: Some(n), items, quoted } => self.exec_print(f, n, items, *quoted),
-            StmtKind::Print { number: None, items, .. } => self.exec_debug_print(f, items),
-            StmtKind::LineInput { number, target } => {
-                let n = self.eval_r(f, number)?.to_i32()?;
-                match self.host.file_read_line(n)? {
-                    Some(line) => self.assign(f, target, Value::string(line), false),
-                    None => Err(VbError::new(62, "Input past end of file")),
-                }
-            }
+            StmtKind::File(s) => self.exec_file(f, s),
+            StmtKind::DebugPrint(items) => self.exec_debug_print(f, items),
             _ => Ok(()),
         }
-    }
-
-    fn exec_print(&mut self, f: &mut Frame<'a>, number: &Expr, items: &[PrintItem], quoted: bool) -> Result<()> {
-        let n = self.eval_r(f, number)?.to_i32()?;
-        let mut column = self.print_columns.get(&n).copied().unwrap_or(0);
-        let mut text = String::new();
-        let mut first = true;
-        for item in items {
-            let from = text.len();
-            match item {
-                PrintItem::Value(e) => {
-                    let v = self.eval_r(f, e)?;
-                    if quoted && !first {
-                        text.push(',');
-                    }
-                    first = false;
-                    text.push_str(&print_text(&v, quoted)?);
-                }
-                PrintItem::Zone if !quoted => text.extend(std::iter::repeat_n(' ', PRINT_ZONE - column % PRINT_ZONE)),
-                PrintItem::Join | PrintItem::Zone => {}
-                PrintItem::Spaces(e) => text.extend(std::iter::repeat_n(' ', self.print_count(f, e)?)),
-                PrintItem::Column(e) => {
-                    let to = self.print_count(f, e)?.saturating_sub(1);
-                    if to < column {
-                        text.push_str("\r\n");
-                        column = 0;
-                    }
-                    text.extend(std::iter::repeat_n(' ', to - column));
-                    column = to;
-                    continue;
-                }
-            }
-            let added = text.get(from..).unwrap_or_default();
-            column = match added.rfind('\n') {
-                Some(i) => added.get(i + 1..).unwrap_or_default().chars().count(),
-                None => column + added.chars().count(),
-            };
-        }
-        if !matches!(items.last(), Some(PrintItem::Join | PrintItem::Zone)) {
-            text.push_str("\r\n");
-            column = 0;
-        }
-        self.print_columns.insert(n, column);
-        self.host.file_write(n, &text)
-    }
-
-    /// The number in `Spc(n)` or `Tab(n)`.
-    fn print_count(&mut self, f: &mut Frame<'a>, e: &Expr) -> Result<usize> {
-        Ok(usize::try_from(self.eval_r(f, e)?.to_i32()?).unwrap_or(0).min(MAX_PRINT_SPACES))
-    }
-
-    /// `Debug.Print`: `,` is a tab in the Immediate window. Numbers keep the space for their sign
-    /// only between `;`, where it is what tells them apart.
-    fn exec_debug_print(&mut self, f: &mut Frame<'a>, items: &[PrintItem]) -> Result<()> {
-        let joined = items.iter().any(|i| matches!(i, PrintItem::Join));
-        let mut text = String::new();
-        for item in items {
-            match item {
-                PrintItem::Value(e) => {
-                    let v = self.eval_r(f, e)?;
-                    text.push_str(&if joined { print_text(&v, false)? } else { v.to_text()? });
-                }
-                PrintItem::Zone => text.push('\t'),
-                PrintItem::Join => {}
-                PrintItem::Spaces(e) => text.extend(std::iter::repeat_n(' ', self.print_count(f, e)?)),
-                PrintItem::Column(e) => {
-                    let to = self.print_count(f, e)?.saturating_sub(1);
-                    let before = if self.debug_open { self.debug.last().map_or(0, |l| l.chars().count()) } else { 0 };
-                    text.extend(std::iter::repeat_n(' ', to.saturating_sub(before + text.chars().count())));
-                }
-            }
-        }
-        match self.debug.last_mut().filter(|_| self.debug_open) {
-            Some(line) => line.push_str(&text),
-            None => self.debug.push(text),
-        }
-        self.debug_open = matches!(items.last(), Some(PrintItem::Join | PrintItem::Zone));
-        Ok(())
     }
 
     fn exec_control(&mut self, f: &mut Frame<'a>, kind: &'a StmtKind) -> Result<Flow> {
@@ -1045,7 +940,7 @@ impl<'a> Vm<'a> {
         Ok(())
     }
 
-    fn assign(&mut self, f: &mut Frame<'a>, target: &Expr, value: Value, set: bool) -> Result<()> {
+    pub(crate) fn assign(&mut self, f: &mut Frame<'a>, target: &Expr, value: Value, set: bool) -> Result<()> {
         match target {
             Expr::Name(n) => self.assign_var(f, n, value, set),
             Expr::Call(base, args) => self.assign_call(f, base, args, value, set),
@@ -1550,38 +1445,6 @@ impl<'a> Vm<'a> {
             },
         }
     }
-}
-
-/// The width of the zones `,` moves to in `Print`.
-const PRINT_ZONE: usize = 14;
-/// The most spaces one `Spc` or `Tab` writes.
-const MAX_PRINT_SPACES: usize = 32_767;
-
-/// The text `Print #`/`Write #` writes for a value.
-fn print_text(v: &Value, quoted: bool) -> Result<String> {
-    Ok(match v {
-        Value::Str(s) => {
-            if quoted {
-                format!("\"{s}\"")
-            } else {
-                s.to_string()
-            }
-        }
-        Value::Bool(b) if quoted => if *b { "#TRUE#" } else { "#FALSE#" }.to_string(),
-        Value::Bool(b) => if *b { "True" } else { "False" }.to_string(),
-        Value::Null => if quoted { "#NULL#" } else { "Null" }.to_string(),
-        Value::Empty | Value::Missing => String::new(),
-        other => {
-            let t = other.to_text()?;
-            if quoted || matches!(other, Value::Date(_)) {
-                t
-            } else if other.as_number().is_some_and(|n| n >= 0.0) {
-                format!(" {t} ")
-            } else {
-                format!("{t} ")
-            }
-        }
-    })
 }
 
 /// Whether an array of these bounds can keep its elements: only the upper bound of the last

@@ -72,6 +72,8 @@ pub fn vb_constant(name: &str) -> Option<Value> {
         "vbuppercase" => long(1),
         "vblowercase" => long(2),
         "vbpropercase" => long(3),
+        "vbunicode" => long(64),
+        "vbfromunicode" => long(128),
         // What VarType answers.
         "vbempty" => long(0),
         "vbnull" => long(1),
@@ -223,6 +225,9 @@ impl Vm<'_> {
         if let Some(r) = crate::finance::call(name, &v) {
             return Some(r);
         }
+        if let Some(r) = self.file_function(name, &v) {
+            return Some(r);
+        }
         self.interaction(name, &v)
     }
 
@@ -253,20 +258,8 @@ impl Vm<'_> {
             },
             "createobject" => text(v, 0).and_then(|p| self.new_object(&p.to_lowercase().replace("scripting.", ""))),
             "getobject" => Err(VbError::new(429, "ActiveX component can't create object")),
-            "freefile" => Ok(Value::Long((1..=255).find(|n| !self.files.contains(n)).unwrap_or(1))),
-            "eof" => int_or(v, 0, 0).and_then(|n| self.host.file_eof(n)).map(Value::Bool),
-            "dir" => {
-                let pattern = opt(v, 0).map(Value::to_text).transpose();
-                let attrs = int_or(v, 1, 0);
-                match (pattern, attrs) {
-                    (Ok(p), Ok(a)) => self.host.dir(&p.unwrap_or_default(), a).map(Value::string),
-                    (Err(e), _) | (_, Err(e)) => Err(e),
-                }
-            }
-            "mkdir" => text(v, 0).and_then(|p| self.host.make_dir(&p)).map(|()| Value::Empty),
-            "kill" => text(v, 0).and_then(|p| self.host.remove_file(&p)).map(|()| Value::Empty),
             "environ" | "environ$" => text(v, 0).map(|n| Value::string(self.host.environ(&n))),
-            "doevents" | "chdir" | "chdrive" | "beep" | "randomize" => {
+            "doevents" | "chdrive" | "beep" | "randomize" => {
                 if name == "randomize" {
                     self.memory.rng ^= 0x9E37_79B9_7F4A_7C15 ^ self.host.now().to_bits();
                 }
@@ -412,10 +405,19 @@ fn strings(name: &str, v: &[Value], fold: bool) -> Option<Result<Value>> {
     })
 }
 
-/// `StrConv(text, vbUpperCase | vbLowerCase | vbProperCase)`.
+/// `StrConv(text, vbUpperCase | vbLowerCase | vbProperCase | vbUnicode | vbFromUnicode)`.
 fn str_conv(v: &[Value]) -> Result<Value> {
     let t = need(v, 0)?.to_text()?;
     Ok(Value::string(match need(v, 1)?.to_i32()? {
+        // The bytes in memory, each taken for a character, and back.
+        64 => {
+            let bytes = match opt(v, 0) {
+                Some(Value::Array(a)) => a.borrow().bytes(),
+                _ => t.encode_utf16().flat_map(u16::to_le_bytes).collect(),
+            };
+            crate::files::from_ansi(&bytes)
+        }
+        128 => return Ok(crate::files::byte_array(&crate::files::to_ansi(&t))),
         1 => t.to_uppercase(),
         2 => t.to_lowercase(),
         3 => {
