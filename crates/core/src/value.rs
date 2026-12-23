@@ -260,11 +260,11 @@ impl Value {
             Value::Array(a) => a.data.first().map(|v| v.to_number_in(sys)).unwrap_or(Ok(0.0)),
         }
     }
-    /// Coercion to text as `&` does it.
+    /// Coercion to text as `&` does it, with the region's decimal separator.
     pub fn to_text(&self) -> Result<String, CellError> {
         match self {
             Value::Empty => Ok(String::new()),
-            Value::Number(n) => Ok(number_to_text(*n)),
+            Value::Number(n) => Ok(number_to_local_text(*n)),
             Value::Bool(b) => Ok(if *b { "TRUE".into() } else { "FALSE".into() }),
             Value::Text(t) => Ok(t.to_string()),
             Value::Error(e) => Err(*e),
@@ -290,7 +290,11 @@ impl Value {
             Value::Array(a) => a.data.first().map(Value::to_bool).unwrap_or(Ok(false)),
         }
     }
-    /// Display text with General formatting (for logs, CSV and tests).
+    /// [`display`](Self::display) as files and commands spell it, whatever the region.
+    pub fn canonical_text(&self) -> String {
+        crate::region::with(crate::region::default_region(), || self.display())
+    }
+    /// Display text with General formatting, in the current region.
     pub fn display(&self) -> String {
         match self {
             Value::Error(e) => e.as_str().to_string(),
@@ -444,7 +448,19 @@ pub fn sort_compare(a: &Value, b: &Value) -> Ordering {
     }
 }
 
-/// Number → text the way Excel converts in `&` and `TEXT(x,"General")`-free contexts: up to 15
+/// [`number_to_text`] with the region's decimal separator: what a person reads and formulas join.
+pub fn number_to_local_text(n: f64) -> String {
+    localize_number(number_to_text(n))
+}
+
+/// Number text with a decimal point, spelled with the current region's separator.
+pub fn localize_number(text: String) -> String {
+    let decimal = crate::region::current().decimal;
+    if decimal == '.' { text } else { text.replace('.', decimal.encode_utf8(&mut [0; 4])) }
+}
+
+/// Number → text the way Excel converts in `&` and `TEXT(x,"General")`-free contexts, spelled as
+/// files and formulas store it (a decimal point): up to 15
 /// significant digits, scientific for very large or very small magnitudes.
 pub fn number_to_text(n: f64) -> String {
     if n == 0.0 || !n.is_finite() {

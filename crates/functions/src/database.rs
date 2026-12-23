@@ -21,7 +21,7 @@ fn find_column(db: &Array, label: &str) -> Option<usize> {
     let label = label.trim();
     (0..db.cols).find(|&c| match db.get(0, c) {
         Some(Value::Text(t)) => compare_text(t.trim(), label).is_eq(),
-        Some(Value::Number(n)) => celdas_core::number_to_text(*n) == label,
+        Some(Value::Number(n)) => celdas_core::number_to_local_text(*n) == label,
         _ => false,
     })
 }
@@ -82,7 +82,7 @@ fn matching_records(db: &Array, crit: &Array, ctx: &mut dyn Ctx) -> R<Vec<usize>
     let columns: Vec<Option<usize>> = (0..crit.cols)
         .map(|c| match crit.get(0, c) {
             Some(Value::Text(t)) => find_column(db, t),
-            Some(Value::Number(n)) => find_column(db, &celdas_core::number_to_text(*n)),
+            Some(Value::Number(n)) => find_column(db, &celdas_core::number_to_local_text(*n)),
             _ => None,
         })
         .collect();
