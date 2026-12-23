@@ -217,9 +217,17 @@ pub fn small_button(ui: &mut Ui, icon: Icon, label: &str, tip: &str, dropdown: b
 /// Small ribbon button whose icon takes an accent colour (see [`icons::paint_accent`]); `None`
 /// draws it like [`small_button`]. A labelled button reports its label to accessibility.
 pub fn small_button_accent(ui: &mut Ui, icon: Icon, accent: Option<Color32>, label: &str, tip: &str, dropdown: bool) -> Response {
+    let label = tr(ui, label);
+    // The accessible name is the label, or the tooltip for an icon-only button.
+    let name = if label.is_empty() { tr(ui, tip) } else { label };
+    small_button_as_is(ui, (icon, accent), label, name, dropdown).on_hover_text(tip_text(ui, tip))
+}
+
+/// [`small_button_accent`] without its tooltip, and with its texts as they are, not translated:
+/// for those a macro wrote.
+pub(crate) fn small_button_as_is(ui: &mut Ui, (icon, accent): (Icon, Option<Color32>), label: &str, name: &str, dropdown: bool) -> Response {
     let t = Tokens::get(ui.ctx());
     let font = theme::ui_font(12.5);
-    let label = tr(ui, label);
     let tw = if label.is_empty() { 0.0 } else { ui.painter().layout_no_wrap(label.to_string(), font.clone(), t.text).size().x + 6.0 };
     let w = 24.0 + tw + if dropdown { 12.0 } else { 0.0 };
     let (rect, resp) = ui.allocate_exact_size(vec2(w, 23.0), Sense::click());
@@ -240,11 +248,9 @@ pub fn small_button_accent(ui: &mut Ui, icon: Icon, accent: Option<Color32>, lab
             t.text_dim,
         );
     }
-    // The accessible name is the label, or the tooltip for an icon-only button.
-    let name = if label.is_empty() { tr(ui, tip) } else { label };
     let enabled = ui.is_enabled();
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, name));
-    resp.on_hover_text(tip_text(ui, tip))
+    resp
 }
 
 /// Small labelled toggle button (Use Relative References): drawn pressed while `on`. Its

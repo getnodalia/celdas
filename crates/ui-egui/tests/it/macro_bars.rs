@@ -177,9 +177,12 @@ fn a_scheduled_macro_waits_for_the_edit_to_end() {
 }
 
 #[test]
-fn the_tab_is_translated() {
-    let mut h = ran("Sub Pon()\nCommandBars(\"Standard\").Controls.Add.Caption = \"Uno\"\nEnd Sub\n");
+fn the_tab_is_translated_and_the_texts_of_a_macro_are_not() {
+    let mut h = ran("Sub Pon()\nCommandBars(\"Standard\").Controls.Add.Caption = \"Gridlines\"\nEnd Sub\n");
     h.state_mut().ui.language = Language::Es;
     h.run_steps(3);
     assert!(painted(&h, "Complementos").is_some());
+    h.state_mut().ui.ribbon_tab = "Add-ins".into();
+    h.run_steps(3);
+    assert!(painted(&h, "Gridlines").is_some());
 }

@@ -11,7 +11,7 @@ use egui::{Event, Key, Modifiers, Pos2, Ui, vec2};
 use serde_json::{Value as Json, json};
 
 use crate::theme::Tokens;
-use crate::widgets::small_button;
+use crate::widgets::small_button_as_is;
 use crate::{SheetApp, icons::Icon, macro_ui};
 
 /// The ribbon tab with the toolbars of macros, there while they have any button.
@@ -179,7 +179,8 @@ fn entry(ui: &mut Ui, item: &MenuItem, picked: &mut Option<u32>, inside: &mut bo
     if item.group {
         ui.separator();
     }
-    let size = vec2(180.0, 20.0);
+    // As wide as what is over it, so an arrow or a pressed entry reaches the menu's edge.
+    let size = vec2(ui.min_rect().width().max(180.0), 20.0);
     let button = egui::Button::new(item.text.as_str()).frame_when_inactive(item.pressed).selected(item.pressed).min_size(size);
     let Some(items) = &item.items else {
         let button = if item.shortcut.is_empty() { button } else { button.shortcut_text(item.shortcut.as_str()) };
@@ -253,7 +254,7 @@ fn toolbar_button(ui: &mut Ui, item: &MenuItem, picked: &mut Option<u32>, t: &To
     let tip = if item.tip.is_empty() { &item.text } else { &item.tip };
     ui.add_enabled_ui(item.enabled, |ui| {
         let under = ui.painter().add(egui::Shape::Noop);
-        let r = small_button(ui, Icon::Macro, &item.text, tip, item.items.is_some());
+        let r = small_button_as_is(ui, (Icon::Macro, None), &item.text, &item.text, item.items.is_some()).on_hover_text(tip);
         if item.pressed {
             ui.painter().set(under, egui::Shape::rect_filled(r.rect, 4.0, t.pressed));
         }
