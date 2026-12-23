@@ -135,7 +135,7 @@ Ranked; estimates in Opus 5.5 agent-hours. Detail and the full beta-gate list in
 
 | Date | What landed |
 |---|---|
-| 2026-12-22 | 0.28.0: big workbooks open and AutoSave in the background, a large selection no longer slows every frame, and Find, Replace and the status bar read on every core (measured on a 77 MB workbook of 8 million cells) |
+| 2026-12-22 | 0.30.0: big workbooks open and AutoSave in the background, a large selection no longer slows every frame, and Find, Replace and the status bar read on every core (measured on a 77 MB workbook of 8 million cells) |
 | 2026-12-22 | 0.27.2: the docked panes (Comments, Watch, Selection, Format Chart, PivotTable Fields) are islands beside the sheet, with the sheet tabs under the sheet only; comments are filled cards; four pane strings translated in the 18 catalogues. Evidence: `pane_islands`; light, dark and Spanish screenshots on Linux only. Scores unchanged |
 | 2026-12-22 | 0.27.2: the title bar's command search is a field that says what it does, as in Letra and Lámina (its magnifier alone in a narrow window), and a long workbook name moves aside before it is cut. Evidence: `title_search` and `title_bar_tests`; light, dark, Spanish and German screenshots on Linux only. Scores unchanged |
 | 2026-12-22 | 0.27.0: the app starts on the Start screen with no workbook behind it, and a template or file replaces a blank workbook that was only looked at (`a_template_replaces_a_blank_workbook_that_was_only_looked_at`, `the_app_starts_with_no_workbook_and_a_template_opens_in_the_only_window`); ribbon icons redrawn in colour and shared by command across Letra, Celdas and Lámina (`commands_shared_by_the_office_apps_use_the_suite_icons`); pens drawn in their colour; borderless active buttons; the shared zoom slider. Scores unchanged. Checked with light and dark screenshots on Linux only |
@@ -295,7 +295,7 @@ Ranked; estimates in Opus 5.5 agent-hours. Detail and the full beta-gate list in
 
 | Date | Change | Summary |
 |---|---|---|
-| 2026-12-22 | minor | Progress log: big workbooks (0.28.0) |
+| 2026-12-22 | minor | Progress log: big workbooks (0.30.0) |
 | 2026-12-22 | minor | Progress log: VBA rules, validation, sorting, charts and events (0.26.0); parity scores unchanged |
 | 2026-12-22 | minor | Progress log: VBA tables, filters, sheets, RegExp and files (0.25.0); parity scores unchanged |
 | 2026-12-21 | minor | Progress log: VBA events, names, multi-area ranges and R1C1 (0.22.0); parity scores unchanged |

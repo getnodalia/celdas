@@ -34,7 +34,7 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
   refuses them (2026-12-10).
 
 ### 2. Large workbooks open slowly; recalc is single-threaded (P, H)
-- **Done in 0.28.0:** a 77 MB workbook (8 million cells) opens in about 13 s on 4 cores, in the
+- **Done in 0.30.0:** a 77 MB workbook (8 million cells) opens in about 13 s on 4 cores, in the
   background; AutoSave writes in the background; a frame takes 8 ms idle and 17 ms scrolling with it; Find,
   Replace and the status bar's statistics read on every core.
 - **Missing:** a faster XLSX reader (one thread per sheet today); multi-threaded recalc;
@@ -181,10 +181,10 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
   writes raw instead of displayed values; templates saved with the workbook content type.
   **Estimate:** 15–23 h.
 
-### 20. Multiple windows; pen pressure (H)
+### 20. Multiple windows; pen tilt (H)
 - Desktop windows done: a native window per workbook window, New Window on the same workbook,
   Switch Windows, Arrange All. Left: Arrange All across monitors, one window on the web, no
-  pressure or tilt in ink. **Estimate:** 5–8 h.
+  tilt in ink, and pen pressure (kept in the workbook) checked only with simulated pens. **Estimate:** 5–8 h.
   [hardware-parity.md](hardware-parity.md)
 
 ### 21. Automation and add-ins (F)
