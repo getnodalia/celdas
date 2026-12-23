@@ -31,7 +31,8 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
         app.grid.pivot_fields = Some((key, info));
     }
     let Some((_, info)) = app.grid.pivot_fields.clone() else { return };
-    egui::Panel::right("pivot_pane").default_size(280.0).resizable(true).frame(egui::Frame::NONE.fill(t.ribbon).inner_margin(10)).show(ui, |ui| {
+    let panel = egui::Panel::right("pivot_pane").default_size(300.0).resizable(true).show_separator_line(false);
+    panel.frame(crate::panes::frame(app, &t)).show(ui, |ui| {
         ui.label(egui::RichText::new(lang.tr("PivotTable Fields")).font(theme::ui_bold(15.0)));
         ui.label(egui::RichText::new(lang.tr("Choose fields to add to report:")).small().color(t.text_dim));
         ui.add_space(4.0);
