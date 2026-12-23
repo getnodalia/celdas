@@ -1,0 +1,524 @@
+# Czech (cs) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+no styles part	část se styly chybí
+the workbook has no worksheets; added an empty sheet	sešit neobsahuje žádné listy; přidán prázdný list
+missing part {part}	chybí část {part}
+skipped {part}: {error}	část {part} přeskočena: {error}
+sheet "{name}" has no part; skipped	list „{name}“ nemá část; přeskočeno
+sheet "{name}" could not be read: {error}	list „{name}“ nelze načíst: {error}
+PivotTables on sheet "{name}" could not be read: {error}	kontingenční tabulky na listu „{name}“ nelze načíst: {error}
+a linked (not embedded) picture was skipped	propojený (nevložený) obrázek byl přeskočen
+missing picture {target}	chybí obrázek {target}
+chart {target} has no supported plot and was skipped	graf {target} nemá podporovaný typ vykreslení a byl přeskočen
+some cells refer to missing shared strings	některé buňky odkazují na chybějící sdílené řetězce
+some date cells could not be read	některé buňky s datem nelze načíst
+some numeric cells could not be read	některé číselné buňky nelze načíst
+what-if data tables are not supported; kept their values	tabulky dat typu co-když nejsou podporovány; hodnoty byly zachovány
+some Excel 2010 conditional format extensions were skipped	některá rozšíření podmíněného formátu z Excelu 2010 byla přeskočena
+date filters in AutoFilters are not supported	filtry data v automatických filtrech nejsou podporovány
+a shared formula refers to a missing master cell; kept the cached value	sdílený vzorec odkazuje na chybějící hlavní buňku; uložená hodnota byla zachována
+Record as:	Zaznamenat jako:
+Steps	Kroky
+Saved as the procedure {name}	Uloženo jako procedura {name}
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	„{name}“ zaznamenáno jako Visual Basic v {module} ({steps} příkaz)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	„{name}“ zaznamenáno jako Visual Basic v {module} ({steps} příkazů)
+{count} could not be written as code and are comments	{count} nelze zapsat jako kód; jsou zapsány jako komentáře
+Check VBA Code	Zkontrolovat kód VBA
+Complete VBA Code	Dokončit kód VBA
+Create VBA Project	Vytvořit projekt VBA
+Debug VBA Macro	Ladit makro VBA
+Run Click Macros	Spustit makra kliknutí
+Turn On Automatic Macros	Zapnout automatická makra
+Describe VBA Name	Popsat název VBA
+Find VBA Name Uses	Najít použití názvu VBA
+Format VBA Code	Formátovat kód VBA
+Run Immediate VBA	Spustit okamžité VBA
+Back to the workbook	Zpět do sešitu
+Format Module	Formátovat modul
+Start Debugging	Spustit ladění
+Step Over	Přejít přes
+Step Out	Vystoupit
+Show or Hide the Panel	Zobrazit nebo skrýt panel
+Add a watch: a variable or an expression	Přidat sledování: proměnnou nebo výraz
+Class	Třída
+Close panel	Zavřít panel
+Create Macro Project	Vytvořit projekt maker
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	Vytvořte projekt maker pro psaní procedur, které pracují s vašimi listy, s návrhy při psaní, zarážkami a laděním krok za krokem.
+Debugging stopped.	Ladění zastaveno.
+Formatted the module.	Modul byl naformátován.
+Module name	Název modulu
+Module-level variables	Proměnné na úrovni modulu
+Next match	Další shoda
+No definition found here.	Zde nebyla nalezena definice.
+No problems found.	Nebyly nalezeny žádné problémy.
+No results	Žádné výsledky
+Nothing printed yet. Debug.Print writes here.	Zatím nic nevypsáno. Debug.Print zapisuje sem.
+OUTLINE	OSNOVA
+Open the macro in the editor	Otevřít makro v editoru
+Open the macro in the editor and stop before its first step	Otevřít makro v editoru a zastavit před prvním krokem
+PROJECT	PROJEKT
+Paused at {module}, line {line}	Pozastaveno v {module}, řádek {line}
+Pick a module on the left to edit its code.	Vyberte modul vlevo a upravte jeho kód.
+Previous match	Předchozí shoda
+Put the caret inside a Sub that takes no arguments to debug it.	Umístěte kurzor dovnitř Sub bez argumentů, abyste ji mohli ladit.
+Put the caret inside a Sub that takes no arguments to run it.	Umístěte kurzor dovnitř Sub bez argumentů, abyste ji mohli spustit.
+Ran “{name}” ({steps} steps)	Spuštěno „{name}“ ({steps} kroků)
+Read-only while debugging	Během ladění jen pro čtení
+Record a Macro	Zaznamenat makro
+Replace with	Nahradit za
+Replaced {n} occurrences.	Nahrazeno výskytů: {n}.
+Run-time error {number}: {message}	Chyba za běhu {number}: {message}
+Runs in the paused procedure	Běží v pozastavené proceduře
+Runs in this workbook, with the project's names	Běží v tomto sešitu s názvy projektu
+Show replace	Zobrazit nahrazení
+Start the macro with F8 to see its variables here.	Spusťte makro klávesou F8 a zde uvidíte jeho proměnné.
+Stop debugging and keep the changes	Ukončit ladění a ponechat změny
+The macro finished.	Makro bylo dokončeno.
+The module is already formatted.	Modul je již naformátován.
+This procedure has no variables yet.	Tato procedura zatím nemá žádné proměnné.
+Type a statement, or ? followed by an expression, and press Enter.	Napište příkaz nebo ? a výraz a stiskněte Enter.
+Watches show the value of an expression at every step.	Sledování zobrazují hodnotu výrazu při každém kroku.
+Whole word	Celá slova
+Word	Slovo
+Write macros in Visual Basic	Psát makra ve Visual Basicu
+{errors} errors, {warnings} warnings	chyb: {errors}, varování: {warnings}
+{n} of {total}	{n} z {total}
+A module with that name exists.	Modul s tímto názvem již existuje.
+Call Stack	Zásobník volání
+Class Modules	Moduly tříd
+Immediate	Okamžitě
+Locals	Místní
+New Module	Nový modul
+Problems	Problémy
+Standard Modules	Standardní moduly
+Use letters, digits and _, starting with a letter.	Použijte písmena, číslice a _, začínejte písmenem.
+Watch	Sledování
+Workbook and Sheets	Sešit a listy
+New VBA Macro	Nové makro VBA
+Write a new macro in Visual Basic	Napsat nové makro ve Visual Basicu
+Script · 1 step	Skript · 1 krok
+Script · {n} steps	Skript · {n} kroků
+Debug Macro	Ladit makro
+Debug	Ladit
+Block not closed: “{open}” needs “{close}”	Blok není uzavřen: „{open}“ potřebuje „{close}“
+“{name}” is not defined	„{name}“ není definováno
+Variable “{name}” is never used	Proměnná „{name}“ se nikdy nepoužívá
+“{close}” without a matching “{open}”	„{close}“ bez odpovídajícího „{open}“
+“{word}” without a matching “{block}”	„{word}“ bez odpovídajícího „{block}“
+“{exit}” is not valid here	„{exit}“ zde není platné
+Unbalanced parentheses	Nevyvážené závorky
+Missing closing quote	Chybí uzavírací uvozovka
+A procedure needs a name	Procedura potřebuje název
+Statements are not allowed outside a procedure	Příkazy nejsou povoleny mimo proceduru
+This operation is not allowed. The operation is attempting to merge cells in a table.	Tato operace není povolena. Operace se pokouší sloučit buňky v tabulce.
+Syntax error: {message}	Chyba syntaxe: {message}
+Insert Table Row	Vložit řádek tabulky
+Insert Table Column	Vložit sloupec tabulky
+Delete Table Row	Odstranit řádek tabulky
+Delete Table Column	Odstranit sloupec tabulky
+Appearance	Vzhled
+AI assistant	Asistent AI
+Animate the selection outline	Animovat obrys výběru
+The outline glides to a new selection. Off, it jumps.	Obrys při novém výběru plynule přejede. Vypnuto, skočí.
+Stay on the cell	Zůstat v buňce
+After pressing Enter, move selection	Po stisknutí Enter přesunout výběr
+Move selection after pressing Enter	Přesunout výběr po stisknutí Enter
+Shift+Enter moves the other way.	Shift+Enter se pohybuje opačným směrem.
+Open a workbook to change how it calculates.	Otevřete sešit a změňte způsob jeho výpočtu.
+The assistant is part of the desktop app.	Asistent je součástí desktopové aplikace.
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	Povolit funkcím TRANSLATE, DETECTLANGUAGE a COPILOT dotazovat se model AI (odešle text buňky jeho poskytovateli)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	Povolit funkci WEBSERVICE načítat webové adresy (adresa se odešle tomuto serveru)
+VBA macros in this workbook	Makra VBA v tomto sešitu
+Let this workbook's scripts run for the rest of this session	Povolit skriptům tohoto sešitu běžet do konce této relace
+Open the macro in the step editor and stop before its first step	Otevřít makro v editoru kroků a zastavit před jeho prvním krokem
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	Tento sešit má také projekt VBA. Celdas spouští jeho makra (nejprve se zeptá) a při uložení projekt zachová.
+No comments on this sheet yet. Select a cell and choose New Comment.	Na tomto listu zatím nejsou žádné komentáře. Vyberte buňku a zvolte Nový komentář.
+Available for column, bar, line, area and compatible combo charts.	K dispozici pro sloupcové, pruhové, spojnicové, plošné a kompatibilní kombinované grafy.
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	Toto makro je v „{title}“. Přepněte zpět a makro upravte, zkontrolujte nebo spusťte.
+Keep the changes the macro has made so far? They are one undo step either way.	Ponechat změny, které makro dosud provedlo? V obou případech je to jeden krok zpět.
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	Kontrola v mřížce ukáže, co makro čte a zapisuje. Kliknutím na okraj kroku nastavíte zarážku.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	Zatím žádné kroky. Přidat krok vybere příkaz, nebo ho zaznamenejte přes Automatizace › Zaznamenat makro.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	Kroky zde se spustí, když je If {state}. Přidat krok vloží krok do této větve.
+The ranges the macro works on. Each is checked before the macro runs.	Oblasti, se kterými makro pracuje. Každá se před spuštěním makra zkontroluje.
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	Nechte prázdné, pokud žádný krok nepoužívá Výstup. Token, např. Input.right, jej ponechá vedle dat.
+Agents and other programs that run the macro get an error instead of the question.	Agenti a jiné programy, které makro spouštějí, dostanou chybu místo dotazu.
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	Celdas lze plně ovládat agenty. Každá položka nabídky, tlačítko i gesto je příkaz:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	K dispozici je {count} příkazů jádra. Viz docs/mcp.md a docs/control-protocol.md.
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	Zobrazit a upravit kód VBA tohoto sešitu (Alt+F11)
+Modules	Moduly
+Module	Modul
+Class module	Modul třídy
+The code behind a sheet or the workbook	Kód za listem nebo sešitem
+Remove Module	Odebrat modul
+New module name	Nový název modulu
+Add Module	Přidat modul
+Add Class	Přidat třídu
+Revert	Vrátit
+Procedure	Procedura
+Remove module “{name}”?	Odebrat modul „{name}“?
+This can be undone with Undo until the workbook is closed.	Lze vrátit pomocí Zpět, dokud se sešit nezavře.
+Save changes to the VBA code?	Uložit změny kódu VBA?
+The active workbook has no VBA project.	Aktivní sešit nemá projekt VBA.
+The project has no modules.	Projekt nemá žádné moduly.
+Module added.	Modul přidán.
+Module removed.	Modul odebrán.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	Uložen kód modulů: {n}. Zbytek projektu zůstal beze změny.
+All done. We made {n} replacements.	Hotovo. Provedli jsme {n} nahrazení.
+Current value must be a whole number from 0 to {max}.	Aktuální hodnota musí být celé číslo od 0 do {max}.
+Current value must be between {min} and {max}.	Aktuální hodnota musí být mezi {min} a {max}.
+Do you want to delete macro “{name}”?	Chcete smazat makro „{name}“?
+Do you want to delete script “{name}”?	Chcete smazat skript „{name}“?
+Run macro '{name}'? It came with a workbook you opened.	Spustit makro „{name}“? Přišlo se sešitem, který jste otevřeli.
+{what}. Overwrite them, or move the data out of the way?	{what}. Přepsat je, nebo data přesunout stranou?
+Ranges that stay editable when the sheet is protected:\n{summary}	Oblasti, které zůstanou upravitelné při ochraně listu:\n{summary}
+The model was saved to {range}.	Model byl uložen do {range}.
+The parameters aren't valid JSON: {error}	Parametry nejsou platný JSON: {error}
+The picture on the clipboard can't be pasted: {error}	Obrázek ze schránky nelze vložit: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	Dotaz se týkal „{book}“, který již není aktivním sešitem, takže nebylo nic provedeno.
+{label} must be a whole number from 0 to {max}.	{label} musí být celé číslo od 0 do {max}.
+ · at a breakpoint	· na zarážce
+ · pass {at} of {of}	· průchod {at} z {of}
+, over no data	, nad žádnými daty
+, {n} of them hold data (red)	, z nich {n} obsahuje data (červeně)
+. Later steps can't be previewed.	. Pozdější kroky nelze zobrazit v náhledu.
+Accent {n}	Zvýraznění {n}
+Assign Action: {name}	Přiřadit akci: {name}
+Breakpoint {n}	Zarážka {n}
+Choose the cell to test.	Vyberte buňku k otestování.
+Choose the range to repeat over.	Vyberte oblast, přes kterou se bude opakovat.
+Column {n}	Sloupec {n}
+Height	Výška
+Width	Šířka
+If	Pokud
+Repeat	Opakovat
+If {cell} is empty	Pokud je {cell} prázdná
+If {cell} isn't empty	Pokud {cell} není prázdná
+If {cell} {op} {value}	Pokud {cell} {op} {value}
+Insert {symbol}	Vložit {symbol}
+Needs approval before it can run: it {asks}.	Před spuštěním vyžaduje schválení: {asks}.
+Paused before step {step} · {what}	Pozastaveno před krokem {step} · {what}
+Select {range}	Vybrat {range}
+Series {n}	Řada {n}
+Set {cell} to {value}	Nastavit {cell} na {value}
+Show Data Table	Zobrazit tabulku dat
+Step {n}: {text}	Krok {n}: {text}
+Stop: {message}	Zastavení: {message}
+Stopped: {message}	Zastaveno: {message}
+Stopped; the changes were undone.	Zastaveno; změny byly vráceny zpět.
+The macro failed; nothing was changed.	Makro selhalo; nic nebylo změněno.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	Makro „{name}“ je v „{book}“. Přepněte zpět, abyste je uložili, zkontrolovali nebo spustili.
+There is no command “{id}”.	Příkaz „{id}“ neexistuje.
+{id} can't run in a macro: {why}.	{id} nelze spustit v makru: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: makro jej musí uvést ve svých oprávněních.
+Repeat for each row of {range}	Opakovat pro každý řádek oblasti {range}
+Repeat for each column of {range}	Opakovat pro každý sloupec oblasti {range}
+Check passed: writes {n} cell	Kontrola v pořádku: zapisuje {n} buňku
+Check passed: writes {n} cells	Kontrola v pořádku: zapisuje {n} buněk
+Ran {n} step.	Spuštěn {n} krok.
+Ran {n} steps.	Spuštěno kroků: {n}.
+Finished: {n} step ran, one undo step.	Dokončeno: spuštěn {n} krok, jeden krok zpět.
+Finished: {n} steps ran, one undo step.	Dokončeno: spuštěno kroků {n}, jeden krok zpět.
+Stopped after {n} step; the changes were kept.	Zastaveno po {n} kroku; změny byly ponechány.
+Stopped after {n} steps; the changes were kept.	Zastaveno po {n} krocích; změny byly ponechány.
+Change the command	Změnit příkaz
+Add a step	Přidat krok
+{name} options	Možnosti: {name}
+Actions	Akce
+Activate Sheet	Aktivovat list
+Active Field	Aktivní pole
+Add Field	Přidat pole
+Add Scenario	Přidat scénář
+Add-ins	Doplňky
+Advanced…	Upřesnit…
+Align	Zarovnat
+All Scripts	Všechny systémy písma
+Allow Edit Ranges…	Povolit oblasti úprav…
+Analysis	Analýza
+Arrange	Uspořádat
+Arrange All	Uspořádat vše
+Assign Action	Přiřadit akci
+AutoFill	Automatické vyplnění
+Background	Pozadí
+Banded Columns	Pruhované sloupce
+Banded Rows	Pruhované řádky
+Calculated Field	Vypočítané pole
+Calculations	Výpočty
+Cell Controls	Ovládací prvky buňky
+Cells	Buňky
+Change Chart Type…	Změnit typ grafu…
+Change Colors	Změnit barvy
+Change Control Value	Změnit hodnotu ovládacího prvku
+Change Data Source	Změnit zdroj dat
+Chart Layouts	Rozvržení grafu
+Chart Properties	Vlastnosti grafu
+Chart Recommendations	Doporučené grafy
+Chart Styles	Styly grafu
+Charts	Grafy
+Check Macro	Zkontrolovat makro
+Check Value Against Validation	Zkontrolovat hodnotu podle ověření
+Clear Slicer Filter	Vymazat filtr průřezu
+Clipboard	Schránka
+Close Window	Zavřít okno
+Colors	Barvy
+Consolidate…	Konsolidovat…
+Controls	Ovládací prvky
+Convert	Převést
+Current Selection	Aktuální výběr
+Custom Views…	Vlastní zobrazení…
+Customize Status Bar	Přizpůsobit stavový řádek
+Data Analysis…	Analýza dat…
+Data Tools	Nástroje pro data
+Defined Names	Definované názvy
+Delete Chart	Odstranit graf
+Delete Macro	Odstranit makro
+Delete Name	Odstranit název
+Delete Object	Odstranit objekt
+Delete PivotTable	Odstranit kontingenční tabulku
+Delete Scenario	Odstranit scénář
+Delete Script	Odstranit skript
+Delete Slicer	Odstranit průřez
+Drag and Drop	Přetažení
+Draw Border	Nakreslit ohraničení
+Edit Cell	Upravit buňku
+Edit Equation	Upravit rovnici
+Edit Text Box	Upravit textové pole
+Editing	Úpravy
+Effects	Efekty
+Encode Workbook	Zašifrovat sešit
+Enter Cell	Zadat buňku
+Evaluate	Vyhodnotit
+Expand/Collapse Field	Rozbalit/sbalit pole
+Export as CSV	Exportovat jako CSV
+Export as PDF	Exportovat jako PDF
+Field List	Seznam polí
+Fill Down	Vyplnit dolů
+Fill Left	Vyplnit doleva
+Fill Range With Input	Vyplnit oblast vstupem
+Fill Right	Vyplnit doprava
+Fill Up	Vyplnit nahoru
+Filter Column	Filtrovat sloupec
+Filter Items	Filtrovat položky
+First Column	První sloupec
+Fonts	Písma
+Forecast	Předpověď
+Form Controls	Ovládací prvky formuláře
+Format Control	Formát ovládacího prvku
+Format Painter	Štětec formátu
+Format Selection	Formátovat výběr
+Formula Auditing	Kontrola vzorců
+From Table/Range	Z tabulky/oblasti
+From Text/CSV	Z textu/CSV
+Function Library	Knihovna funkcí
+Get & Transform Data	Získat a transformovat data
+Get Cell	Získat buňku
+Get Data	Získat data
+Get Macro	Získat makro
+Grand Totals	Celkové součty
+Group Field	Seskupit pole
+Header Row	Řádek záhlaví
+Hide & Unhide	Skrýt a zobrazit
+Illustrations	Ilustrace
+Ink Stroke	Tah pera
+Ink to Shape	Rukopis na tvar
+Inspect Workbook	Zkontrolovat sešit
+Lasso Select	Výběr lasem
+Last Column	Poslední sloupec
+Layout	Rozvržení
+Links	Odkazy
+List Commands	Vypsat příkazy
+List Functions	Vypsat funkce
+List Macros	Vypsat makra
+List VBA Procedures	Vypsat procedury VBA
+Load Model	Načíst model
+Move Chart…	Přesunout graf…
+Move Columns	Přesunout sloupce
+Move Field	Přesunout pole
+Move Object	Přesunout objekt
+Move Selection	Přesunout výběr
+New Cell Style…	Nový styl buňky…
+New Script	Nový skript
+New Window	Nové okno
+Next Cell in Selection	Další buňka ve výběru
+Next Corner of Selection	Další roh výběru
+Next Sheet	Další list
+Object Properties	Vlastnosti objektu
+Outline Settings	Nastavení osnovy
+Pen	Pero
+Picture	Obrázek
+PivotChart	Kontingenční graf
+PivotTable Analyze	Analýza kontingenční tabulky
+PivotTable Design	Návrh kontingenční tabulky
+PivotTable Layout	Rozvržení kontingenční tabulky
+PivotTable Options	Možnosti kontingenční tabulky
+PivotTable Styles	Styly kontingenční tabulky
+PivotTables	Kontingenční tabulky
+Press Button	Stisknout tlačítko
+Previous Sheet	Předchozí list
+Print Gridlines	Tisknout mřížku
+Print Headings	Tisknout nadpisy
+Print Preview	Náhled tisku
+Proofing	Kontrola pravopisu
+Protect	Zabezpečení
+Python Output	Výstup Python
+Queries & Connections	Dotazy a připojení
+Quick Layout	Rychlé rozvržení
+Read Range	Číst oblast
+Recommended PivotTables	Doporučené kontingenční tabulky
+Record Actions	Zaznamenat akce
+Refresh All	Obnovit vše
+Remove VBA Module	Odebrat modul VBA
+Rename Macro	Přejmenovat makro
+Reply	Odpovědět
+Resize Table	Změnit velikost tabulky
+Resolve Thread	Vyřešit vlákno
+Rotate	Otočit
+Run Macro	Spustit makro
+Run Script	Spustit skript
+Run VBA Macro	Spustit makro VBA
+Save Macro	Uložit makro
+Save Model	Uložit model
+Save VBA Module	Uložit modul VBA
+Save as Web Page	Uložit jako webovou stránku
+Scale to Fit	Přizpůsobit měřítko
+Scenario Summary	Souhrn scénářů
+Scripting Tools	Nástroje skriptů
+Select All	Vybrat vše
+Select Current Region	Vybrat aktuální oblast
+Select Dependents	Vybrat závislé buňky
+Select Entire Column	Vybrat celý sloupec
+Select Entire Row	Vybrat celý řádek
+Select Precedents	Vybrat předchůdce
+Selection Pane	Podokno výběru
+Selection Statistics	Statistiky výběru
+Set Python Code	Nastavit kód Python
+Set Values	Nastavit hodnoty
+Shape Fill	Výplň tvaru
+Shape Outline	Obrys tvaru
+Shape Styles	Styly tvarů
+Sheet Options	Možnosti listu
+Show Comments	Zobrazit komentáře
+Show Details	Zobrazit podrobnosti
+Show Horizontal Scroll Bar	Zobrazit vodorovný posuvník
+Show Objects	Zobrazit objekty
+Show Outline Levels	Zobrazit úrovně osnovy
+Show Outline Symbols	Zobrazit symboly osnovy
+Show Scenario	Zobrazit scénář
+Show Sheet Tabs	Zobrazit karty listů
+Show VBA Source	Zobrazit zdroj VBA
+Show Vertical Scroll Bar	Zobrazit svislý posuvník
+Show Zeros	Zobrazit nuly
+Shrink to Fit	Zmenšit na přizpůsobení
+Solver Reports	Sestavy řešitele
+Solver…	Řešitel…
+Sort Field	Řadit pole
+Sort…	Řadit…
+Split	Rozdělit
+Stop Action	Zastavit akci
+Styles	Styly
+Subtotals	Mezisoučty
+Summarize with PivotTable	Shrnout kontingenční tabulkou
+Switch Window	Přepnout okno
+Switch Windows	Přepnout okna
+Symbols	Symboly
+Table Name	Název tabulky
+Table Style Options	Možnosti stylu tabulky
+Tables	Tabulky
+Thesaurus	Tezaurus
+Toggle Checkbox	Přepnout zaškrtávací políčko
+Toggle Slicer Value	Přepnout hodnotu průřezu
+Tools	Nástroje
+Total Row	Řádek součtů
+Totals Function	Funkce součtů
+Undo History	Historie vrácení
+Value Field Settings	Nastavení pole hodnot
+Window	Okno
+Windows	Windows
+Workbook Views	Zobrazení sešitu
+Add Step	Přidat krok
+Advanced	Upřesnit
+Advanced Filter	Pokročilý filtr
+Anova: Two-Factor With Replication	Anova: dvoufaktorová s opakováním
+Anova: Two-Factor Without Replication	Anova: dvoufaktorová bez opakování
+Arrange Windows	Uspořádat okna
+Cascade	Kaskádovitě
+Check	Zkontrolovat
+Check for Updates…	Zkontrolovat aktualizace…
+Code Editor	Editor kódu
+Constraint Cell Reference	Odkaz na buňku omezení
+Constraint Value	Hodnota omezení
+Continue	Pokračovat
+Copy matching rows elsewhere	Kopírovat odpovídající řádky jinam
+Criteria range (optional):	Oblast kritérií (volitelné):
+Delete columns	Odstranit sloupce
+Details	Podrobnosti
+Fourier Analysis	Fourierova analýza
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG nelineární: lokální optimum hladkého modelu z aktuálních hodnot.
+Insert Equation	Vložit rovnici
+Insert columns	Vložit sloupce
+List range:	Oblast seznamu:
+Most Recently Used	Naposledy použité
+New range for the table:	Nová oblast tabulky:
+No dictionary is available on this system (Celdas uses the system word list).	V tomto systému není k dispozici slovník (Celdas používá systémový seznam slov).
+Paste Name	Vložit název
+Random Number Generation	Generování náhodných čísel
+Range:	Rozsah:
+Row height (points):	Výška řádku (body):
+Run to Here	Spustit až sem
+Sampling	Výběr vzorků
+Select data for the chart first.	Nejprve vyberte data pro graf.
+Select locked cells	Vybrat uzamčené buňky
+Select unlocked cells	Vybrat odemčené buňky
+Settings	Nastavení
+Show matching rows in place	Zobrazit odpovídající řádky na místě
+Step	Schod
+Summary columns to right of detail	Souhrnné sloupce vpravo od podrobností
+Summary rows below detail	Souhrnné řádky pod podrobnostmi
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	Tento sešit žádá o otevření níže uvedené adresy. Odkazy mohou vést na škodlivé weby nebo spouštět jiné programy: otevřete je, jen pokud sešitu důvěřujete.\n\n{url}
+Tiled	Dlaždice
+Unique rows only	Pouze jedinečné řádky
+Windows of active workbook	Okna aktivního sešitu
+z-Test: Two Sample for Means	Z-test: dva výběry pro průměry
+Expense Report	Přehled výdajů
+Invoice	Faktura
+Loan Calculator	Kalkulačka půjčky
+Project Tracker	Sledování projektu
+Savings Goal	Cíl úspor
+Stock Inventory	Inventář zásob
+Weekly Planner	Týdenní plánovač
+Weekly Timesheet	Týdenní výkaz hodin
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	Tento sešit nemá projekt VBA. Otevřete sešit .xlsm (nebo .xltm) a zobrazte a upravte jeho makra.
+Arrange\nAll	Uspořádat\nvše
+New\nWindow	Nové\nokno
+Check for\nUpdates…	Zkontrolovat\naktualizace…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Simplex LP: pro lineární modely; celočíselná a binární omezení větvením a mezemi.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	Evoluční: genetické hledání pro modely, které nejsou hladké; každá proměnná buňka potřebuje meze.
+Agent Control (MCP)…	Ovládání agenty (MCP)…
+Celdas on getnodalia.com	Celdas na getnodalia.com
+Cells…	Buňky…
+Collapse Ribbon	Sbalit pás karet
+Command Palette…	Paleta příkazů…
+Conditional Formatting…	Podmíněné formátování…
+Error Checking…	Kontrola chyb…
+Evaluate Formula…	Vyhodnotit vzorec…
+Function…	Funkce…
+Help	Nápověda
+Name…	Název…
+New from Sample…	Nový ze vzorku…
+Picture…	Obrázek…
+Preferences…	Předvolby…
+Properties…	Vlastnosti…
+Remove Duplicates…	Odebrat duplicity…
+Rename Sheet…	Přejmenovat list…
+Save as Web Page…	Uložit jako webovou stránku…
+Sheet	List
+Sparklines…	Minigrafy…
+Spelling…	Pravopis…
+Subtotal…	Mezisoučet…
+Text to Columns…	Text do sloupců…
+Settings…	Nastavení…
+Quit Celdas	Ukončit Celdas
+blank translation for {english:?}	prázdný překlad pro {english:?}
+empty translation for {english:?}	prázdný překlad pro {english:?}

@@ -1,0 +1,2057 @@
+# Georgian (ka) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+macros (VBA project) were kept	მაკროები (VBA პროექტი) შენარჩუნდა
+macros (VBA project) reference a missing part and were dropped	მაკროები (VBA პროექტი) მიუთითებს გამოტოვებულ ნაწილზე და წაიშალა
+macros (VBA project) could not be read and were dropped: {error}	მაკროები (VBA პროექტი) ვერ წაიკითხა და წაიშალა: {error}
+This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm.	ამ სამუშაო წიგნში არის VBA მაკროები. Celdas მაკროებს გაშვებამდე გკითხავთ, და შეინახავს მათ, როცა .xlsm ფორმატით შეინახავთ.
+This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file.	ამ სამუშაო წიგნის VBA მაკროები ვერ ჩაიტვირთა და წაიშალა, ამიტომ ისინი შენახულ ფაილში არ იქნება. შეინახეთ ორიგინალი ფაილი.
+What this means	რას ნიშნავს ეს
+Run VBA macro '{name}'? It can change this workbook and read and write files on this computer.	გავუშვათ VBA მაკრო '{name}'? მას შეუძლია შეცვალოს ეს სამუშაო წიგნი და წაიკითხოს და ჩაწეროს ფაილები ამ კომპიუტერზე.
+Turn on the macros of '{name}' that run on their own? They can change this workbook and read and write files on this computer.	ჩავრთოთ '{name}'-ის მაკროები, რომლებიც თავისით მუშაობს? მათ შეუძლიათ შეცვალონ ეს სამუშაო წიგნი და წაიკითხონ და ჩაწერონ ფაილები ამ კომპიუტერზე.
+Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer.	გავუშვათ ეს ხაზი? მან შეიძლება გამოიძახოს ამ სამუშაო წიგნის მაკროები, რომლებსაც შეუძლიათ შეცვალონ ის და წაიკითხონ და ჩაწერონ ფაილები ამ კომპიუტერზე.
+Run macro '{name}'? It {asks}.	გავუშვათ მაკრო '{name}'? ის {asks}.
+Run {command} from '{name}'? It {why}.	გავუშვათ {command} '{name}'-იდან? ის {why}.
+{list} and {last}	{list} და {last}
+came with a workbook you opened	მოვიდა თქვენს მიერ გახსნილ სამუშაო წიგნთან ერთად
+writes a file	წერს ფაილს
+reads a file	კითხულობს ფაილს
+runs {command}, which {what}	უშვებს {command}-ს, რომელიც {what}
+{n} items in this file were handled differently. First: {first}	ამ ფაილში {n} ელემენტი სხვაგვარად დამუშავდა. პირველი: {first}
+links to external workbooks were kept; they are not followed or refreshed	გარე სამუშაო წიგნებთან ბმულები შენარჩუნდა; მათ არ მიჰყვებიან და არ ანახლებენ
+no styles part	სტილების ნაწილი არ არის
+the workbook has no worksheets; added an empty sheet	სამუშაო წიგნს ფურცლები არ აქვს; დაემატა ცარიელი ფურცელი
+missing part {part}	აკლია ნაწილი {part}
+skipped {part}: {error}	გამოტოვებულია {part}: {error}
+sheet "{name}" has no part; skipped	ფურცელს "{name}" ნაწილი არ აქვს; გამოტოვებულია
+sheet "{name}" could not be read: {error}	ფურცელი "{name}" ვერ წაიკითხა: {error}
+PivotTables on sheet "{name}" could not be read: {error}	ფივოტ-ცხრილები ფურცელზე "{name}" ვერ წაიკითხა: {error}
+a linked (not embedded) picture was skipped	დაკავშირებული (არა ჩაშენებული) სურათი გამოტოვებულია
+missing picture {target}	აკლია სურათი {target}
+chart {target} has no supported plot and was skipped	დიაგრამა {target} არ შეიცავს მხარდაჭერილ გრაფიკს და გამოტოვებულია
+some cells refer to missing shared strings	ზოგიერთი უჯრა მიმართავს გამოტოვებულ საერთო სტრიქონებს
+some date cells could not be read	ზოგიერთი თარიღის უჯრა ვერ წაიკითხა
+some numeric cells could not be read	ზოგიერთი რიცხვითი უჯრა ვერ წაიკითხა
+what-if data tables are not supported; kept their values	what-if მონაცემთა ცხრილები მხარდაჭერილი არ არის; მათი მნიშვნელობები შენარჩუნდა
+some Excel 2010 conditional format extensions were skipped	ზოგიერთი Excel 2010 პირობითი ფორმატირების გაფართოება გამოტოვებულია
+date filters in AutoFilters are not supported	თარიღის ფილტრები AutoFilter-ებში მხარდაჭერილი არ არის
+a shared formula refers to a missing master cell; kept the cached value	გაზიარებული ფორმულა მიუთითებს გამოტოვებულ მთავარ უჯრაზე; შენახული მნიშვნელობა შენარჩუნდა
+Record as:	ჩაწერა როგორც:
+Steps	ნაბიჯები
+Saved as the procedure {name}	შენახულია როგორც პროცედურა {name}
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	ჩაიწერა "{name}" როგორც Visual Basic მოდულში {module} ({steps} ბრძანება)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	ჩაიწერა "{name}" როგორც Visual Basic მოდულში {module} ({steps} ბრძანება)
+{count} could not be written as code and are comments	{count} ვერ ჩაიწერა კოდად და კომენტარებად იქნა შენახული
+Check VBA Code	VBA კოდის შემოწმება
+Complete VBA Code	VBA კოდის დასრულება
+Create VBA Project	VBA პროექტის შექმნა
+Debug VBA Macro	VBA მაკროს გამართვა
+Run Click Macros	დაწკაპუნების მაკროების გაშვება
+Turn On Automatic Macros	ავტომატური მაკროების ჩართვა
+Describe VBA Name	VBA სახელის აღწერა
+Find VBA Name Uses	VBA სახელის გამოყენებების პოვნა
+Format VBA Code	VBA კოდის ფორმატირება
+Run Immediate VBA	VBA-ს პირდაპირი გაშვება
+Back to the workbook	სამუშაო წიგნში დაბრუნება
+Format Module	მოდულის ფორმატირება
+Start Debugging	გამართვის დაწყება
+Step Over	ნაბიჯით გადასვლა
+Step Out	გამოსვლა
+Show or Hide the Panel	პანელის ჩვენება ან დამალვა
+Add a watch: a variable or an expression	მაჩვენებლის დამატება: ცვლადი ან გამოსახულება
+Class	კლასი
+Close panel	პანელის დახურვა
+Create Macro Project	მაკროს პროექტის შექმნა
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	შექმენით მაკროს პროექტი, რომელიც მუშაობს თქვენს ფურცლებზე, წერისას შემოთავაზებებით, შეჩერების წერტილებით და ნაბიჯ-ნაბიჯ გამართვით.
+Debugging stopped.	გამართვა შეჩერდა.
+Formatted the module.	მოდული დაფორმატდა.
+Module name	მოდულის სახელი
+Module-level variables	მოდულის დონის ცვლადები
+Next match	შემდეგი დამთხვევა
+No definition found here.	აქ განსაზღვრება ვერ მოიძებნა.
+No problems found.	პრობლემები ვერ მოიძებნა.
+No results	შედეგები არ არის
+Nothing printed yet. Debug.Print writes here.	ჯერ არაფერი დაბეჭდილა. Debug.Print წერს აქ.
+OUTLINE	მონახაზი
+Open the macro in the editor	მაკროს გახსნა რედაქტორში
+Open the macro in the editor and stop before its first step	მაკროს გახსნა რედაქტორში და გაჩერება პირველ ნაბიჯამდე
+PROJECT	პროექტი
+Paused at {module}, line {line}	შეჩერებულია {module}-ში, სტრიქონი {line}
+Pick a module on the left to edit its code.	მარცხნიდან აირჩიეთ მოდული მის კოდის რედაქტირებისთვის.
+Previous match	წინა დამთხვევა
+Put the caret inside a Sub that takes no arguments to debug it.	დადექით Sub-ის შიგნით, რომელსაც არგუმენტები არ აქვს, მის გასამართად.
+Put the caret inside a Sub that takes no arguments to run it.	დადექით Sub-ის შიგნით, რომელსაც არგუმენტები არ აქვს, მის გასაშვებად.
+Ran “{name}” ({steps} steps)	გაეშვა "{name}" ({steps} ნაბიჯი)
+Read-only while debugging	გამართვისას მხოლოდ კითხვადია
+Record a Macro	მაკროს ჩაწერა
+Replace with	ჩანაცვლება:
+Replaced {n} occurrences.	შეიცვალა {n} ადგილი.
+Run-time error {number}: {message}	გაშვების დროის შეცდომა {number}: {message}
+Runs in the paused procedure	მუშაობს შეჩერებულ პროცედურაში
+Runs in this workbook, with the project's names	მუშაობს ამ სამუშაო წიგნში, პროექტის სახელებით
+Show replace	ჩანაცვლების ჩვენება
+Start the macro with F8 to see its variables here.	დაიწყეთ მაკრო F8-ით, რომ აქ ნახოთ მისი ცვლადები.
+Stop debugging and keep the changes	გამართვის შეწყვეტა და ცვლილებების შენარჩუნება
+The macro finished.	მაკრო დასრულდა.
+The module is already formatted.	მოდული უკვე დაფორმატებულია.
+This procedure has no variables yet.	ამ პროცედურას ჯერ ცვლადები არ აქვს.
+Type a statement, or ? followed by an expression, and press Enter.	ჩაწერეთ გამოსახულება ან ? და გამოსახულება და დააჭირეთ Enter-ს.
+Watches show the value of an expression at every step.	მაჩვენებლები ყოველ ნაბიჯზე აჩვენებს გამოსახულების მნიშვნელობას.
+Whole word	მთელი სიტყვა
+Word	სიტყვა
+Write macros in Visual Basic	მაკროების წერა Visual Basic-ში
+{errors} errors, {warnings} warnings	{errors} შეცდომა, {warnings} გაფრთხილება
+{n} of {total}	{n} / {total}
+A module with that name exists.	ამ სახელით მოდული უკვე არსებობს.
+Call Stack	გამოძახების სტეკი
+Class Modules	კლასის მოდულები
+Immediate	უშუალო
+Locals	ლოკალური
+New Module	ახალი მოდული
+Problems	პრობლემები
+Standard Modules	სტანდარტული მოდულები
+Use letters, digits and _, starting with a letter.	გამოიყენეთ ასოები, ციფრები და _, ასოთი დაწყებული.
+Watch	მაჩვენებელი
+Workbook and Sheets	სამუშაო წიგნი და ფურცლები
+New VBA Macro	ახალი VBA მაკრო
+Write a new macro in Visual Basic	ახალი მაკროს ჩაწერა Visual Basic-ში
+Script · 1 step	სკრიპტი · 1 ნაბიჯი
+Script · {n} steps	სკრიპტი · {n} ნაბიჯი
+Debug Macro	მაკროს გამართვა
+Debug	გამართვა
+Block not closed: “{open}” needs “{close}”	ბლოკი არ არის დახურული: "{open}" მოითხოვს "{close}"-ს
+“{name}” is not defined	"{name}" არ არის განსაზღვრული
+Variable “{name}” is never used	ცვლადი "{name}" არასდროს გამოიყენება
+“{close}” without a matching “{open}”	"{close}" შესაბამისი "{open}"-ის გარეშე
+“{word}” without a matching “{block}”	"{word}" შესაბამისი "{block}"-ის გარეშე
+“{exit}” is not valid here	"{exit}" აქ დაშვებული არ არის
+Unbalanced parentheses	დაუბალანსებელი ფრჩხილები
+Missing closing quote	დახურვის ბრჭყალი აკლია
+A procedure needs a name	პროცედურას სახელი სჭირდება
+Statements are not allowed outside a procedure	გამოსახულებები პროცედურის გარეთ დაშვებული არ არის
+This operation is not allowed. The operation is attempting to merge cells in a table.	ეს ოპერაცია დაშვებული არ არის. ცდილობთ უჯრების გაერთიანებას ცხრილში.
+Syntax error: {message}	სინტაქსის შეცდომა: {message}
+This workbook contains VBA. Save as .xlsm or .xltm to keep it.	ამ სამუშაო წიგნში არის VBA. შესანარჩუნებლად შეინახეთ .xlsm ან .xltm ფორმატით.
+Diagram	სქემა
+Main menu	მთავარი მენიუ
+Preferences	პარამეტრები
+Keyboard shortcuts	კლავიატურის მალსახმობები
+Keyboard Shortcuts	კლავიატურის მალსახმობები
+Check for updates…	განახლებების შემოწმება…
+Quit	გასვლა
+Window controls	ფანჯრის მართვის ელემენტები
+Use the desktop's	გამოიყენეთ სამუშაო მაგიდის
+Minimize	ჩაკეცვა
+Maximize	გაშლა
+Restore	აღდგენა
+Decorative Text	დეკორატიული ტექსტი
+Paste	ჩასმა
+Paste Values	მნიშვნელობების ჩასმა
+Paste Formulas	ფორმულების ჩასმა
+Paste Formatting	ფორმატის ჩასმა
+Transpose	ტრანსპოზიცია
+Paste Link	ბმულის ჩასმა
+Paste Special…	სპეციალური ჩასმა…
+Cut	ამოჭრა
+Copy	კოპირება
+Format Painter (double-click to keep it on)	ფორმატის კოპირება (ორჯერ დააწკაპუნეთ, რომ ჩართული დარჩეს)
+Bold	მუქი
+Italic	დახრილი
+Double Underline	ორმაგი ხაზგასმა
+Strikethrough	გადახაზული
+Underline	ხაზგასმული
+Increase Font Size	შრიფტის გაზრდა
+Decrease Font Size	შრიფტის შემცირება
+Wrap Text	ტექსტით გარშემოვლება
+Merge & Center	გაერთიანება და ცენტრში
+Merge Cells	უჯრების შერწყმა
+Merge Across	გაერთიანება სვეტებზე
+Unmerge Cells	უჯრების შერწყმის გაუქმება
+Fill Color	შევსების ფერი
+Font Color	შრიფტის ფერი
+Borders	ჩარჩოები
+Top\nAlign	ზედა\nგასწორება
+Middle\nAlign	შუა\nგასწორება
+Bottom\nAlign	ქვედა\nგასწორება
+Left	მარცხნივ
+Right	მარჯვნივ
+Center	ცენტრი
+Horizontal	ჰორიზონტალური
+Vertical Text	ვერტიკალური ტექსტი
+Decrease Indent	შეწევის შემცირება
+Increase Indent	შეწევის გაზრდა
+Orientation	ორიენტაცია
+Angle Counterclockwise	კუთხე საათის ისრის საწინააღმდეგოდ
+Angle Clockwise	კუთხე საათის ისრის მიმართულებით
+Rotate Text Up	ტექსტის მობრუნება ზემოთ
+Rotate Text Down	ტექსტის მობრუნება ქვემოთ
+Accounting Number Format	ფინანსური რიცხვის ფორმატი
+Percent Style	პროცენტის სტილი
+Comma Style	მძიმით გამოყოფის სტილი
+Increase Decimal	ათწილადების გაზრდა
+Decrease Decimal	ათწილადების შემცირება
+More Accounting Formats…	ფინანსური ფორმატები…
+Conditional\nFormatting	პირობითი\nფორმატირება
+Conditional Formatting	პირობითი ფორმატირება
+Format\nas Table	ფორმატი\nცხრილად
+Cell\nStyles	უჯრის\nსტილები
+Format Cells…	უჯრების ფორმატი…
+Format Cell Alignment…	უჯრის გასწორების ფორმატი…
+Format\nPane	ფორმატის\nპანელი
+Format	ფორმატი
+Insert	ჩასმა
+Header Menu|Insert	ჩასმა
+Insert Cells…	უჯრების ჩასმა…
+Delete	წაშლა
+Delete Cells…	უჯრების წაშლა…
+Insert Sheet Rows	ფურცლის მწკრივების ჩასმა
+Insert Sheet Columns	ფურცლის სვეტების ჩასმა
+Delete Sheet Rows	ფურცლის მწკრივების წაშლა
+Delete Sheet Columns	ფურცლის სვეტების წაშლა
+Row Height…	მწკრივის სიმაღლე…
+AutoFit Row Height	მწკრივის სიმაღლის ავტომატურად მორგება
+Column Width…	სვეტის სიგანე…
+AutoFit Column Width	სვეტის სიგანის ავტომატურად მორგება
+Default Width…	ნაგულისხმევი სიგანე…
+Hide Rows	მწკრივების დამალვა
+Unhide Rows	მწკრივების ჩვენება
+Hide Columns	სვეტების დამალვა
+Unhide Columns	სვეტების ჩვენება
+Lock Cell	უჯრის ჩაკეტვა
+Clear	გასუფთავება
+Clear All	ყველას გასუფთავება
+Clear Formats	ფორმატების გასუფთავება
+Clear Contents	შიგთავსის გასუფთავება
+Clear Comments and Notes	კომენტარებისა და შენიშვნების გასუფთავება
+Clear Hyperlinks	ჰიპერბმულების გასუფთავება
+AutoSum	ავტოჯამი
+Flash\nFill	სწრაფი\nშევსება
+Flash Fill	სწრაფი შევსება
+Fill	შევსება
+Clear Print Area	ბეჭდვის ფართობის გასუფთავება
+Find &\nSelect	ძებნა &\nარჩევა
+Find…	ძებნა…
+Replace…	ჩანაცვლება…
+Go To…	გადასვლა…
+Go To Special…	სპეციალური გადასვლა…
+PivotTable	ფივოტ-ცხრილი
+Recommended\nCharts	რეკომენდებული\nდიაგრამები
+Table	ცხრილი
+Pictures	სურათები
+Shapes	ფიგურები
+Icons	ხატულები
+Text\nBox	ტექსტური\nბლოკი
+Comment	კომენტარი
+New\nComment	ახალი\nკომენტარი
+New Note	ახალი შენიშვნა
+Show/Hide Note	შენიშვნის ჩვენება/დამალვა
+Header &\nFooter	ზედა და ქვედა\nკოლონტიტული
+Text to\nColumns	ტექსტის\nსვეტებად
+Link	ბმული
+Symbol	სიმბოლო
+Equation	განტოლება
+Insert New Equation...	ახალი განტოლების ჩასმა...
+Sparklines	სპარკლაინები
+Header & Footer	კოლონტიტულები
+Draw with ink	მელნით დახაზვა
+Eraser	საშლელი
+Ink to\nShape	მელნიდან\nფიგურა
+Select\nObjects	ობიექტების\nარჩევა
+Themes	თემები
+Margins	ველები
+Left Margin	მარცხენა ველი
+Right Margin	მარჯვენა ველი
+Top Margin	ზედა ველი
+Bottom Margin	ქვედა ველი
+Header Margin	ზედა კოლონტიტულის ველი
+Footer Margin	ქვედა კოლონტიტულის ველი
+Size	ზომა
+Print\nArea	ბეჭდვის\nფართობი
+Set Print Area	ბეჭდვის ფართობის დაყენება
+Breaks	გამყოფები
+Insert Page Break	გვერდის წყვეტის ჩასმა
+Remove Page Break	გვერდის წყვეტის მოცილება
+Reset All Page Breaks	ყველა გვერდის წყვეტის გადაყენება
+Print\nTitles	ბეჭდვის\nსათაურები
+Narrow	ვიწრო
+Wide	ფართო
+Normal	ჩვეულებრივი
+Portrait	ვერტიკალური
+Landscape	ჰორიზონტალური
+Custom Margins…	საკუთარი ველები…
+Insert\nFunction	ფუნქციის\nჩასმა
+Name\nManager	სახელების\nმმართველი
+Define Name	სახელის განსაზღვრა
+Use in Formula	გამოყენება ფორმულაში
+Create from Selection	მონიშნულიდან შექმნა
+Trace Precedents	წინამორბედების კვალი
+Trace Dependents	დამოკიდებულების კვალი
+Remove Arrows	ისრების მოცილება
+Show Formulas	ფორმულების ჩვენება
+Error Checking	შეცდომების შემოწმება
+Trace Error	შეცდომის კვალი
+Circular References	წრიული მიმართვები
+Python Mode	Python რეჟიმი
+Evaluate Formula	ფორმულის შეფასება
+Watch Window	მაჩვენებლების ფანჯარა
+Calculation\nOptions	გამოთვლის\nპარამეტრები
+Calculate Now	ახლა გამოთვლა
+Calculate Sheet	ფურცლის გამოთვლა
+Automatic	ავტომატური
+Automatic Except for Data Tables	ავტომატური, მონაცემთა ცხრილების გარდა
+Manual	ხელით
+Sort &\nFilter	დახარისხება &\nფილტრი
+Sort	სორტირება
+Sort A to Z	დახარისხება A-დან Z-მდე
+Sort Z to A	დახარისხება Z-დან A-მდე
+Custom Sort…	მორგებული დახარისხება…
+Filter	ფილტრი
+Reapply	ხელახლა გამოყენება
+Get Data\n(Text/CSV)	მონაცემების მიღება\n(ტექსტი/CSV)
+Remove\nDuplicates	დუბლიკატების\nწაშლა
+Data\nValidation	მონაცემთა\nვალიდაცია
+Data Validation	მონაცემთა ვალიდაცია
+Data Validation…	მონაცემთა ვალიდაცია…
+Circle Invalid Data	არასწორი მონაცემების წრეში ჩასმა
+Clear Validation	ვალიდაციის გასუფთავება
+Group	დაჯგუფება
+Ungroup	დაჯგუფების მოხსნა
+Show Detail	დეტალების ჩვენება
+Hide Detail	დეტალების დამალვა
+Subtotal	ქვეჯამი
+What-If\nAnalysis	რა-იქნება\nანალიზი
+Data Table…	მონაცემთა ცხრილი…
+Scenario Manager…	სცენარების მმართველი…
+Goal Seek…	მიზნის ძიება…
+Spelling	მართლწერა
+Check\nAccessibility	ხელმისაწვდომობის\nშემოწმება
+Threaded Comments	თემური კომენტარები
+Show\nComments	კომენტარების\nჩვენება
+Protect\nWorkbook	სამუშაო წიგნის\nდაცვა
+Unprotect\nSheet	ფურცლის დაცვის\nმოხსნა
+Protect Sheet…	ფურცლის დაცვა…
+Unprotect Sheet…	ფურცლის დაცვის მოხსნა…
+Comments	კომენტარები
+Notes	შენიშვნები
+Page Break\nPreview	გვერდის წყვეტის\nხედი
+Page\nLayout	გვერდის\nგანლაგება
+Formula Bar	ფორმულების ზოლი
+Name Box	სახელების ველი
+Cell Editor	უჯრის რედაქტორი
+Font Size	შრიფტის ზომა
+Gridlines	ბადე
+Headings	სათაურები
+Zoom	მასშტაბი
+Magnification	მასშტაბი
+Fit selection	არჩევის მორგება
+Forecast\nSheet	პროგნოზის\nფურცელი
+Add footer	ქვედა კოლონტიტულის დამატება
+Add header	ზედა კოლონტიტულის დამატება
+Click to add data	მონაცემების დასამატებლად დააწკაპუნეთ
+Current Date	მიმდინარე თარიღი
+Current\nDate	მიმდინარე\nთარიღი
+Current\nTime	მიმდინარე\nდრო
+Current Time	მიმდინარე დრო
+File Name	ფაილის სახელი
+File\nName	ფაილის\nსახელი
+File\nPath	ფაილის\nბილიკი
+File Path	ფაილის მისამართი
+Footer	ქვედა კოლონტიტული
+Different First Page	განსხვავებული პირველი გვერდი
+Different Odd & Even Pages	განსხვავებული ლუწი და კენტი გვერდები
+Scale with Document	დოკუმენტის მიხედვით მასშტაბირება
+Align with Page Margins	გვერდის ველებთან გასწორება
+Go to Footer	ქვედა კოლონტიტულზე გადასვლა
+Go to Header	ზედა კოლონტიტულზე გადასვლა
+Go to\nFooter	ქვედა\nკოლონტიტული
+Go to\nHeader	ზედა\nკოლონტიტული
+Header	ზედა კოლონტიტული
+(none)	(არცერთი)
+Number\nof Pages	გვერდების\nრაოდენობა
+Number of Pages	გვერდების რაოდენობა
+Page\nNumber	გვერდის\nნომერი
+Page Number	გვერდის ნომერი
+Ruler	სახაზავი
+Sheet Name	ფურცლის სახელი
+Sheet\nName	ფურცლის\nსახელი
+Animations	ანიმაციები
+Glide the selection outline to the cell you move to instead of jumping there	არჩევის კონტური მშვიდად გადადის უჯრაზე, ნაცვლად მყისიერი ხტომისა
+Insert Table Row	ცხრილის მწკრივის ჩასმა
+Insert Table Column	ცხრილის სვეტის ჩასმა
+Delete Table Row	ცხრილის მწკრივის წაშლა
+Delete Table Column	ცხრილის სვეტის წაშლა
+Insert Copied Cells	კოპირებული უჯრების ჩასმა
+Insert Copied Cells…	კოპირებული უჯრების ჩასმა…
+Insert Cut Cells	ამოჭრილი უჯრების ჩასმა
+Insert Paste	ჩასმა ბუფერიდან
+Previous	წინა
+Next	შემდეგი
+Previous Comment	წინა კომენტარი
+Next Comment	შემდეგი კომენტარი
+Show All Notes	ყველა შენიშვნის ჩვენება
+Convert to Comments	კომენტარებად გადაყვანა
+Checkbox	მონიშვნის ველი
+Insert checkboxes in the selected cells	მონიშვნის ველების ჩასმა არჩეულ უჯრებში
+Button	ღილაკი
+Slider	სლაიდერი
+Spin Button	მრიცხველი
+Draw a button that runs a macro or a command	ღილაკის დახაზვა, რომელიც უშვებს მაკროს ან ბრძანებას
+Draw a slider that sets a whole number in a linked cell	სლაიდერის დახაზვა, რომელიც აყენებს მთელ რიცხვს დაკავშირებულ უჯრაში
+Draw a spin button that steps a whole number in a linked cell	მრიცხველის დახაზვა, რომელიც ზრდის ან ამცირებს მთელ რიცხვს დაკავშირებულ უჯრაში
+Edit Text	ტექსტის რედაქტირება
+Assign Action…	მოქმედების მინიჭება…
+Format Control…	მართვის ელემენტის ფორმატი…
+Sheet\nRight-to-Left	ფურცელი\nმარჯვნიდან მარცხნივ
+Sheet Right-to-Left	ფურცელი მარჯვნიდან მარცხნივ
+Data\nAnalysis	მონაცემთა\nანალიზი
+Data Analysis	მონაცემთა ანალიზი
+Solver	ამომხსნელი
+Allow Edit\nRanges	რედაქტირებადი\nდიაპაზონების დაშვება
+Allow Edit Ranges	რედაქტირებადი დიაპაზონების დაშვება
+Drag to freeze columns	სვეტების დასაფიქსირებლად გადაათრიეთ
+Drag to freeze rows	მწკრივების დასაფიქსირებლად გადაათრიეთ
+Select\nData	მონაცემების\nარჩევა
+File	ფაილი
+Back	უკან
+New	ახალი
+Open	გახსნა
+Info	ინფორმაცია
+Save	შენახვა
+Save As	შენახვა როგორც
+Export	ექსპორტი
+Close	დახურვა
+Options	პარამეტრები
+Account	ანგარიში
+Product Information	პროდუქტის ინფორმაცია
+About Celdas	Celdas-ის შესახებ
+Version	ვერსია
+The spreadsheet of Nodalia's office apps.	Nodalia-ს საოფისე აპლიკაციების ცხრილური რედაქტორი.
+Part of Nodalia	Nodalia-ს ნაწილი
+Website	ვებსაიტი
+Licence: MIT or Apache-2.0	ლიცენზია: MIT ან Apache-2.0
+Includes work by the ArtCraft Team and other open-source authors (see NOTICE).	მოიცავს ArtCraft-ის გუნდისა და სხვა ღია კოდის ავტორების ნამუშევრებს (იხილეთ NOTICE).
+Platform	პლატფორმა
+Licence	ლიცენზია
+Version, website and licence	ვერსია, ვებსაიტი და ლიცენზია
+Blank workbook	ცარიელი სამუშაო წიგნი
+Recent	ბოლოდროინდელი
+No recent workbooks yet.	ბოლო სამუშაო წიგნები ჯერ არ არის.
+More templates	მეტი შაბლონი
+More workbooks	მეტი სამუშაო წიგნი
+Modified	შეცვლილია
+Not available	მიუწვდომელია
+Just now	ახლახან
+Yesterday	გუშინ
+{n} min ago	{n} წთ-ის წინ
+{n} h ago	{n} სთ-ის წინ
+{n} days ago	{n} დღის წინ
+{n} weeks ago	{n} კვირის წინ
+{n} months ago	{n} თვის წინ
+{n} years ago	{n} წლის წინ
+Browse…	არჩევა…
+Not saved yet	ჯერ არ არის შენახული
+Location	მდებარეობა
+Sheets	ფურცლები
+Protect Workbook	სამუშაო წიგნის დაცვა
+Sheet structure is locked: sheets can't be added, moved, renamed or deleted.	ფურცლების სტრუქტურა ჩაკეტილია: ფურცლების დამატება, გადატანა, გადარქმევა ან წაშლა შეუძლებელია.
+Lock the sheet structure so sheets can't be added, moved, renamed or deleted.	ჩაკეტეთ ფურცლების სტრუქტურა, რომ ფურცლების დამატება, გადატანა, გადარქმევა ან წაშლა შეუძლებელი იყოს.
+Properties	თვისებები
+Title	სათაური
+Subject	თემა
+Author	ავტორი
+Company	კომპანია
+Keywords	საკვანძო სიტყვები
+Description	აღწერა
+No workbook is open.	სამუშაო წიგნი არ არის გახსნილი.
+Save as type	ფაილის ტიპი
+Excel Workbook (*.xlsx)	Excel-ის სამუშაო წიგნი (*.xlsx)
+CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (მძიმით გამოყოფილი) (*.csv)
+Web Page (*.html)	ვებგვერდი (*.html)
+PDF (*.pdf)	PDF (*.pdf)
+Download	ჩამოტვირთვა
+A CSV file, web page or PDF is a copy: the workbook keeps its own file.	CSV ფაილი, ვებგვერდი ან PDF არის ასლი: სამუშაო წიგნი თავის ფაილს ინარჩუნებს.
+Save the workbook under another name or in another folder.	შეინახეთ სამუშაო წიგნი სხვა სახელით ან სხვა საქაღალდეში.
+Print Active Sheets	აქტიური ფურცლების დაბეჭდვა
+Print Entire Workbook	მთელი სამუშაო წიგნის დაბეჭდვა
+Fit Sheet on One Page	ფურცლის მორგება ერთ გვერდზე
+Page Setup…	გვერდის პარამეტრები…
+Page {page} of {pages}	გვერდი {page} / {pages}
+Nothing to print.	დასაბეჭდი არაფერია.
+Previous page	წინა გვერდი
+Next page	შემდეგი გვერდი
+Create PDF	PDF-ის შექმნა
+Save the sheet as a PDF document that keeps its page layout.	შეინახეთ ფურცელი PDF დოკუმენტად, გვერდების განლაგების შენარჩუნებით.
+Change File Type	ფაილის ტიპის შეცვლა
+CSV (Comma delimited)	CSV (მძიმით გამოყოფილი)
+Save the active sheet as comma-separated text.	შეინახეთ აქტიური ფურცელი მძიმით გამოყოფილ ტექსტად.
+Web Page (.html)	ვებგვერდი (.html)
+Save the workbook as a web page.	შეინახეთ სამუშაო წიგნი ვებგვერდად.
+Appearance	იერსახე
+AI assistant	AI ასისტენტი
+Animate the selection outline	არჩევის კონტურის ანიმაცია
+The outline glides to a new selection. Off, it jumps.	კონტური მშვიდად გადადის ახალ არჩევაზე. გამორთულის შემთხვევაში ხტება.
+Stay on the cell	დარჩეს უჯრაზე
+After pressing Enter, move selection	Enter-ის დაჭერის შემდეგ არჩევის გადატანა
+Move selection after pressing Enter	Enter-ის დაჭერის შემდეგ არჩევის გადატანა
+Shift+Enter moves the other way.	Shift+Enter საპირისპიროდ მოქმედებს.
+Open a workbook to change how it calculates.	გახსენით სამუშაო წიგნი, რომ შეცვალოთ მისი გამოთვლის წესი.
+The assistant is part of the desktop app.	ასისტენტი სამუშაო მაგიდის აპლიკაციის ნაწილია.
+Options|General	ზოგადი
+Options|Save	შენახვა
+Options|Editing	რედაქტირება
+Cancel Copy	კოპირების გაუქმება
+Show formula bar	ფორმულების ზოლის ჩვენება
+Highlight the active cell's row	აქტიური უჯრის მწკრივის გამოყოფა
+Show the Start screen when Celdas starts	Celdas-ის გაშვებისას საწყისი ეკრანის ჩვენება
+Show thumbnails of recent files	ბოლო ფაილების ესკიზების ჩვენება
+Clear thumbnail cache	ესკიზების ქეშის გასუფთავება
+Display options for this workbook	ამ სამუშაო წიგნის ჩვენების პარამეტრები
+Show horizontal scroll bar	ჰორიზონტალური გადახვევის ზოლის ჩვენება
+Show vertical scroll bar	ვერტიკალური გადახვევის ზოლის ჩვენება
+Show sheet tabs	ფურცლების ჩანართების ჩვენება
+Edit Hyperlink…	ჰიპერბმულის რედაქტირება…
+Edit Hyperlink	ჰიპერბმულის რედაქტირება
+Open Hyperlink	ჰიპერბმულის გახსნა
+Remove Hyperlink	ბმულის მოხსნა
+Resize formula bar	ფორმულების ზოლის ზომის შეცვლა
+Enable AutoComplete for cell values	უჯრის მნიშვნელობებისთვის ავტოშევსების ჩართვა
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	TRANSLATE, DETECTLANGUAGE და COPILOT-ის მიერ AI მოდელთან მოთხოვნის დაშვება (უჯრის ტექსტი იგზავნება მომწოდებელთან)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	WEBSERVICE-ისთვის ვებ-მისამართების მოძიების დაშვება (მისამართი იგზავნება იმ სერვერთან)
+Save .xlsx workbooks automatically after every change	.xlsx სამუშაო წიგნების ავტომატურად შენახვა ყოველი ცვლილების შემდეგ
+Workbook calculation	სამუშაო წიგნის გამოთვლა
+Enable iterative calculation	განმეორებითი გამოთვლის ჩართვა
+Maximum Iterations:	მაქსიმალური იტერაციები:
+Maximum Change:	მაქსიმალური ცვლილება:
+Maximum Iterations must be a whole number from 1 to 32767.	მაქსიმალური იტერაციები უნდა იყოს მთელი რიცხვი 1-დან 32767-მდე.
+Maximum Change must be a number of 0 or more.	მაქსიმალური ცვლილება უნდა იყოს 0-ზე მეტი ან ტოლი რიცხვი.
+Calculation settings are saved with the workbook.	გამოთვლის პარამეტრები სამუშაო წიგნთან ერთად ინახება.
+Interface size	ინტერფეისის ზომა
+Auto	ავტომატური
+100%	100%
+Zoom to\nSelection	მასშტაბირება\nარჩევამდე
+Freeze\nPanes	პანელების\nდაფიქსირება
+Freeze Panes	პანელების დაფიქსირება
+Freeze Top Row	ზედა მწკრივის დაფიქსირება
+Freeze First Column	პირველი სვეტის დაფიქსირება
+Unfreeze Panes	პანელების დაფიქსირების მოხსნა
+Dark Mode	ბნელი რეჟიმი
+Interface language	ინტერფეისის ენა
+Command\nPalette	ბრძანებების\nპანელი
+Agent\nControl	აგენტის\nმართვა
+Action\nJournal	მოქმედებების\nჟურნალი
+About\nCeldas	Celdas-ის\nშესახებ
+Share	გაზიარება
+Add Chart\nElement	დიაგრამის\nელემენტის დამატება
+Change\nChart Type	დიაგრამის ტიპის\nშეცვლა
+Switch\nRow/Column	მწკრივის/\nსვეტის გადართვა
+Data Labels: None	მონაცემთა წარწერები: არ არის
+Data Labels: Show	მონაცემთა წარწერები: ჩვენება
+Legend: None	ლეგენდა: არ არის
+Legend: Bottom	ლეგენდა: ქვემოთ
+Legend: Top	ლეგენდა: ზემოთ
+Legend: Right	ლეგენდა: მარჯვნივ
+First slice angle	პირველი სექტორის კუთხე
+Doughnut hole size	დონატის ხვრელის ზომა
+Axis Options	ღერძის პარამეტრები
+Horizontal (X) axis	ჰორიზონტალური (X) ღერძი
+Value (Y) axis	მნიშვნელობის (Y) ღერძი
+Axis minimum:	ღერძის მინიმუმი:
+Axis maximum:	ღერძის მაქსიმუმი:
+Axis major unit:	ღერძის ძირითადი ერთეული:
+Axis number format:	ღერძის რიცხვის ფორმატი:
+Logarithmic scale	ლოგარითმული მასშტაბი
+Reset axis to automatic	ღერძის ავტომატურზე დაყენება
+Error Bars	შეცდომის ზოლები
+Show error bars	შეცდომის ზოლების ჩვენება
+Error bar type:	შეცდომის ზოლის ტიპი:
+Fixed value	ფიქსირებული მნიშვნელობა
+Percent of value	მნიშვნელობის პროცენტი
+Standard deviations	სტანდარტული გადახრები
+Standard error	სტანდარტული ცდომილება
+Error amount:	შეცდომის სიდიდე:
+Error bar direction:	შეცდომის ზოლის მიმართულება:
+Both directions	ორივე მიმართულება
+Plus only	მხოლოდ პლუსი
+Minus only	მხოლოდ მინუსი
+Draw end caps	ბოლოების ხაზვა
+Custom ranges	მორგებული დიაპაზონები
+Gridlines: None	ბადის ხაზები: არ არის
+Gridlines: Show	ბადის ხაზები: ჩვენება
+Chart\nTitle	დიაგრამის\nსათაური
+Delete\nChart	დიაგრამის\nწაშლა
+Convert\nto Range	დიაპაზონად\nგადაყვანა
+Table\nStyles	ცხრილის\nსტილები
+Top 10 Items	ტოპ 10 ელემენტი
+Top 10%	ტოპ 10%
+Bottom 10 Items	ქვედა 10 ელემენტი
+Bottom 10%	ქვედა 10%
+Above Average	საშუალოზე მაღალი
+Below Average	საშუალოზე დაბალი
+Clear Rules from Entire Sheet	წესების გასუფთავება მთელი ფურცლიდან
+Clear Rules from Selected Cells	წესების გასუფთავება არჩეული უჯრებიდან
+Constants	მუდმივები
+Data Bars	მონაცემთა ზოლები
+Color Scales	ფერების გრადიენტი
+Icon Sets	ხატულების ნაკრებები
+Home	მთავარი
+Draw	ხატვა
+Page Layout	გვერდის განლაგება
+Formulas	ფორმულები
+Data	მონაცემები
+Review	განხილვა
+View	ხედი
+Automate	ავტომატიზაცია
+Table Design	ცხრილის დიზაინი
+Chart Design	დიაგრამის დიზაინი
+Ready	მზადაა
+Enter	Enter
+Edit	რედაქტირება
+Point	წერტილი
+Calculate	გამოთვლა
+Select destination and press Enter or choose Paste	აირჩიეთ დანიშნულება და დააჭირეთ Enter ან აირჩიეთ ჩასმა
+General	ზოგადი
+Number	რიცხვი
+Currency	ვალუტა
+Accounting	ფინანსური
+Date	თარიღი
+Time	დრო
+Percentage	პროცენტული
+Fraction	წილადი
+Scientific	სამეცნიერო
+Text	ტექსტი
+Special	სპეციალური
+Custom	მორგებული
+Short Date	მოკლე თარიღი
+Long Date	გრძელი თარიღი
+More Number Formats…	მეტი რიცხვის ფორმატი…
+Financial	ფინანსები
+Recently Used	ბოლოს გამოყენებული
+Logical	ლოგიკური
+Date & Time	თარიღი და დრო
+Lookup & Reference	ძებნა და მითითება
+Math & Trig	მათემატიკა და ტრიგონომეტრია
+More Functions	მეტი ფუნქცია
+Page Layout|Orientation	ორიენტაცია
+Display theme	ინტერფეისის თემა
+System	სისტემა
+Light	ღია
+Dark	ბნელი
+Sheet Options|View	ხედი
+Print	ბეჭდვა
+Print What	რას ვბეჭდავთ
+PivotTable Fields	ფივოტ-ცხრილის ველები
+Choose fields to add to report:	აირჩიეთ ველები ანგარიშში დასამატებლად:
+Use a field's menu to move it between areas:	ველის მენიუს გამოყენებით გადაიტანეთ ის არეებს შორის:
+Filters	ფილტრები
+Columns	სვეტები
+Rows	სტრიქონები
+Values	მნიშვნელობები
+Move to Row Labels	მწკრივის სათაურებში გადატანა
+Move to Column Labels	სვეტის სათაურებში გადატანა
+Move to Report Filter	ანგარიშის ფილტრში გადატანა
+Move to Values	მნიშვნელობებში გადატანა
+Summarize by Sum	შეჯამება ჯამით
+Summarize by Count	შეჯამება რაოდენობით
+Summarize by Average	შეჯამება საშუალოთი
+Summarize by Max	შეჯამება მაქსიმუმით
+Summarize by Min	შეჯამება მინიმუმით
+Show as No Calculation	ჩვენება გამოთვლის გარეშე
+Show as % of Grand Total	ჩვენება მთლიან ჯამში %-ით
+Show as Running Total	ჩვენება მიმდინარე ჯამით
+Show as Rank	ჩვენება რანგით
+Group by Years	დაჯგუფება წლების მიხედვით
+Group by Quarters	დაჯგუფება კვარტლების მიხედვით
+Group by Months	დაჯგუფება თვეების მიხედვით
+Remove Field	ველის წაშლა
+Refresh	განახლება
+Calculated Field…	გამოთვლადი ველი…
+Report Layout	ანგარიშის განლაგება
+Compact	კომპაქტური
+Outline	მონახაზი
+Tabular	ცხრილური
+Insert Sheet	ფურცლის ჩასმა
+Rename	სახელის შეცვლა
+Move or Copy…	გადატანა ან კოპირება…
+Duplicate	დუბლირება
+Tab Color	ჩანართის ფერი
+No Color	ფერის გარეშე
+Hide	დამალვა
+Unhide…	ჩვენება…
+Select All Sheets	ყველა ფურცლის არჩევა
+AutoSave	ავტოშენახვა
+AutoSave: save after every change (workbooks saved to a file)	ავტოშენახვა: შენახვა ყოველი ცვლილების შემდეგ (ფაილში შენახული სამუშაო წიგნებისთვის)
+Previous sheet	წინა ფურცელი
+Next sheet	შემდეგი ფურცელი
+All sheets	ყველა ფურცელი
+New sheet (⇧F11)	ახალი ფურცელი (⇧F11)
+Text Box	ტექსტური ბლოკი
+Macros	მაკროსები
+Record Macro	მაკროსის ჩაწერა
+Stop Recording	ჩაწერის შეწყვეტა
+Use Relative References	ფარდობითი მისამართების გამოყენება
+Run\nMacro	მაკროს\nგაშვება
+Macros…	მაკროები…
+Recording	ჩაწერა
+Stop	შეწყვეტა
+New Macro	ახალი მაკრო
+Show	ჩვენება
+Collapse dialog	დიალოგის ჩაკეცვა
+Expand dialog	დიალოგის გაშლა
+OK	OK
+Cancel	გაუქმება
+None	არცერთი
+Font	შრიფტი
+Sample	ნიმუში
+Color:	ფერი:
+Background Color:	ფონის ფერი:
+Category:	კატეგორია:
+Type (custom format code):	ტიპი (მორგებული ფორმატის კოდი):
+Indent	შეწევა
+Vertical	ვერტიკალური
+Wrap text	ტექსტის გადატანა
+Shrink to fit	მორგება სიგანეში
+Reading direction	წაკითხვის მიმართულება
+Orientation (degrees)	ორიენტაცია (გრადუსებში)
+Subscript	ქვედა ინდექსი
+Superscript	ზედა ინდექსი
+Locked	ჩაკეტილი
+Hidden	დამალული
+Locking cells or hiding formulas has no effect until you protect the worksheet (Review › Protect Sheet).	უჯრების ჩაკეტვა ან ფორმულების დამალვა მხოლოდ ფურცლის დაცვის შემდეგ მოქმედებს (მიმოხილვა › ფურცლის დაცვა).
+Auto Fill Options	ავტოშევსების პარამეტრები
+Convert to Number	რიცხვად გადაყვანა
+Number Stored as Text	რიცხვი ტექსტად არის შენახული
+Error checking options	შეცდომების შემოწმების პარამეტრები
+Click to copy	დააწკაპუნეთ კოპირებისთვის
+Split tabs	ჩანართების გაყოფა
+Constraint Operator	შეზღუდვის ოპერატორი
+Select a Solving Method:	აირჩიეთ ამოხსნის მეთოდი:
+Insert Function…	ფუნქციის ჩასმა…
+More Functions…	მეტი ფუნქცია…
+No functions match.	შესაბამისი ფუნქციები არ არის.
+Or select a category:	ან აირჩიეთ კატეგორია:
+Search:	ძიება:
+e.g. lookup, average, date	მაგ.: ძებნა, საშუალო, თარიღი
+No names defined	სახელები განსაზღვრული არ არის
+Paste List	სიის ჩასმა
+Paste Names…	სახელების ჩასმა…
+Paste name	სახელის ჩასმა
+Paste formulas that refer to the copied cells	ჩასვით ფორმულები, რომლებიც მიმართავს კოპირებულ უჯრებს
+Reference:	მითითება:
+Show password	პაროლის ჩვენება
+Sort On	დალაგება მიხედვით
+ (password)	(პაროლი)
+ (password, unlocked)	(პაროლი, განბლოკილი)
+$ English (United States)	$ ინგლისური (აშშ)
+'{file}' is protected.	'{file}' დაცულია.
+(No suggestions)	(შემოთავაზებები არ არის)
+(unnamed)	(უსახელო)
+100% Stacked Area	100% დაგროვებითი ფართობი
+100% Stacked Bar	100% დაგროვებითი ზოლი
+100% Stacked Column	100% დაგროვებითი სვეტი
+20% - Accent1	20% - აქცენტი 1
+20% - Accent2	20% - აქცენტი 2
+20% - Accent3	20% - აქცენტი 3
+20% - Accent4	20% - აქცენტი 4
+20% - Accent5	20% - აქცენტი 5
+20% - Accent6	20% - აქცენტი 6
+3 Arrows	3 ისარი
+3 Symbols	3 სიმბოლო
+3 Traffic Lights	3 შუქნიშანი
+4 Ratings	4 რეიტინგი
+40% - Accent1	40% - აქცენტი 1
+40% - Accent2	40% - აქცენტი 2
+40% - Accent3	40% - აქცენტი 3
+40% - Accent4	40% - აქცენტი 4
+40% - Accent5	40% - აქცენტი 5
+40% - Accent6	40% - აქცენტი 6
+5 Arrows	5 ისარი
+5 Quarters	5 კვარტალი
+60% - Accent1	60% - აქცენტი 1
+60% - Accent2	60% - აქცენტი 2
+60% - Accent3	60% - აქცენტი 3
+60% - Accent4	60% - აქცენტი 4
+60% - Accent5	60% - აქცენტი 5
+60% - Accent6	60% - აქცენტი 6
+A Date Occurring…	თარიღი შედის…
+A to Z	A-დან Z-მდე
+About	პროგრამის შესახებ
+Accent1	აქცენტი 1
+Accent2	აქცენტი 2
+Accent3	აქცენტი 3
+Accent4	აქცენტი 4
+Accent5	აქცენტი 5
+Accent6	აქცენტი 6
+Accessibility	ხელმისაწვდომობა
+Action	მოქმედება
+Action Journal	მოქმედებების ჟურნალი
+Add	დამატება
+Add Chart Element	დიაგრამის ელემენტის დამატება
+Add subtotal to (columns, e.g. C,D):	ქვეჯამის დამატება სვეტებზე (მაგ. C,D):
+Add to Dictionary	ლექსიკონში დამატება
+Add-in and Automation	დანამატები და ავტომატიზაცია
+Agent Control	აგენტის მართვა
+Aggregate duplicates using	დუბლიკატების აგრეგირება შემდეგით:
+Align Left	მარცხნივ სწორება
+Align Right	მარჯვნივ სწორება
+Alignment	სწორება
+All	ყველა
+All Borders	ყველა ჩარჩო
+All Charts	ყველა დიაგრამა
+All done. We made {count} replacements.	დასრულდა. შეცვლილია {count} ადგილი.
+All except borders	ყველა ჩარჩოს გარდა
+Allow	დაშვება
+Allow all users of this sheet to:	ამ ფურცლის ყველა მომხმარებელს დაეშვას:
+Alpha:	ალფა:
+Analysis Tools	ანალიზის ხელსაწყოები
+Anova: Single Factor	Anova: ერთფაქტორული
+Any value	ნებისმიერი მნიშვნელობა
+Apply	გამოყენება
+Area	ფართობი
+Arrow	ისარი
+At each change in (column letter):	ყოველი ცვლილებისას სვეტში (სვეტის ასო):
+AutoSum (⌘⇧T)	ავტოჯამი (⌘⇧T)
+Average	საშუალო
+Bad	ცუდი
+Bar	ზოლი
+Before sheet (position, 0 = first):	ფურცლამდე (პოზიცია, 0 = პირველი):
+Between…	შორის…
+Bin Range (blank for automatic bins):	ინტერვალების დიაპაზონი (ცარიელი — ავტომატური ინტერვალები):
+Blanks	ცარიელები
+Blue	ლურჯი
+Blue - White - Red	ლურჯი - თეთრი - წითელი
+Bold (⌘B)	მუქი (⌘B)
+Border	ჩარჩო
+Bottom	ქვემოთ
+Bottom Align	ქვედა გასწორება
+Bottom Border	ქვედა ჩარჩო
+Bottom Double Border	ქვედა ორმაგი ჩარჩო
+Bottom margin (in):	ქვედა ველი (დუიმი):
+Box & Whisker	ყუთი და ულვაშები
+Bubble	ბუშტური
+By Changing Variable Cells:	ცვლადი უჯრების შეცვლით:
+By changing cell:	შეცვლილი უჯრით:
+Calculate Now (F9)	ახლა გამოთვლა (F9)
+Calculate Sheet (⇧F9)	ფურცლის გამოთვლა (⇧F9)
+Calculation	გამოთვლა
+Calculation Options	გამოთვლის პარამეტრები
+Cell Color	უჯრის ფერი
+Cell Styles	უჯრის სტილები
+Cell Values	უჯრის მნიშვნელობები
+Center Across Selection	ცენტრში არჩევის მიხედვით
+Change	შეცვლა
+Change All	ყველას შეცვლა
+Change Chart Type	დიაგრამის ტიპის შეცვლა
+Chart	დიაგრამა
+Chart Title	დიაგრამის სათაური
+Chart data range:	დიაგრამის მონაცემთა დიაპაზონი:
+Check Accessibility	ხელმისაწვდომობის შემოწმება
+Check Workbook	სამუშაო წიგნის შემოწმება
+Check Cell	უჯრის შემოწმება
+Choose a PNG or JPEG no larger than 16 MB.	აირჩიეთ PNG ან JPEG არაუმეტეს 16 MB-ისა.
+Clear Filter	ფილტრის გასუფთავება
+Clear Rules	წესების გასუფთავება
+Clustered Bar	დაჯგუფებული ზოლოვანი
+Clustered Column	დაჯგუფებული სვეტოვანი
+Column	სვეტი
+Column Width	სვეტის სიგანე
+Column chart	სვეტოვანი დიაგრამა
+Column or Bar	სვეტოვანი ან ზოლოვანი
+Column width (characters):	სვეტის სიგანე (სიმბოლოები):
+Column widths	სვეტების სიგანეები
+Columns (blank = all, e.g. A,C):	სვეტები (ცარიელი = ყველა, მაგ. A,C):
+Combo	კომბინირებული
+Comma	მძიმე
+Comma [0]	მძიმე [0]
+Comment:	კომენტარი:
+Comments and notes (C)	კომენტარები და შენიშვნები (C)
+Comments pane	კომენტარების პანელი
+Compatibility	თავსებადობა
+Conditional Formatting Rules Manager	პირობითი ფორმატირების წესების მმართველი
+Conditional formats	პირობითი ფორმატები
+Confidence Level (%):	ნდობის დონე (%):
+Confidence Level for Mean (%), blank for none:	ნდობის დონე საშუალოსთვის (%), ცარიელი — არცერთი:
+Confidence interval	ნდობის ინტერვალი
+Confidence level (%):	ნდობის დონე (%):
+Constant is Zero	მუდმივი ნულია
+Contributors	მონაწილეები
+Convert Text to Columns	ტექსტის სვეტებად გადაყვანა
+Convert the last ink stroke to a shape	ბოლო მელნის ხაზის ფორმად გადაყვანა
+Convert to Range	დიაპაზონად გადაყვანა
+Copies	ასლები
+Copy (⌘C)	კოპირება (⌘C)
+Correlation	კორელაცია
+Count	რაოდენობა
+CountA	CountA
+Covariance	კოვარიაცია
+Create Forecast Worksheet	პროგნოზის ფურცლის შექმნა
+Create Sparklines	სპარკლაინების შექმნა
+Create a copy	ასლის შექმნა
+Cube	კუბი
+Cumulative Percentage	დაგროვებითი პროცენტი
+Currency [0]	ვალუტა [0]
+Current region	მიმდინარე არე
+Custom (%):	მორგებული (%):
+Custom Sort	მორგებული დახარისხება
+Cut (⌘X)	ამოჭრა (⌘X)
+Damping factor:	დემპფირების კოეფიციენტი:
+Data Range:	მონაცემთა დიაპაზონი:
+Data and Model	მონაცემები და მოდელი
+Data validation	მონაცემთა ვალიდაცია
+Database	მონაცემთა ბაზა
+Date unit	თარიღის ერთეული
+Day	დღე
+Decimal	ათწილადი
+Define Name…	სახელის განსაზღვრა…
+Delete Comment	კომენტარის წაშლა
+Delete Sheet	ფურცლის წაშლა
+Delete chart	დიაგრამის წაშლა
+Delete rows	მწკრივების წაშლა
+Delete…	წაშლა…
+Description (optional):	აღწერა (არასავალდებულო):
+Descriptive Statistics	აღწერითი სტატისტიკა
+Destination:	დანიშნულება:
+Diagonal ↗	დიაგონალი ↗
+Diagonal ↘	დიაგონალი ↘
+Dismiss	დახურვა
+Display:	ჩვენება:
+Distributed	თანაბრად განაწილებული
+Divide	გაყოფა
+Do you want to save the changes you made to {title}?	გსურთ შეინახოთ {title}-ში შეტანილი ცვლილებები?
+Don't Save	არ შეინახო
+Double	ორმაგი
+Double Accounting	ფინანსური ორმაგი ხაზი
+Doughnut	რგოლოვანი
+Down	ქვემოთ
+Down, then over	ჯერ ქვემოთ, მერე მარჯვნივ
+Drag to fill cells. Drag from inside a cell to select a range.	გადაათრიეთ უჯრების შესავსებად. დაწყებული უჯრის შიგნიდან გადათრევით დიაპაზონი არჩევა.
+Duplicate Values…	დუბლიკატი მნიშვნელობები…
+Edit Name	სახელის რედაქტირება
+Edit chart title	დიაგრამის სათაურის რედაქტირება
+Edit…	რედაქტირება…
+End date:	დასრულების თარიღი:
+Engineering	საინჟინრო
+Entire column	მთელი სვეტი
+Entire row	მთელი მწკრივი
+Equal To…	ტოლია…
+Erase ink strokes	მელნის ხაზების წაშლა
+Error message:	შეცდომის შეტყობინება:
+Error style	შეცდომის სტილი
+Errors	შეცდომები
+Every command run in this session (replayable)	ყველა ბრძანება, გაშვებული ამ სესიაში (განმეორებადი)
+Expand formula bar	ფორმულების ზოლის გაშლა
+Explanatory Text	ახსნა-განმარტება
+Exponential Smoothing	ექსპონენციალური გასწორება
+Export as CSV…	ექსპორტი CSV-ად…
+Export as PDF…	ექსპორტი PDF-ად…
+Export as Web Page (.html)…	ექსპორტი ვებგვერდად (.html)…
+F-Test Two-Sample for Variances	F-ტესტი: ორი ნიმუში დისპერსიებისთვის
+Fill missing points using	გამოტოვებული წერტილების შევსება შემდეგით:
+Filter (⌘⇧F)	ფილტრი (⌘⇧F)
+Filter by Selected Cell's Value	ფილტრი არჩეული უჯრის მნიშვნელობით
+Find	ძებნა
+Find & Select	ძებნა და არჩევა
+Find All	ყველას ძებნა
+Find Next	შემდეგის ძებნა
+Find and Replace	ძებნა და ჩანაცვლება
+Find what:	რა მოიძებნოს:
+Finding printers…	პრინტერების ძებნა…
+Fits inside the selected cell and moves with its content.	ეტევა არჩეულ უჯრაში და მის შიგთავსთან ერთად მოძრაობს.
+Flash Fill (⌘E)	სწრაფი შევსება (⌘E)
+Footer (in):	ქვედა ველი (დუიმი):
+Footer:	ქვედა კოლონტიტული:
+Forecast Sheet	პროგნოზის ფურცელი
+Forecast end (date or number; blank: a third of the history):	პროგნოზის დასასრული (თარიღი ან რიცხვი; ცარიელი: ისტორიის მესამედი):
+Format Cells	უჯრების ფორმატი
+Format Cells|Fill	შევსება
+Format Chart Area…	დიაგრამის არის ფორმატი…
+Format Chart pane	დიაგრამის ფორმატის პანელი
+Format as Table	ფორმატი ცხრილად
+Format cells	უჯრების ფორმატი
+Format cells that are (value):	უჯრების ფორმატი, რომლებიც არის (მნიშვნელობა):
+Format cells that contain a date occurring:	უჯრების ფორმატი, რომლებიც შეიცავს თარიღს:
+Format cells that contain the text:	უჯრების ფორმატი, რომლებიც შეიცავს ტექსტს:
+Format columns	სვეტების ფორმატი
+Format rows	მწკრივების ფორმატი
+Format values where this formula is true:	ფორმატი მნიშვნელობებზე, სადაც ეს ფორმულა ჭეშმარიტია:
+Formats (T)	ფორმატები (T)
+Formula:	ფორმულა:
+Formulas (F)	ფორმულები (F)
+Formulas and number formats	ფორმულები და რიცხვის ფორმატები
+Funnel	ძაბრი
+GRG Nonlinear	GRG არაწრფივი
+Go To	გადასვლა
+Go To Special	სპეციალური გადასვლა
+Goal Seek	მიზნის ძიება
+Goal Seeking found a solution: {value}	მიზნის ძიებამ ამონახსნი იპოვა: {value}
+Good	კარგი
+Good, Bad and Neutral	კარგი, ცუდი და ნეიტრალური
+Gradebook	შეფასებების ჟურნალი
+Grayscale	ნაცრისფერი ტონები
+Greater Than…	მეტია…
+Green	მწვანე
+Green - White - Red	მწვანე - თეთრი - წითელი
+Green - Yellow - Red	მწვანე - ყვითელი - წითელი
+Green Fill with Dark Green Text	მწვანე შევსება მუქი მწვანე ტექსტით
+Grouped By:	დაჯგუფებულია:
+Growth	ზრდა
+Header (in):	ზედა ველი (დუიმი):
+Heading 1	სათაური 1
+Heading 2	სათაური 2
+Heading 3	სათაური 3
+Heading 4	სათაური 4
+Hex	თექვსმეტობითი
+Hidden: {sheets}	დამალული: {sheets}
+Hide Sheet	ფურცლის დამალვა
+Hierarchy & more	იერარქია და სხვა
+Highlight Cells Rules	უჯრების ხაზგასმის წესები
+Highlighter	მარკერი
+Histogram	ჰისტოგრამა
+Horizontal (Category) Axis Labels:	ჰორიზონტალური (კატეგორიის) ღერძის წარწერები:
+Horizontal axis title:	ჰორიზონტალური ღერძის სათაური:
+Household Budget	საოჯახო ბიუჯეტი
+How agents drive Celdas (MCP / control channel)	როგორ მართავენ აგენტები Celdas-ს (MCP / საკონტროლო არხი)
+Hypothesized Mean Difference:	საშუალოების ვარაუდობითი სხვაობა:
+Ignore Once	ერთხელ გამოტოვება
+Ignore blank	ცარიელის იგნორირება
+Import a text or CSV file	ტექსტური ან CSV ფაილის იმპორტი
+In the last 7 days	ბოლო 7 დღეში
+In-cell dropdown	ჩამოსაშლელი უჯრაში
+Include forecast statistics	პროგნოზის სტატისტიკის ჩართვა
+Information	ინფორმაცია
+Input	შემავალი
+Input Range:	შეყვანის დიაპაზონი:
+Input X Range:	შეყვანის X დიაპაზონი:
+Input Y Range:	შეყვანის Y დიაპაზონი:
+Input message:	შეტყობინება შეყვანისას:
+Insert Calculated Field	გამოთვლადი ველის ჩასმა
+Insert Chart	დიაგრამის ჩასმა
+Insert Function	ფუნქციის ჩასმა
+Insert Function (⇧F3)	ფუნქციის ჩასმა (⇧F3)
+Insert Hyperlink	ბმულის ჩასმა
+Insert Link	ბმულის ჩასმა
+Insert Link (⌘K)	ბმულის ჩასმა (⌘K)
+Insert Slicer	სლაისერის ჩასმა
+Insert a picture	სურათის ჩასმა
+Insert a slicer to filter a table	სლაისერის ჩასმა ცხრილის გასაფილტრად
+Insert an icon	ხატულის ჩასმა
+Insert rows	მწკრივების ჩასმა
+Insert\nSlicer	სლაისერის\nჩასმა
+Insert…	ჩასმა…
+Inside Borders	შიდა ჩარჩოები
+Interpolation	ინტერპოლაცია
+Interval:	ინტერვალი:
+Italic (⌘I)	დაქანებული (⌘I)
+Justify	ორმხრივი სწორება
+Keep	შენარჩუნება
+Keep Solver Solution	ამომხსნელის ამონახსნის შენარჩუნება
+Kth Largest (blank for none):	k-ური უდიდესი (ცარიელი — არცერთი):
+Kth Smallest (blank for none):	k-ური უმცირესი (ცარიელი — არცერთი):
+Labels in first row	წარწერები პირველ მწკრივში
+Last cell	ბოლო უჯრა
+Last month	გასულ თვეში
+Last week	გასულ კვირაში
+Left Border	მარცხენა ჩარჩო
+Left margin (in):	მარცხენა ველი (დუიმი):
+Legend Entries (Series)	ლეგენდის ჩანაწერები (სერიები)
+Less Than…	ნაკლებია…
+Light Blue	ღია ლურჯი
+Light Red Fill	ღია წითელი შევსება
+Light Red Fill with Dark Red Text	ღია წითელი შევსება მუქი წითელი ტექსტით
+Line	ხაზი
+Line chart	ხაზოვანი დიაგრამა
+Line or Area	ხაზი ან ფართობი
+Line with Markers	ხაზი მარკერებით
+Linear	წრფივი
+Link to (web address, e-mail or Sheet!A1):	ბმული (ვებმისამართი, ელფოსტა ან Sheet!A1):
+Linked Cell	დაკავშირებული უჯრა
+Link…	ბმული…
+List	სია
+Location Range:	მდებარეობის დიაპაზონი:
+Macros and scripts in this workbook (Alt+F8)	მაკროები და სკრიპტები ამ სამუშაო წიგნში (Alt+F8)
+Make Unconstrained Variables Non-Negative	შეზღუდვების გარეშე ცვლადების არაუარყოფითად გახდომა
+Manage Rules…	წესების მართვა…
+Markers	მარკერები
+Match case	რეგისტრის გათვალისწინება
+Match entire cell contents	უჯრის მთელი შიგთავსის დამთხვევა
+Max	მაქს
+Maximum:	მაქსიმუმი:
+Median	მედიანა
+Middle Align	შუა გასწორება
+Min	მინ
+Minimum / Source / Formula:	მინიმუმი / წყარო / ფორმულა:
+Models	მოდელები
+Modify	შეცვლა
+Month	თვე
+More Borders…	მეტი ჩარჩო…
+More Colors…	სხვა ფერები…
+More commands	მეტი ბრძანება
+Move or Copy	გადატანა ან კოპირება
+Move or Copy Sheet…	ფურცლის გადატანა ან კოპირება…
+Moving Average	მოძრავი საშუალო
+Multiply	გამრავლება
+My data has headers	ჩემს მონაცემებს აქვს სათაურები
+My list has headers	ჩემს სიას აქვს სათაურები
+Name	სახელი
+Name Manager	სახელების მმართველი
+Name:	სახელი:
+Neutral	ნეიტრალური
+New Comment	ახალი კომენტარი
+New Name	ახალი სახელი
+New Rule…	ახალი წესი…
+New Workbook	ახალი სამუშაო წიგნი
+New Worksheet Ply:	ახალი სამუშაო ფურცლის ფენა:
+New title (Modify):	ახალი სათაური (შეცვლა):
+New…	ახალი…
+Next month	შემდეგ თვეში
+Next week	შემდეგ კვირაში
+No Border	ჩარჩოს გარეშე
+No Fill	შევსების გარეშე
+No picture selected	სურათი არ არის არჩეული
+No ranges yet.	დიაპაზონები ჯერ არ არის.
+Normal Probability	ნორმალური ალბათობა
+Not in Dictionary ({cell}):	არ არის ლექსიკონში ({cell}):
+Note	შენიშვნა
+Note:	შენიშვნა:
+Number Format	რიცხვის ფორმატი
+Numbers	რიცხვები
+One-sided	ცალმხრივი
+Open…	გახსნა…
+Operation	ოპერაცია
+Orange	ნარინჯისფერი
+Other:	სხვა:
+Output	გამოტანა
+Output Range:	გამოტანის დიაპაზონი:
+Output options	გამოტანის პარამეტრები
+Outside Borders	გარე ჩარჩოები
+Oval	ოვალი
+Over, then down	ჯერ მარჯვნივ, მერე ქვემოთ
+Page Break Preview	გვერდის წყვეტის ხედი
+Page Breaks	გვერდის გამყოფები
+Page Setup	გვერდის პარამეტრები
+Page order	გვერდების თანმიმდევრობა
+Paper Size	ქაღალდის ზომა
+Pareto (sorted histogram)	პარეტო (დალაგებული ჰისტოგრამა)
+Password	პაროლი
+Password (optional):	პაროლი (არასავალდებულო):
+Password:	პაროლი:
+Paste (⌘V)	ჩასმა (⌘V)
+Paste Special	სპეციალური ჩასმა
+Pen\nBlack	კალამი\nშავი
+Pen\nBlue	კალამი\nლურჯი
+Pen\nRed	კალამი\nწითელი
+Percent	პროცენტი
+Pick From Drop-down List…	არჩევა ჩამოსაშლელი სიიდან…
+Pick From List	არჩევა სიიდან
+Picture file path (PNG or JPEG):	სურათის ფაილის ბილიკი (PNG ან JPEG):
+Pie	წრიული
+Pie or Doughnut	წრიული ან დონატი
+Place Picture in Cell	სურათის უჯრაში განთავსება
+Place Picture over Cells	სურათის უჯრებზე განთავსება
+Place in Cell	უჯრაში განთავსება
+Place over Cells	უჯრებზე განთავსება
+Print Area	ბეჭდვის ფართობი
+Print Titles	ბეჭდვის სათაურები
+Print failed: the printing worker stopped.	ბეჭდვა ვერ მოხერხდა: ბეჭდვის პროცესი შეჩერდა.
+Print failed: {error}	ბეჭდვა ვერ მოხერხდა: {error}
+Print job submitted.	ბეჭდვის დავალება გაიგზავნა.
+Print job submitted: {receipt}	ბეჭდვის დავალება გაიგზავნა: {receipt}
+Printer	პრინტერი
+Printer default	პრინტერის ნაგულისხმევი
+Printer discovery failed.	პრინტერების მოძებნა ვერ მოხერხდა.
+Print…	დაბეჭდვა…
+Product	ნამრავლი
+Protect Sheet	ფურცლის დაცვა
+Protect Structure and Windows	სტრუქტურისა და ფანჯრების დაცვა
+Protect Workbook structure	სამუშაო წიგნის სტრუქტურის დაცვა
+Protect\nSheet	ფურცლის\nდაცვა
+Protection	დაცვა
+Purple	იისფერი
+Quarterly Sales Dashboard	კვარტალური გაყიდვების დაფა
+Radar	რადარი
+Range password:	დიაპაზონის პაროლი:
+Ranges that stay editable when the sheet is protected:	დიაპაზონები, რომლებიც რედაქტირებადი რჩება დაცული ფურცლისას:
+Rank and Percentile	რანგი და პროცენტილი
+Recent Colors	ბოლოდროინდელი ფერები
+Recommended Charts	რეკომენდებული დიაგრამები
+Rectangle	მართკუთხედი
+Red	წითელი
+Red - Yellow - Green	წითელი - ყვითელი - მწვანე
+Red Border	წითელი ჩარჩო
+Red Text	წითელი ტექსტი
+Redo	ხელახლა შესრულება
+Redo (⌘Y)	ხელახლა შესრულება (⌘Y)
+Refers To	მიმართავს
+Refers to cells:	მიმართავს უჯრებს:
+Refers to:	მიმართავს:
+Refresh printers	პრინტერების განახლება
+Regression	რეგრესია
+Remove	წაშლა
+Remove Duplicates	დუბლიკატების წაშლა
+Remove the password (Modify)	პაროლის მოხსნა (შეცვლა)
+Rename Sheet	ფურცლის გადარქმევა
+Replace	ჩანაცვლება
+Replace All	ყველას ჩანაცვლება
+Replace with:	ჩანაცვლება:
+Residuals	ნაშთები
+Restore Original Values	თავდაპირველი მნიშვნელობების აღდგენა
+Right Border	მარჯვენა ჩარჩო
+Right margin (in):	მარჯვენა ველი (დუიმი):
+Rounded Rectangle	მომრგვალებული მართკუთხედი
+Row Height	მწკრივის სიმაღლე
+Row height (pixels):	მწკრივის სიმაღლე (პიქსელები):
+Save (⌘S)	შენახვა (⌘S)
+Save As…	შენახვა როგორც…
+Save Changes?	ცვლილებების შენახვა?
+Save a Copy	ასლის შენახვა
+Save a Copy as Excel Workbook (.xlsx)…	ასლის შენახვა Excel სამუშაო წიგნად (.xlsx)…
+Save a copy as .{format}	შეინახეთ ასლი როგორც .{format}
+Scatter	წერტილოვანი
+Scatter or Bubble	წერტილოვანი ან ბუშტური
+Scatter with Lines	წერტილოვანი ხაზებით
+Scope	მოქმედების არე
+Scope (Workbook or sheet name):	არე (სამუშაო წიგნი ან ფურცლის სახელი):
+ScreenTip:	ეკრანის რჩევა:
+Search	ძიება
+Search Commands	ბრძანებების ძიება
+Search and run any command	ძებნა და ნებისმიერი ბრძანების გაშვება
+Search commands	ბრძანებების ძიება
+Search commands (⌘⇧Space)	ბრძანებების ძებნა (⌘⇧Space)
+Seasonality (auto, 0 for none, or a season length):	სეზონურობა (ავტომატური, 0 — არცერთი, ან სეზონის სიგრძე):
+Select	მონიშვნა
+Select Data	მონაცემების არჩევა
+Select Data Source	მონაცემთა წყაროს არჩევა
+Select Data…	მონაცემების არჩევა…
+Select a chart first.	ჯერ აირჩიეთ დიაგრამა.
+Select a printer	აირჩიეთ პრინტერი
+Select and move ink and shapes	მელნისა და ფორმების არჩევა და გადატანა
+Semicolon	წერტილმძიმე
+Series	სერია
+Series in	სერიები:
+Series{n}	სერია{n}
+Series…	სერიები…
+Set Objective:	მიზნის დაყენება:
+Set cell:	უჯრის დაყენება:
+Share: export or save a copy	გაზიარება: ექსპორტი ან ასლის შენახვა
+Sheets: {sheets}	ფურცლები: {sheets}
+Shift cells down	უჯრების ქვემოთ გადანაცვლება
+Shift cells left	უჯრების მარცხნივ გადანაცვლება
+Shift cells right	უჯრების მარჯვნივ გადანაცვლება
+Shift cells up	უჯრების ზემოთ გადანაცვლება
+Show Formulas (⌃`)	ფორმულების ჩვენება (⌃`)
+Single	ერთმაგი
+Single Accounting	ერთი ხაზით ფინანსური
+Skip blanks	ცარიელების გამოტოვება
+Slicer	სლაისერი
+Solve	ამოხსნა
+Solver Parameters	ამომხსნელის პარამეტრები
+Solver Results	ამომხსნელის შედეგები
+Sort & Filter	დალაგება და ფილტრი
+Sort Ascending	ზრდადობით დალაგება
+Sort Descending	კლებადობით დალაგება
+Sort by	სორტირება:
+Source:	წყარო:
+Space	ინტერვალი
+Special…	სპეციალური…
+Spelling (F7)	მართლწერა (F7)
+Stacked Area	დაგროვებითი ფართობი
+Stacked Bar	დასტად ზოლოვანი
+Stacked Column	დასტად სვეტოვანი
+Stacked Line	დაგროვებითი ხაზი
+Standard Colors	სტანდარტული ფერები
+Standard Errors	სტანდარტული ცდომილებები
+Standard Width	სტანდარტული სიგანე
+Standard column width (pixels):	სვეტის სტანდარტული სიგანე (პიქსელები):
+Standardized Residuals	სტანდარტიზებული ნაშთები
+Start a conversation:	დაიწყეთ საუბარი:
+Start a new workbook	დაიწყეთ ახალი სამუშაო წიგნი
+Statistic	სტატისტიკა
+Statistical	სტატისტიკური
+Step value:	ნაბიჯის მნიშვნელობა:
+Stock	აქციები
+Stop value:	დასრულების მნიშვნელობა:
+Subject to the Constraints:	შეზღუდვებით:
+Submitting print job…	ბეჭდვის დავალება იგზავნება…
+Subtract	გამოკლება
+Suggestions:	შეთავაზებები:
+Sum	ჯამი
+Summary statistics	შემაჯამებელი სტატისტიკა
+Sunburst	მზის სხივები
+Switch Row/Column	მწკრივის/სვეტის გადართვა
+Tab	ტაბულაცია
+Table (⌘T)	ცხრილი (⌘T)
+Table Styles	ცხრილის სტილები
+Tab|Insert	ჩასმა
+Text length	ტექსტის სიგრძე
+Text that Contains…	ტექსტი შეიცავს…
+Text to Columns	ტექსტის სვეტებად
+The output range already holds data. Replace it with the report?	გამოსატანი დიაპაზონი უკვე შეიცავს მონაცემებს. ჩაანაცვლოთ ანგარიშით?
+The spelling check is complete for the entire sheet.	მართლწერის შემოწმება მთელი ფურცლისთვის დასრულდა.
+Theme Colors	თემის ფერები
+Themed Cell Styles	თემატური უჯრის სტილები
+Then by	შემდეგ:
+There are no conditional formatting rules on this sheet.	ამ ფურცელზე პირობითი ფორმატირების წესები არ არის.
+Thick Bottom Border	სქელი ქვედა ჩარჩო
+Thick Outside Borders	სქელი გარე ჩარჩოები
+This month	ამ თვეში
+This week	ამ კვირაში
+This workbook	ეს სამუშაო წიგნი
+This workbook has no scripts or macros.	ამ სამუშაო წიგნში სკრიპტები ან მაკროები არ არის.
+Timeline range (blank: first column of the selection):	ქრონოლოგიის დიაპაზონი (ცარიელი: არჩევის პირველი სვეტი):
+Title:	სათაური:
+Titles and Headings	სათაურები და თავსართები
+To value:	მნიშვნელობამდე:
+To:	სადამდე:
+Today	დღეს
+Tomorrow	ხვალ
+Top	ზემოთ
+Top Align	ზედა გასწორება
+Top Border	ზედა ჩარჩო
+Top and Bottom Border	ზედა და ქვედა ჩარჩო
+Top and Double Bottom Border	ზედა და ორმაგი ქვედა ჩარჩო
+Top and Thick Bottom Border	ზედა და სქელი ქვედა ჩარჩო
+Top margin (in):	ზედა ველი (დუიმი):
+Top/Bottom Rules	ზედა/ქვედა წესები
+Total	სულ
+Transpose (E)	ტრანსპონირება (E)
+Treat consecutive delimiters as one	თანმიმდევრული გამყოფები ერთად განიხილოს
+Treemap	ხის რუკა
+Triangle	სამკუთხედი
+Two-sided printing	ორმხრივი ბეჭდვა
+Two-sided: long edge	ორმხრივი: გრძელი კიდე
+Two-sided: short edge	ორმხრივი: მოკლე კიდე
+Type	ტიპი
+Type a command, e.g. freeze, chart, bold…	ჩაწერეთ ბრძანება, მაგ. დაფიქსირება, დიაგრამა, მუქი…
+Type to filter…	ჩაწერეთ ფილტრისთვის…
+Underline (⌘U)	ხაზგასმული (⌘U)
+Undo	დაბრუნება
+Undo (⌘Z)	დაბრუნება (⌘Z)
+Undo list	გაუქმების სია
+Unhide	ჩვენება
+Unhide Sheet…	ფურცლის ჩვენება…
+Unhide sheet:	ფურცლის ჩვენება:
+Unlock with password	განბლოკვა პაროლით
+Unprotect Sheet	ფურცლის დაცვის მოხსნა
+Unprotect Workbook	სამუშაო წიგნის დაცვის მოხსნა
+Up	ზემოთ
+Use AutoFilter	ავტოფილტრის გამოყენება
+Use function	ფუნქციის გამოყენება
+Validation	ვალიდაცია
+Value	მნიშვნელობა
+Value Of:	მნიშვნელობა:
+Values (V)	მნიშვნელობები (V)
+Values and number formats	მნიშვნელობები და რიცხვის ფორმატები
+Values range (blank: second column of the selection):	მნიშვნელობების დიაპაზონი (ცარიელი: არჩევის მეორე სვეტი):
+Variable 1 Range:	ცვლადი 1-ის დიაპაზონი:
+Variable 2 Range:	ცვლადი 2-ის დიაპაზონი:
+Version {version}	ვერსია {version}
+Vertical axis title:	ვერტიკალური ღერძის სათაური:
+Visible cells only	მხოლოდ ხილული უჯრები
+Warning	გაფრთხილება
+Warning Text	გაფრთხილების ტექსტი
+Watch\nWindow	მაჩვენებლების\nფანჯარა
+Waterfall	ჩანჩქერი
+Web	ვები
+Weekday	კვირის დღე
+What-If Analysis	what-if ანალიზი
+White - Green	თეთრი - მწვანე
+White - Red	თეთრი - წითელი
+Whole number	მთელი რიცხვი
+Win/Loss	მოგება/წაგება
+Within workbook	სამუშაო წიგნის შიგნით
+Workbook	სამუშაო წიგნი
+Workbook Statistics	სამუშაო წიგნის სტატისტიკა
+Workbook\nStatistics	სამუშაო წიგნის\nსტატისტიკა
+Year	წელი
+Yellow Fill with Dark Yellow Text	ყვითელი შევსება მუქი ყვითელი ტექსტით
+Z to A	Z-დან A-მდე
+Zeros	ნულები
+Zoom In	გადიდება
+Zoom Out	დაპატარავება
+Zoom to 100%	მასშტაბი 100%-მდე
+Zoom to Selection	მონიშნულის მასშტაბირება
+Zoom…	მასშტაბი…
+and:	და:
+applies to	ვრცელდება
+between	შორის
+dashed	წყვეტილი
+dotted	პუნქტირი
+double	ორმაგი
+equal to	ტოლი
+greater than	მეტი
+greater than or equal to	მეტი ან ტოლი
+less than	ნაკლები
+less than or equal to	ნაკლები ან ტოლი
+medium	საშუალო
+none	არცერთი
+not between	არ არის შორის
+not equal to	არ არის ტოლი
+t-Test: Paired Two Sample for Means	t-ტესტი: წყვილი ნიმუში საშუალოებისთვის
+t-Test: Two-Sample Assuming Equal Variances	t-ტესტი: ორი ნიმუში, უთანასწორო დისპერსიებით
+t-Test: Two-Sample Assuming Unequal Variances	t-ტესტი: ორი ნიმუში, თანაბარი დისპერსიებით
+thick	სქელი
+thin	თხელი
+this workbook	ეს სამუშაო წიგნი
+with	შემდეგით
+{count} cell(s) found	ნაპოვნია უჯრა: {count}
+£ English (United Kingdom)	£ ინგლისური (გაერთიანებული სამეფო)
+¥ Japanese	¥ იაპონური
+— 1 step	— 1 ნაბიჯი
+— VBA project (preserved, not run)	— VBA პროექტი (შენარჩუნებული, არ გაშვებული)
+— {steps} steps	— {steps} ნაბიჯი
+€ Euro	€ ევრო
+No printers found. Configure a system printer or export a PDF.	პრინტერი ვერ მოიძებნა. დააყენეთ სისტემის პრინტერი ან გააკეთეთ PDF ექსპორტი.
+Protect workbook for: Structure (sheets can't be added, moved, renamed, hidden or deleted).	დაიცავით სამუშაო წიგნი სტრუქტურისთვის: ფურცლების დამატება, გადატანა, გადარქმევა, დამალვა ან წაშლა შეუძლებელი იქნება.
+Forecast start (a date or number in the history; blank: after the last point):	პროგნოზის დაწყება (თარიღი ან რიცხვი ისტორიაში; ცარიელი: ბოლო წერტილის შემდეგ):
+Header (&L left, &C center, &R right; &P page, &N pages, &D date, &A sheet):	კოლონტიტული (&L მარცხნივ, &C ცენტრში, &R მარჯვნივ; &P გვერდი, &N გვერდები, &D თარიღი, &A ფურცელი):
+Restore Down	ფანჯრის აღდგენა
+Add Level	დონის დამატება
+Delete Level	დონის წაშლა
+Copy Level	დონის კოპირება
+Move Up	აწევა
+Move Down	ჩამოწევა
+Order	რიგი
+Sort|Column	სვეტი
+Column {letters}	სვეტი {letters}
+Smallest to Largest	უმცირესიდან უდიდესამდე
+Largest to Smallest	უდიდესიდან უმცირესამდე
+Close the Sort dialog before switching or changing worksheets.	დახურეთ დალაგების დიალოგი ფურცლების გადართვამდე ან შეცვლამდე.
+Return to the original worksheet to sort, or cancel.	დაბრუნდით თავდაპირველ ფურცელზე დასალაგებლად ან გააუქმეთ.
+Numerical Count	რიცხვითი რაოდენობა
+Minimum	მინიმუმი
+Maximum	მაქსიმუმი
+Circular References: {cell}	წრიული მიმართვები: {cell}
+Width: {chars} ({pixels} pixels)	სიგანე: {chars} ({pixels} პიქსელი)
+Height: {points} ({pixels} pixels)	სიმაღლე: {points} ({pixels} პიქსელი)
+Picture in cell	სურათი უჯრაში
+Picture: {alt}	სურათი: {alt}
+Format Control: {name}	მართვის ელემენტის ფორმატი: {name}
+Error at character {position}: {message}	შეცდომა სიმბოლოზე {position}: {message}
+Macro definitions are not supported in equations.	განტოლებებში მაკროს განსაზღვრები მხარდაჭერილი არ არის.
+A % can't be combined with a link in an equation.	% ვერ გაერთიანდება ბმულთან განტოლებაში.
+Equations can nest at most 32 levels deep.	განტოლებები არაუმეტეს 32 დონის სიღრმისა შეიძლება იყოს ჩადგმული.
+An equation can be at most 4096 bytes long.	განტოლება არაუმეტეს 4096 ბაიტისა შეიძლება იყოს.
+An equation can have at most 2500 matrix cells (rows times the widest row).	განტოლებას არაუმეტეს 2500 მატრიცის უჯრა შეიძლება ჰქონდეს (მწკრივები გამრავლებული უგრძესი მწკრივით).
+This equation is too large to draw.	ეს განტოლება ძალიან დიდია დასახაზად.
+This equation could not be laid out.	ამ განტოლების განლაგება ვერ მოხერხდა.
+Saved macro “{name}” ({steps} step)	შენახულია მაკრო "{name}" ({steps} ნაბიჯი)
+Saved macro “{name}” ({steps} steps)	შენახულია მაკრო "{name}" ({steps} ნაბიჯი)
+without {key}: another macro took it while recording	{key}-ის გარეშე: ჩაწერისას სხვა მაკრომ დაიკავა
+Recording stopped	ჩაწერა შეწყდა
+Macro “{name}” stopped: {message}	მაკრო "{name}" შეჩერდა: {message}
+Ran macro “{name}” ({steps} step)	გაშვებულია მაკრო "{name}" ({steps} ნაბიჯი)
+Ran macro “{name}” ({steps} steps)	გაშვებულია მაკრო "{name}" ({steps} ნაბიჯი)
+Double superscript	ორმაგი ზედა ინდექსი
+Double subscript	ორმაგი ქვედა ინდექსი
+Extra }	ზედმეტი }
+Unexpected end of input in a macro argument	მაკროს არგუმენტში შეყვანის მოულოდნელი დასასრული
+Expected \\right after \\left	\\left-ის შემდეგ მოსალოდნელია \\right
+\\middle must be within \\left and \\right	\\middle უნდა იყოს \\left-სა და \\right-ს შორის
+Invalid environment name	გარემოს არასწორი სახელი
+Expected \\end after environment body	გარემოს შიგთავსის შემდეგ მოსალოდნელია \\end
+Expected URL	მოსალოდნელია URL
+\\tag requires an argument	\\tag-ს არგუმენტი სჭირდება
+only one infix operator per group	ჯგუფში მხოლოდ ერთი ინფიქსური ოპერატორი
+Expected color token	მოსალოდნელია ფერის ნიშანი
+Expected size for \\raisebox	\\raisebox-ისთვის მოსალოდნელია ზომა
+Expected size for \\rule width	\\rule-ის სიგანისთვის მოსალოდნელია ზომა
+Expected size for \\rule height	\\rule-ის სიმაღლისთვის მოსალოდნელია ზომა
+Cannot use both \\tag and \\nonumber in the same row	ერთ მწკრივში \\tag და \\nonumber ერთად ვერ იხმარება
+Multiple \\tag in a row	მწკრივში რამდენიმე \\tag
+\\tag must appear at the end of the row after the equation body	\\tag მწკრივის ბოლოში უნდა იყოს, განტოლების შიგთავსის შემდეგ
+Multiple \\nonumber in a row	მწკრივში რამდენიმე \\nonumber
+\\nonumber must appear at the end of the row	\\nonumber მწკრივის ბოლოში უნდა იყოს
+Too many tab characters: &	ზედმეტი ტაბულაციის სიმბოლო: &
+Invalid column alignment for array	მასივისთვის სვეტის არასწორი გასწორება
+Expected column alignment character	მოსალოდნელია სვეტის გასწორების სიმბოლო
+Expected l or c or r	მოსალოდნელია l ან c ან r
+Expected ]	მოსალოდნელია ]
+Unexpected end of CD row after @	CD მწკრივის მოულოდნელი დასასრული @-ის შემდეგ
+Invalid column alignment for subarray	ქვემასივისთვის სვეტის არასწორი გასწორება
+{subarray} can contain only one column	{subarray}-ს მხოლოდ ერთი სვეტი შეიძლება ჰქონდეს
+prooftree has a \\LeftLabel or \\RightLabel without a following inference command	prooftree-ს აქვს \\LeftLabel ან \\RightLabel დამდევი ინფერენციის ბრძანების გარეშე
+Recursion limit exceeded	რეკურსიის ლიმიტი გადაჭარბებულია
+Too many expansions: infinite loop or need to increase maxExpand setting	ზედმეტი გაშლა: უსასრულო ციკლი ან საჭიროა maxExpand პარამეტრის გაზრდა
+Expected raw style for \\htmlStyle	\\htmlStyle-ისთვის მოსალოდნელია უმარტივესი სტილი
+\\verb assertion failed	\\verb-ის შემოწმება ჩაიშალა
+Undefined control sequence: {name}	განუსაზღვრელი მართვის მიმდევრობა: {name}
+Expected '{expected}', got '{got}'	მოსალოდნელია '{expected}', მივიღე '{got}'
+Expected group after '{symbol}'	'{symbol}'-ის შემდეგ მოსალოდნელია ჯგუფი
+Expected delimiter as argument to '{function}'	'{function}'-ის არგუმენტად მოსალოდნელია გამყოფი
+Expected group as argument to '{function}'	'{function}'-ის არგუმენტად მოსალოდნელია ჯგუფი
+Got function '{function}' with no arguments as superscript	ფუნქცია '{function}' არგუმენტების გარეშე მივიღე ზედა ინდექსად
+Got function '{function}' with no arguments as subscript	ფუნქცია '{function}' არგუმენტების გარეშე მივიღე ქვედა ინდექსად
+Got function '{function}' with no arguments as argument to '{parent}'	ფუნქცია '{function}' არგუმენტების გარეშე მივიღე '{parent}'-ის არგუმენტად
+Got function '{function}' with no arguments as \\tag	ფუნქცია '{function}' არგუმენტების გარეშე მივიღე \\tag-ად
+Can't use function '{function}' in text mode	ფუნქცია '{function}' ტექსტის რეჟიმში ვერ გამოიყენება
+Can't use function '{function}' in math mode	ფუნქცია '{function}' მათემატიკურ რეჟიმში ვერ გამოიყენება
+Invalid color: '{color}'	ფერი არასწორია: '{color}'
+Invalid size: '{size}'	ზომა არასწორია: '{size}'
+Invalid unit: '{unit}'	ერთეული არასწორია: '{unit}'
+Invalid delimiter '{delimiter}' after '{function}'	არასწორი გამყოფი '{delimiter}' '{function}'-ის შემდეგ
+Invalid delimiter type '{type}' after '{function}'	გამყოფის არასწორი ტიპი '{type}' '{function}'-ის შემდეგ
+Invalid delimiter type '{type}'	გამყოფის არასწორი ტიპი '{type}'
+No such environment: {name}	ასეთი გარემო არ არსებობს: {name}
+Expected argument to \\begin{{name}}	\\begin{{name}}-ის არგუმენტი მოსალოდნელია
+Mismatch: \\begin{{begin}} matched by \\end{{end}}	შეუსაბამობა: \\begin{{begin}}-ს \\end{{end}} ემთხვევა
+{command} valid only within array environment	{command} მოქმედებს მხოლოდ მასივის გარემოში
+Mismatched {command}	შეუსაბამო {command}
+Expected & or \\\\ or \\cr or \\end, got '{got}'	მოსალოდნელია & ან \\\\ ან \\cr ან \\end, მივიღე '{got}'
+Unknown column alignment: {alignment}	უცნობი სვეტის გასწორება: {alignment}
+Too many math in a row: expected {expected}, but got {got}	მწკრივში ზედმეტი მათემატიკა: მოსალოდნელი იყო {expected}, მივიღე {got}
+Unknown CD directive: @{directive}	უცნობი CD დირექტივა: @{directive}
+Expected argument for {command}	{command}-ისთვის მოსალოდნელია არგუმენტი
+{command} needs {count} premise(s), but only {available} available	{command}-ს {count} წანამძღვარი სჭირდება, მაგრამ ხელმისაწვდომია მხოლოდ {available}
+{command} valid only as a supported bussproofs command within prooftree	{command} მოქმედებს მხოლოდ როგორც მხარდაჭერილი bussproofs ბრძანება prooftree-ში
+prooftree ended with {count} proof stack item(s), expected 1	prooftree დასრულდა {count} მტკიცების სტეკის ელემენტით, მოსალოდნელი იყო 1
+\\@char has non-numeric argument {argument}	\\@char-ს არარიცხვითი არგუმენტი აქვს: {argument}
+\\@char with invalid code point {code}	\\@char არასწორი კოდური წერტილით {code}
+Invalid environment name character: {character}	გარემოს სახელის არასწორი სიმბოლო: {character}
+VBA macros in this workbook	VBA მაკროები ამ სამუშაო წიგნში
+Reverse the order	რიგის შებრუნება
+Grab bag	სხვადასხვა
+No contributor data was built into this copy.	ამ ასლში მონაწილეების მონაცემები არ არის ჩაშენებული.
+No model credits were built into this copy.	ამ ასლში მოდელების მონაცემები არ არის ჩაშენებული.
+Run a macro	მაკროს გაშვება
+Run a command	ბრძანების გაშვება
+Macro name:	მაკროსის სახელი:
+This workbook has no macros yet.	ამ სამუშაო წიგნში ჯერ მაკროები არ არის.
+Run it on:	გაუშვით:
+The selection when the button is pressed	არჩევანი ღილაკის დაჭერისას
+Always this range:	ყოველთვის ეს დიაპაზონი:
+Output to (optional):	გამოტანა (არასავალდებულო):
+Command:	ბრძანება:
+Parameters (JSON):	პარამეტრები (JSON):
+Text:	ტექსტი:
+Orientation:	ორიენტაცია:
+Debugging “{name}”	"{name}"-ის გამართვა
+Open the macro in the step editor	მაკროს გახსნა ნაბიჯების რედაქტორში
+Stop recording and save the macro	ჩაწერის შეწყვეტა და მაკროს შენახვა
+Scripts in this workbook came from a file and are disabled.	ამ სამუშაო წიგნის სკრიპტები ფაილიდან მოვიდა და გამორთულია.
+Trust Scripts	სკრიპტების ნდობა
+Let this workbook's scripts run for the rest of this session	ამ სესიის დარჩენილ ნაწილში ამ სამუშაო წიგნის სკრიპტების გაშვება
+Run	გაშვება
+Step Into	შიგნით შესვლა
+Open the macro in the step editor and stop before its first step	მაკროს გახსნა ნაბიჯების რედაქტორში და გაჩერება პირველ ნაბიჯამდე
+Create	შექმნა
+Write a new macro with this name	ახალი მაკროს ჩაწერა ამ სახელით
+Options…	პარამეტრები…
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	ამ სამუშაო წიგნს ასევე აქვს VBA პროექტი. Celdas უშვებს მის მაკროებს (ჯერ გკითხავთ) და შენახვისას ინახავს პროექტს.
+Macro name: {name}	მაკროს სახელი: {name}
+Shortcut key:	კლავიშების კომბინაცია:
+Description:	აღწერა:
+Preview	წინასწარი ნახვა
+No comments on this sheet yet. Select a cell and choose New Comment.	ამ ფურცელზე ჯერ კომენტარები არ არის. აირჩიეთ უჯრა და აირჩიეთ ახალი კომენტარი.
+Resolved	გადაწყვეტილია
+Send	გაგზავნა
+Reply…	პასუხი…
+Add Watch (active cell)	მაჩვენებლის დამატება (აქტიური უჯრა)
+Cell	უჯრა
+Formula	ფორმულა
+There are no shapes, pictures or charts on this sheet.	ამ ფურცელზე ფორმები, სურათები ან დიაგრამები არ არის.
+Bring Forward	წინ გადმოტანა
+Send Backward	უკან გადატანა
+Select a chart to format it.	აირჩიეთ დიაგრამა მის ფორმატირებისთვის.
+The chart no longer exists.	დიაგრამა აღარ არსებობს.
+Chart Type	დიაგრამის ტიპი
+Legend	ლეგენდა
+Elements	ელემენტები
+Data Labels	მონაცემთა წარწერები
+Data Table	მონაცემთა ცხრილი
+Available for column, bar, line, area and compatible combo charts.	ხელმისაწვდომია სვეტოვანი, ზოლოვანი, ხაზოვანი, ფართობის და შესაბამისი კომბინირებული დიაგრამებისთვის.
+Fill…	შევსება…
+Colors & Layout	ფერები და განლაგება
+Layout {n}	განლაგება {n}
+LaTeX:	LaTeX:
+⌘/Ctrl+Enter to {verb}	⌘/Ctrl+Enter-ით {verb}
+Macro: {name}{dirty}	მაკრო: {name}{dirty}
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	ეს მაკრო "{title}"-შია. დაუბრუნდით მას მაკროს რედაქტირებისთვის, შესამოწმებლად ან გასაშვებად.
+Stop debugging	გამართვის შეწყვეტა
+Keep the changes the macro has made so far? They are one undo step either way.	შევინარჩუნოთ მაკროს ამ მომენტამდე შეტანილი ცვლილებები? ორივე შემთხვევაში ეს ერთი გაუქმების ნაბიჯია.
+Undo Changes	ცვლილებების დაბრუნება
+Keep Changes	ცვლილებების შენარჩუნება
+Save changes to macro “{name}”?	შევინახოთ ცვლილებები მაკროში "{name}"?
+Runs with:	მუშაობს:
+Changed so far: {changes}	ამ მომენტამდე შეცვლილი: {changes}
+nothing	არაფერი
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	შემოწმება ცხრილზე აჩვენებს, რას კითხულობს და წერს მაკრო. დააწკაპუნეთ ნაბიჯის ზღვარზე შეჩერების წერტილის დასაყენებლად.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	ნაბიჯები ჯერ არ არის. ნაბიჯის დამატება ირჩევს ბრძანებას, ან ჩაწერეთ ერთი ავტომატიზაცია › მაკროს ჩაწერა-ით.
+Breakpoint: the debugger stops before this step	შეჩერების წერტილი: გამართვა ამ ნაბიჯამდე ჩერდება
+Run this step (a disabled step is skipped)	ამ ნაბიჯის გაშვება (გამორთული ნაბიჯი გამოტოვებულია)
+Search commands, e.g. bold, sort, set…	ბრძანებების ძებნა, მაგ. მუქი, დალაგება, დაყენება…
+No command matches.	შესაბამისი ბრძანება არ არის.
+Rel	ფარდ.
+Relative: a token that follows the input the macro runs on	ფარდობითი: ნიშანი, რომელიც მაკროს შესასრულებელ შეყვანას მისდევს
+Absolute: always these cells	აბსოლუტური: ყოველთვის ეს უჯრები
+Tokens	ნიშნები
+= {cell} on the example	= {cell} მაგალითზე
+Select a step to see its settings.	აირჩიეთ ნაბიჯი მისი პარამეტრების სანახავად.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	აქ არსებული ნაბიჯები გაეშვება, როცა If არის {state}. ნაბიჯის დამატება ამ განშტოებაში დაამატებს ნაბიჯს.
+Step {path} · {title}	ნაბიჯი {path} · {title}
+Change…	შეცვლა…
+Enabled	ჩართულია
+Breakpoint	შეჩერების წერტილი
+For each	თითოეულისთვის
+row	მწკრივი
+column	სვეტი
+of:	დან:
+At most	მაქსიმუმ
+times	ჯერ
+Inside, Row (or Column) stands for the current one, e.g. Row.right.	შიგნით, Row (ან Column) ნიშნავს მიმდინარეს, მაგ. Row.right.
+If cell	თუ უჯრა
+value	მნიშვნელობა
+Message:	შეტყობინება:
+Undo what the macro did before stopping	გააუქმეთ, რაც მაკრომ შეაჩერებამდე გააკეთა
+parameter	პარამეტრი
+The ranges the macro works on. Each is checked before the macro runs.	დიაპაზონები, რომლებზეც მუშაობს მაკრო. თითოეული მოწმდება მაკროს გაშვებამდე.
+No inputs: the macro works on fixed cells only.	შეყვანა არ არის: მაკრო მუშაობს მხოლოდ ფიქსირებულ უჯრებზე.
+Shape:	ფორმა:
+range	დიაპაზონი
+single cell	ერთი უჯრა
+Data rows:	მონაცემთა მწკრივები:
+Columns:	სვეტები:
+First row holds column names	პირველ მწკრივში სვეტების სახელებია
+Every cell must hold something	ყოველ უჯრაში რაღაც უნდა იყოს
+Each column must hold:	ყოველ სვეტში უნდა იყოს:
+Example (what Check, Run and Debug use here):	მაგალითი (რასაც შემოწმება, გაშვება და გამართვა აქ იყენებს):
+Use current selection as example	მიმდინარე არჩევის მაგალითად გამოყენება
+Always run on this range	ყოველთვის გაეშვას ამ დიაპაზონზე
+Otherwise the macro runs on the selection	წინააღმდეგ შემთხვევაში მაკრო გაეშვება არჩევანზე
+Output anchor (what the Output token stands for):	გამოტანის საყრდენი (რას ნიშნავს Output ნიშანი):
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	დატოვეთ ცარიელი, თუ არცერთი ნაბიჯი არ იყენებს Output-ს. ნიშანი, მაგ. Input.right, მას მონაცემების გვერდით ინახავს.
+When results would land on cells that hold data:	როცა შედეგები მონაცემების შემცველ უჯრებში მოხვდებოდა:
+Agents and other programs that run the macro get an error instead of the question.	აგენტები და მაკროს გამშვები სხვა პროგრამები კითხვის ნაცვლად შეცდომას მიიღებენ.
+May use files through: {list}	შეუძლია ფაილების გამოყენება შემდეგით: {list}
+No macros in this workbook	ამ სამუშაო წიგნში მაკროები არ არის
+Table Name:	ცხრილის სახელი:
+Can't Undo	გაუქმება შეუძლებელია
+Undo {label}	გაუქმება: {label}
+Require Bounds on Variables	ცვლადებზე საზღვრების მოთხოვნა
+Reset All	ყველაფრის ჩამოყრა
+Load/Save	ჩატვირთვა/შენახვა
+Model Range:	მოდელის დიაპაზონი:
+Load	ჩატვირთვა
+{range} already holds data. Replace it with the model?	{range} უკვე შეიცავს მონაცემებს. ჩაანაცვლოთ მოდელით?
+Don't Replace	არ ჩანაცვლდეს
+Reports:	ანგარიშები:
+{n}. {kind}  applies to {ranges}	{n}. {kind}  ვრცელდება {ranges}-ზე
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	Celdas სრულად მართვადია აგენტებით. ყველა მენიუს პუნქტი, ღილაკი და ჟესტი ბრძანებაა:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	ხელმისაწვდომია ძრავის {count} ბრძანება. იხილეთ docs/mcp.md და docs/control-protocol.md.
+↑  Sort Ascending	↑  ზრდადობით დალაგება
+↓  Sort Descending	↓  კლებადობით დალაგება
+apply	გამოყენება
+insert	ჩასმა
+true	ჭეშმარიტი
+false	მცდარი
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	ამ სამუშაო წიგნის VBA კოდის ნახვა და რედაქტირება (Alt+F11)
+Modules	მოდულები
+Module	მოდული
+Class module	კლასის მოდული
+The code behind a sheet or the workbook	კოდი, რომელიც ფურცელს ან სამუშაო წიგნს უკავშირდება
+Remove Module	მოდულის წაშლა
+New module name	ახალი მოდულის სახელი
+Add Module	მოდულის დამატება
+Add Class	კლასის დამატება
+Revert	წინა ვერსიაზე დაბრუნება
+Procedure	პროცედურა
+Remove module “{name}”?	წაიშალოს მოდული "{name}"?
+This can be undone with Undo until the workbook is closed.	ეს შეიძლება გაუქმდეს გაუქმებით, სანამ სამუშაო წიგნი დაიხურება.
+Save changes to the VBA code?	შევინახოთ ცვლილებები VBA კოდში?
+The active workbook has no VBA project.	აქტიურ სამუშაო წიგნს VBA პროექტი არ აქვს.
+The project has no modules.	პროექტს მოდულები არ აქვს.
+Module added.	მოდული დაემატა.
+Module removed.	მოდული წაიშალა.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	შენახულია {n} მოდულის კოდი. პროექტის დანარჩენი ნაწილი უცვლელად დარჩა.
+All done. We made {n} replacements.	დასრულდა. შეცვლილია {n} ადგილი.
+Current value must be a whole number from 0 to {max}.	მიმდინარე მნიშვნელობა უნდა იყოს მთელი რიცხვი 0-დან {max}-მდე.
+Current value must be between {min} and {max}.	მიმდინარე მნიშვნელობა უნდა იყოს {min}-სა და {max}-ს შორის.
+Do you want to delete macro “{name}”?	გსურთ მაკროს "{name}" წაშლა?
+Do you want to delete script “{name}”?	გსურთ სკრიპტის "{name}" წაშლა?
+Run macro '{name}'? It came with a workbook you opened.	გავუშვათ მაკრო '{name}'? ის მოვიდა თქვენს მიერ გახსნილ სამუშაო წიგნთან ერთად.
+{what}. Overwrite them, or move the data out of the way?	{what}. გადავაწეროთ ისინი, თუ მონაცემები სხვაგან გადავიტანოთ?
+Ranges that stay editable when the sheet is protected:\n{summary}	დიაპაზონები, რომლებიც რედაქტირებადი რჩება დაცული ფურცლისას:\n{summary}
+The model was saved to {range}.	მოდელი შეინახა {range}-ში.
+The parameters aren't valid JSON: {error}	პარამეტრები არ არის ვალიდური JSON: {error}
+The picture on the clipboard can't be pasted: {error}	ბუფერში არსებული სურათის ჩასმა შეუძლებელია: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	კითხვა ეხებოდა "{book}"-ს, რომელიც აღარ არის აქტიური სამუშაო წიგნი, ამიტომ არაფერი შესრულდა.
+{label} must be a whole number from 0 to {max}.	{label} უნდა იყოს მთელი რიცხვი 0-დან {max}-მდე.
+ · at a breakpoint	· შეჩერების წერტილზე
+ · pass {at} of {of}	· გავლა {at} / {of}
+, over no data	, მონაცემების გარეშე
+, {n} of them hold data (red)	, მათგან {n} შეიცავს მონაცემებს (წითლად)
+. Later steps can't be previewed.	. მომდევნო ნაბიჯების გადახედვა შეუძლებელია.
+Accent {n}	აქცენტი {n}
+Assign Action: {name}	მოქმედების მინიჭება: {name}
+Breakpoint {n}	შეჩერების წერტილი {n}
+Choose the cell to test.	აირჩიეთ შესამოწმებელი უჯრა.
+Choose the range to repeat over.	აირჩიეთ დიაპაზონი, რომელზეც გამეორდება.
+Column {n}	სვეტი {n}
+Height	სიმაღლე
+Width	სიგანე
+If	თუ
+Repeat	გამეორება
+If {cell} is empty	თუ {cell} ცარიელია
+If {cell} isn't empty	თუ {cell} ცარიელი არ არის
+If {cell} {op} {value}	თუ {cell} {op} {value}
+contains	შეიცავს
+Insert {symbol}	ჩასვით {symbol}
+Needs approval before it can run: it {asks}.	გაშვებამდე დასადასტურებელია: ის {asks}.
+Paused before step {step} · {what}	შეჩერებულია ნაბიჯამდე {step} · {what}
+Select {range}	აირჩიეთ {range}
+Series {n}	სერია {n}
+Set {cell} to {value}	დააყენეთ {cell} მნიშვნელობაზე {value}
+Show Data Table	მონაცემთა ცხრილის ჩვენება
+Step {n}: {text}	ნაბიჯი {n}: {text}
+Stop: {message}	გაჩერება: {message}
+Stopped: {message}	შეჩერდა: {message}
+Stopped; the changes were undone.	შეჩერდა; ცვლილებები გაუქმდა.
+The macro failed; nothing was changed.	მაკროს შეცდომა; არაფერი შეცვლილა.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	მაკრო "{name}" არის "{book}"-ში. დაუბრუნდით მას მაკროს შესანახად, შესამოწმებლად ან გასაშვებად.
+There is no command “{id}”.	ბრძანება "{id}" არ არსებობს.
+{id} can't run in a macro: {why}.	{id} მაკროში ვერ გაეშვება: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: მაკრომ ის თავის ნებართვებში უნდა ჩამოთვალოს.
+Repeat for each row of {range}	გამეორება {range}-ის ყოველი მწკრივისთვის
+Repeat for each column of {range}	გამეორება {range}-ის ყოველი სვეტისთვის
+Check passed: writes {n} cell	შემოწმება გავიდა: იწერს {n} უჯრას
+Check passed: writes {n} cells	შემოწმება გავიდა: იწერს {n} უჯრას
+Ran {n} step.	გაშვებულია {n} ნაბიჯი.
+Ran {n} steps.	გაშვებულია {n} ნაბიჯი.
+Finished: {n} step ran, one undo step.	დასრულდა: გაშვებულია {n} ნაბიჯი, ერთი გაუქმების ნაბიჯი.
+Finished: {n} steps ran, one undo step.	დასრულდა: გაშვებულია {n} ნაბიჯი, ერთი გაუქმების ნაბიჯი.
+Stopped after {n} step; the changes were kept.	შეჩერდა {n} ნაბიჯის შემდეგ; ცვლილებები შენარჩუნდა.
+Stopped after {n} steps; the changes were kept.	შეჩერდა {n} ნაბიჯის შემდეგ; ცვლილებები შენარჩუნდა.
+Change the command	ბრძანების შეცვლა
+Add a step	ნაბიჯის დამატება
+{name} options	{name}: პარამეტრები
+Actions	მოქმედებები
+Activate Sheet	ფურცლის გააქტიურება
+Active Field	აქტიური ველი
+Add Field	ველის დამატება
+Add Scenario	სცენარის დამატება
+Add-ins	დანამატები
+Advanced…	დამატებითი…
+Align	სწორება
+All Scripts	ყველა დამწერლობა
+Allow Edit Ranges…	რედაქტირებადი დიაპაზონების დაშვება…
+Analysis	ანალიზი
+Arrange	დალაგება
+Arrange All	ყველას განლაგება
+Assign Action	მოქმედების მინიჭება
+AutoFill	ავტოშევსება
+Background	ფონი
+Banded Columns	ზოლიანი სვეტები
+Banded Rows	ზოლიანი სტრიქონები
+Calculated Field	გამოთვლადი ველი
+Calculations	გამოთვლები
+Cell Controls	უჯრის მართვის ელემენტები
+Cells	უჯრები
+Change Chart Type…	დიაგრამის ტიპის შეცვლა…
+Change Colors	ფერების შეცვლა
+Change Control Value	მართვის ელემენტის მნიშვნელობის შეცვლა
+Change Data Source	მონაცემთა წყაროს შეცვლა
+Chart Layouts	დიაგრამის განლაგებები
+Chart Properties	დიაგრამის თვისებები
+Chart Recommendations	დიაგრამის რეკომენდაციები
+Chart Styles	დიაგრამის სტილები
+Charts	დიაგრამები
+Check Macro	მაკროს შემოწმება
+Check Value Against Validation	მნიშვნელობის შემოწმება ვალიდაციის მიხედვით
+Clear Slicer Filter	სლაისერის ფილტრის გასუფთავება
+Clipboard	გაცვლის ბუფერი
+Close Window	ფანჯრის დახურვა
+Colors	ფერები
+Consolidate…	კონსოლიდაცია…
+Controls	მართვის ელემენტები
+Convert	გარდაქმნა
+Current Selection	მიმდინარე არჩევანი
+Custom Views…	მორგებული ხედები…
+Customize Status Bar	სტატუსის ზოლის მორგება
+Data Analysis…	მონაცემთა ანალიზი…
+Data Tools	მონაცემთა ხელსაწყოები
+Defined Names	განსაზღვრული სახელები
+Delete Chart	დიაგრამის წაშლა
+Delete Macro	მაკროს წაშლა
+Delete Name	სახელის წაშლა
+Delete Object	ობიექტის წაშლა
+Delete PivotTable	ფივოტ-ცხრილის წაშლა
+Delete Scenario	სცენარის წაშლა
+Delete Script	სკრიპტის წაშლა
+Delete Slicer	სლაისერის წაშლა
+Drag and Drop	გადათრევა და ჩაგდება
+Draw Border	ჩარჩოს დახაზვა
+Edit Cell	უჯრის რედაქტირება
+Edit Equation	განტოლების რედაქტირება
+Edit Text Box	ტექსტური ველის რედაქტირება
+Editing	რედაქტირება
+Effects	ეფექტები
+Encode Workbook	სამუშაო წიგნის კოდირება
+Enter Cell	უჯრაში შეყვანა
+Evaluate	გამოთვლა
+Expand/Collapse Field	ველის გაშლა/აკეცვა
+Export as CSV	ექსპორტი CSV-ად
+Export as PDF	ექსპორტი PDF-ად
+Field List	ველების სია
+Fill Down	ქვემოთ შევსება
+Fill Left	მარცხნივ შევსება
+Fill Range With Input	დიაპაზონის შევსება შეყვანით
+Fill Right	მარჯვნივ შევსება
+Fill Up	ზემოთ შევსება
+Filter Column	სვეტის ფილტრი
+Filter Items	ელემენტების ფილტრი
+First Column	პირველი სვეტი
+Fonts	შრიფტები
+Forecast	პროგნოზი
+Form Controls	ფორმის მართვის ელემენტები
+Format Control	მართვის ელემენტის ფორმატი
+Format Painter	ფორმატის ფუნჯი
+Format Selection	არჩევანის ფორმატი
+Formula Auditing	ფორმულების აუდიტი
+From Table/Range	ცხრილიდან/დიაპაზონიდან
+From Text/CSV	ტექსტიდან/CSV-დან
+Function Library	ფუნქციების ბიბლიოთეკა
+Get & Transform Data	მონაცემების მიღება და გარდაქმნა
+Get Cell	უჯრის მიღება
+Get Data	მონაცემების მიღება
+Get Macro	მაკროს მიღება
+Grand Totals	საერთო ჯამები
+Group Field	ველის დაჯგუფება
+Header Row	სათაურის სტრიქონი
+Hide & Unhide	დამალვა და ჩვენება
+Illustrations	ილუსტრაციები
+Ink Stroke	მელნის ხაზი
+Ink to Shape	მელნიდან ფიგურა
+Inspect Workbook	სამუშაო წიგნის შემოწმება
+Lasso Select	ლასოთი მონიშვნა
+Last Column	ბოლო სვეტი
+Layout	განლაგება
+Links	ბმულები
+List Commands	ბრძანებების სია
+List Functions	ფუნქციების სია
+List Macros	მაკროების სია
+List VBA Procedures	VBA პროცედურების სია
+Load Model	მოდელის ჩატვირთვა
+Move Chart…	დიაგრამის გადატანა…
+Move Columns	სვეტების გადატანა
+Move Field	ველის გადატანა
+Move Object	ობიექტის გადატანა
+Move Selection	არჩევანის გადატანა
+New Cell Style…	უჯრის ახალი სტილი…
+New Script	ახალი სკრიპტი
+New Window	ახალი ფანჯარა
+Next Cell in Selection	შემდეგი უჯრა არჩევანში
+Next Corner of Selection	არჩევანის შემდეგი კუთხე
+Next Sheet	შემდეგი ფურცელი
+Object Properties	ობიექტის თვისებები
+Outline Settings	მონახაზის პარამეტრები
+Pen	კალამი
+Picture	სურათი
+PivotChart	ფივოტ-დიაგრამა
+PivotTable Analyze	ფივოტ-ცხრილის ანალიზი
+PivotTable Design	ფივოტ-ცხრილის დიზაინი
+PivotTable Layout	ფივოტ-ცხრილის განლაგება
+PivotTable Options	ფივოტ-ცხრილის პარამეტრები
+PivotTable Styles	ფივოტ-ცხრილის სტილები
+PivotTables	ფივოტ-ცხრილები
+Press Button	ღილაკის დაჭერა
+Previous Sheet	წინა ფურცელი
+Print Gridlines	ბადის ხაზების ბეჭდვა
+Print Headings	სათაურების ბეჭდვა
+Print Preview	ნახვა ამობეჭდვამდე
+Proofing	კორექტურა
+Protect	დაცვა
+Python Output	Python-ის გამოტანა
+Queries & Connections	მოთხოვნები და კავშირები
+Quick Layout	სწრაფი განლაგება
+Read Range	დიაპაზონის წაკითხვა
+Recommended PivotTables	რეკომენდებული ფივოტ-ცხრილები
+Record Actions	მოქმედებების ჩაწერა
+Refresh All	ყველას განახლება
+Remove VBA Module	VBA მოდულის წაშლა
+Rename Macro	მაკროს გადარქმევა
+Reply	პასუხი
+Resize Table	ცხრილის ზომის შეცვლა
+Resolve Thread	თემის დახურვა
+Rotate	შემობრუნება
+Run Macro	მაკროს გაშვება
+Run Script	სკრიპტის გაშვება
+Run VBA Macro	VBA მაკროს გაშვება
+Save Macro	მაკროს შენახვა
+Save Model	მოდელის შენახვა
+Save VBA Module	VBA მოდულის შენახვა
+Save as Web Page	ვებგვერდად შენახვა
+Scale to Fit	მორგება ზომაზე
+Scenario Summary	სცენარების შეჯამება
+Scripting Tools	სკრიპტირების ხელსაწყოები
+Select All	ყველაფრის მონიშვნა
+Select Current Region	მიმდინარე არის არჩევა
+Select Dependents	დამოკიდებულების არჩევა
+Select Entire Column	მთელი სვეტის არჩევა
+Select Entire Row	მთელი მწკრივის არჩევა
+Select Precedents	წინამორბედების არჩევა
+Selection Pane	მონიშვნის პანელი
+Selection Statistics	არჩევანის სტატისტიკა
+Set Python Code	Python კოდის დაყენება
+Set Values	მნიშვნელობების დაყენება
+Shape Fill	ფიგურის შევსება
+Shape Outline	ფიგურის კონტური
+Shape Styles	ფიგურის სტილები
+Sheet Options	ფურცლის პარამეტრები
+Show Comments	კომენტარების ჩვენება
+Show Details	დეტალების ჩვენება
+Show Horizontal Scroll Bar	ჰორიზონტალური გადახვევის ზოლის ჩვენება
+Show Objects	ობიექტების ჩვენება
+Show Outline Levels	მონახაზის დონეების ჩვენება
+Show Outline Symbols	მონახაზის სიმბოლოების ჩვენება
+Show Scenario	სცენარის ჩვენება
+Show Sheet Tabs	ფურცლების ჩანართების ჩვენება
+Show VBA Source	VBA წყაროს ჩვენება
+Show Vertical Scroll Bar	ვერტიკალური გადახვევის ზოლის ჩვენება
+Show Zeros	ნულების ჩვენება
+Shrink to Fit	მორგება სიგანეში შემცირებით
+Solver Reports	ამომხსნელის ანგარიშები
+Solver…	ამომხსნელი…
+Sort Field	დალაგების ველი
+Sort…	დალაგება…
+Split	გაყოფა
+Stop Action	მოქმედების შეწყვეტა
+Styles	სტილები
+Subtotals	ქვეჯამები
+Summarize with PivotTable	შეჯამება ფივოტ-ცხრილით
+Switch Window	ფანჯრის გადართვა
+Switch Windows	ფანჯრების გადართვა
+Symbols	სიმბოლოები
+Table Name	ცხრილის სახელი
+Table Style Options	ცხრილის სტილის პარამეტრები
+Tables	ცხრილები
+Thesaurus	თეზაურუსი
+Toggle Checkbox	მონიშვნის ველის გადართვა
+Toggle Slicer Value	სლაისერის მნიშვნელობის გადართვა
+Tools	ხელსაწყოები
+Total Row	ჯამის სტრიქონი
+Totals Function	ჯამების ფუნქცია
+Undo History	დაბრუნების ისტორია
+Value Field Settings	მნიშვნელობის ველის პარამეტრები
+Window	ფანჯარა
+Windows	Windows
+Workbook Views	სამუშაო წიგნის ხედები
+Add Step	ნაბიჯის დამატება
+Advanced	დამატებითი
+Advanced Filter	გაფართოებული ფილტრი
+Anova: Two-Factor With Replication	Anova: ორფაქტორული გამეორებით
+Anova: Two-Factor Without Replication	Anova: ორფაქტორული გამეორების გარეშე
+Arrange Windows	ფანჯრების განლაგება
+Cascade	კასკადი
+Check	შემოწმება
+Check for Updates…	განახლებების შემოწმება…
+Code Editor	კოდის რედაქტორი
+Constraint Cell Reference	შეზღუდვის უჯრის მითითება
+Constraint Value	შეზღუდვის მნიშვნელობა
+Continue	გაგრძელება
+Copy matching rows elsewhere	შესაბამისი მწკრივების სხვაგან კოპირება
+Criteria range (optional):	კრიტერიუმების დიაპაზონი (არასავალდებულო):
+Delete columns	სვეტების წაშლა
+Details	დეტალები
+Fourier Analysis	ფურიეს ანალიზი
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG არაწრფივი: გლუვი მოდელის ლოკალური ოპტიმუმი მიმდინარე მნიშვნელობებიდან.
+Inputs	შეყვანები
+Insert Equation	განტოლების ჩასმა
+Insert columns	სვეტების ჩასმა
+List range:	სიის დიაპაზონი:
+Most Recently Used	ბოლოს გამოყენებული
+New range for the table:	ცხრილის ახალი დიაპაზონი:
+No dictionary is available on this system (Celdas uses the system word list).	ამ სისტემაზე ლექსიკონი არ არის ხელმისაწვდომი (Celdas სისტემურ სიტყვების სიას იყენებს).
+Paste Name	სახელის ჩასმა
+Random Number Generation	შემთხვევითი რიცხვების გენერაცია
+Range:	დიაპაზონი:
+Row height (points):	მწკრივის სიმაღლე (პუნქტები):
+Run to Here	გაშვება აქამდე
+Sampling	შერჩევა
+Select data for the chart first.	ჯერ აირჩიეთ დიაგრამის მონაცემები.
+Select locked cells	ჩაკეტილი უჯრების არჩევა
+Select unlocked cells	განბლოკილი უჯრების არჩევა
+Settings	პარამეტრები
+Show matching rows in place	შესაბამისი მწკრივების ადგილზე ჩვენება
+Step	საფეხური
+Summary columns to right of detail	შეჯამების სვეტები დეტალების მარჯვნივ
+Summary rows below detail	შეჯამების მწკრივები დეტალების ქვემოთ
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	ეს სამუშაო წიგნი ითხოვს ქვემოთ მოცემული მისამართის გახსნას. ბმულებმა შეიძლება მავნე საიტებამდე მიგიყვანოთ ან სხვა პროგრამები გაუშვას: გახსენით მხოლოდ მაშინ, თუ ენდობით სამუშაო წიგნს.\n\n{url}
+Tiled	განლაგებული ფილებად
+Unique rows only	მხოლოდ უნიკალური მწკრივები
+Windows of active workbook	აქტიური სამუშაო წიგნის ფანჯრები
+z-Test: Two Sample for Means	z-ტესტი: ორი ნიმუში საშუალოებისთვის
+Expense Report	ხარჯების ანგარიში
+Invoice	ინვოისი
+Loan Calculator	სესხის კალკულატორი
+Project Tracker	პროექტის თვალყურის დევნება
+Savings Goal	დანაზოგის მიზანი
+Stock Inventory	მარაგის აღრიცხვა
+Weekly Planner	კვირის გეგმა
+Weekly Timesheet	კვირის დროის აღრიცხვა
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	ამ სამუშაო წიგნს VBA პროექტი არ აქვს. გახსენით .xlsm (ან .xltm) სამუშაო წიგნი მისი მაკროების სანახავად და რედაქტირებისთვის.
+Arrange\nAll	ყველას\nდალაგება
+New\nWindow	ახალი\nფანჯარა
+Check for\nUpdates…	განახლებების\nშემოწმება…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Simplex LP: წრფივი მოდელებისთვის; მთელი და ბინარული შეზღუდვები განშტოება-და-საზღვრის მეთოდით.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	ევოლუციური: გენეტიკური ძიება არაგლუვი მოდელებისთვის; ყოველ ცვლად უჯრას საზღვრები სჭირდება.
+Agent Control (MCP)…	აგენტის მართვა (MCP)…
+Celdas on getnodalia.com	Celdas getnodalia.com-ზე
+Cells…	უჯრები…
+Collapse Ribbon	ლენტის ჩაკეცვა
+Command Palette…	ბრძანებების პანელი…
+Conditional Formatting…	პირობითი ფორმატირება…
+Error Checking…	შეცდომების შემოწმება…
+Evaluate Formula…	ფორმულის შეფასება…
+Function…	ფუნქცია…
+Help	დახმარება
+Name…	სახელი…
+New from Sample…	ახალი ნიმუშიდან…
+Picture…	სურათი…
+Preferences…	პარამეტრები…
+Properties…	თვისებები…
+Remove Duplicates…	დუბლიკატების წაშლა…
+Rename Sheet…	ფურცლის გადარქმევა…
+Save as Web Page…	ვებგვერდად შენახვა…
+Sheet	ფურცელი
+Sparklines…	სპარკლაინები…
+Spelling…	მართლწერა…
+Subtotal…	ქვეჯამი…
+Text to Columns…	ტექსტის სვეტებად…
+Settings…	პარამეტრები…
+Quit Celdas	Celdas-ის დახურვა
+All Methods	ყველა მეთოდი
+Answer	პასუხი
+Ask (overwrite, shift down or shift right)	კითხვა (გადაწერა, ქვემოთ ან მარჯვნივ გადანაცვლება)
+Convergence:	კონვერგენცია:
+Current step	მიმდინარე ნაბიჯი
+Don't run	არ გაეშვას
+Evolutionary	ევოლუციური
+Integer Optimality (%):	მთელი რიცხვის ოპტიმალურობა (%):
+Limits	ლიმიტები
+Max Evaluations:	შეფასებების მაქსიმუმი:
+Maximum Generations without Improvement:	თაობების მაქსიმუმი გაუმჯობესების გარეშე:
+Mutation Rate:	მუტაციის სიხშირე:
+Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints.	საჭიროა Simplex LP ან GRG არაწრფივი, მაქსიმუმის ან მინიმუმის მიზანი და მთელი რიცხვის შეზღუდვების გარეშე.
+Needs an optimal or converged solution: Solver stopped before reaching one.	საჭიროა ოპტიმალური ან კონვერგირებული ამონახსნი: ამომხსნელი მის მიღწევამდე შეჩერდა.
+Overwrite the data	მონაცემების გადაწერა
+Population Size:	პოპულაციის ზომა:
+Random Seed:	შემთხვევითი თესლი:
+Sensitivity	მგრძნობელობა
+Shift the data down	მონაცემების ქვემოთ გადანაცვლება
+Shift the data right	მონაცემების მარჯვნივ გადანაცვლება
+Writes	წერს
+Writes over data	წერს მონაცემებზე გადაწერით
+any	ნებისმიერი
+at least 	არანაკლებ
+at most 	არაუმეტეს
+doesn't equal	არ უდრის
+equals	უდრის
+is at least	არანაკლებია
+is at most	არაუმეტესია
+is empty	ცარიელია
+is greater than	მეტია
+is less than	ნაკლებია
+isn't empty	ცარიელი არ არის
+Macros preserved (not executed)	მაკროები შენარჩუნებულია (არ გაშვებულა)
+blank translation for {english:?}	ცარიელი თარგმანი {english:?}-სთვის
+empty translation for {english:?}	ცარიელი თარგმანი {english:?}-სთვის

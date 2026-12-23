@@ -1,0 +1,4 @@
+# Spanish (es) strings the Rust tables lack. Format: english<TAB>translation.
+Macros preserved (not executed)	Macros conservadas (no ejecutadas)
+blank translation for {english:?}	traducción en blanco para {english:?}
+empty translation for {english:?}	traducción vacía para {english:?}

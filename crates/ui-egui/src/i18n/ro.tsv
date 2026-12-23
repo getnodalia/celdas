@@ -1,0 +1,524 @@
+# Romanian (ro) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+no styles part	nu există partea de stiluri
+the workbook has no worksheets; added an empty sheet	registrul nu are foi de lucru; a fost adăugată o foaie goală
+missing part {part}	lipsește partea {part}
+skipped {part}: {error}	{part} a fost omisă: {error}
+sheet "{name}" has no part; skipped	foaia „{name}” nu are o parte; a fost omisă
+sheet "{name}" could not be read: {error}	foaia „{name}” nu a putut fi citită: {error}
+PivotTables on sheet "{name}" could not be read: {error}	tabelele pivot din foaia „{name}” nu au putut fi citite: {error}
+a linked (not embedded) picture was skipped	o imagine legată (nu încorporată) a fost omisă
+missing picture {target}	imaginea {target} lipsește
+chart {target} has no supported plot and was skipped	diagrama {target} nu are un grafic suportat și a fost omisă
+some cells refer to missing shared strings	unele celule se referă la șiruri partajate lipsă
+some date cells could not be read	unele celule cu date nu au putut fi citite
+some numeric cells could not be read	unele celule numerice nu au putut fi citite
+what-if data tables are not supported; kept their values	tabelele de date de tip „ce-ar fi dacă” nu sunt suportate; valorile lor au fost păstrate
+some Excel 2010 conditional format extensions were skipped	unele extensii ale formatării condiționate din Excel 2010 au fost omise
+date filters in AutoFilters are not supported	filtrele de dată din filtrele automate nu sunt suportate
+a shared formula refers to a missing master cell; kept the cached value	o formulă partajată se referă la o celulă principală lipsă; a fost păstrată valoarea din memoria cache
+Record as:	Înregistrează ca:
+Steps	Pași
+Saved as the procedure {name}	Salvat ca procedura {name}
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	„{name}” înregistrată ca Visual Basic în {module} ({steps} comandă)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	„{name}” înregistrată ca Visual Basic în {module} ({steps} comenzi)
+{count} could not be written as code and are comments	{count} nu au putut fi scrise ca cod și sunt comentarii
+Check VBA Code	Verifică codul VBA
+Complete VBA Code	Completează codul VBA
+Create VBA Project	Creează proiect VBA
+Debug VBA Macro	Depanează macrocomanda VBA
+Run Click Macros	Rulează macrocomenzile de clic
+Turn On Automatic Macros	Activează macrocomenzile automate
+Describe VBA Name	Descrie numele VBA
+Find VBA Name Uses	Găsește utilizările numelui VBA
+Format VBA Code	Formatează codul VBA
+Run Immediate VBA	Rulează VBA imediat
+Back to the workbook	Înapoi la registru
+Format Module	Formatează modulul
+Start Debugging	Pornește depanarea
+Step Over	Pas peste
+Step Out	Pas în afară
+Show or Hide the Panel	Afișează sau ascunde panoul
+Add a watch: a variable or an expression	Adaugă o urmărire: o variabilă sau o expresie
+Class	Clasă
+Close panel	Închidere panou
+Create Macro Project	Creează proiect de macrocomenzi
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	Creează un proiect de macrocomenzi pentru a scrie proceduri care lucrează cu foile tale, cu sugestii pe măsură ce scrii, puncte de întrerupere și depanare pas cu pas.
+Debugging stopped.	Depanarea s-a oprit.
+Formatted the module.	Modulul a fost formatat.
+Module name	Nume modul
+Module-level variables	Variabile la nivel de modul
+Next match	Următoarea potrivire
+No definition found here.	Nu s-a găsit nicio definiție aici.
+No problems found.	Nu s-au găsit probleme.
+No results	Niciun rezultat
+Nothing printed yet. Debug.Print writes here.	Nimic tipărit încă. Debug.Print scrie aici.
+OUTLINE	STRUCTURĂ
+Open the macro in the editor	Deschide macrocomanda în editor
+Open the macro in the editor and stop before its first step	Deschide macrocomanda în editor și oprește-te înainte de primul pas
+PROJECT	PROIECT
+Paused at {module}, line {line}	Întrerupt în {module}, linia {line}
+Pick a module on the left to edit its code.	Alege un modul din stânga pentru a-i edita codul.
+Previous match	Potrivirea anterioară
+Put the caret inside a Sub that takes no arguments to debug it.	Plasează cursorul în interiorul unui Sub fără argumente pentru a-l depana.
+Put the caret inside a Sub that takes no arguments to run it.	Plasează cursorul în interiorul unui Sub fără argumente pentru a-l rula.
+Ran “{name}” ({steps} steps)	„{name}” a rulat ({steps} pași)
+Read-only while debugging	Doar citire în timpul depanării
+Record a Macro	Înregistrează o macrocomandă
+Replace with	Înlocuire cu
+Replaced {n} occurrences.	Au fost înlocuite {n} apariții.
+Run-time error {number}: {message}	Eroare la rulare {number}: {message}
+Runs in the paused procedure	Rulează în procedura întreruptă
+Runs in this workbook, with the project's names	Rulează în acest registru, cu numele proiectului
+Show replace	Afișează înlocuirea
+Start the macro with F8 to see its variables here.	Pornește macrocomanda cu F8 pentru a vedea aici variabilele ei.
+Stop debugging and keep the changes	Oprește depanarea și păstrează modificările
+The macro finished.	Macrocomanda s-a încheiat.
+The module is already formatted.	Modulul este deja formatat.
+This procedure has no variables yet.	Această procedură nu are încă variabile.
+Type a statement, or ? followed by an expression, and press Enter.	Scrie o instrucțiune sau ? urmat de o expresie și apasă Enter.
+Watches show the value of an expression at every step.	Urmăririle arată valoarea unei expresii la fiecare pas.
+Whole word	Cuvânt întreg
+Word	Cuvânt
+Write macros in Visual Basic	Scrie macrocomenzi în Visual Basic
+{errors} errors, {warnings} warnings	{errors} erori, {warnings} avertismente
+{n} of {total}	{n} din {total}
+A module with that name exists.	Există deja un modul cu acest nume.
+Call Stack	Stivă de apeluri
+Class Modules	Module de clasă
+Immediate	Fereastra imediată
+Locals	Locale
+New Module	Modul nou
+Problems	Probleme
+Standard Modules	Module standard
+Use letters, digits and _, starting with a letter.	Folosește litere, cifre și _, începând cu o literă.
+Watch	Urmărire
+Workbook and Sheets	Registru și foi
+New VBA Macro	Macrocomandă VBA nouă
+Write a new macro in Visual Basic	Scrie o macrocomandă nouă în Visual Basic
+Script · 1 step	Script · 1 pas
+Script · {n} steps	Script · {n} pași
+Debug Macro	Depanează macrocomanda
+Debug	Depanare
+Block not closed: “{open}” needs “{close}”	Bloc neînchis: „{open}” necesită „{close}”
+“{name}” is not defined	„{name}” nu este definit
+Variable “{name}” is never used	Variabila „{name}” nu este folosită niciodată
+“{close}” without a matching “{open}”	„{close}” fără „{open}” corespunzător
+“{word}” without a matching “{block}”	„{word}” fără „{block}” corespunzător
+“{exit}” is not valid here	„{exit}” nu este valid aici
+Unbalanced parentheses	Paranteze neechilibrate
+Missing closing quote	Ghilimea de închidere lipsește
+A procedure needs a name	O procedură are nevoie de un nume
+Statements are not allowed outside a procedure	Instrucțiunile nu sunt permise în afara unei proceduri
+This operation is not allowed. The operation is attempting to merge cells in a table.	Această operație nu este permisă. Operația încearcă să îmbine celule dintr-un tabel.
+Syntax error: {message}	Eroare de sintaxă: {message}
+Insert Table Row	Inserează rând în tabel
+Insert Table Column	Inserează coloană în tabel
+Delete Table Row	Șterge rând din tabel
+Delete Table Column	Șterge coloană din tabel
+Appearance	Aspect
+AI assistant	Asistent AI
+Animate the selection outline	Animă conturul selecției
+The outline glides to a new selection. Off, it jumps.	Conturul alunecă spre noua selecție. Dezactivat, sare.
+Stay on the cell	Rămâi în celulă
+After pressing Enter, move selection	După apăsarea Enter, mută selecția
+Move selection after pressing Enter	Mută selecția după apăsarea Enter
+Shift+Enter moves the other way.	Shift+Enter se mișcă în sens invers.
+Open a workbook to change how it calculates.	Deschide un registru pentru a schimba modul în care calculează.
+The assistant is part of the desktop app.	Asistentul face parte din aplicația desktop.
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	Permite TRANSLATE, DETECTLANGUAGE și COPILOT să întrebe modelul AI (trimite textul celulei furnizorului său)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	Permite WEBSERVICE să preia adrese web (adresa este trimisă acelui server)
+VBA macros in this workbook	Macrocomenzi VBA în acest registru
+Let this workbook's scripts run for the rest of this session	Permite scripturilor acestui registru să ruleze până la sfârșitul acestei sesiuni
+Open the macro in the step editor and stop before its first step	Deschide macrocomanda în editorul de pași și oprește-te înainte de primul pas
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	Acest registru are și un proiect VBA. Celdas rulează macrocomenzile sale (întreabă mai întâi) și păstrează proiectul când salvezi.
+No comments on this sheet yet. Select a cell and choose New Comment.	Nu există încă comentarii pe această foaie. Selectează o celulă și alege Comentariu nou.
+Available for column, bar, line, area and compatible combo charts.	Disponibil pentru diagrame de tip coloană, bară, linie, zonă și combinate compatibile.
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	Această macrocomandă se află în „{title}”. Comută înapoi pentru a o edita, verifica sau rula.
+Keep the changes the macro has made so far? They are one undo step either way.	Păstrezi modificările făcute până acum de macrocomandă? Oricum, reprezintă un singur pas de anulare.
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	Verificarea arată pe grilă ce citește și scrie macrocomanda. Fă clic pe marginea unui pas pentru a seta un punct de întrerupere.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	Încă nu există pași. Adaugă pas alege o comandă sau înregistrează una din Automatizare › Înregistrează macrocomandă.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	Pașii de aici se rulează când Dacă este {state}. Adaugă pas pune un pas în această ramură.
+The ranges the macro works on. Each is checked before the macro runs.	Zonele cu care lucrează macrocomanda. Fiecare este verificată înainte ca macrocomanda să ruleze.
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	Lasă-l gol când niciun pas nu folosește Ieșirea. Un simbol precum Intrare.dreapta îl păstrează lângă date.
+Agents and other programs that run the macro get an error instead of the question.	Agenții și alte programe care rulează macrocomanda primesc o eroare în locul întrebării.
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	Celdas poate fi controlat complet de agenți. Fiecare element de meniu, buton și gest este o comandă:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	Sunt disponibile {count} comenzi ale motorului. Vezi docs/mcp.md și docs/control-protocol.md.
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	Vizualizează și editează codul VBA al acestui registru (Alt+F11)
+Modules	Module
+Module	Modul
+Class module	Modul de clasă
+The code behind a sheet or the workbook	Codul din spatele unei foi sau al registrului
+Remove Module	Elimină modulul
+New module name	Nume modul nou
+Add Module	Adaugă modul
+Add Class	Adaugă clasă
+Revert	Revino
+Procedure	Procedură
+Remove module “{name}”?	Elimini modulul „{name}”?
+This can be undone with Undo until the workbook is closed.	Poate fi anulat cu Anulează până la închiderea registrului.
+Save changes to the VBA code?	Salvezi modificările la codul VBA?
+The active workbook has no VBA project.	Registrul activ nu are un proiect VBA.
+The project has no modules.	Proiectul nu are module.
+Module added.	Modul adăugat.
+Module removed.	Modul eliminat.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	Codul a {n} module a fost salvat. Restul proiectului a fost păstrat neschimbat.
+All done. We made {n} replacements.	Gata. Am făcut {n} înlocuiri.
+Current value must be a whole number from 0 to {max}.	Valoarea curentă trebuie să fie un număr întreg de la 0 la {max}.
+Current value must be between {min} and {max}.	Valoarea curentă trebuie să fie între {min} și {max}.
+Do you want to delete macro “{name}”?	Vrei să ștergi macrocomanda „{name}”?
+Do you want to delete script “{name}”?	Vrei să ștergi scriptul „{name}”?
+Run macro '{name}'? It came with a workbook you opened.	Rulezi macrocomanda „{name}”? A venit cu un registru pe care l-ai deschis.
+{what}. Overwrite them, or move the data out of the way?	{what}. Le suprascriu sau muți datele din cale?
+Ranges that stay editable when the sheet is protected:\n{summary}	Zone care rămân editabile când foaia este protejată:\n{summary}
+The model was saved to {range}.	Modelul a fost salvat în {range}.
+The parameters aren't valid JSON: {error}	Parametrii nu sunt JSON valid: {error}
+The picture on the clipboard can't be pasted: {error}	Imaginea din clipboard nu poate fi lipită: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	Întrebarea se referea la „{book}”, care nu mai este registrul activ, așa că nu s-a făcut nimic.
+{label} must be a whole number from 0 to {max}.	{label} trebuie să fie un număr întreg de la 0 la {max}.
+ · at a breakpoint	· la un punct de întrerupere
+ · pass {at} of {of}	· trecerea {at} din {of}
+, over no data	, peste date inexistente
+, {n} of them hold data (red)	, {n} dintre ele conțin date (roșu)
+. Later steps can't be previewed.	. Pașii ulteriori nu pot fi previzualizați.
+Accent {n}	Accent {n}
+Assign Action: {name}	Atribuie acțiunea: {name}
+Breakpoint {n}	Punct de întrerupere {n}
+Choose the cell to test.	Alege celula de testat.
+Choose the range to repeat over.	Alege zona peste care se repetă.
+Column {n}	Coloana {n}
+Height	Înălțime
+Width	Lățime
+If	Dacă
+Repeat	Repetare
+If {cell} is empty	Dacă {cell} este gol
+If {cell} isn't empty	Dacă {cell} nu este gol
+If {cell} {op} {value}	Dacă {cell} {op} {value}
+Insert {symbol}	Inserează {symbol}
+Needs approval before it can run: it {asks}.	Necesită aprobare înainte de a rula: {asks}.
+Paused before step {step} · {what}	Întrerupt înainte de pasul {step} · {what}
+Select {range}	Selectează {range}
+Series {n}	Seria {n}
+Set {cell} to {value}	Setează {cell} la {value}
+Show Data Table	Afișează tabelul de date
+Step {n}: {text}	Pasul {n}: {text}
+Stop: {message}	Oprire: {message}
+Stopped: {message}	Oprit: {message}
+Stopped; the changes were undone.	Oprit; modificările au fost anulate.
+The macro failed; nothing was changed.	Macrocomanda a eșuat; nu s-a modificat nimic.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	Macrocomanda „{name}” se află în „{book}”. Comută înapoi pentru a o salva, verifica sau rula.
+There is no command “{id}”.	Nu există nicio comandă „{id}”.
+{id} can't run in a macro: {why}.	{id} nu poate rula într-o macrocomandă: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: macrocomanda trebuie să o listeze în permisiuni.
+Repeat for each row of {range}	Repetă pentru fiecare rând din {range}
+Repeat for each column of {range}	Repetă pentru fiecare coloană din {range}
+Check passed: writes {n} cell	Verificare reușită: scrie {n} celulă
+Check passed: writes {n} cells	Verificare reușită: scrie {n} celule
+Ran {n} step.	A rulat {n} pas.
+Ran {n} steps.	A rulat {n} pași.
+Finished: {n} step ran, one undo step.	Încheiat: {n} pas rulat, un pas de anulare.
+Finished: {n} steps ran, one undo step.	Încheiat: {n} pași rulați, un pas de anulare.
+Stopped after {n} step; the changes were kept.	Oprit după {n} pas; modificările au fost păstrate.
+Stopped after {n} steps; the changes were kept.	Oprit după {n} pași; modificările au fost păstrate.
+Change the command	Schimbă comanda
+Add a step	Adaugă un pas
+{name} options	Opțiuni {name}
+Actions	Acțiuni
+Activate Sheet	Activează foaia
+Active Field	Câmp activ
+Add Field	Adăugare câmp
+Add Scenario	Adaugă scenariu
+Add-ins	Suplimente
+Advanced…	Avansat…
+Align	Aliniere
+All Scripts	Toate scripturile
+Allow Edit Ranges…	Permite zone de editare…
+Analysis	Analiză
+Arrange	Aranjare
+Arrange All	Aranjează toate
+Assign Action	Atribuie acțiune
+AutoFill	Completare automată
+Background	Fundal
+Banded Columns	Coloane alternante
+Banded Rows	Rânduri alternante
+Calculated Field	Câmp calculat
+Calculations	Calcule
+Cell Controls	Controale celulă
+Cells	Celule
+Change Chart Type…	Schimbă tipul diagramei…
+Change Colors	Schimbare culori
+Change Control Value	Schimbă valoarea controlului
+Change Data Source	Schimbă sursa de date
+Chart Layouts	Aspecte grafic
+Chart Properties	Proprietăți diagramă
+Chart Recommendations	Diagrame recomandate
+Chart Styles	Stiluri diagramă
+Charts	Diagrame
+Check Macro	Verifică macrocomanda
+Check Value Against Validation	Verifică valoarea față de validare
+Clear Slicer Filter	Golește filtrul de segmentare
+Clipboard	Clipboard
+Close Window	Închidere fereastră
+Colors	Culori
+Consolidate…	Consolidează…
+Controls	Controale
+Convert	Conversie
+Current Selection	Selecția curentă
+Custom Views…	Vizualizări particularizate…
+Customize Status Bar	Particularizează bara de stare
+Data Analysis…	Analiză de date…
+Data Tools	Instrumente de date
+Defined Names	Nume definite
+Delete Chart	Șterge diagrama
+Delete Macro	Șterge macrocomanda
+Delete Name	Șterge numele
+Delete Object	Șterge obiectul
+Delete PivotTable	Șterge tabelul pivot
+Delete Scenario	Șterge scenariul
+Delete Script	Șterge scriptul
+Delete Slicer	Șterge segmentatorul
+Drag and Drop	Trage și plasează
+Draw Border	Desenează bordură
+Edit Cell	Editează celula
+Edit Equation	Editare ecuație
+Edit Text Box	Editează caseta de text
+Editing	Editare
+Effects	Efecte
+Encode Workbook	Codifică registrul
+Enter Cell	Introdu celula
+Evaluate	Evaluează
+Expand/Collapse Field	Extinde/restrânge câmpul
+Export as CSV	Exportă ca CSV
+Export as PDF	Exportă ca PDF
+Field List	Lista câmpurilor
+Fill Down	Completează în jos
+Fill Left	Completează la stânga
+Fill Range With Input	Completează zona cu date introduse
+Fill Right	Completează la dreapta
+Fill Up	Completează în sus
+Filter Column	Filtrează coloana
+Filter Items	Filtrează elementele
+First Column	Prima coloană
+Fonts	Fonturi
+Forecast	Previziune
+Form Controls	Controale formular
+Format Control	Formatează controlul
+Format Painter	Pensulă de formatare
+Format Selection	Formatează selecția
+Formula Auditing	Audit formule
+From Table/Range	Din tabel/zonă
+From Text/CSV	Din text/CSV
+Function Library	Bibliotecă de funcții
+Get & Transform Data	Obține și transformă datele
+Get Cell	Obține celula
+Get Data	Obține date
+Get Macro	Obține macrocomanda
+Grand Totals	Totaluri generale
+Group Field	Grupează câmpul
+Header Row	Rând de antet
+Hide & Unhide	Ascunde și afișează
+Illustrations	Ilustrații
+Ink Stroke	Traseu de cerneală
+Ink to Shape	Cerneală în formă
+Inspect Workbook	Inspectează registrul
+Lasso Select	Selecție cu lasou
+Last Column	Ultima coloană
+Layout	Aspect
+Links	Legături
+List Commands	Listează comenzile
+List Functions	Listează funcțiile
+List Macros	Listează macrocomenzile
+List VBA Procedures	Listează procedurile VBA
+Load Model	Încarcă modelul
+Move Chart…	Mută diagrama…
+Move Columns	Mută coloanele
+Move Field	Mută câmpul
+Move Object	Mută obiectul
+Move Selection	Mută selecția
+New Cell Style…	Stil de celulă nou…
+New Script	Script nou
+New Window	Fereastră nouă
+Next Cell in Selection	Celula următoare din selecție
+Next Corner of Selection	Colțul următor al selecției
+Next Sheet	Foaia următoare
+Object Properties	Proprietăți obiect
+Outline Settings	Setări schiță
+Pen	Stilou
+Picture	Imagine
+PivotChart	Diagramă pivot
+PivotTable Analyze	Analiză tabel pivot
+PivotTable Design	Proiectare tabel pivot
+PivotTable Layout	Aspect tabel pivot
+PivotTable Options	Opțiuni tabel pivot
+PivotTable Styles	Stiluri tabel pivot
+PivotTables	Tabele pivot
+Press Button	Apasă butonul
+Previous Sheet	Foaia anterioară
+Print Gridlines	Tipărește liniile grilei
+Print Headings	Tipărește anteturile
+Print Preview	Previzualizare înainte de tipărire
+Proofing	Verificare
+Protect	Protejare
+Python Output	Ieșire Python
+Queries & Connections	Interogări și conexiuni
+Quick Layout	Aspect rapid
+Read Range	Citește zona
+Recommended PivotTables	Tabele pivot recomandate
+Record Actions	Înregistrează acțiunile
+Refresh All	Actualizează tot
+Remove VBA Module	Elimină modulul VBA
+Rename Macro	Redenumește macrocomanda
+Reply	Răspuns
+Resize Table	Redimensionează tabelul
+Resolve Thread	Rezolvă firul
+Rotate	Rotire
+Run Macro	Rulează macrocomanda
+Run Script	Rulează scriptul
+Run VBA Macro	Rulează macrocomanda VBA
+Save Macro	Salvează macrocomanda
+Save Model	Salvează modelul
+Save VBA Module	Salvează modulul VBA
+Save as Web Page	Salvează ca pagină web
+Scale to Fit	Scalează pentru potrivire
+Scenario Summary	Rezumatul scenariilor
+Scripting Tools	Instrumente de scripting
+Select All	Selectează tot
+Select Current Region	Selectează regiunea curentă
+Select Dependents	Selectează dependentele
+Select Entire Column	Selectează toată coloana
+Select Entire Row	Selectează tot rândul
+Select Precedents	Selectează precedentele
+Selection Pane	Panou de selecție
+Selection Statistics	Statistici selecție
+Set Python Code	Setează codul Python
+Set Values	Setează valorile
+Shape Fill	Umplere formă
+Shape Outline	Contur formă
+Shape Styles	Stiluri de formă
+Sheet Options	Opțiuni foaie
+Show Comments	Afișare comentarii
+Show Details	Afișează detaliile
+Show Horizontal Scroll Bar	Afișează bara de derulare orizontală
+Show Objects	Afișează obiectele
+Show Outline Levels	Afișează nivelurile schiței
+Show Outline Symbols	Afișează simbolurile schiței
+Show Scenario	Afișează scenariul
+Show Sheet Tabs	Afișare file foi
+Show VBA Source	Afișează sursa VBA
+Show Vertical Scroll Bar	Afișează bara de derulare verticală
+Show Zeros	Afișează zerourile
+Shrink to Fit	Micșorează pentru potrivire
+Solver Reports	Rapoarte Solver
+Solver…	Solver…
+Sort Field	Sortează câmpul
+Sort…	Sortează…
+Split	Împărțire
+Stop Action	Oprește acțiunea
+Styles	Stiluri
+Subtotals	Subtotaluri
+Summarize with PivotTable	Rezumă cu tabel pivot
+Switch Window	Comută fereastra
+Switch Windows	Comută ferestrele
+Symbols	Simboluri
+Table Name	Nume tabel
+Table Style Options	Opțiuni stil de tabel
+Tables	Tabele
+Thesaurus	Dicționar de sinonime
+Toggle Checkbox	Comută caseta de validare
+Toggle Slicer Value	Comută valoarea segmentatorului
+Tools	Instrumente
+Total Row	Rând total
+Totals Function	Funcție de totaluri
+Undo History	Istoric anulări
+Value Field Settings	Setări câmp valoare
+Window	Fereastră
+Windows	Ferestre
+Workbook Views	Vizualizări registru
+Add Step	Adaugă pas
+Advanced	Avansat
+Advanced Filter	Filtru complex
+Anova: Two-Factor With Replication	ANOVA: două criterii cu repetare
+Anova: Two-Factor Without Replication	ANOVA: două criterii fără repetare
+Arrange Windows	Aranjează ferestrele
+Cascade	În cascadă
+Check	Verifică
+Check for Updates…	Căutare actualizări…
+Code Editor	Editor de cod
+Constraint Cell Reference	Referință celulă restricție
+Constraint Value	Valoare restricție
+Continue	Continuă
+Copy matching rows elsewhere	Copiază rândurile potrivite în altă parte
+Criteria range (optional):	Zonă de criterii (opțional):
+Delete columns	Șterge coloane
+Details	Detalii
+Fourier Analysis	Analiză Fourier
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG neliniar: un optim local al unui model neted, de la valorile curente.
+Insert Equation	Inserează ecuație
+Insert columns	Inserează coloane
+List range:	Zonă listă:
+Most Recently Used	Utilizate recent
+New range for the table:	Zonă nouă pentru tabel:
+No dictionary is available on this system (Celdas uses the system word list).	Nu este disponibil niciun dicționar pe acest sistem (Celdas folosește lista de cuvinte a sistemului).
+Paste Name	Lipește numele
+Random Number Generation	Generare de numere aleatoare
+Range:	Interval:
+Row height (points):	Înălțime rând (puncte):
+Run to Here	Rulează până aici
+Sampling	Eșantionare
+Select data for the chart first.	Selectează mai întâi datele pentru diagramă.
+Select locked cells	Selectează celulele blocate
+Select unlocked cells	Selectează celulele deblocate
+Settings	Setări
+Show matching rows in place	Afișează rândurile potrivite pe loc
+Step	Pas
+Summary columns to right of detail	Coloanele de rezumat în dreapta detaliilor
+Summary rows below detail	Rândurile de rezumat sub detalii
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	Acest registru cere deschiderea adresei de mai jos. Legăturile pot duce la site-uri periculoase sau pot porni alte programe: deschide-o doar dacă ai încredere în registru.\n\n{url}
+Tiled	Așezate în mozaic
+Unique rows only	Doar rânduri unice
+Windows of active workbook	Ferestrele registrului activ
+z-Test: Two Sample for Means	Test z: două eșantioane pentru medii
+Expense Report	Raport de cheltuieli
+Invoice	Factură
+Loan Calculator	Calculator de împrumut
+Project Tracker	Urmărire proiect
+Savings Goal	Obiectiv de economisire
+Stock Inventory	Inventar stoc
+Weekly Planner	Planificator săptămânal
+Weekly Timesheet	Pontaj săptămânal
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	Acest registru nu are un proiect VBA. Deschide un registru .xlsm (sau .xltm) pentru a vedea și edita macrocomenzile.
+Arrange\nAll	Aranjare\ntot
+New\nWindow	Fereastră\nnouă
+Check for\nUpdates…	Verifică\ncu actualizări…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Simplex LP: pentru modele liniare; restricții întregi și binare prin ramificare și limitare.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	Evoluționist: o căutare genetică pentru modele care nu sunt nete; fiecare celulă variabilă are nevoie de limite.
+Agent Control (MCP)…	Control agenți (MCP)…
+Celdas on getnodalia.com	Celdas pe getnodalia.com
+Cells…	Celule…
+Collapse Ribbon	Restrânge panglica
+Command Palette…	Paletă de comenzi…
+Conditional Formatting…	Formatare condiționată…
+Error Checking…	Verificare erori…
+Evaluate Formula…	Evaluează formula…
+Function…	Funcție…
+Help	Ajutor
+Name…	Nume…
+New from Sample…	Nou din exemplu…
+Picture…	Imagine…
+Preferences…	Preferințe…
+Properties…	Proprietăți…
+Remove Duplicates…	Elimină duplicatele…
+Rename Sheet…	Redenumește foaia…
+Save as Web Page…	Salvează ca pagină web…
+Sheet	Foaie
+Sparklines…	Sparklines…
+Spelling…	Ortografie…
+Subtotal…	Subtotal…
+Text to Columns…	Text în coloane…
+Settings…	Setări…
+Quit Celdas	Închide Celdas
+blank translation for {english:?}	traducere goală pentru {english:?}
+empty translation for {english:?}	traducere necompletată pentru {english:?}

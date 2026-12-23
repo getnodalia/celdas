@@ -1,0 +1,2057 @@
+# Hebrew (he) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+macros (VBA project) were kept	מאקרואים (פרויקט VBA) נשמרו
+macros (VBA project) reference a missing part and were dropped	מאקרואים (פרויקט VBA) מפנים לחלק חסר ולכן נמחקו
+macros (VBA project) could not be read and were dropped: {error}	לא ניתן היה לקרוא את מאקרואים (פרויקט VBA) ולכן נמחקו: {error}
+This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm.	חוברת עבודה זו מכילה מאקרואים של VBA. Celdas שואלת לפני שהיא מריצה אותם מתוך ”מאקרואים”, ושומרת אותם בעת שמירה כ-‎.xlsm.
+This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file.	לא ניתן היה לטעון את מאקרואים VBA של חוברת עבודה זו, ולכן הם נמחקו ולא יופיעו בקובץ השמור. שמור את הקובץ המקורי.
+What this means	מה המשמעות?
+Run VBA macro '{name}'? It can change this workbook and read and write files on this computer.	להריץ את מאקרו ה-VBA ‏'{name}'? הוא עלול לשנות את חוברת העבודה ולקרוא ולכתוב קבצים במחשב הזה.
+Turn on the macros of '{name}' that run on their own? They can change this workbook and read and write files on this computer.	להפעיל את המאקרואים של '{name}' שפועלים מעצמם? הם עלולים לשנות את חוברת העבודה ולקרוא ולכתוב קבצים במחשב הזה.
+Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer.	להריץ שורה זו? היא עלולה להפעיל את המאקרואים של חוברת עבודה זו, שעלולים לשנות אותה ולקרוא ולכתוב קבצים במחשב הזה.
+Run macro '{name}'? It {asks}.	להריץ את המאקרו '{name}'? הוא {asks}.
+Run {command} from '{name}'? It {why}.	להריץ את {command} מתוך '{name}'? הוא {why}.
+{list} and {last}	{list} ו{last}
+came with a workbook you opened	הגיע עם חוברת עבודה שפתחת
+writes a file	כותב קובץ
+reads a file	קורא קובץ
+runs {command}, which {what}	מריץ את {command}, אשר {what}
+{n} items in this file were handled differently. First: {first}	{n} פריטים בקובץ זה טופלו באופן שונה. הראשון: {first}
+links to external workbooks were kept; they are not followed or refreshed	קישורים לחוברות עבודה חיצוניות נשמרו; הם אינם נעקבים ואינם מתעדכנים
+no styles part	אין חלק סגנונות
+the workbook has no worksheets; added an empty sheet	לחוברת העבודה אין גיליונות; נוסף גיליון ריק
+missing part {part}	חלק חסר {part}
+skipped {part}: {error}	דילגנו על {part}: {error}
+sheet "{name}" has no part; skipped	לגיליון "{name}" אין חלק; דילגנו עליו
+sheet "{name}" could not be read: {error}	לא ניתן היה לקרוא את הגיליון "{name}": {error}
+PivotTables on sheet "{name}" could not be read: {error}	לא ניתן היה לקרוא את טבלאות הציר שבגיליון "{name}": {error}
+a linked (not embedded) picture was skipped	תמונה מקושרת (לא מוטמעת) דולגה
+missing picture {target}	תמונה חסרה {target}
+chart {target} has no supported plot and was skipped	לתרשים {target} אין עקומה נתמכת, ולכן דולג
+some cells refer to missing shared strings	חלק מהתאים מפנים למחרוזות משותפות שאינן קיימות
+some date cells could not be read	לא ניתן היה לקרוא חלק מתאי התאריך
+some numeric cells could not be read	לא ניתן היה לקרוא חלק מתאי המספרים
+what-if data tables are not supported; kept their values	טבלאות נתונים של ניתוח מה-אם אינן נתמכות; הערכים נשמרו
+some Excel 2010 conditional format extensions were skipped	חלק מההרחבות של עיצוב מותנה מ-Excel 2010 דולגו
+date filters in AutoFilters are not supported	מסנני תאריכים במסננים אוטומטיים אינם נתמכים
+a shared formula refers to a missing master cell; kept the cached value	נוסחה משותפת מפנה לתא ראשי חסר; נשמר הערך השמור במטמון
+Record as:	הקלט בתור:
+Steps	שלבים
+Saved as the procedure {name}	נשמר כהליך {name}
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	הוקלט “{name}” כ-Visual Basic ב-{module} ({steps} פקודה)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	הוקלט “{name}” כ-Visual Basic ב-{module} ({steps} פקודות)
+{count} could not be written as code and are comments	{count} לא ניתנו לכתיבה ככתוב קוד, והם הפכו להערות
+Check VBA Code	בדיקת קוד VBA
+Complete VBA Code	השלמת קוד VBA
+Create VBA Project	יצירת פרויקט VBA
+Debug VBA Macro	ניפוי שגיאות במאקרו VBA
+Run Click Macros	הפעלת מאקרואים של לחיצה
+Turn On Automatic Macros	הפעלת מאקרואים אוטומטיים
+Describe VBA Name	תיאור שם VBA
+Find VBA Name Uses	איתור שימושים בשם VBA
+Format VBA Code	עיצוב קוד VBA
+Run Immediate VBA	הרצת VBA מיידי
+Back to the workbook	חזרה לחוברת העבודה
+Format Module	עיצוב מודול
+Start Debugging	התחלת ניפוי שגיאות
+Step Over	דילוג מעל
+Step Out	יציאה מהשלב
+Show or Hide the Panel	הצגה או הסתרה של החלונית
+Add a watch: a variable or an expression	הוספת מעקב: משתנה או ביטוי
+Class	מחלקה
+Close panel	סגור חלונית
+Create Macro Project	יצירת פרויקט מאקרו
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	צרו פרויקט מאקרו לכתיבת הליכים הפועלים על הגיליונות שלכם, עם הצעות בזמן ההקלדה, נקודות עצירה וניפוי שגיאות שלב אחר שלב.
+Debugging stopped.	ניפוי השגיאות הופסק.
+Formatted the module.	המודול עוצב.
+Module name	שם המודול
+Module-level variables	משתני רמת מודול
+Next match	ההתאמה הבאה
+No definition found here.	לא נמצאה כאן הגדרה.
+No problems found.	לא נמצאו בעיות.
+No results	אין תוצאות
+Nothing printed yet. Debug.Print writes here.	עדיין לא הודפס דבר. Debug.Print כותב כאן.
+OUTLINE	מתווה
+Open the macro in the editor	פתיחת המאקרו בעורך
+Open the macro in the editor and stop before its first step	פתיחת המאקרו בעורך ועצירה לפני השלב הראשון שלו
+PROJECT	פרויקט
+Paused at {module}, line {line}	מושהה במודול {module}, שורה {line}
+Pick a module on the left to edit its code.	בחרו מודול מימין כדי לערוך את הקוד שלו.
+Previous match	ההתאמה הקודמת
+Put the caret inside a Sub that takes no arguments to debug it.	הציבו את הסמן בתוך Sub ללא ארגומנטים כדי לנפות את הקוד שלו.
+Put the caret inside a Sub that takes no arguments to run it.	הציבו את הסמן בתוך Sub ללא ארגומנטים כדי להריץ אותו.
+Ran “{name}” ({steps} steps)	הורץ “{name}” ({steps} שלבים)
+Read-only while debugging	לקריאה בלבד בזמן ניפוי שגיאות
+Record a Macro	הקלטת מאקרו
+Replace with	החלף ב
+Replaced {n} occurrences.	הוחלפו {n} מופעים.
+Run-time error {number}: {message}	שגיאת זמן ריצה {number}: {message}
+Runs in the paused procedure	פועל בהליך המושהה
+Runs in this workbook, with the project's names	פועל בחוברת עבודה זו, עם השמות של הפרויקט
+Show replace	הצגת החלפה
+Start the macro with F8 to see its variables here.	הפעילו את המאקרו עם F8 כדי לראות כאן את המשתנים שלו.
+Stop debugging and keep the changes	סיום ניפוי השגיאות ושמירת השינויים
+The macro finished.	המאקרו הסתיים.
+The module is already formatted.	המודול כבר מעוצב.
+This procedure has no variables yet.	להליך זה אין עדיין משתנים.
+Type a statement, or ? followed by an expression, and press Enter.	הקלידו הצהרה, או ? ואחריו ביטוי, ולחצו על Enter.
+Watches show the value of an expression at every step.	מעקבים מציגים את הערך של ביטוי בכל שלב.
+Whole word	מילה שלמה
+Word	מילה
+Write macros in Visual Basic	כתיבת מאקרואים ב-Visual Basic
+{errors} errors, {warnings} warnings	{errors} שגיאות, {warnings} אזהרות
+{n} of {total}	{n} מתוך {total}
+A module with that name exists.	כבר קיים מודול בשם הזה.
+Call Stack	מחסנית קריאות
+Class Modules	מודולי מחלקה
+Immediate	מיידי
+Locals	משתנים מקומיים
+New Module	מודול חדש
+Problems	בעיות
+Standard Modules	מודולים סטנדרטיים
+Use letters, digits and _, starting with a letter.	השתמשו באותיות, בספרות וב-_, והתחילו באות.
+Watch	מעקב
+Workbook and Sheets	חוברת עבודה וגיליונות
+New VBA Macro	מאקרו VBA חדש
+Write a new macro in Visual Basic	כתיבת מאקרו חדש ב-Visual Basic
+Script · 1 step	סקריפט · שלב אחד
+Script · {n} steps	סקריפט · {n} שלבים
+Debug Macro	ניפוי שגיאות במאקרו
+Debug	ניפוי שגיאות
+Block not closed: “{open}” needs “{close}”	בלוק לא סגור: “{open}” דורש “{close}”
+“{name}” is not defined	“{name}” אינו מוגדר
+Variable “{name}” is never used	המשתנה “{name}” לא נמצא בשימוש לעולם
+“{close}” without a matching “{open}”	“{close}” ללא “{open}” תואם
+“{word}” without a matching “{block}”	“{word}” ללא “{block}” תואם
+“{exit}” is not valid here	“{exit}” אינו תקין כאן
+Unbalanced parentheses	סוגריים לא מאוזנים
+Missing closing quote	חסרה מירכאה סוגרת
+A procedure needs a name	להליך נדרש שם
+Statements are not allowed outside a procedure	הצהרות אינן מותרות מחוץ להליך
+This operation is not allowed. The operation is attempting to merge cells in a table.	פעולה זו אינה מותרת. הפעולה מנסה למזג תאים בטבלה.
+Syntax error: {message}	שגיאת תחביר: {message}
+This workbook contains VBA. Save as .xlsm or .xltm to keep it.	חוברת עבודה זו מכילה VBA. שמרו כ-.xlsm או כ-.xltm כדי לשמור אותו.
+Diagram	דיאגרמה
+Main menu	תפריט ראשי
+Preferences	העדפות
+Keyboard shortcuts	קיצורי מקלדת
+Keyboard Shortcuts	קיצורי מקלדת
+Check for updates…	בדיקת עדכונים…
+Quit	יציאה
+Window controls	בקרות חלון
+Use the desktop's	השתמש בבקרות של שולחן העבודה
+Minimize	מזער
+Maximize	הגדל
+Restore	שחזר
+Decorative Text	טקסט דקורטיבי
+Paste	הדבק
+Paste Values	הדבק ערכים
+Paste Formulas	הדבק נוסחאות
+Paste Formatting	הדבקת עיצוב
+Transpose	החלף שורות ועמודות
+Paste Link	הדבק קישור
+Paste Special…	הדבקה מיוחדת…
+Cut	גזור
+Copy	העתק
+Format Painter (double-click to keep it on)	מברשת עיצוב (לחיצה כפולה משאירה אותה פעילה)
+Bold	מודגש
+Italic	נטוי
+Double Underline	קו תחתון כפול
+Strikethrough	קו חוצה
+Underline	קו תחתון
+Increase Font Size	הגדלת גודל גופן
+Decrease Font Size	הקטנת גודל הגופן
+Wrap Text	גלישת טקסט
+Merge & Center	מזג ומרכז
+Merge Cells	מיזוג תאים
+Merge Across	מזג על פני שורות
+Unmerge Cells	בטל מיזוג תאים
+Fill Color	צבע מילוי
+Font Color	צבע גופן
+Borders	גבולות
+Top\nAlign	יישור\nלמעלה
+Middle\nAlign	יישור\nלאמצע
+Bottom\nAlign	יישור\nלמטה
+Left	שמאל
+Right	ימין
+Center	מרכז
+Horizontal	אופקי
+Vertical Text	טקסט אנכי
+Decrease Indent	הקטנת כניסה
+Increase Indent	הגדלת כניסה
+Orientation	כיוון
+Angle Counterclockwise	זווית נגד כיוון השעון
+Angle Clockwise	זווית עם כיוון השעון
+Rotate Text Up	סובב טקסט כלפי מעלה
+Rotate Text Down	סובב טקסט כלפי מטה
+Accounting Number Format	פורמט מספר חשבונאי
+Percent Style	סגנון אחוזים
+Comma Style	סגנון פסיק
+Increase Decimal	הגדל ספרות עשרוניות
+Decrease Decimal	הקטן ספרות עשרוניות
+More Accounting Formats…	עוד פורמטים חשבונאיים…
+Conditional\nFormatting	עיצוב\nמותנה
+Conditional Formatting	עיצוב מותנה
+Format\nas Table	עיצוב\nכטבלה
+Cell\nStyles	סגנונות\nתא
+Format Cells…	עיצוב תאים…
+Format Cell Alignment…	עיצוב יישור תאים…
+Format\nPane	חלונית\nעיצוב
+Format	עיצוב
+Insert	הוספה
+Header Menu|Insert	הוספה
+Insert Cells…	הוסף תאים…
+Delete	מחק
+Delete Cells…	מחק תאים…
+Insert Sheet Rows	הוסף שורות לגיליון
+Insert Sheet Columns	הוסף עמודות לגיליון
+Delete Sheet Rows	מחק שורות מהגיליון
+Delete Sheet Columns	מחק עמודות מהגיליון
+Row Height…	גובה שורה…
+AutoFit Row Height	התאמה אוטומטית לגובה שורה
+Column Width…	רוחב עמודה…
+AutoFit Column Width	התאמה אוטומטית לרוחב עמודה
+Default Width…	רוחב ברירת מחדל…
+Hide Rows	הסתר שורות
+Unhide Rows	הצג שורות
+Hide Columns	הסתר עמודות
+Unhide Columns	הצג עמודות
+Lock Cell	נעל תא
+Clear	נקה
+Clear All	נקה הכול
+Clear Formats	נקה עיצובים
+Clear Contents	נקה תוכן
+Clear Comments and Notes	נקה הערות ותגובות
+Clear Hyperlinks	נקה קישורים
+AutoSum	סכום אוטומטי
+Flash\nFill	מילוי\nמהיר
+Flash Fill	מילוי מהיר
+Fill	מילוי
+Clear Print Area	נקה אזור הדפסה
+Find &\nSelect	חיפוש\nובחירה
+Find…	חיפוש…
+Replace…	החלפה…
+Go To…	מעבר אל…
+Go To Special…	מעבר מיוחד…
+PivotTable	טבלת ציר
+Recommended\nCharts	תרשימים\nמומלצים
+Table	טבלה
+Pictures	תמונות
+Shapes	צורות
+Icons	סמלים
+Text\nBox	תיבת\nטקסט
+Comment	הערה
+New\nComment	הערה\nחדשה
+New Note	הערה חדשה
+Show/Hide Note	הצג/הסתר הערה
+Header &\nFooter	כותרת\nותחתית
+Text to\nColumns	טקסט\nלעמודות
+Link	קישור
+Symbol	סמל
+Equation	משוואה
+Insert New Equation...	הוסף משוואה חדשה...
+Sparklines	ספרקליינים
+Header & Footer	כותרת עליונה ותחתונה
+Draw with ink	צייר בעט דיו
+Eraser	מחק
+Ink to\nShape	דיו\nלצורה
+Select\nObjects	בחר\nאובייקטים
+Themes	ערכות נושא
+Margins	שוליים
+Left Margin	שוליים שמאליים
+Right Margin	שוליים ימניים
+Top Margin	שוליים עליונים
+Bottom Margin	שוליים תחתונים
+Header Margin	שוליים לכותרת עליונה
+Footer Margin	שוליים לכותרת תחתונה
+Size	גודל
+Print\nArea	אזור\nהדפסה
+Set Print Area	הגדר אזור הדפסה
+Breaks	מעברים
+Insert Page Break	הוסף מעבר עמוד
+Remove Page Break	הסר מעבר עמוד
+Reset All Page Breaks	אפס את כל מעברי העמודים
+Print\nTitles	כותרות\nלהדפסה
+Narrow	צר
+Wide	רחב
+Normal	רגיל
+Portrait	לאורך
+Landscape	לרוחב
+Custom Margins…	שוליים מותאמים אישית…
+Insert\nFunction	הוספת\nפונקציה
+Name\nManager	מנהל\nשמות
+Define Name	הגדר שם
+Use in Formula	השתמש בנוסחה
+Create from Selection	צור מבחירה
+Trace Precedents	עקוב אחר תאים קודמים
+Trace Dependents	עקוב אחר תאים תלויים
+Remove Arrows	הסר חיצים
+Show Formulas	הצג נוסחאות
+Error Checking	בדיקת שגיאות
+Trace Error	עקוב אחר שגיאה
+Circular References	הפניות מעגליות
+Python Mode	מצב Python
+Evaluate Formula	הערכת נוסחה
+Watch Window	חלון מעקב
+Calculation\nOptions	אפשרויות\nחישוב
+Calculate Now	חשב עכשיו
+Calculate Sheet	חשב גיליון
+Automatic	אוטומטי
+Automatic Except for Data Tables	אוטומטי למעט טבלאות נתונים
+Manual	ידני
+Sort &\nFilter	מיון\nוסינון
+Sort	מיון
+Sort A to Z	מיין מ-A עד Z
+Sort Z to A	מיין מ-Z עד A
+Custom Sort…	מיון מותאם…
+Filter	סינון
+Reapply	החל מחדש
+Get Data\n(Text/CSV)	קבלת נתונים\n(טקסט/CSV)
+Remove\nDuplicates	הסר\nכפילויות
+Data\nValidation	אימות\nנתונים
+Data Validation	אימות נתונים
+Data Validation…	אימות נתונים…
+Circle Invalid Data	סמן נתונים לא תקפים
+Clear Validation	נקה אימות
+Group	קבץ
+Ungroup	בטל קיבוץ
+Show Detail	הצג פירוט
+Hide Detail	הסתר פירוט
+Subtotal	סיכום ביניים
+What-If\nAnalysis	ניתוח\nמה-אם
+Data Table…	טבלת נתונים…
+Scenario Manager…	מנהל תרחישים…
+Goal Seek…	בדיקת יעד…
+Spelling	איות
+Check\nAccessibility	בדיקת\nנגישות
+Threaded Comments	הערות בשרשור
+Show\nComments	הצגת\nהערות
+Protect\nWorkbook	הגן\nעל חוברת העבודה
+Unprotect\nSheet	בטל הגנה\nעל הגיליון
+Protect Sheet…	הגן על גיליון…
+Unprotect Sheet…	בטל הגנה על גיליון…
+Comments	הערות
+Notes	הערות
+Page Break\nPreview	תצוגת\nמעברי עמוד
+Page\nLayout	פריסת\nעמוד
+Formula Bar	שורת נוסחה
+Name Box	תיבת שם
+Cell Editor	עורך תא
+Font Size	גודל גופן
+Gridlines	קווי רשת
+Headings	כותרות
+Zoom	זום
+Magnification	הגדלה
+Fit selection	התאם לבחירה
+Forecast\nSheet	גיליון\nחיזוי
+Add footer	הוסף כותרת תחתונה
+Add header	הוסף כותרת עליונה
+Click to add data	לחץ כדי להוסיף נתונים
+Current Date	תאריך נוכחי
+Current\nDate	תאריך\nנוכחי
+Current\nTime	שעה\nנוכחית
+Current Time	שעה נוכחית
+File Name	שם קובץ
+File\nName	שם\nקובץ
+File\nPath	נתיב\nקובץ
+File Path	נתיב קובץ
+Footer	כותרת תחתונה
+Different First Page	עמוד ראשון שונה
+Different Odd & Even Pages	עמודים זוגיים ואי-זוגיים שונים
+Scale with Document	קנה מידה לפי המסמך
+Align with Page Margins	יישור לשולי העמוד
+Go to Footer	עבור לכותרת תחתונה
+Go to Header	עבור לכותרת עליונה
+Go to\nFooter	עבור\nלכותרת תחתונה
+Go to\nHeader	עבור\nלכותרת עליונה
+Header	כותרת עליונה
+(none)	(ללא)
+Number\nof Pages	מספר\nעמודים
+Number of Pages	מספר עמודים
+Page\nNumber	מספר\nעמוד
+Page Number	מספר עמוד
+Ruler	סרגל
+Sheet Name	שם גיליון
+Sheet\nName	שם\nגיליון
+Animations	הנפשות
+Glide the selection outline to the cell you move to instead of jumping there	הזז את מתאר הבחירה בהחלקה אל התא שאליו אתה מעביר, במקום לקפוץ אליו
+Insert Table Row	הוסף שורת טבלה
+Insert Table Column	הוסף עמודת טבלה
+Delete Table Row	מחק שורת טבלה
+Delete Table Column	מחק עמודת טבלה
+Insert Copied Cells	הוסף תאים מועתקים
+Insert Copied Cells…	הוסף תאים מועתקים…
+Insert Cut Cells	הוסף תאים שנגזרו
+Insert Paste	הוסף הדבקה
+Previous	הקודם
+Next	הבא
+Previous Comment	ההערה הקודמת
+Next Comment	ההערה הבאה
+Show All Notes	הצג את כל ההערות
+Convert to Comments	המר להערות
+Checkbox	תיבת סימון
+Insert checkboxes in the selected cells	הוסף תיבות סימון לתאים הנבחרים
+Button	לחצן
+Slider	מחוון
+Spin Button	לחצן סיבוב
+Draw a button that runs a macro or a command	צייר לחצן שמריץ מאקרו או פקודה
+Draw a slider that sets a whole number in a linked cell	צייר מחוון שקובע מספר שלם בתא מקושר
+Draw a spin button that steps a whole number in a linked cell	צייר לחצן סיבוב שמגדיל או מקטין מספר שלם בתא מקושר
+Edit Text	ערוך טקסט
+Assign Action…	הקצה פעולה…
+Format Control…	עיצוב פקד…
+Sheet\nRight-to-Left	גיליון\nמימין לשמאל
+Sheet Right-to-Left	גיליון מימין לשמאל
+Data\nAnalysis	ניתוח\nנתונים
+Data Analysis	ניתוח נתונים
+Solver	פותר
+Allow Edit\nRanges	אפשר עריכת\nטווחים
+Allow Edit Ranges	אפשר עריכת טווחים
+Drag to freeze columns	גרור כדי להקפיא עמודות
+Drag to freeze rows	גרור כדי להקפיא שורות
+Select\nData	בחר\nנתונים
+File	קובץ
+Back	חזרה
+New	חדש
+Open	פתח
+Info	מידע
+Save	שמור
+Save As	שמור בשם
+Export	ייצוא
+Close	סגור
+Options	אפשרויות
+Account	חשבון
+Product Information	מידע על המוצר
+About Celdas	אודות Celdas
+Version	גרסה
+The spreadsheet of Nodalia's office apps.	גיליון החישוב של אפליקציות המשרד של Nodalia.
+Part of Nodalia	חלק מ-Nodalia
+Website	אתר אינטרנט
+Licence: MIT or Apache-2.0	רישיון: MIT או Apache-2.0
+Includes work by the ArtCraft Team and other open-source authors (see NOTICE).	כולל עבודה של צוות ArtCraft ושל מחברים נוספים בקוד פתוח (ראו NOTICE).
+Platform	פלטפורמה
+Licence	רישיון
+Version, website and licence	גרסה, אתר ורישיון
+Blank workbook	חוברת עבודה ריקה
+Recent	אחרונים
+No recent workbooks yet.	עדיין אין חוברות עבודה אחרונות.
+More templates	תבניות נוספות
+More workbooks	חוברות עבודה נוספות
+Modified	שונה
+Not available	לא זמין
+Just now	ממש עכשיו
+Yesterday	אתמול
+{n} min ago	לפני {n} דק׳
+{n} h ago	לפני {n} ש׳
+{n} days ago	לפני {n} ימים
+{n} weeks ago	לפני {n} שבועות
+{n} months ago	לפני {n} חודשים
+{n} years ago	לפני {n} שנים
+Browse…	עיון…
+Not saved yet	טרם נשמר
+Location	מיקום
+Sheets	גיליונות
+Protect Workbook	הגן על חוברת העבודה
+Sheet structure is locked: sheets can't be added, moved, renamed or deleted.	מבנה הגיליונות נעול: אי אפשר להוסיף, להזיז, לשנות שם או למחוק גיליונות.
+Lock the sheet structure so sheets can't be added, moved, renamed or deleted.	נעל את מבנה הגיליונות כך שאי אפשר יהיה להוסיף, להזיז, לשנות שם או למחוק גיליונות.
+Properties	מאפיינים
+Title	כותרת
+Subject	נושא
+Author	מחבר
+Company	חברה
+Keywords	מילות מפתח
+Description	תיאור
+No workbook is open.	אין חוברת עבודה פתוחה.
+Save as type	שמור כסוג
+Excel Workbook (*.xlsx)	חוברת Excel (*.xlsx)
+CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (מופרד בפסיקים) (*.csv)
+Web Page (*.html)	דף אינטרנט (*.html)
+PDF (*.pdf)	PDF (*.pdf)
+Download	הורדה
+A CSV file, web page or PDF is a copy: the workbook keeps its own file.	קובץ CSV, דף אינטרנט או PDF הוא עותק: חוברת העבודה שומרת על הקובץ שלה.
+Save the workbook under another name or in another folder.	שמרו את חוברת העבודה בשם אחר או בתיקייה אחרת.
+Print Active Sheets	הדפס גיליונות פעילים
+Print Entire Workbook	הדפס את כל חוברת העבודה
+Fit Sheet on One Page	התאם גיליון לעמוד אחד
+Page Setup…	הגדרת עמוד…
+Page {page} of {pages}	עמוד {page} מתוך {pages}
+Nothing to print.	אין מה להדפיס.
+Previous page	העמוד הקודם
+Next page	העמוד הבא
+Create PDF	יצירת PDF
+Save the sheet as a PDF document that keeps its page layout.	שמרו את הגיליון כמסמך PDF ששומר על פריסת העמוד.
+Change File Type	שינוי סוג קובץ
+CSV (Comma delimited)	CSV (מופרד בפסיקים)
+Save the active sheet as comma-separated text.	שמרו את הגיליון הפעיל כטקסט מופרד בפסיקים.
+Web Page (.html)	דף אינטרנט (.html)
+Save the workbook as a web page.	שמרו את חוברת העבודה כדף אינטרנט.
+Appearance	מראה
+AI assistant	עוזר AI
+Animate the selection outline	הנפש את מתאר הבחירה
+The outline glides to a new selection. Off, it jumps.	המתאר מחליק אל בחירה חדשה. כשהאפשרות כבויה, הוא קופץ.
+Stay on the cell	הישאר על התא
+After pressing Enter, move selection	אחרי לחיצה על Enter, הזז את הבחירה
+Move selection after pressing Enter	הזז את הבחירה אחרי לחיצה על Enter
+Shift+Enter moves the other way.	‏Shift+Enter מזיז לכיוון ההפוך.
+Open a workbook to change how it calculates.	פתחו חוברת עבודה כדי לשנות את אופן החישוב שלה.
+The assistant is part of the desktop app.	העוזר הוא חלק מאפליקציית שולחן העבודה.
+Options|General	כללי
+Options|Save	שמירה
+Options|Editing	עריכה
+Cancel Copy	בטל העתקה
+Show formula bar	הצג שורת נוסחה
+Highlight the active cell's row	הדגש את השורה של התא הפעיל
+Show the Start screen when Celdas starts	הצג את מסך ההתחלה כש-Celdas נפתח
+Show thumbnails of recent files	הצג תמונות ממוזערות של קבצים אחרונים
+Clear thumbnail cache	נקה מטמון תמונות ממוזערות
+Display options for this workbook	אפשרויות תצוגה לחוברת עבודה זו
+Show horizontal scroll bar	הצג סרגל גלילה אופקי
+Show vertical scroll bar	הצג סרגל גלילה אנכי
+Show sheet tabs	הצג לשוניות גיליונות
+Edit Hyperlink…	ערוך קישור…
+Edit Hyperlink	ערוך קישור
+Open Hyperlink	פתח קישור
+Remove Hyperlink	הסרת היפר-קישור
+Resize formula bar	שנה גודל שורת הנוסחה
+Enable AutoComplete for cell values	הפעל השלמה אוטומטית לערכי תאים
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	אפשר ל-TRANSLATE, DETECTLANGUAGE ו-COPILOT לשאול את מודל ה-AI (שולח את טקסט התא לספק שלו)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	אפשר ל-WEBSERVICE לאחזר כתובות אינטרנט (הכתובת נשלחת לשרת ההוא)
+Save .xlsx workbooks automatically after every change	שמור אוטומטית חוברות .xlsx אחרי כל שינוי
+Workbook calculation	חישוב חוברת עבודה
+Enable iterative calculation	אפשר חישוב איטרטיבי
+Maximum Iterations:	מספר איטרציות מרבי:
+Maximum Change:	שינוי מרבי:
+Maximum Iterations must be a whole number from 1 to 32767.	מספר האיטרציות המרבי חייב להיות מספר שלם בין 1 ל-32767.
+Maximum Change must be a number of 0 or more.	השינוי המרבי חייב להיות מספר גדול או שווה ל-0.
+Calculation settings are saved with the workbook.	הגדרות החישוב נשמרות יחד עם חוברת העבודה.
+Interface size	גודל הממשק
+Auto	אוטומטי
+100%	100%
+Zoom to\nSelection	זום\nלבחירה
+Freeze\nPanes	הקפא\nחלוניות
+Freeze Panes	הקפא חלוניות
+Freeze Top Row	הקפא שורה עליונה
+Freeze First Column	הקפא עמודה ראשונה
+Unfreeze Panes	בטל הקפאת חלוניות
+Dark Mode	מצב כהה
+Interface language	שפת הממשק
+Command\nPalette	לוח\nפקודות
+Agent\nControl	בקרת\nסוכן
+Action\nJournal	יומן\nפעולות
+About\nCeldas	אודות\nCeldas
+Share	שיתוף
+Add Chart\nElement	הוסף\nרכיב תרשים
+Change\nChart Type	שינוי\nסוג תרשים
+Switch\nRow/Column	החלף\nשורה/עמודה
+Data Labels: None	תוויות נתונים: ללא
+Data Labels: Show	תוויות נתונים: הצג
+Legend: None	מקרא: ללא
+Legend: Bottom	מקרא: למטה
+Legend: Top	מקרא: למעלה
+Legend: Right	מקרא: מימין
+First slice angle	זווית הפרוסה הראשונה
+Doughnut hole size	גודל החור בטבעת
+Axis Options	אפשרויות צירים
+Horizontal (X) axis	ציר אופקי (X)
+Value (Y) axis	ציר ערכים (Y)
+Axis minimum:	מינימום ציר:
+Axis maximum:	מקסימום ציר:
+Axis major unit:	יחידה עיקרית בציר:
+Axis number format:	פורמט מספרים בציר:
+Logarithmic scale	סקאלה לוגריתמית
+Reset axis to automatic	אפס את הציר לאוטומטי
+Error Bars	קווי שגיאה
+Show error bars	הצג קווי שגיאה
+Error bar type:	סוג קו שגיאה:
+Fixed value	ערך קבוע
+Percent of value	אחוז מהערך
+Standard deviations	סטיות תקן
+Standard error	שגיאה תקנית
+Error amount:	כמות השגיאה:
+Error bar direction:	כיוון קו השגיאה:
+Both directions	שני הכיוונים
+Plus only	חיובי בלבד
+Minus only	שלילי בלבד
+Draw end caps	צייר קצוות
+Custom ranges	טווחים מותאמים
+Gridlines: None	קווי רשת: ללא
+Gridlines: Show	קווי רשת: הצג
+Chart\nTitle	כותרת\nתרשים
+Delete\nChart	מחק\nתרשים
+Convert\nto Range	המר\nלטווח
+Table\nStyles	סגנונות\nטבלה
+Top 10 Items	10 הפריטים המובילים
+Top 10%	10% המובילים
+Bottom 10 Items	10 הפריטים התחתונים
+Bottom 10%	10% התחתונים
+Above Average	מעל הממוצע
+Below Average	מתחת לממוצע
+Clear Rules from Entire Sheet	נקה כללים מכל הגיליון
+Clear Rules from Selected Cells	נקה כללים מהתאים הנבחרים
+Constants	קבועים
+Data Bars	סרגלי נתונים
+Color Scales	סולמות צבעים
+Icon Sets	קבוצות סמלים
+Home	בית
+Draw	ציור
+Page Layout	פריסת עמוד
+Formulas	נוסחאות
+Data	נתונים
+Review	סקירה
+View	תצוגה
+Automate	אוטומציה
+Table Design	עיצוב טבלה
+Chart Design	עיצוב תרשים
+Ready	מוכן
+Enter	Enter
+Edit	עריכה
+Point	נקודה
+Calculate	חשב
+Select destination and press Enter or choose Paste	בחרו יעד ולחצו על Enter או בחרו הדבק
+General	כללי
+Number	מספר
+Currency	מטבע
+Accounting	חשבונאי
+Date	תאריך
+Time	זמן
+Percentage	אחוז
+Fraction	שבר
+Scientific	מדעי
+Text	טקסט
+Special	מיוחד
+Custom	מותאם אישית
+Short Date	תאריך קצר
+Long Date	תאריך ארוך
+More Number Formats…	עוד פורמטים של מספרים…
+Financial	פיננסי
+Recently Used	נעשה בו שימוש לאחרונה
+Logical	לוגי
+Date & Time	תאריך ושעה
+Lookup & Reference	חיפוש והפניה
+Math & Trig	מתמטיקה וטריגונומטריה
+More Functions	פונקציות נוספות
+Page Layout|Orientation	כיוון
+Display theme	ערכת נושא לתצוגה
+System	מערכת
+Light	בהיר
+Dark	כהה
+Sheet Options|View	תצוגה
+Print	הדפסה
+Print What	הדפס מה
+PivotTable Fields	שדות טבלת ציר
+Choose fields to add to report:	בחרו שדות להוספה לדוח:
+Use a field's menu to move it between areas:	השתמשו בתפריט של שדה כדי להעביר אותו בין אזורים:
+Filters	מסננים
+Columns	עמודות
+Rows	שורות
+Values	ערכים
+Move to Row Labels	העבר לתוויות שורות
+Move to Column Labels	העבר לתוויות עמודות
+Move to Report Filter	העבר למסנן דוח
+Move to Values	העבר לערכים
+Summarize by Sum	סכם לפי סכום
+Summarize by Count	סכם לפי ספירה
+Summarize by Average	סכם לפי ממוצע
+Summarize by Max	סכם לפי מקסימום
+Summarize by Min	סכם לפי מינימום
+Show as No Calculation	הצג ללא חישוב
+Show as % of Grand Total	הצג כאחוז מהסך הכול
+Show as Running Total	הצג כסכום מצטבר
+Show as Rank	הצג כדירוג
+Group by Years	קבץ לפי שנים
+Group by Quarters	קבץ לפי רבעונים
+Group by Months	קבץ לפי חודשים
+Remove Field	הסר שדה
+Refresh	רענון
+Calculated Field…	שדה מחושב…
+Report Layout	פריסת דוח
+Compact	דחוס
+Outline	מתאר
+Tabular	טבלאי
+Insert Sheet	הוסף גיליון
+Rename	שנה שם
+Move or Copy…	העבר או העתק…
+Duplicate	שכפל
+Tab Color	צבע לשונית
+No Color	ללא צבע
+Hide	הסתר
+Unhide…	בטל הסתרה…
+Select All Sheets	בחר את כל הגיליונות
+AutoSave	שמירה אוטומטית
+AutoSave: save after every change (workbooks saved to a file)	שמירה אוטומטית: שמור אחרי כל שינוי (חוברות שנשמרו לקובץ)
+Previous sheet	הגיליון הקודם
+Next sheet	הגיליון הבא
+All sheets	כל הגיליונות
+New sheet (⇧F11)	גיליון חדש (⇧F11)
+Text Box	תיבת טקסט
+Macros	פקודות מאקרו
+Record Macro	הקלטת מאקרו
+Stop Recording	עצור הקלטה
+Use Relative References	השתמש בהפניות יחסיות
+Run\nMacro	הרץ\nמאקרו
+Macros…	מאקרואים…
+Recording	הקלטה
+Stop	עצור
+New Macro	מאקרו חדש
+Show	הצג
+Collapse dialog	כווץ תיבת דו-שיח
+Expand dialog	הרחב תיבת דו-שיח
+OK	אישור
+Cancel	ביטול
+None	ללא
+Font	גופן
+Sample	דוגמה
+Color:	צבע:
+Background Color:	צבע רקע:
+Category:	קטגוריה:
+Type (custom format code):	סוג (קוד תבנית מותאם):
+Indent	הזחה
+Vertical	אנכי
+Wrap text	גלישת טקסט
+Shrink to fit	הקטן כדי להתאים
+Reading direction	כיוון קריאה
+Orientation (degrees)	כיוון (מעלות)
+Subscript	כתב תחתי
+Superscript	כתב עילי
+Locked	נעול
+Hidden	מוסתר
+Locking cells or hiding formulas has no effect until you protect the worksheet (Review › Protect Sheet).	נעילת תאים או הסתרת נוסחאות אינן משפיעות עד שתגנו על הגיליון (סקירה › הגן על גיליון).
+Auto Fill Options	אפשרויות מילוי אוטומטי
+Convert to Number	המר למספר
+Number Stored as Text	מספר מאוחסן כטקסט
+Error checking options	אפשרויות בדיקת שגיאות
+Click to copy	לחץ כדי להעתיק
+Split tabs	פיצול כרטיסיות
+Constraint Operator	אופרטור אילוץ
+Select a Solving Method:	בחר שיטת פתרון:
+Insert Function…	הוספת פונקציה…
+More Functions…	פונקציות נוספות…
+No functions match.	אין פונקציות תואמות.
+Or select a category:	או בחר קטגוריה:
+Search:	חיפוש:
+e.g. lookup, average, date	למשל: חיפוש, ממוצע, תאריך
+No names defined	לא הוגדרו שמות
+Paste List	הדבקת רשימה
+Paste Names…	הדבקת שמות…
+Paste name	הדבקת שם
+Paste formulas that refer to the copied cells	הדבקת נוסחאות שמתייחסות לתאים שהועתקו
+Reference:	הפניה:
+Show password	הצג סיסמה
+Sort On	מיין לפי
+ (password)	(סיסמה)
+ (password, unlocked)	(סיסמה, ללא נעילה)
+$ English (United States)	$ אנגלית (ארצות הברית)
+'{file}' is protected.	הקובץ '{file}' מוגן.
+(No suggestions)	(אין הצעות)
+(unnamed)	(ללא שם)
+100% Stacked Area	שטח מוערם 100%
+100% Stacked Bar	עמודות אופקיות מוערמות 100%
+100% Stacked Column	עמודות מוערמות 100%
+20% - Accent1	20% - הדגשה1
+20% - Accent2	20% - הדגשה2
+20% - Accent3	20% - הדגשה3
+20% - Accent4	20% - הדגשה4
+20% - Accent5	20% - הדגשה5
+20% - Accent6	20% - הדגשה6
+3 Arrows	3 חיצים
+3 Symbols	3 סמלים
+3 Traffic Lights	3 רמזורים
+4 Ratings	4 דירוגים
+40% - Accent1	40% - הדגשה1
+40% - Accent2	40% - הדגשה2
+40% - Accent3	40% - הדגשה3
+40% - Accent4	40% - הדגשה4
+40% - Accent5	40% - הדגשה5
+40% - Accent6	40% - הדגשה6
+5 Arrows	5 חיצים
+5 Quarters	5 רבעונים
+60% - Accent1	60% - הדגשה1
+60% - Accent2	60% - הדגשה2
+60% - Accent3	60% - הדגשה3
+60% - Accent4	60% - הדגשה4
+60% - Accent5	60% - הדגשה5
+60% - Accent6	60% - הדגשה6
+A Date Occurring…	תאריך שמופיע…
+A to Z	מ-א עד ת
+About	אודות
+Accent1	הדגשה1
+Accent2	הדגשה2
+Accent3	הדגשה3
+Accent4	הדגשה4
+Accent5	הדגשה5
+Accent6	הדגשה6
+Accessibility	נגישות
+Action	פעולה
+Action Journal	יומן פעולות
+Add	הוספה
+Add Chart Element	הוספת רכיב תרשים
+Add subtotal to (columns, e.g. C,D):	הוסף סיכום ביניים לעמודות (למשל C,D):
+Add to Dictionary	הוסף למילון
+Add-in and Automation	תוספים ואוטומציה
+Agent Control	בקרת סוכנים
+Aggregate duplicates using	איחוד כפילויות באמצעות
+Align Left	יישור לשמאל
+Align Right	יישור לימין
+Alignment	יישור
+All	הכול
+All Borders	כל הגבולות
+All Charts	כל התרשימים
+All done. We made {count} replacements.	הסתיים. בוצעו {count} החלפות.
+All except borders	הכול חוץ מגבולות
+Allow	אפשר
+Allow all users of this sheet to:	אפשר לכל המשתמשים בגיליון זה ל:
+Alpha:	שקיפות:
+Analysis Tools	כלי ניתוח
+Anova: Single Factor	ANOVA: גורם יחיד
+Any value	כל ערך
+Apply	החל
+Area	שטח
+Arrow	חץ
+At each change in (column letter):	בכל שינוי ב(אות עמודה):
+AutoSum (⌘⇧T)	סכום אוטומטי (⌘⇧T)
+Average	ממוצע
+Bad	רע
+Bar	פס
+Before sheet (position, 0 = first):	לפני הגיליון (מיקום, 0 = ראשון):
+Between…	בין…
+Bin Range (blank for automatic bins):	טווח תאי הקיבוץ (ריק לקיבוץ אוטומטי):
+Blanks	ריקים
+Blue	כחול
+Blue - White - Red	כחול - לבן - אדום
+Bold (⌘B)	מודגש (⌘B)
+Border	מסגרת
+Bottom	תחתון
+Bottom Align	יישור לתחתית
+Bottom Border	גבול תחתון
+Bottom Double Border	גבול תחתון כפול
+Bottom margin (in):	שוליים תחתונים (אינץ'):
+Box & Whisker	תיבה ושפם
+Bubble	בועות
+By Changing Variable Cells:	על ידי שינוי תאי משתנים:
+By changing cell:	על ידי שינוי התא:
+Calculate Now (F9)	חשב כעת (F9)
+Calculate Sheet (⇧F9)	חשב גיליון (⇧F9)
+Calculation	חישוב
+Calculation Options	אפשרויות חישוב
+Cell Color	צבע תא
+Cell Styles	סגנונות תא
+Cell Values	ערכי תאים
+Center Across Selection	מרכוז בבחירה
+Change	שנה
+Change All	שנה הכול
+Change Chart Type	שינוי סוג תרשים
+Chart	תרשים
+Chart Title	כותרת תרשים
+Chart data range:	טווח נתוני התרשים:
+Check Accessibility	בדיקת נגישות
+Check Workbook	בדוק חוברת עבודה
+Check Cell	בדוק תא
+Choose a PNG or JPEG no larger than 16 MB.	בחר קובץ PNG או JPEG שגודלו עד 16 MB.
+Clear Filter	נקה מסנן
+Clear Rules	נקה כללים
+Clustered Bar	פסים מקובצים
+Clustered Column	עמודות מקובצות
+Column	עמודה
+Column Width	רוחב עמודה
+Column chart	תרשים עמודות
+Column or Bar	עמודות או עמודות אופקיות
+Column width (characters):	רוחב עמודה (תווים):
+Column widths	רוחבי עמודות
+Columns (blank = all, e.g. A,C):	עמודות (ריק = הכול, למשל A,C):
+Combo	שילוב
+Comma	פסיק
+Comma [0]	פסיק [0]
+Comment:	הערה:
+Comments and notes (C)	הערות וביאורים (C)
+Comments pane	חלונית הערות
+Compatibility	תאימות
+Conditional Formatting Rules Manager	מנהל כללי עיצוב מותנה
+Conditional formats	עיצובים מותנים
+Confidence Level (%):	רמת מובהקות (%):
+Confidence Level for Mean (%), blank for none:	רמת מובהקות לממוצע (%), ריק לללא:
+Confidence interval	רווח סמך
+Confidence level (%):	רמת סמך (%):
+Constant is Zero	קבוע שווה לאפס
+Contributors	תורמים
+Convert Text to Columns	המרת טקסט לעמודות
+Convert the last ink stroke to a shape	המר את קו הדיו האחרון לצורה
+Convert to Range	המר לטווח
+Copies	עותקים
+Copy (⌘C)	העתק (⌘C)
+Correlation	מתאם
+Count	ספירה
+CountA	CountA
+Covariance	שונות משותפת
+Create Forecast Worksheet	צור גיליון תחזית
+Create Sparklines	צור ספרקליינים
+Create a copy	צור עותק
+Cube	קובייה
+Cumulative Percentage	אחוז מצטבר
+Currency [0]	מטבע [0]
+Current region	אזור נוכחי
+Custom (%):	מותאם אישית (%):
+Custom Sort	מיון מותאם אישית
+Cut (⌘X)	גזור (⌘X)
+Damping factor:	מקדם דיכוי:
+Data Range:	טווח נתונים:
+Data and Model	נתונים ומודל
+Data validation	אימות נתונים
+Database	מסד נתונים
+Date unit	יחידת תאריך
+Day	יום
+Decimal	עשרוני
+Define Name…	הגדר שם…
+Delete Comment	מחיקת הערה
+Delete Sheet	מחק גיליון
+Delete chart	מחק תרשים
+Delete rows	מחק שורות
+Delete…	מחק…
+Description (optional):	תיאור (אופציונלי):
+Descriptive Statistics	סטטיסטיקה תיאורית
+Destination:	יעד:
+Diagonal ↗	אלכסון ↗
+Diagonal ↘	אלכסון ↘
+Dismiss	התעלם
+Display:	תצוגה:
+Distributed	מפוזר
+Divide	חלק
+Do you want to save the changes you made to {title}?	האם לשמור את השינויים שביצעת ב-{title}?
+Don't Save	אל תשמור
+Double	כפול
+Double Accounting	חשבונאי כפול
+Doughnut	טבעת
+Down	למטה
+Down, then over	למטה, ואז לצד
+Drag to fill cells. Drag from inside a cell to select a range.	גרור כדי למלא תאים. גרור מתוך תא כדי לבחור טווח.
+Duplicate Values…	ערכים כפולים…
+Edit Name	ערוך שם
+Edit chart title	ערוך כותרת תרשים
+Edit…	ערוך…
+End date:	תאריך סיום:
+Engineering	הנדסי
+Entire column	עמודה שלמה
+Entire row	שורה שלמה
+Equal To…	שווה ל…
+Erase ink strokes	מחק קווי דיו
+Error message:	הודעת שגיאה:
+Error style	סגנון שגיאה
+Errors	שגיאות
+Every command run in this session (replayable)	כל פקודה שהורצה בהפעלה זו (ניתנת להפעלה חוזרת)
+Expand formula bar	הרחב שורת נוסחה
+Explanatory Text	טקסט הסבר
+Exponential Smoothing	החלקה מעריכית
+Export as CSV…	ייצוא ל-CSV…
+Export as PDF…	ייצוא ל-PDF…
+Export as Web Page (.html)…	ייצוא לדף אינטרנט (.html)…
+F-Test Two-Sample for Variances	מבחן F לשתי שונויות מדגם
+Fill missing points using	מילוי נקודות חסרות באמצעות
+Filter (⌘⇧F)	סינון (⌘⇧F)
+Filter by Selected Cell's Value	סנן לפי הערך של התא הנבחר
+Find	חפש
+Find & Select	חיפוש ובחירה
+Find All	חפש הכול
+Find Next	חפש הבא
+Find and Replace	חיפוש והחלפה
+Find what:	מצא:
+Finding printers…	מחפש מדפסות…
+Fits inside the selected cell and moves with its content.	מתאים לתוך התא שנבחר ונע עם התוכן שלו.
+Flash Fill (⌘E)	מילוי מהיר (⌘E)
+Footer (in):	כותרת תחתונה (אינץ'):
+Footer:	כותרת תחתונה:
+Forecast Sheet	גיליון תחזית
+Forecast end (date or number; blank: a third of the history):	סיום התחזית (תאריך או מספר; ריק: שליש מההיסטוריה):
+Format Cells	עיצוב תאים
+Format Cells|Fill	מילוי
+Format Chart Area…	עיצוב אזור התרשים…
+Format Chart pane	חלונית עיצוב תרשים
+Format as Table	עצב כטבלה
+Format cells	עצב תאים
+Format cells that are (value):	עצב תאים שהם (ערך):
+Format cells that contain a date occurring:	עצב תאים המכילים תאריך שמופיע:
+Format cells that contain the text:	עצב תאים המכילים את הטקסט:
+Format columns	עצב עמודות
+Format rows	עצב שורות
+Format values where this formula is true:	עצב ערכים שבהם הנוסחה הזו נכונה:
+Formats (T)	עיצובים (T)
+Formula:	נוסחה:
+Formulas (F)	נוסחאות (F)
+Formulas and number formats	נוסחאות ותבניות מספר
+Funnel	משפך
+GRG Nonlinear	GRG לא ליניארי
+Go To	מעבר אל
+Go To Special	מעבר מיוחד
+Goal Seek	חיפוש מטרה
+Goal Seeking found a solution: {value}	חיפוש מטרה מצא פתרון: {value}
+Good	טוב
+Good, Bad and Neutral	טוב, רע וניטרלי
+Gradebook	יומן ציונים
+Grayscale	גווני אפור
+Greater Than…	גדול מ…
+Green	ירוק
+Green - White - Red	ירוק - לבן - אדום
+Green - Yellow - Red	ירוק - צהוב - אדום
+Green Fill with Dark Green Text	מילוי ירוק עם טקסט ירוק כהה
+Grouped By:	מקובץ לפי:
+Growth	צמיחה
+Header (in):	כותרת עליונה (אינץ'):
+Heading 1	כותרת 1
+Heading 2	כותרת 2
+Heading 3	כותרת 3
+Heading 4	כותרת 4
+Hex	הקסדצימלי
+Hidden: {sheets}	מוסתר: {sheets}
+Hide Sheet	הסתר גיליון
+Hierarchy & more	היררכיה ועוד
+Highlight Cells Rules	כללי הדגשת תאים
+Highlighter	מסמן
+Histogram	היסטוגרמה
+Horizontal (Category) Axis Labels:	תוויות ציר אופקי (קטגוריות):
+Horizontal axis title:	כותרת ציר אופקי:
+Household Budget	תקציב משק בית
+How agents drive Celdas (MCP / control channel)	כיצד סוכנים מפעילים את Celdas (MCP / ערוץ בקרה)
+Hypothesized Mean Difference:	הפרש ממוצעים משוער:
+Ignore Once	התעלם פעם אחת
+Ignore blank	התעלם מריקים
+Import a text or CSV file	ייבוא קובץ טקסט או CSV
+In the last 7 days	ב-7 הימים האחרונים
+In-cell dropdown	רשימה נפתחת בתוך התא
+Include forecast statistics	כלול סטטיסטיקות תחזית
+Information	מידע
+Input	קלט
+Input Range:	טווח קלט:
+Input X Range:	טווח קלט X:
+Input Y Range:	טווח קלט Y:
+Input message:	הודעת קלט:
+Insert Calculated Field	הוסף שדה מחושב
+Insert Chart	הוספת תרשים
+Insert Function	הוסף פונקציה
+Insert Function (⇧F3)	הוסף פונקציה (⇧F3)
+Insert Hyperlink	הוספת היפר-קישור
+Insert Link	הוסף קישור
+Insert Link (⌘K)	הוסף קישור (⌘K)
+Insert Slicer	הוסף פלח נתונים
+Insert a picture	הוסף תמונה
+Insert a slicer to filter a table	הוסף פלח נתונים לסינון טבלה
+Insert an icon	הוסף סמל
+Insert rows	הוסף שורות
+Insert\nSlicer	הוסף\nפלח נתונים
+Insert…	הוסף…
+Inside Borders	גבולות פנימיים
+Interpolation	אינטרפולציה
+Interval:	מרווח:
+Italic (⌘I)	נטוי (⌘I)
+Justify	יישור לשני הצדדים
+Keep	שמור
+Keep Solver Solution	שמור פתרון הפותר
+Kth Largest (blank for none):	הגדול ה-k (ריק לללא):
+Kth Smallest (blank for none):	הקטן ה-k (ריק לללא):
+Labels in first row	תוויות בשורה הראשונה
+Last cell	תא אחרון
+Last month	החודש שעבר
+Last week	השבוע שעבר
+Left Border	גבול שמאלי
+Left margin (in):	שוליים שמאליים (אינץ'):
+Legend Entries (Series)	פריטי מקרא (סדרות)
+Less Than…	קטן מ…
+Light Blue	כחול בהיר
+Light Red Fill	מילוי אדום בהיר
+Light Red Fill with Dark Red Text	מילוי אדום בהיר עם טקסט אדום כהה
+Line	קו
+Line chart	תרשים קווי
+Line or Area	קו או שטח
+Line with Markers	קו עם סמנים
+Linear	לינארי
+Link to (web address, e-mail or Sheet!A1):	קישור אל (כתובת אינטרנט, דואר אלקטרוני או Sheet!A1):
+Linked Cell	תא מקושר
+Link…	קישור…
+List	רשימה
+Location Range:	טווח מיקום:
+Macros and scripts in this workbook (Alt+F8)	מאקרואים וסקריפטים בחוברת עבודה זו (Alt+F8)
+Make Unconstrained Variables Non-Negative	הפוך משתנים בלתי מוגבלים לאי-שליליים
+Manage Rules…	נהל כללים…
+Markers	סמנים
+Match case	התאמת רישיות
+Match entire cell contents	התאמה לתוכן התא כולו
+Max	מקסימום
+Maximum:	מקסימום:
+Median	חציון
+Middle Align	יישור לאמצע
+Min	מינימום
+Minimum / Source / Formula:	מינימום / מקור / נוסחה:
+Models	מודלים
+Modify	שינוי
+Month	חודש
+More Borders…	גבולות נוספים…
+More Colors…	צבעים נוספים…
+More commands	פקודות נוספות
+Move or Copy	העבר או העתק
+Move or Copy Sheet…	העבר או העתק גיליון…
+Moving Average	ממוצע נע
+Multiply	הכפלה
+My data has headers	לנתונים שלי יש כותרות
+My list has headers	לרשימה שלי יש כותרות
+Name	שם
+Name Manager	מנהל שמות
+Name:	שם:
+Neutral	ניטרלי
+New Comment	הערה חדשה
+New Name	שם חדש
+New Rule…	כלל חדש…
+New Workbook	חוברת עבודה חדשה
+New Worksheet Ply:	שכבת גיליון חדש:
+New title (Modify):	כותרת חדשה (שינוי):
+New…	חדש…
+Next month	החודש הבא
+Next week	השבוע הבא
+No Border	ללא גבול
+No Fill	ללא מילוי
+No picture selected	לא נבחרה תמונה
+No ranges yet.	אין טווחים עדיין.
+Normal Probability	הסתברות נורמלית
+Not in Dictionary ({cell}):	לא במילון ({cell}):
+Note	הערה
+Note:	הערה:
+Number Format	תבנית מספר
+Numbers	מספרים
+One-sided	חד-צדדית
+Open…	פתח…
+Operation	פעולה
+Orange	כתום
+Other:	אחר:
+Output	פלט
+Output Range:	טווח פלט:
+Output options	אפשרויות פלט
+Outside Borders	גבולות חיצוניים
+Oval	אליפסה
+Over, then down	לצד, ואז למטה
+Page Break Preview	תצוגה מקדימה של מעברי עמוד
+Page Breaks	מעברי עמוד
+Page Setup	הגדרת עמוד
+Page order	סדר עמודים
+Paper Size	גודל נייר
+Pareto (sorted histogram)	פארטו (היסטוגרמה ממוינת)
+Password	סיסמה
+Password (optional):	סיסמה (אופציונלי):
+Password:	סיסמה:
+Paste (⌘V)	הדבקה (⌘V)
+Paste Special	הדבקה מיוחדת
+Pen\nBlack	עט\nשחור
+Pen\nBlue	עט\nכחול
+Pen\nRed	עט\nאדום
+Percent	אחוז
+Pick From Drop-down List…	בחר מרשימה נפתחת…
+Pick From List	בחר מרשימה
+Picture file path (PNG or JPEG):	נתיב קובץ תמונה (PNG או JPEG):
+Pie	עוגה
+Pie or Doughnut	עוגה או טבעת
+Place Picture in Cell	מקם תמונה בתוך התא
+Place Picture over Cells	מקם תמונה מעל התאים
+Place in Cell	מקם בתוך תא
+Place over Cells	מקם מעל תאים
+Print Area	אזור הדפסה
+Print Titles	כותרות להדפסה
+Print failed: the printing worker stopped.	ההדפסה נכשלה: תהליך ההדפסה נעצר.
+Print failed: {error}	ההדפסה נכשלה: {error}
+Print job submitted.	עבודת ההדפסה נשלחה.
+Print job submitted: {receipt}	עבודת ההדפסה נשלחה: {receipt}
+Printer	מדפסת
+Printer default	ברירת המחדל של המדפסת
+Printer discovery failed.	חיפוש המדפסות נכשל.
+Print…	הדפסה…
+Product	מכפלה
+Protect Sheet	הגן על גיליון
+Protect Structure and Windows	הגן על מבנה וחלונות
+Protect Workbook structure	הגן על מבנה חוברת העבודה
+Protect\nSheet	הגן\nעל גיליון
+Protection	הגנה
+Purple	סגול
+Quarterly Sales Dashboard	לוח מחוונים למכירות רבעוניות
+Radar	רדאר
+Range password:	סיסמת טווח:
+Ranges that stay editable when the sheet is protected:	טווחים שנשארים ניתנים לעריכה כאשר הגיליון מוגן:
+Rank and Percentile	דירוג ואחוזון
+Recent Colors	צבעים אחרונים
+Recommended Charts	תרשימים מומלצים
+Rectangle	מלבן
+Red	אדום
+Red - Yellow - Green	אדום - צהוב - ירוק
+Red Border	גבול אדום
+Red Text	טקסט אדום
+Redo	בצע שוב
+Redo (⌘Y)	בצע שוב (⌘Y)
+Refers To	מתייחס אל
+Refers to cells:	מתייחס לתאים:
+Refers to:	מתייחס אל:
+Refresh printers	רענון רשימת המדפסות
+Regression	רגרסיה
+Remove	הסר
+Remove Duplicates	הסר כפילויות
+Remove the password (Modify)	הסר את הסיסמה (שינוי)
+Rename Sheet	שנה שם גיליון
+Replace	החלף
+Replace All	החלפת הכול
+Replace with:	החלפה ב:
+Residuals	שאריות
+Restore Original Values	שחזר ערכים מקוריים
+Right Border	גבול ימני
+Right margin (in):	שוליים ימניים (אינץ'):
+Rounded Rectangle	מלבן מעוגל
+Row Height	גובה שורה
+Row height (pixels):	גובה שורה (פיקסלים):
+Save (⌘S)	שמור (⌘S)
+Save As…	שמור בשם…
+Save Changes?	לשמור שינויים?
+Save a Copy	שמור עותק
+Save a Copy as Excel Workbook (.xlsx)…	שמור עותק כחוברת עבודה של Excel (.xlsx)…
+Save a copy as .{format}	שמור עותק כ-.{format}
+Scatter	פיזור
+Scatter or Bubble	פיזור או בועות
+Scatter with Lines	פיזור עם קווים
+Scope	היקף
+Scope (Workbook or sheet name):	היקף (חוברת עבודה או שם גיליון):
+ScreenTip:	טיפ מסך:
+Search	חיפוש
+Search Commands	חיפוש פקודות
+Search and run any command	חפש והפעל כל פקודה
+Search commands	חפש פקודות
+Search commands (⌘⇧Space)	חפש פקודות (⌘⇧Space)
+Seasonality (auto, 0 for none, or a season length):	עונתיות (אוטומטי, 0 ללא, או אורך עונה):
+Select	בחירה
+Select Data	בחר נתונים
+Select Data Source	בחר מקור נתונים
+Select Data…	בחר נתונים…
+Select a chart first.	בחר תחילה תרשים.
+Select a printer	יש לבחור מדפסת
+Select and move ink and shapes	בחר והזז דיו וצורות
+Semicolon	נקודה-פסיק
+Series	סדרה
+Series in	סדרות ב-
+Series{n}	סדרה{n}
+Series…	סדרות…
+Set Objective:	הגדר יעד:
+Set cell:	הגדר תא:
+Share: export or save a copy	שתף: ייצוא או שמירת עותק
+Sheets: {sheets}	גיליונות: {sheets}
+Shift cells down	הזז תאים למטה
+Shift cells left	הזז תאים שמאלה
+Shift cells right	הזז תאים ימינה
+Shift cells up	הזז תאים למעלה
+Show Formulas (⌃`)	הצג נוסחאות (⌃`)
+Single	יחיד
+Single Accounting	חשבונאי יחיד
+Skip blanks	דלג על ריקים
+Slicer	פלח נתונים
+Solve	פתור
+Solver Parameters	פרמטרים של הפותר
+Solver Results	תוצאות הפותר
+Sort & Filter	מיון וסינון
+Sort Ascending	מיון בסדר עולה
+Sort Descending	מיון בסדר יורד
+Sort by	מיין לפי
+Source:	מקור:
+Space	רווח
+Special…	מיוחד…
+Spelling (F7)	איות (F7)
+Stacked Area	שטח מוערם
+Stacked Bar	פסים מוערמים
+Stacked Column	עמודות מוערמות
+Stacked Line	קו מוערם
+Standard Colors	צבעים סטנדרטיים
+Standard Errors	שגיאות תקן
+Standard Width	רוחב רגיל
+Standard column width (pixels):	רוחב עמודה רגיל (פיקסלים):
+Standardized Residuals	שאריות מתוקננות
+Start a conversation:	התחל שיחה:
+Start a new workbook	התחל חוברת עבודה חדשה
+Statistic	סטטיסטיקה
+Statistical	סטטיסטי
+Step value:	ערך צעד:
+Stock	מניות
+Stop value:	ערך עצירה:
+Subject to the Constraints:	בכפוף לאילוצים:
+Submitting print job…	שולח עבודת הדפסה…
+Subtract	חסר
+Suggestions:	הצעות:
+Sum	סכום
+Summary statistics	סטטיסטיקות סיכום
+Sunburst	שמש
+Switch Row/Column	החלף שורה/עמודה
+Tab	כרטיסייה
+Table (⌘T)	טבלה (⌘T)
+Table Styles	סגנונות טבלה
+Tab|Insert	הוספה
+Text length	אורך טקסט
+Text that Contains…	טקסט שמכיל…
+Text to Columns	טקסט לעמודות
+The output range already holds data. Replace it with the report?	טווח הפלט כבר מכיל נתונים. להחליף בדוח?
+The spelling check is complete for the entire sheet.	בדיקת האיות הושלמה לכל הגיליון.
+Theme Colors	צבעי ערכת נושא
+Themed Cell Styles	סגנונות תא לפי ערכת נושא
+Then by	ואחר כך לפי
+There are no conditional formatting rules on this sheet.	אין כללי עיצוב מותנה בגיליון זה.
+Thick Bottom Border	גבול תחתון עבה
+Thick Outside Borders	גבולות חיצוניים עבים
+This month	החודש הנוכחי
+This week	השבוע הנוכחי
+This workbook	חוברת עבודה זו
+This workbook has no scripts or macros.	בחוברת עבודה זו אין סקריפטים או מאקרואים.
+Timeline range (blank: first column of the selection):	טווח ציר זמן (ריק: עמודה ראשונה של הבחירה):
+Title:	כותרת:
+Titles and Headings	כותרות וכותרות משנה
+To value:	לערך:
+To:	אל:
+Today	היום
+Tomorrow	מחר
+Top	עליון
+Top Align	יישור לראש
+Top Border	גבול עליון
+Top and Bottom Border	גבול עליון ותחתון
+Top and Double Bottom Border	גבול עליון וגבול תחתון כפול
+Top and Thick Bottom Border	גבול עליון וגבול תחתון עבה
+Top margin (in):	שוליים עליונים (אינץ'):
+Top/Bottom Rules	כללי עליון/תחתון
+Total	סך הכול
+Transpose (E)	שנה כיוון (E)
+Treat consecutive delimiters as one	התייחס למפרידים רצופים כאחד
+Treemap	מפת עץ
+Triangle	משולש
+Two-sided printing	הדפסה דו-צדדית
+Two-sided: long edge	דו-צדדית: הקצה הארוך
+Two-sided: short edge	דו-צדדית: הקצה הקצר
+Type	סוג
+Type a command, e.g. freeze, chart, bold…	הקלד פקודה, למשל הקפאה, תרשים, מודגש…
+Type to filter…	הקלד לסינון…
+Underline (⌘U)	קו תחתון (⌘U)
+Undo	בטל
+Undo (⌘Z)	בטל (⌘Z)
+Undo list	רשימת ביטולים
+Unhide	הצג
+Unhide Sheet…	הצג גיליון…
+Unhide sheet:	הצג גיליון:
+Unlock with password	בטל נעילה באמצעות סיסמה
+Unprotect Sheet	בטל הגנה על גיליון
+Unprotect Workbook	בטל הגנה על חוברת עבודה
+Up	למעלה
+Use AutoFilter	השתמש במסנן אוטומטי
+Use function	השתמש בפונקציה
+Validation	אימות
+Value	ערך
+Value Of:	ערך של:
+Values (V)	ערכים (V)
+Values and number formats	ערכים ותבניות מספר
+Values range (blank: second column of the selection):	טווח ערכים (ריק: עמודה שנייה של הבחירה):
+Variable 1 Range:	טווח משתנה 1:
+Variable 2 Range:	טווח משתנה 2:
+Version {version}	גרסה {version}
+Vertical axis title:	כותרת ציר אנכי:
+Visible cells only	תאים גלויים בלבד
+Warning	אזהרה
+Warning Text	טקסט אזהרה
+Watch\nWindow	חלון\nצפייה
+Waterfall	מפל
+Web	אינטרנט
+Weekday	יום בשבוע
+What-If Analysis	ניתוח מה-אם
+White - Green	לבן - ירוק
+White - Red	לבן - אדום
+Whole number	מספר שלם
+Win/Loss	ניצחון/הפסד
+Within workbook	בתוך חוברת העבודה
+Workbook	חוברת עבודה
+Workbook Statistics	סטטיסטיקות חוברת עבודה
+Workbook\nStatistics	סטטיסטיקות\nחוברת עבודה
+Year	שנה
+Yellow Fill with Dark Yellow Text	מילוי צהוב עם טקסט צהוב כהה
+Z to A	מ-ת עד א
+Zeros	אפסים
+Zoom In	הגדל
+Zoom Out	הקטן
+Zoom to 100%	הגדל ל-100%
+Zoom to Selection	התמקד בבחירה
+Zoom…	זום…
+and:	ו:
+applies to	חל על
+between	בין
+dashed	מקווקו
+dotted	מנוקד
+double	כפול
+equal to	שווה ל
+greater than	גדול מ
+greater than or equal to	גדול או שווה ל
+less than	קטן מ
+less than or equal to	קטן או שווה ל
+medium	בינוני
+none	ללא
+not between	לא בין
+not equal to	שונה מ
+t-Test: Paired Two Sample for Means	מבחן t: זוגות מדגמים לממוצעים
+t-Test: Two-Sample Assuming Equal Variances	מבחן t: שני מדגמים עם שונויות שוות
+t-Test: Two-Sample Assuming Unequal Variances	מבחן t: שני מדגמים עם שונויות לא שוות
+thick	עבה
+thin	דק
+this workbook	חוברת עבודה זו
+with	עם
+{count} cell(s) found	נמצאו {count} תא(ים)
+£ English (United Kingdom)	£ אנגלית (בריטניה)
+¥ Japanese	¥ יפנית
+— 1 step	— צעד אחד
+— VBA project (preserved, not run)	— פרויקט VBA (נשמר, לא הופעל)
+— {steps} steps	— {steps} צעדים
+€ Euro	€ אירו
+No printers found. Configure a system printer or export a PDF.	לא נמצאו מדפסות. יש להגדיר מדפסת במערכת או לייצא קובץ PDF.
+Protect workbook for: Structure (sheets can't be added, moved, renamed, hidden or deleted).	הגן על חוברת העבודה עבור: מבנה (לא ניתן להוסיף, להזיז, לשנות שם, להסתיר או למחוק גיליונות).
+Forecast start (a date or number in the history; blank: after the last point):	תחילת תחזית (תאריך או מספר בהיסטוריה; ריק: אחרי הנקודה האחרונה):
+Header (&L left, &C center, &R right; &P page, &N pages, &D date, &A sheet):	כותרת עליונה (&L שמאל, &C מרכז, &R ימין; &P עמוד, &N עמודים, &D תאריך, &A גיליון):
+Restore Down	שחזר למטה
+Add Level	הוסף רמה
+Delete Level	מחק רמה
+Copy Level	העתק רמה
+Move Up	הזז למעלה
+Move Down	הזז למטה
+Order	סדר
+Sort|Column	עמודה
+Column {letters}	עמודה {letters}
+Smallest to Largest	מהקטן לגדול
+Largest to Smallest	מהגדול לקטן
+Close the Sort dialog before switching or changing worksheets.	סגור את תיבת המיון לפני מעבר או שינוי של גיליונות.
+Return to the original worksheet to sort, or cancel.	חזור לגיליון המקורי כדי למיין, או בטל.
+Numerical Count	ספירה מספרית
+Minimum	מינימום
+Maximum	מקסימום
+Circular References: {cell}	הפניות מעגליות: {cell}
+Width: {chars} ({pixels} pixels)	רוחב: {chars} ({pixels} פיקסלים)
+Height: {points} ({pixels} pixels)	גובה: {points} ({pixels} פיקסלים)
+Picture in cell	תמונה בתא
+Picture: {alt}	תמונה: {alt}
+Format Control: {name}	בקרת עיצוב: {name}
+Error at character {position}: {message}	שגיאה בתו {position}: {message}
+Macro definitions are not supported in equations.	הגדרות מאקרו אינן נתמכות בנוסחאות.
+A % can't be combined with a link in an equation.	אי אפשר לשלב % עם קישור בנוסחה.
+Equations can nest at most 32 levels deep.	נוסחאות יכולות להיות מקוננות עד 32 רמות לכל היותר.
+An equation can be at most 4096 bytes long.	נוסחה יכולה להיות באורך של 4096 בתים לכל היותר.
+An equation can have at most 2500 matrix cells (rows times the widest row).	לנוסחה יכולים להיות 2500 תאי מטריצה לכל היותר (שורות כפול השורה הרחבה ביותר).
+This equation is too large to draw.	נוסחה זו גדולה מדי לציור.
+This equation could not be laid out.	לא ניתן היה לסדר את הנוסחה הזו.
+Saved macro “{name}” ({steps} step)	מאקרו שמור “{name}” ({steps} צעד)
+Saved macro “{name}” ({steps} steps)	מאקרו שמור “{name}” ({steps} צעדים)
+without {key}: another macro took it while recording	בלי {key}: מאקרו אחר תפס אותו בזמן ההקלטה
+Recording stopped	ההקלטה נעצרה
+Macro “{name}” stopped: {message}	המאקרו “{name}” נעצר: {message}
+Ran macro “{name}” ({steps} step)	המאקרו “{name}” הופעל ({steps} צעד)
+Ran macro “{name}” ({steps} steps)	המאקרו “{name}” הופעל ({steps} צעדים)
+Double superscript	חזקה כפולה
+Double subscript	מדד תחתון כפול
+Extra }	} מיותר
+Unexpected end of input in a macro argument	סוף קלט לא צפוי בארגומנט של מאקרו
+Expected \\right after \\left	צפוי \\right אחרי \\left
+\\middle must be within \\left and \\right	\\middle חייב להיות בתוך \\left ו-\\right
+Invalid environment name	שם סביבה לא תקין
+Expected \\end after environment body	צפוי \\end אחרי גוף הסביבה
+Expected URL	צפויה כתובת URL
+\\tag requires an argument	\\tag דורש ארגומנט
+only one infix operator per group	מותר רק אופרטור infix אחד בכל קבוצה
+Expected color token	צפוי אסימון צבע
+Expected size for \\raisebox	צפוי גודל עבור \\raisebox
+Expected size for \\rule width	צפוי גודל לרוחב של \\rule
+Expected size for \\rule height	צפוי גודל לגובה של \\rule
+Cannot use both \\tag and \\nonumber in the same row	אי אפשר להשתמש גם ב-\\tag וגם ב-\\nonumber באותה שורה
+Multiple \\tag in a row	\\tag מרובים בשורה
+\\tag must appear at the end of the row after the equation body	\\tag חייב להופיע בסוף השורה, אחרי גוף הנוסחה
+Multiple \\nonumber in a row	\\nonumber מרובים בשורה
+\\nonumber must appear at the end of the row	\\nonumber חייב להופיע בסוף השורה
+Too many tab characters: &	יותר מדי תווי טאב: &
+Invalid column alignment for array	יישור עמודה לא תקין למערך
+Expected column alignment character	צפוי תו יישור עמודה
+Expected l or c or r	צפוי l או c או r
+Expected ]	צפוי ]
+Unexpected end of CD row after @	סוף לא צפוי של שורת CD אחרי @
+Invalid column alignment for subarray	יישור עמודה לא תקין ל-subarray
+{subarray} can contain only one column	{subarray} יכול להכיל עמודה אחת בלבד
+prooftree has a \\LeftLabel or \\RightLabel without a following inference command	ל-prooftree יש \\LeftLabel או \\RightLabel ללא פקודת הסקה שאחריו
+Recursion limit exceeded	חרגת ממגבלת הרקורסיה
+Too many expansions: infinite loop or need to increase maxExpand setting	יותר מדי הרחבות: לולאה אינסופית, או שיש להגדיל את ההגדרה maxExpand
+Expected raw style for \\htmlStyle	צפוי סגנון גולמי עבור \\htmlStyle
+\\verb assertion failed	טענת \\verb נכשלה
+Undefined control sequence: {name}	רצף בקרה לא מוגדר: {name}
+Expected '{expected}', got '{got}'	צפוי '{expected}', התקבל '{got}'
+Expected group after '{symbol}'	צפויה קבוצה אחרי '{symbol}'
+Expected delimiter as argument to '{function}'	צפוי מפריד כארגומנט של '{function}'
+Expected group as argument to '{function}'	צפויה קבוצה כארגומנט של '{function}'
+Got function '{function}' with no arguments as superscript	התקבלה הפונקציה '{function}' ללא ארגומנטים כחזקה
+Got function '{function}' with no arguments as subscript	התקבלה הפונקציה '{function}' ללא ארגומנטים כמדד תחתון
+Got function '{function}' with no arguments as argument to '{parent}'	התקבלה הפונקציה '{function}' ללא ארגומנטים כארגומנט של '{parent}'
+Got function '{function}' with no arguments as \\tag	התקבלה הפונקציה '{function}' ללא ארגומנטים כ-\\tag
+Can't use function '{function}' in text mode	אי אפשר להשתמש בפונקציה '{function}' במצב טקסט
+Can't use function '{function}' in math mode	אי אפשר להשתמש בפונקציה '{function}' במצב מתמטי
+Invalid color: '{color}'	צבע לא תקין: '{color}'
+Invalid size: '{size}'	גודל לא תקין: '{size}'
+Invalid unit: '{unit}'	יחידה לא תקינה: '{unit}'
+Invalid delimiter '{delimiter}' after '{function}'	מפריד לא תקין '{delimiter}' אחרי '{function}'
+Invalid delimiter type '{type}' after '{function}'	סוג מפריד לא תקין '{type}' אחרי '{function}'
+Invalid delimiter type '{type}'	סוג מפריד לא תקין '{type}'
+No such environment: {name}	אין סביבה כזו: {name}
+Expected argument to \\begin{{name}}	צפוי ארגומנט עבור \\begin{{name}}
+Mismatch: \\begin{{begin}} matched by \\end{{end}}	אי התאמה: \\begin{{begin}} מותאם ל-\\end{{end}}
+{command} valid only within array environment	{command} תקף רק בתוך סביבת array
+Mismatched {command}	{command} לא תואם
+Expected & or \\\\ or \\cr or \\end, got '{got}'	צפוי & או \\\\ או \\cr או \\end, התקבל '{got}'
+Unknown column alignment: {alignment}	יישור עמודה לא מוכר: {alignment}
+Too many math in a row: expected {expected}, but got {got}	יותר מדי מתמטיקה בשורה: צפוי {expected}, התקבל {got}
+Unknown CD directive: @{directive}	הנחיית CD לא מוכרת: @{directive}
+Expected argument for {command}	צפוי ארגומנט עבור {command}
+{command} needs {count} premise(s), but only {available} available	{command} דורש {count} הנחה/הנחות, אבל רק {available} זמינות
+{command} valid only as a supported bussproofs command within prooftree	{command} תקף רק כפקודת bussproofs נתמכת בתוך prooftree
+prooftree ended with {count} proof stack item(s), expected 1	prooftree הסתיים עם {count} פריטים במחסנית ההוכחה, צפוי 1
+\\@char has non-numeric argument {argument}	ל-\\@char יש ארגומנט לא מספרי {argument}
+\\@char with invalid code point {code}	ל-\\@char יש קוד יוניקוד לא תקין {code}
+Invalid environment name character: {character}	תו לא תקין בשם סביבה: {character}
+VBA macros in this workbook	מאקרו VBA בחוברת עבודה זו
+Reverse the order	הפוך את הסדר
+Grab bag	שק מעורב
+No contributor data was built into this copy.	לא נכללו נתוני תורמים בעותק זה.
+No model credits were built into this copy.	לא נכללו קרדיטים של מודלים בעותק זה.
+Run a macro	הפעל מאקרו
+Run a command	הפעל פקודה
+Macro name:	שם המאקרו:
+This workbook has no macros yet.	אין עדיין מאקרואים בחוברת עבודה זו.
+Run it on:	הפעל על:
+The selection when the button is pressed	הבחירה בעת לחיצה על הכפתור
+Always this range:	תמיד טווח זה:
+Output to (optional):	פלט אל (אופציונלי):
+Command:	פקודה:
+Parameters (JSON):	פרמטרים (JSON):
+Text:	טקסט:
+Orientation:	כיוון:
+Debugging “{name}”	מנפה באגים את “{name}”
+Open the macro in the step editor	פתח את המאקרו בעורך הצעדים
+Stop recording and save the macro	עצור את ההקלטה ושמור את המאקרו
+Scripts in this workbook came from a file and are disabled.	סקריפטים בחוברת עבודה זו הגיעו מקובץ ונוטרלו.
+Trust Scripts	אמן סקריפטים
+Let this workbook's scripts run for the rest of this session	אפשר להרצת הסקריפטים של חוברת עבודה זו עד סוף ההפעלה
+Run	הפעל
+Step Into	היכנס פנימה
+Open the macro in the step editor and stop before its first step	פתח את המאקרו בעורך הצעדים ועצור לפני הצעד הראשון שלו
+Create	צור
+Write a new macro with this name	כתוב מאקרו חדש עם שם זה
+Options…	אפשרויות…
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	לחוברת עבודה זו יש גם פרויקט VBA. Celdas מפעיל את המאקרואים שלו (שואל קודם) ושומר את הפרויקט בעת השמירה.
+Macro name: {name}	שם המאקרו: {name}
+Shortcut key:	מקש קיצור:
+Description:	תיאור:
+Preview	תצוגה מקדימה
+No comments on this sheet yet. Select a cell and choose New Comment.	אין עדיין הערות בגיליון זה. בחר תא ולחץ על הערה חדשה.
+Resolved	נפתר
+Send	שלח
+Reply…	תגובה…
+Add Watch (active cell)	הוסף צפייה (התא הפעיל)
+Cell	תא
+Formula	נוסחה
+There are no shapes, pictures or charts on this sheet.	אין צורות, תמונות או תרשימים בגיליון זה.
+Bring Forward	הבא לחזית
+Send Backward	שלח לאחור
+Select a chart to format it.	בחר תרשים כדי לעצב אותו.
+The chart no longer exists.	התרשים כבר אינו קיים.
+Chart Type	סוג תרשים
+Legend	מקרא
+Elements	רכיבים
+Data Labels	תוויות נתונים
+Data Table	טבלת נתונים
+Available for column, bar, line, area and compatible combo charts.	זמין לתרשימי עמודות, עמודות אופקיות, קו, שטח ושילובים תואמים.
+Fill…	מילוי…
+Colors & Layout	צבעים ופריסה
+Layout {n}	פריסה {n}
+LaTeX:	LaTeX:
+⌘/Ctrl+Enter to {verb}	⌘/Ctrl+Enter כדי {verb}
+Macro: {name}{dirty}	מאקרו: {name}{dirty}
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	המאקרו נמצא ב-“{title}”. עבור אליה כדי לערוך, לבדוק או להפעיל את המאקרו.
+Stop debugging	הפסק ניפוי שגיאות
+Keep the changes the macro has made so far? They are one undo step either way.	לשמור את השינויים שהמאקרו ביצע עד כה? בכל מקרה זה צעד ביטול אחד.
+Undo Changes	בטל שינויים
+Keep Changes	שמור שינויים
+Save changes to macro “{name}”?	לשמור את השינויים במאקרו “{name}”?
+Runs with:	פועל עם:
+Changed so far: {changes}	השתנה עד כה: {changes}
+nothing	כלום
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	בדיקה מציגה על הרשת מה המאקרו קורא וכותב. לחץ על השוליים של צעד כדי להגדיר נקודת עצירה.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	אין עדיין צעדים. הוסף צעד בוחר פקודה, או הקלט אחת דרך אוטומציה › הקלט מאקרו.
+Breakpoint: the debugger stops before this step	נקודת עצירה: מנפה הבאגים ייעצר לפני צעד זה
+Run this step (a disabled step is skipped)	הפעל צעד זה (צעד מושבת מדולג)
+Search commands, e.g. bold, sort, set…	חפש פקודות, למשל מודגש, מיון, הגדר…
+No command matches.	אין פקודה תואמת.
+Rel	יחסי
+Relative: a token that follows the input the macro runs on	יחסי: אסימון שבא אחרי הקלט שעליו פועל המאקרו
+Absolute: always these cells	מוחלט: תמיד התאים האלה
+Tokens	אסימונים
+= {cell} on the example	= {cell} בדוגמה
+Select a step to see its settings.	בחר צעד כדי לראות את הגדרותיו.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	צעדים כאן ירוצו כאשר ה-If הוא {state}. הוסף צעד מכניס צעד לענף זה.
+Step {path} · {title}	צעד {path} · {title}
+Change…	שנה…
+Enabled	מופעל
+Breakpoint	נקודת עצירה
+For each	לכל
+row	שורה
+column	עמודה
+of:	של:
+At most	עד
+times	פעמים
+Inside, Row (or Column) stands for the current one, e.g. Row.right.	בפנים, Row (או Column) מייצג את הנוכחי, למשל Row.right.
+If cell	אם התא
+value	הערך
+Message:	הודעה:
+Undo what the macro did before stopping	בטל את מה שהמאקרו עשה לפני העצירה
+parameter	פרמטר
+The ranges the macro works on. Each is checked before the macro runs.	הטווחים שעליהם פועל המאקרו. כל אחד נבדק לפני הפעלת המאקרו.
+No inputs: the macro works on fixed cells only.	אין קלט: המאקרו פועל רק על תאים קבועים.
+Shape:	צורה:
+range	טווח
+single cell	תא בודד
+Data rows:	שורות נתונים:
+Columns:	עמודות:
+First row holds column names	השורה הראשונה מכילה שמות עמודות
+Every cell must hold something	כל תא חייב להכיל ערך
+Each column must hold:	כל עמודה חייבת להכיל:
+Example (what Check, Run and Debug use here):	דוגמה (מה שבדיקה, הפעלה וניפוי שגיאות משתמשים בו כאן):
+Use current selection as example	השתמש בבחירה הנוכחית כדוגמה
+Always run on this range	הפעל תמיד על טווח זה
+Otherwise the macro runs on the selection	אחרת המאקרו פועל על הבחירה
+Output anchor (what the Output token stands for):	עוגן פלט (מה שהאסימון Output מייצג):
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	השאר ריק כשאף צעד אינו משתמש ב-Output. אסימון כמו Input.right ישמור אותו ליד הנתונים.
+When results would land on cells that hold data:	כאשר התוצאות היו נכתבות לתאים שמכילים נתונים:
+Agents and other programs that run the macro get an error instead of the question.	סוכנים ותוכניות אחרות שמפעילות את המאקרו יקבלו שגיאה במקום השאלה.
+May use files through: {list}	רשאי להשתמש בקבצים דרך: {list}
+No macros in this workbook	אין מאקרואים בחוברת עבודה זו
+Table Name:	שם טבלה:
+Can't Undo	לא ניתן לבטל
+Undo {label}	בטל {label}
+Require Bounds on Variables	דרוש גבולות למשתנים
+Reset All	אפס הכול
+Load/Save	טעינה/שמירה
+Model Range:	טווח מודל:
+Load	טען
+{range} already holds data. Replace it with the model?	ב-{range} כבר יש נתונים. להחליף אותם במודל?
+Don't Replace	אל תחליף
+Reports:	דוחות:
+{n}. {kind}  applies to {ranges}	{n}. {kind}  חל על {ranges}
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	סוכנים יכולים להפעיל את Celdas במלואו. כל פריט תפריט, כפתור ומחווה הוא פקודה:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	{count} פקודות מנוע זמינות. ראה docs/mcp.md ו-docs/control-protocol.md.
+↑  Sort Ascending	↑  מיון בסדר עולה
+↓  Sort Descending	↓  מיון בסדר יורד
+apply	החל
+insert	הוסף
+true	אמת
+false	שקר
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	הצג וערוך את קוד ה-VBA של חוברת עבודה זו (Alt+F11)
+Modules	מודולים
+Module	מודול
+Class module	מודול מחלקה
+The code behind a sheet or the workbook	הקוד שמאחורי גיליון או חוברת העבודה
+Remove Module	הסר מודול
+New module name	שם המודול החדש
+Add Module	הוסף מודול
+Add Class	הוסף מחלקה
+Revert	החזר
+Procedure	פרוצדורה
+Remove module “{name}”?	להסיר את המודול “{name}”?
+This can be undone with Undo until the workbook is closed.	אפשר לבטל זאת באמצעות בטל עד שחוברת העבודה תיסגר.
+Save changes to the VBA code?	לשמור את השינויים בקוד ה-VBA?
+The active workbook has no VBA project.	לחוברת העבודה הפעילה אין פרויקט VBA.
+The project has no modules.	בפרויקט אין מודולים.
+Module added.	המודול נוסף.
+Module removed.	המודול הוסר.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	נשמר הקוד של {n} מודול(ים). שאר הפרויקט נשמר כפי שהיה.
+All done. We made {n} replacements.	הסתיים. בוצעו {n} החלפות.
+Current value must be a whole number from 0 to {max}.	הערך הנוכחי חייב להיות מספר שלם מ-0 עד {max}.
+Current value must be between {min} and {max}.	הערך הנוכחי חייב להיות בין {min} ל-{max}.
+Do you want to delete macro “{name}”?	האם למחוק את המאקרו “{name}”?
+Do you want to delete script “{name}”?	האם למחוק את הסקריפט “{name}”?
+Run macro '{name}'? It came with a workbook you opened.	להפעיל את המאקרו '{name}'? הוא הגיע עם חוברת עבודה שפתחת.
+{what}. Overwrite them, or move the data out of the way?	{what}. לדרוס אותם, או להזיז את הנתונים הצידה?
+Ranges that stay editable when the sheet is protected:\n{summary}	טווחים שנשארים ניתנים לעריכה כאשר הגיליון מוגן:\n{summary}
+The model was saved to {range}.	המודל נשמר אל {range}.
+The parameters aren't valid JSON: {error}	הפרמטרים אינם JSON תקין: {error}
+The picture on the clipboard can't be pasted: {error}	לא ניתן להדביק את התמונה שבלוח: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	השאלה נגעה ל-“{book}”, שאינה עוד חוברת העבודה הפעילה, ולכן לא בוצע דבר.
+{label} must be a whole number from 0 to {max}.	{label} חייב להיות מספר שלם מ-0 עד {max}.
+ · at a breakpoint	· בנקודת עצירה
+ · pass {at} of {of}	· מעבר {at} מתוך {of}
+, over no data	, מעל אין נתונים
+, {n} of them hold data (red)	, {n} מהם מכילים נתונים (באדום)
+. Later steps can't be previewed.	. לא ניתן לתצוגה מקדימה של צעדים מאוחרים יותר.
+Accent {n}	הדגשה {n}
+Assign Action: {name}	הקצה פעולה: {name}
+Breakpoint {n}	נקודת עצירה {n}
+Choose the cell to test.	בחר את התא לבדיקה.
+Choose the range to repeat over.	בחר את הטווח שעליו יחזור.
+Column {n}	עמודה {n}
+Height	גובה
+Width	רוחב
+If	אם
+Repeat	חזרה
+If {cell} is empty	אם {cell} ריק
+If {cell} isn't empty	אם {cell} אינו ריק
+If {cell} {op} {value}	אם {cell} {op} {value}
+contains	מכיל
+Insert {symbol}	הוסף {symbol}
+Needs approval before it can run: it {asks}.	דורש אישור לפני הפעלה: הוא {asks}.
+Paused before step {step} · {what}	הושהה לפני צעד {step} · {what}
+Select {range}	בחר {range}
+Series {n}	סדרה {n}
+Set {cell} to {value}	קבע את {cell} ל-{value}
+Show Data Table	הצג טבלת נתונים
+Step {n}: {text}	צעד {n}: {text}
+Stop: {message}	עצירה: {message}
+Stopped: {message}	נעצר: {message}
+Stopped; the changes were undone.	נעצר; השינויים בוטלו.
+The macro failed; nothing was changed.	המאקרו נכשל; דבר לא שונה.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	המאקרו “{name}” נמצא ב-“{book}”. עבור אליה כדי לשמור, לבדוק או להפעיל את המאקרו.
+There is no command “{id}”.	אין פקודה “{id}”.
+{id} can't run in a macro: {why}.	{id} לא יכול לרוץ במאקרו: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: המאקרו חייב לציין אותו בהרשאות שלו.
+Repeat for each row of {range}	חזור על כל שורה של {range}
+Repeat for each column of {range}	חזור על כל עמודה של {range}
+Check passed: writes {n} cell	הבדיקה עברה: כותב {n} תא
+Check passed: writes {n} cells	הבדיקה עברה: כותב {n} תאים
+Ran {n} step.	הופעל {n} צעד.
+Ran {n} steps.	הופעלו {n} צעדים.
+Finished: {n} step ran, one undo step.	הסתיים: צעד {n} הופעל, צעד ביטול אחד.
+Finished: {n} steps ran, one undo step.	הסתיים: {n} צעדים הופעלו, צעד ביטול אחד.
+Stopped after {n} step; the changes were kept.	נעצר לאחר {n} צעד; השינויים נשמרו.
+Stopped after {n} steps; the changes were kept.	נעצר לאחר {n} צעדים; השינויים נשמרו.
+Change the command	שנה את הפקודה
+Add a step	הוסף צעד
+{name} options	אפשרויות {name}
+Actions	פעולות
+Activate Sheet	הפעל גיליון
+Active Field	שדה פעיל
+Add Field	הוספת שדה
+Add Scenario	הוסף תרחיש
+Add-ins	תוספים
+Advanced…	מתקדם…
+Align	יישור
+All Scripts	כל הסקריפטים
+Allow Edit Ranges…	אפשר טווחי עריכה…
+Analysis	ניתוח
+Arrange	סדר
+Arrange All	סדר הכול
+Assign Action	הקצה פעולה
+AutoFill	מילוי אוטומטי
+Background	רקע
+Banded Columns	עמודות מפוספסות
+Banded Rows	שורות מפוספסות
+Calculated Field	שדה מחושב
+Calculations	חישובים
+Cell Controls	פקדי תא
+Cells	תאים
+Change Chart Type…	שנה סוג תרשים…
+Change Colors	שינוי צבעים
+Change Control Value	שנה ערך פקד
+Change Data Source	שנה מקור נתונים
+Chart Layouts	פריסות תרשים
+Chart Properties	מאפייני תרשים
+Chart Recommendations	המלצות תרשים
+Chart Styles	סגנונות תרשים
+Charts	תרשימים
+Check Macro	בדוק מאקרו
+Check Value Against Validation	בדוק ערך מול האימות
+Clear Slicer Filter	נקה מסנן פלח נתונים
+Clipboard	לוח
+Close Window	סגור חלון
+Colors	צבעים
+Consolidate…	איחוד…
+Controls	פקדים
+Convert	המרה
+Current Selection	בחירה נוכחית
+Custom Views…	תצוגות מותאמות…
+Customize Status Bar	התאם את שורת המצב
+Data Analysis…	ניתוח נתונים…
+Data Tools	כלי נתונים
+Defined Names	שמות מוגדרים
+Delete Chart	מחק תרשים
+Delete Macro	מחק מאקרו
+Delete Name	מחק שם
+Delete Object	מחק אובייקט
+Delete PivotTable	מחק PivotTable
+Delete Scenario	מחק תרחיש
+Delete Script	מחק סקריפט
+Delete Slicer	מחק פלח נתונים
+Drag and Drop	גרירה והשלכה
+Draw Border	צייר גבול
+Edit Cell	ערוך תא
+Edit Equation	עריכת משוואה
+Edit Text Box	ערוך תיבת טקסט
+Editing	עריכה
+Effects	אפקטים
+Encode Workbook	הצפן חוברת עבודה
+Enter Cell	הזן תא
+Evaluate	חשב ערך
+Expand/Collapse Field	הרחב/כווץ שדה
+Export as CSV	ייצוא ל-CSV
+Export as PDF	ייצוא ל-PDF
+Field List	רשימת שדות
+Fill Down	מילוי למטה
+Fill Left	מילוי שמאלה
+Fill Range With Input	מלא טווח בקלט
+Fill Right	מילוי ימינה
+Fill Up	מילוי למעלה
+Filter Column	סנן עמודה
+Filter Items	סנן פריטים
+First Column	עמודה ראשונה
+Fonts	גופנים
+Forecast	תחזית
+Form Controls	פקדי טופס
+Format Control	עיצוב בקרה
+Format Painter	מברשת עיצוב
+Format Selection	עצב בחירה
+Formula Auditing	ביקורת נוסחאות
+From Table/Range	מטבלה/טווח
+From Text/CSV	מטקסט/CSV
+Function Library	ספריית פונקציות
+Get & Transform Data	קבלה ושינוי נתונים
+Get Cell	קבל תא
+Get Data	קבל נתונים
+Get Macro	קבל מאקרו
+Grand Totals	סיכומים כלליים
+Group Field	קבץ שדה
+Header Row	שורת כותרת
+Hide & Unhide	הסתר והצג
+Illustrations	איורים
+Ink Stroke	קו דיו
+Ink to Shape	דיו לצורה
+Inspect Workbook	בדוק חוברת עבודה
+Lasso Select	בחירה בלאסו
+Last Column	עמודה אחרונה
+Layout	פריסה
+Links	קישורים
+List Commands	רשימת פקודות
+List Functions	רשימת פונקציות
+List Macros	רשימת מאקרואים
+List VBA Procedures	רשימת פרוצדורות VBA
+Load Model	טען מודל
+Move Chart…	הזז תרשים…
+Move Columns	הזז עמודות
+Move Field	הזז שדה
+Move Object	הזז אובייקט
+Move Selection	הזז בחירה
+New Cell Style…	סגנון תא חדש…
+New Script	סקריפט חדש
+New Window	חלון חדש
+Next Cell in Selection	התא הבא בבחירה
+Next Corner of Selection	הפינה הבאה של הבחירה
+Next Sheet	הגיליון הבא
+Object Properties	מאפייני אובייקט
+Outline Settings	הגדרות תצורה
+Pen	עט
+Picture	תמונה
+PivotChart	PivotChart
+PivotTable Analyze	ניתוח PivotTable
+PivotTable Design	עיצוב PivotTable
+PivotTable Layout	פריסת PivotTable
+PivotTable Options	אפשרויות PivotTable
+PivotTable Styles	סגנונות PivotTable
+PivotTables	PivotTables
+Press Button	לחץ כפתור
+Previous Sheet	הגיליון הקודם
+Print Gridlines	הדפס קווי רשת
+Print Headings	הדפס כותרות
+Print Preview	תצוגה מקדימה להדפסה
+Proofing	הגהה
+Protect	הגנה
+Python Output	פלט Python
+Queries & Connections	שאילתות וחיבורים
+Quick Layout	פריסה מהירה
+Read Range	קרא טווח
+Recommended PivotTables	PivotTables מומלצים
+Record Actions	הקלט פעולות
+Refresh All	רענן הכול
+Remove VBA Module	הסר מודול VBA
+Rename Macro	שנה שם מאקרו
+Reply	תגובה
+Resize Table	שנה גודל טבלה
+Resolve Thread	סמן שרשור כפתור
+Rotate	סיבוב
+Run Macro	הפעל מאקרו
+Run Script	הפעל סקריפט
+Run VBA Macro	הפעל מאקרו VBA
+Save Macro	שמור מאקרו
+Save Model	שמור מודל
+Save VBA Module	שמור מודול VBA
+Save as Web Page	שמור כדף אינטרנט
+Scale to Fit	התאם לדף
+Scenario Summary	סיכום תרחישים
+Scripting Tools	כלי סקריפטים
+Select All	בחר הכול
+Select Current Region	בחר אזור נוכחי
+Select Dependents	בחר תלויים
+Select Entire Column	בחר עמודה שלמה
+Select Entire Row	בחר שורה שלמה
+Select Precedents	בחר תלויות קודמות
+Selection Pane	חלונית הבחירה
+Selection Statistics	סטטיסטיקות בחירה
+Set Python Code	הגדר קוד Python
+Set Values	הגדר ערכים
+Shape Fill	מילוי צורה
+Shape Outline	קו מתאר של צורה
+Shape Styles	סגנונות צורה
+Sheet Options	אפשרויות גיליון
+Show Comments	הצגת הערות
+Show Details	הצג פרטים
+Show Horizontal Scroll Bar	הצג סרגל גלילה אופקי
+Show Objects	הצג אובייקטים
+Show Outline Levels	הצג רמות מתאר
+Show Outline Symbols	הצג סמלי מתאר
+Show Scenario	הצג תרחיש
+Show Sheet Tabs	הצג כרטיסיות גיליון
+Show VBA Source	הצג מקור VBA
+Show Vertical Scroll Bar	הצג סרגל גלילה אנכי
+Show Zeros	הצג אפסים
+Shrink to Fit	כווץ להתאמה
+Solver Reports	דוחות הפותר
+Solver…	הפותר…
+Sort Field	מיין שדה
+Sort…	מיון…
+Split	פיצול
+Stop Action	עצור פעולה
+Styles	סגנונות
+Subtotals	סיכומי ביניים
+Summarize with PivotTable	סכם עם PivotTable
+Switch Window	החלף חלון
+Switch Windows	החלף חלונות
+Symbols	סמלים
+Table Name	שם טבלה
+Table Style Options	אפשרויות סגנון טבלה
+Tables	טבלאות
+Thesaurus	אוצר מילים
+Toggle Checkbox	החלף תיבת סימון
+Toggle Slicer Value	החלף ערך פלח נתונים
+Tools	כלים
+Total Row	שורת סיכום
+Totals Function	פונקציית סיכום
+Undo History	היסטוריית ביטול
+Value Field Settings	הגדרות שדה ערך
+Window	חלון
+Windows	חלונות
+Workbook Views	תצוגות חוברת עבודה
+Add Step	הוסף צעד
+Advanced	מתקדם
+Advanced Filter	מסנן מתקדם
+Anova: Two-Factor With Replication	ANOVA: דו-גורמי עם שחזור
+Anova: Two-Factor Without Replication	ANOVA: דו-גורמי ללא שחזור
+Arrange Windows	סדר חלונות
+Cascade	מדורג
+Check	בדוק
+Check for Updates…	בדוק עדכונים…
+Code Editor	עורך קוד
+Constraint Cell Reference	הפניה לתא אילוץ
+Constraint Value	ערך אילוץ
+Continue	המשך
+Copy matching rows elsewhere	העתק שורות תואמות למקום אחר
+Criteria range (optional):	טווח קריטריונים (אופציונלי):
+Delete columns	מחק עמודות
+Details	פרטים
+Fourier Analysis	ניתוח פורייה
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG לא ליניארי: אופטימום מקומי של מודל חלק, מהערכים הנוכחיים.
+Inputs	קלטים
+Insert Equation	הוסף משוואה
+Insert columns	הוסף עמודות
+List range:	טווח רשימה:
+Most Recently Used	בשימוש לאחרונה
+New range for the table:	טווח חדש לטבלה:
+No dictionary is available on this system (Celdas uses the system word list).	במערכת זו אין מילון זמין (Celdas משתמש ברשימת המילים של המערכת).
+Paste Name	הדבק שם
+Random Number Generation	יצירת מספרים אקראיים
+Range:	טווח:
+Row height (points):	גובה שורה (נקודות):
+Run to Here	הרץ עד לכאן
+Sampling	דגימה
+Select data for the chart first.	בחר תחילה נתונים לתרשים.
+Select locked cells	בחר תאים נעולים
+Select unlocked cells	בחר תאים לא נעולים
+Settings	הגדרות
+Show matching rows in place	הצג שורות תואמות במקומן
+Step	צעד
+Summary columns to right of detail	עמודות סיכום מימין לפרטים
+Summary rows below detail	שורות סיכום מתחת לפרטים
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	חוברת העבודה הזו מבקשת לפתוח את הכתובת שלהלן. קישורים עלולים להוביל לאתרים מזיקים או להפעיל תוכנות אחרות: פתח אותה רק אם אתה סומך על חוברת העבודה.\n\n{url}
+Tiled	סידור אריחים
+Unique rows only	שורות ייחודיות בלבד
+Windows of active workbook	חלונות של חוברת העבודה הפעילה
+z-Test: Two Sample for Means	מבחן z: שני מדגמים לממוצעים
+Expense Report	דוח הוצאות
+Invoice	חשבונית
+Loan Calculator	מחשבון הלוואה
+Project Tracker	מעקב פרויקטים
+Savings Goal	יעד חיסכון
+Stock Inventory	מלאי מוצרים
+Weekly Planner	מתכנן שבועי
+Weekly Timesheet	דוח שעות שבועי
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	לחוברת עבודה זו אין פרויקט VBA. פתח חוברת .xlsm (או .xltm) כדי לראות ולערוך את המאקרואים שלה.
+Arrange\nAll	סידור\nהכול
+New\nWindow	חלון\nחדש
+Check for\nUpdates…	בדוק\nעדכונים…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Simplex LP: למודלים לינאריים; אילוצים שלמים ובינאריים בשיטת ענפים וחסמים.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	אבולוציוני: חיפוש גנטי למודלים שאינם חלקים; לכל תא משתנה חייבים להיות גבולות.
+Agent Control (MCP)…	בקרת סוכנים (MCP)…
+Celdas on getnodalia.com	Celdas ב-getnodalia.com
+Cells…	תאים…
+Collapse Ribbon	מזער סרט
+Command Palette…	לוח פקודות…
+Conditional Formatting…	עיצוב מותנה…
+Error Checking…	בדיקת שגיאות…
+Evaluate Formula…	חשב נוסחה…
+Function…	פונקציה…
+Help	עזרה
+Name…	שם…
+New from Sample…	חדש מתבנית…
+Picture…	תמונה…
+Preferences…	העדפות…
+Properties…	מאפיינים…
+Remove Duplicates…	הסר כפילויות…
+Rename Sheet…	שנה שם גיליון…
+Save as Web Page…	שמור כדף אינטרנט…
+Sheet	גיליון
+Sparklines…	ספרקליינים…
+Spelling…	איות…
+Subtotal…	סיכום ביניים…
+Text to Columns…	טקסט לעמודות…
+Settings…	הגדרות…
+Quit Celdas	יציאה מ-Celdas
+All Methods	כל השיטות
+Answer	תשובה
+Ask (overwrite, shift down or shift right)	שאל (דריסה, הזזה למטה או הזזה ימינה)
+Convergence:	התכנסות:
+Current step	צעד נוכחי
+Don't run	אל תפעיל
+Evolutionary	אבולוציוני
+Integer Optimality (%):	אופטימליות שלמה (%):
+Limits	גבולות
+Max Evaluations:	מקסימום הערכות:
+Maximum Generations without Improvement:	מקסימום דורות ללא שיפור:
+Mutation Rate:	שיעור מוטציה:
+Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints.	דורש Simplex LP או GRG לא ליניארי, פונקציית מטרה מקסימום או מינימום, וללא אילוצים שלמים.
+Needs an optimal or converged solution: Solver stopped before reaching one.	דורש פתרון אופטימלי או מתכנס: הפותר נעצר לפני שהגיע לאחד.
+Overwrite the data	דרוס את הנתונים
+Population Size:	גודל אוכלוסייה:
+Random Seed:	זרע אקראי:
+Sensitivity	רגישות
+Shift the data down	הזז את הנתונים למטה
+Shift the data right	הזז את הנתונים ימינה
+Writes	כותב
+Writes over data	כותב על נתונים
+any	כל
+at least 	לפחות
+at most 	לכל היותר
+doesn't equal	אינו שווה ל
+equals	שווה ל
+is at least	הוא לפחות
+is at most	הוא לכל היותר
+is empty	הוא ריק
+is greater than	הוא גדול מ
+is less than	הוא קטן מ
+isn't empty	אינו ריק
+Macros preserved (not executed)	מאקרואים נשמרו (לא הופעלו)
+blank translation for {english:?}	תרגום ריק עבור {english:?}
+empty translation for {english:?}	תרגום ריק עבור {english:?}

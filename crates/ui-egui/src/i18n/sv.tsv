@@ -1,0 +1,2057 @@
+# Swedish (sv) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+macros (VBA project) were kept	makron (VBA-projekt) behölls
+macros (VBA project) reference a missing part and were dropped	makron (VBA-projekt) refererar till en saknad del och togs bort
+macros (VBA project) could not be read and were dropped: {error}	makron (VBA-projekt) kunde inte läsas och togs bort: {error}
+This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm.	Den här arbetsboken innehåller VBA-makron. Celdas frågar innan de körs från Makron och behåller dem när du sparar som .xlsm.
+This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file.	Arbetsbokens VBA-makron kunde inte läsas in och togs bort, så de finns inte i den sparade filen. Behåll originalfilen.
+What this means	Vad detta innebär
+Run VBA macro '{name}'? It can change this workbook and read and write files on this computer.	Kör VBA-makrot '{name}'? Det kan ändra den här arbetsboken och läsa och skriva filer på den här datorn.
+Turn on the macros of '{name}' that run on their own? They can change this workbook and read and write files on this computer.	Aktivera makron i '{name}' som körs av sig själva? De kan ändra den här arbetsboken och läsa och skriva filer på den här datorn.
+Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer.	Kör den här raden? Den kan anropa den här arbetsbokens makron, som kan ändra den och läsa och skriva filer på den här datorn.
+Run macro '{name}'? It {asks}.	Kör makrot '{name}'? Det {asks}.
+Run {command} from '{name}'? It {why}.	Kör {command} från '{name}'? Det {why}.
+{list} and {last}	{list} och {last}
+came with a workbook you opened	följde med en arbetsbok du öppnade
+writes a file	skriver en fil
+reads a file	läser en fil
+runs {command}, which {what}	kör {command}, vilket {what}
+{n} items in this file were handled differently. First: {first}	{n} objekt i den här filen hanterades annorlunda. Första: {first}
+links to external workbooks were kept; they are not followed or refreshed	länkar till externa arbetsböcker behölls; de följs eller uppdateras inte
+no styles part	stildelen saknas
+the workbook has no worksheets; added an empty sheet	arbetsboken har inga kalkylblad; ett tomt blad lades till
+missing part {part}	saknad del {part}
+skipped {part}: {error}	hoppade över {part}: {error}
+sheet "{name}" has no part; skipped	bladet ”{name}” saknar del; hoppades över
+sheet "{name}" could not be read: {error}	bladet ”{name}” kunde inte läsas: {error}
+PivotTables on sheet "{name}" could not be read: {error}	pivottabellerna på bladet ”{name}” kunde inte läsas: {error}
+a linked (not embedded) picture was skipped	en länkad (inte inbäddad) bild hoppades över
+missing picture {target}	saknad bild {target}
+chart {target} has no supported plot and was skipped	diagrammet {target} har ingen stödd grafik och hoppades över
+some cells refer to missing shared strings	vissa celler refererar till saknade delade strängar
+some date cells could not be read	vissa datumceller kunde inte läsas
+some numeric cells could not be read	vissa numeriska celler kunde inte läsas
+what-if data tables are not supported; kept their values	datatabeller för ”vad-händer-om” stöds inte; deras värden behölls
+some Excel 2010 conditional format extensions were skipped	vissa villkorsstilstillägg från Excel 2010 hoppades över
+date filters in AutoFilters are not supported	datumfilter i AutoFilter stöds inte
+a shared formula refers to a missing master cell; kept the cached value	en delad formel refererar till en saknad huvudcell; det cachade värdet behölls
+Record as:	Spela in som:
+Steps	Steg
+Saved as the procedure {name}	Sparad som proceduren {name}
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	”{name}” spelades in som Visual Basic i {module} ({steps} kommando)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	”{name}” spelades in som Visual Basic i {module} ({steps} kommandon)
+{count} could not be written as code and are comments	{count} kunde inte skrivas som kod och blev kommentarer
+Check VBA Code	Kontrollera VBA-kod
+Complete VBA Code	Komplettera VBA-kod
+Create VBA Project	Skapa VBA-projekt
+Debug VBA Macro	Felsök VBA-makro
+Run Click Macros	Kör klickmakron
+Turn On Automatic Macros	Aktivera automatiska makron
+Describe VBA Name	Beskriv VBA-namn
+Find VBA Name Uses	Hitta användningar av VBA-namn
+Format VBA Code	Formatera VBA-kod
+Run Immediate VBA	Kör omedelbart VBA
+Back to the workbook	Tillbaka till arbetsboken
+Format Module	Formatera modul
+Start Debugging	Starta felsökning
+Step Over	Stega över
+Step Out	Stega ut
+Show or Hide the Panel	Visa eller dölj panelen
+Add a watch: a variable or an expression	Lägg till en övervakning: en variabel eller ett uttryck
+Class	Klass
+Close panel	Stäng panel
+Create Macro Project	Skapa makroprojekt
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	Skapa ett makroprojekt för att skriva procedurer som arbetar med dina blad, med förslag när du skriver, brytpunkter och felsökning steg för steg.
+Debugging stopped.	Felsökningen stoppades.
+Formatted the module.	Modulen har formaterats.
+Module name	Modulnamn
+Module-level variables	Variabler på modulnivå
+Next match	Nästa träff
+No definition found here.	Ingen definition hittades här.
+No problems found.	Inga problem hittades.
+No results	Inga resultat
+Nothing printed yet. Debug.Print writes here.	Inget har skrivits ut ännu. Debug.Print skriver här.
+OUTLINE	DISPOSITION
+Open the macro in the editor	Öppna makrot i redigeraren
+Open the macro in the editor and stop before its first step	Öppna makrot i redigeraren och stanna före det första steget
+PROJECT	PROJEKT
+Paused at {module}, line {line}	Pausad vid {module}, rad {line}
+Pick a module on the left to edit its code.	Välj en modul till vänster för att redigera dess kod.
+Previous match	Föregående träff
+Put the caret inside a Sub that takes no arguments to debug it.	Placera markören i en Sub-procedur utan argument för att felsöka den.
+Put the caret inside a Sub that takes no arguments to run it.	Placera markören i en Sub-procedur utan argument för att köra den.
+Ran “{name}” ({steps} steps)	”{name}” kördes ({steps} steg)
+Read-only while debugging	Skrivskyddad under felsökning
+Record a Macro	Spela in ett makro
+Replace with	Ersätt med
+Replaced {n} occurrences.	Ersatte {n} förekomster.
+Run-time error {number}: {message}	Körtidsfel {number}: {message}
+Runs in the paused procedure	Körs i den pausade proceduren
+Runs in this workbook, with the project's names	Körs i den här arbetsboken, med projektets namn
+Show replace	Visa ersättning
+Start the macro with F8 to see its variables here.	Starta makrot med F8 för att se dess variabler här.
+Stop debugging and keep the changes	Avsluta felsökningen och behåll ändringarna
+The macro finished.	Makrot har slutförts.
+The module is already formatted.	Modulen är redan formaterad.
+This procedure has no variables yet.	Den här proceduren har inga variabler ännu.
+Type a statement, or ? followed by an expression, and press Enter.	Skriv en sats, eller ? följt av ett uttryck, och tryck på Enter.
+Watches show the value of an expression at every step.	Övervakningar visar värdet för ett uttryck vid varje steg.
+Whole word	Hela ord
+Word	Ord
+Write macros in Visual Basic	Skriv makron i Visual Basic
+{errors} errors, {warnings} warnings	{errors} fel, {warnings} varningar
+{n} of {total}	{n} av {total}
+A module with that name exists.	En modul med det namnet finns redan.
+Call Stack	Anropsstack
+Class Modules	Klassmoduler
+Immediate	Omedelbart
+Locals	Lokala
+New Module	Ny modul
+Problems	Problem
+Standard Modules	Standardmoduler
+Use letters, digits and _, starting with a letter.	Använd bokstäver, siffror och _, och börja med en bokstav.
+Watch	Övervakning
+Workbook and Sheets	Arbetsbok och blad
+New VBA Macro	Nytt VBA-makro
+Write a new macro in Visual Basic	Skriv ett nytt makro i Visual Basic
+Script · 1 step	Skript · 1 steg
+Script · {n} steps	Skript · {n} steg
+Debug Macro	Felsök makro
+Debug	Felsök
+Block not closed: “{open}” needs “{close}”	Block är inte stängt: ”{open}” kräver ”{close}”
+“{name}” is not defined	”{name}” är inte definierad
+Variable “{name}” is never used	Variabeln ”{name}” används aldrig
+“{close}” without a matching “{open}”	”{close}” utan motsvarande ”{open}”
+“{word}” without a matching “{block}”	”{word}” utan motsvarande ”{block}”
+“{exit}” is not valid here	”{exit}” är inte giltigt här
+Unbalanced parentheses	Obalanserade parenteser
+Missing closing quote	Saknat avslutande citattecken
+A procedure needs a name	En procedur behöver ett namn
+Statements are not allowed outside a procedure	Satser är inte tillåtna utanför en procedur
+This operation is not allowed. The operation is attempting to merge cells in a table.	Åtgärden är inte tillåten. Åtgärden försöker slå ihop celler i en tabell.
+Syntax error: {message}	Syntaxfel: {message}
+This workbook contains VBA. Save as .xlsm or .xltm to keep it.	Den här arbetsboken innehåller VBA. Spara som .xlsm eller .xltm för att behålla den.
+Diagram	Schema
+Main menu	Huvudmeny
+Preferences	Inställningar
+Keyboard shortcuts	Kortkommandon
+Keyboard Shortcuts	Kortkommandon
+Check for updates…	Sök efter uppdateringar…
+Quit	Avsluta
+Window controls	Fönsterkontroller
+Use the desktop's	Använd skrivbordets
+Minimize	Minimera
+Maximize	Maximera
+Restore	Återställ
+Decorative Text	Dekorativ text
+Paste	Klistra in
+Paste Values	Klistra in värden
+Paste Formulas	Klistra in formler
+Paste Formatting	Klistra in formatering
+Transpose	Transponera
+Paste Link	Klistra in länk
+Paste Special…	Klistra in special…
+Cut	Klipp ut
+Copy	Kopiera
+Format Painter (double-click to keep it on)	Formatpenseln (dubbelklicka för att behålla den)
+Bold	Fet
+Italic	Kursiv
+Double Underline	Dubbelt understruken
+Strikethrough	Genomstruken
+Underline	Understrykning
+Increase Font Size	Öka teckenstorleken
+Decrease Font Size	Minska teckenstorleken
+Wrap Text	Textombrytning
+Merge & Center	Slå samman och centrera
+Merge Cells	Sammanfoga celler
+Merge Across	Slå samman över
+Unmerge Cells	Dela celler
+Fill Color	Fyllnadsfärg
+Font Color	Teckenfärg
+Borders	Kanter
+Top\nAlign	Justera överst
+Middle\nAlign	Justera i mitten
+Bottom\nAlign	Justera underst
+Left	Vänster
+Right	Höger
+Center	Centrera
+Horizontal	Vågrätt
+Vertical Text	Lodrät text
+Decrease Indent	Minska indraget
+Increase Indent	Öka indraget
+Orientation	Orientering
+Angle Counterclockwise	Vinkel moturs
+Angle Clockwise	Vinkel medurs
+Rotate Text Up	Rotera text uppåt
+Rotate Text Down	Rotera text nedåt
+Accounting Number Format	Redovisningsformat för tal
+Percent Style	Procentformat
+Comma Style	Taldelarformat
+Increase Decimal	Öka decimaler
+Decrease Decimal	Minska decimaler
+More Accounting Formats…	Fler redovisningsformat…
+Conditional\nFormatting	Villkorsstyrd\nformatering
+Conditional Formatting	Villkorsstyrd formatering
+Format\nas Table	Formatera\nsom tabell
+Cell\nStyles	Cell\nformat
+Format Cells…	Formatera celler…
+Format Cell Alignment…	Formatera cellpositionering…
+Format\nPane	Formatrutan
+Format	Format
+Insert	Infoga
+Header Menu|Insert	Infoga
+Insert Cells…	Infoga celler…
+Delete	Ta bort
+Delete Cells…	Ta bort celler…
+Insert Sheet Rows	Infoga bladrader
+Insert Sheet Columns	Infoga bladkolumner
+Delete Sheet Rows	Ta bort bladrader
+Delete Sheet Columns	Ta bort bladkolumner
+Row Height…	Radhöjd…
+AutoFit Row Height	Anpassa radhöjd
+Column Width…	Kolumnbredd…
+AutoFit Column Width	Anpassa kolumnbredd
+Default Width…	Standardbredd…
+Hide Rows	Dölj rader
+Unhide Rows	Visa rader
+Hide Columns	Dölj kolumner
+Unhide Columns	Visa kolumner
+Lock Cell	Lås cell
+Clear	Rensa
+Clear All	Rensa allt
+Clear Formats	Rensa format
+Clear Contents	Rensa innehåll
+Clear Comments and Notes	Rensa kommentarer och noteringar
+Clear Hyperlinks	Rensa hyperlänkar
+AutoSum	Autosumma
+Flash\nFill	Snabb\nfyllning
+Flash Fill	Snabbfyllning
+Fill	Fyllning
+Clear Print Area	Rensa utskriftsområde
+Find &\nSelect	Sök &\nmarkera
+Find…	Sök…
+Replace…	Ersätt…
+Go To…	Gå till…
+Go To Special…	Gå till special…
+PivotTable	Pivottabell
+Recommended\nCharts	Rekommenderade\ndiagram
+Table	Tabell
+Pictures	Bilder
+Shapes	Former
+Icons	Ikoner
+Text\nBox	Text-\nruta
+Comment	Kommentar
+New\nComment	Ny\nkommentar
+New Note	Ny anteckning
+Show/Hide Note	Visa/dölj anteckning
+Header &\nFooter	Sidhuvud &\nsidfot
+Text to\nColumns	Text till\nkolumner
+Link	Länk
+Symbol	Symbol
+Equation	Ekvation
+Insert New Equation...	Infoga ny ekvation...
+Sparklines	Sparklines
+Header & Footer	Sidhuvud och sidfot
+Draw with ink	Rita med bläck
+Eraser	Suddgummi
+Ink to\nShape	Bläck till\nfigur
+Select\nObjects	Markera\nobjekt
+Themes	Teman
+Margins	Marginaler
+Left Margin	Vänstermarginal
+Right Margin	Högermarginal
+Top Margin	Övre marginal
+Bottom Margin	Nedre marginal
+Header Margin	Sidhuvudmarginal
+Footer Margin	Sidfotsmarginal
+Size	Storlek
+Print\nArea	Utskrifts\nområde
+Set Print Area	Ange utskriftsområde
+Breaks	Brytningar
+Insert Page Break	Infoga sidbrytning
+Remove Page Break	Ta bort sidbrytning
+Reset All Page Breaks	Återställ alla sidbrytningar
+Print\nTitles	Utskriftstitlar
+Narrow	Smal
+Wide	Bred
+Normal	Normal
+Portrait	Stående
+Landscape	Liggande
+Custom Margins…	Anpassade marginaler…
+Insert\nFunction	Infoga\nfunktion
+Name\nManager	Namnhanterare
+Define Name	Definiera namn
+Use in Formula	Använd i formel
+Create from Selection	Skapa från markering
+Trace Precedents	Spåra föregångare
+Trace Dependents	Spåra beroenden
+Remove Arrows	Ta bort pilar
+Show Formulas	Visa formler
+Error Checking	Felkontroll
+Trace Error	Spåra fel
+Circular References	Cirkelreferenser
+Python Mode	Python-läge
+Evaluate Formula	Utvärdera formel
+Watch Window	Övervakningsfönster
+Calculation\nOptions	Beräkningsalternativ
+Calculate Now	Beräkna nu
+Calculate Sheet	Beräkna blad
+Automatic	Automatisk
+Automatic Except for Data Tables	Automatisk utom för datatabeller
+Manual	Manuell
+Sort &\nFilter	Sortera &\nfiltrera
+Sort	Sortera
+Sort A to Z	Sortera A till Ö
+Sort Z to A	Sortera Ö till A
+Custom Sort…	Anpassad sortering…
+Filter	Filter
+Reapply	Använd igen
+Get Data\n(Text/CSV)	Hämta data\n(Text/CSV)
+Remove\nDuplicates	Ta bort\ndubbletter
+Data\nValidation	Data\nvalidering
+Data Validation	Dataverifiering
+Data Validation…	Dataverifiering…
+Circle Invalid Data	Markera ogiltiga data
+Clear Validation	Rensa verifiering
+Group	Gruppera
+Ungroup	Dela upp grupp
+Show Detail	Visa detalj
+Hide Detail	Dölj detalj
+Subtotal	Delsumma
+What-If\nAnalysis	Vad-om-\nanalys
+Data Table…	Datatabell…
+Scenario Manager…	Scenariohanterare…
+Goal Seek…	Målsökning…
+Spelling	Stavning
+Check\nAccessibility	Kontrollera\ntillgänglighet
+Threaded Comments	Trådade kommentarer
+Show\nComments	Visa\nkommentarer
+Protect\nWorkbook	Skydda\narbetsbok
+Unprotect\nSheet	Ta bort skydd\nfrån blad
+Protect Sheet…	Skydda blad…
+Unprotect Sheet…	Ta bort skydd från blad…
+Comments	Kommentarer
+Notes	Anteckningar
+Page Break\nPreview	Förhandsgranskning\nav sidbrytningar
+Page\nLayout	Sidlayout
+Formula Bar	Formelfält
+Name Box	Namnruta
+Cell Editor	Cellredigerare
+Font Size	Teckenstorlek
+Gridlines	Stödlinjer
+Headings	Rubriker
+Zoom	Zoom
+Magnification	Förstoring
+Fit selection	Anpassa markering
+Forecast\nSheet	Prognosblad
+Add footer	Lägg till sidfot
+Add header	Lägg till sidhuvud
+Click to add data	Klicka för att lägga till data
+Current Date	Aktuellt datum
+Current\nDate	Aktuellt\ndatum
+Current\nTime	Aktuell\ntid
+Current Time	Aktuell tid
+File Name	Filnamn
+File\nName	Filnamn
+File\nPath	Sökväg\ntill fil
+File Path	Sökväg
+Footer	Sidfot
+Different First Page	Annan första sida
+Different Odd & Even Pages	Olika udda och jämna sidor
+Scale with Document	Skala med dokument
+Align with Page Margins	Justera mot sidmarginaler
+Go to Footer	Gå till sidfot
+Go to Header	Gå till sidhuvud
+Go to\nFooter	Gå till\nsidfot
+Go to\nHeader	Gå till\nsidhuvud
+Header	Sidhuvud
+(none)	(ingen)
+Number\nof Pages	Antal\nsidor
+Number of Pages	Antal sidor
+Page\nNumber	Sid-\nnummer
+Page Number	Sidnummer
+Ruler	Linjal
+Sheet Name	Bladnamn
+Sheet\nName	Blad\nnamn
+Animations	Animationer
+Glide the selection outline to the cell you move to instead of jumping there	Glid markeringens kontur till cellen du flyttar till i stället för att hoppa dit
+Insert Table Row	Infoga tabellrad
+Insert Table Column	Infoga tabellkolumn
+Delete Table Row	Ta bort tabellrad
+Delete Table Column	Ta bort tabellkolumn
+Insert Copied Cells	Infoga kopierade celler
+Insert Copied Cells…	Infoga kopierade celler…
+Insert Cut Cells	Infoga klippta celler
+Insert Paste	Infoga klistra in
+Previous	Föregående
+Next	Nästa
+Previous Comment	Föregående kommentar
+Next Comment	Nästa kommentar
+Show All Notes	Visa alla noteringar
+Convert to Comments	Konvertera till kommentarer
+Checkbox	Kryssruta
+Insert checkboxes in the selected cells	Infoga kryssrutor i de markerade cellerna
+Button	Knapp
+Slider	Skjutreglage
+Spin Button	Snurrknapp
+Draw a button that runs a macro or a command	Rita en knapp som kör ett makro eller ett kommando
+Draw a slider that sets a whole number in a linked cell	Rita ett skjutreglage som anger ett heltal i en länkad cell
+Draw a spin button that steps a whole number in a linked cell	Rita en snurrknapp som stegar ett heltal i en länkad cell
+Edit Text	Redigera text
+Assign Action…	Tilldela åtgärd…
+Format Control…	Formatera kontroll…
+Sheet\nRight-to-Left	Blad\nhöger till vänster
+Sheet Right-to-Left	Blad höger till vänster
+Data\nAnalysis	Data\nanalys
+Data Analysis	Dataanalys
+Solver	Solver
+Allow Edit\nRanges	Tillåt redigering\nav områden
+Allow Edit Ranges	Tillåt redigering av områden
+Drag to freeze columns	Dra för att frysa kolumner
+Drag to freeze rows	Dra för att frysa rader
+Select\nData	Markera\ndata
+File	Arkiv
+Back	Tillbaka
+New	Nytt
+Open	Öppna
+Info	Info
+Save	Spara
+Save As	Spara som
+Export	Exportera
+Close	Stäng
+Options	Alternativ
+Account	Konto
+Product Information	Produktinformation
+About Celdas	Om Celdas
+Version	Version
+The spreadsheet of Nodalia's office apps.	Kalkylbladet i Nodalias kontorsappar.
+Part of Nodalia	En del av Nodalia
+Website	Webbplats
+Licence: MIT or Apache-2.0	Licens: MIT eller Apache-2.0
+Includes work by the ArtCraft Team and other open-source authors (see NOTICE).	Innehåller arbete av ArtCraft Team och andra open source-upphovsmän (se NOTICE).
+Platform	Plattform
+Licence	Licens
+Version, website and licence	Version, webbplats och licens
+Blank workbook	Tom arbetsbok
+Recent	Senaste
+No recent workbooks yet.	Inga senaste arbetsböcker ännu.
+More templates	Fler mallar
+More workbooks	Fler arbetsböcker
+Modified	Ändrad
+Not available	Inte tillgängligt
+Just now	Just nu
+Yesterday	I går
+{n} min ago	för {n} min sedan
+{n} h ago	för {n} h sedan
+{n} days ago	{n} dagar sedan
+{n} weeks ago	{n} veckor sedan
+{n} months ago	{n} månader sedan
+{n} years ago	{n} år sedan
+Browse…	Bläddra…
+Not saved yet	Inte sparat än
+Location	Plats
+Sheets	Blad
+Protect Workbook	Skydda arbetsbok
+Sheet structure is locked: sheets can't be added, moved, renamed or deleted.	Bladstrukturen är låst: blad kan inte läggas till, flyttas, byta namn på eller tas bort.
+Lock the sheet structure so sheets can't be added, moved, renamed or deleted.	Lås bladstrukturen så att blad inte kan läggas till, flyttas, byta namn på eller tas bort.
+Properties	Egenskaper
+Title	Titel
+Subject	Ämne
+Author	Författare
+Company	Företag
+Keywords	Nyckelord
+Description	Beskrivning
+No workbook is open.	Ingen arbetsbok är öppen.
+Save as type	Spara som typ
+Excel Workbook (*.xlsx)	Excel-arbetsbok (*.xlsx)
+CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (kommaavgränsad) (*.csv)
+Web Page (*.html)	Webbsida (*.html)
+PDF (*.pdf)	PDF (*.pdf)
+Download	Hämta
+A CSV file, web page or PDF is a copy: the workbook keeps its own file.	En CSV-fil, webbsida eller PDF är en kopia: arbetsboken behåller sin egen fil.
+Save the workbook under another name or in another folder.	Spara arbetsboken under ett annat namn eller i en annan mapp.
+Print Active Sheets	Skriv ut aktiva blad
+Print Entire Workbook	Skriv ut hela arbetsboken
+Fit Sheet on One Page	Anpassa blad till en sida
+Page Setup…	Utskriftsformat…
+Page {page} of {pages}	Sida {page} av {pages}
+Nothing to print.	Inget att skriva ut.
+Previous page	Föregående sida
+Next page	Nästa sida
+Create PDF	Skapa PDF
+Save the sheet as a PDF document that keeps its page layout.	Spara bladet som ett PDF-dokument som behåller sin sidlayout.
+Change File Type	Ändra filtyp
+CSV (Comma delimited)	CSV (kommaavgränsad)
+Save the active sheet as comma-separated text.	Spara det aktiva bladet som kommaavgränsad text.
+Web Page (.html)	Webbsida (.html)
+Save the workbook as a web page.	Spara arbetsboken som en webbsida.
+Appearance	Utseende
+AI assistant	AI-assistent
+Animate the selection outline	Animera markeringens kontur
+The outline glides to a new selection. Off, it jumps.	Konturen glider till en ny markering. Avstängd hoppar den.
+Stay on the cell	Stanna på cellen
+After pressing Enter, move selection	Efter att du tryckt på Enter, flytta markeringen
+Move selection after pressing Enter	Flytta markeringen efter tryck på Enter
+Shift+Enter moves the other way.	Skift+Enter flyttar åt andra hållet.
+Open a workbook to change how it calculates.	Öppna en arbetsbok för att ändra hur den beräknas.
+The assistant is part of the desktop app.	Assistenten är en del av skrivbordsappen.
+Options|General	Allmänt
+Options|Save	Spara
+Options|Editing	Redigering
+Cancel Copy	Avbryt kopiering
+Show formula bar	Visa formelfältet
+Highlight the active cell's row	Markera raden för aktiv cell
+Show the Start screen when Celdas starts	Visa startskärmen när Celdas startar
+Show thumbnails of recent files	Visa miniatyrer av de senaste filerna
+Clear thumbnail cache	Rensa miniatyrcachen
+Display options for this workbook	Visningsalternativ för den här arbetsboken
+Show horizontal scroll bar	Visa vågrät rullningslist
+Show vertical scroll bar	Visa lodrät rullningslist
+Show sheet tabs	Visa bladflikar
+Edit Hyperlink…	Redigera hyperlänk…
+Edit Hyperlink	Redigera hyperlänk
+Open Hyperlink	Öppna hyperlänk
+Remove Hyperlink	Ta bort hyperlänk
+Resize formula bar	Ändra storlek på formelfältet
+Enable AutoComplete for cell values	Aktivera automatisk komplettering för cellvärden
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	Låt TRANSLATE, DETECTLANGUAGE och COPILOT fråga AI-modellen (skickar cellens text till dess leverantör)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	Låt WEBSERVICE hämta webbadresser (adressen skickas till den servern)
+Save .xlsx workbooks automatically after every change	Spara .xlsx-arbetsböcker automatiskt efter varje ändring
+Workbook calculation	Arbetsbokens beräkning
+Enable iterative calculation	Aktivera iterativ beräkning
+Maximum Iterations:	Högsta antal iterationer:
+Maximum Change:	Högsta ändring:
+Maximum Iterations must be a whole number from 1 to 32767.	Högsta antal iterationer måste vara ett heltal från 1 till 32767.
+Maximum Change must be a number of 0 or more.	Högsta ändring måste vara ett tal på 0 eller mer.
+Calculation settings are saved with the workbook.	Beräkningsinställningar sparas med arbetsboken.
+Interface size	Gränssnittsstorlek
+Auto	Auto
+100%	100 %
+Zoom to\nSelection	Zooma till\nmarkering
+Freeze\nPanes	Frys\nrutor
+Freeze Panes	Frys rutor
+Freeze Top Row	Frys översta raden
+Freeze First Column	Frys första kolumnen
+Unfreeze Panes	Lås upp rutor
+Dark Mode	Mörkt läge
+Interface language	Gränssnittsspråk
+Command\nPalette	Kommandopalett
+Agent\nControl	Agentstyrning
+Action\nJournal	Åtgärdslogg
+About\nCeldas	Om\nCeldas
+Share	Dela
+Add Chart\nElement	Lägg till\ndiagramelement
+Change\nChart Type	Ändra\ndiagramtyp
+Switch\nRow/Column	Byt\nrad/kolumn
+Data Labels: None	Dataetiketter: Ingen
+Data Labels: Show	Dataetiketter: Visa
+Legend: None	Förklaring: Ingen
+Legend: Bottom	Förklaring: Nederst
+Legend: Top	Förklaring: Överst
+Legend: Right	Förklaring: Till höger
+First slice angle	Startvinkel för första skiva
+Doughnut hole size	Storlek på donuthål
+Axis Options	Axelalternativ
+Horizontal (X) axis	Vågrät (X) axel
+Value (Y) axis	Värdeaxel (Y)
+Axis minimum:	Axelns minimum:
+Axis maximum:	Axelns maximum:
+Axis major unit:	Axelns huvudenhet:
+Axis number format:	Axelns talformat:
+Logarithmic scale	Logaritmisk skala
+Reset axis to automatic	Återställ axeln till automatisk
+Error Bars	Felstaplar
+Show error bars	Visa felstaplar
+Error bar type:	Typ av felstapel:
+Fixed value	Fast värde
+Percent of value	Procent av värde
+Standard deviations	Standardavvikelser
+Standard error	Standardfel
+Error amount:	Felbelopp:
+Error bar direction:	Felstapelriktning:
+Both directions	Båda riktningarna
+Plus only	Endast plus
+Minus only	Endast minus
+Draw end caps	Rita ändstreck
+Custom ranges	Anpassade områden
+Gridlines: None	Rutnät: Ingen
+Gridlines: Show	Rutnät: Visa
+Chart\nTitle	Diagram\ntitel
+Delete\nChart	Ta bort\ndiagram
+Convert\nto Range	Konvertera\ntill område
+Table\nStyles	Tabell\nstilar
+Top 10 Items	Främsta 10 objekt
+Top 10%	Främsta 10 %
+Bottom 10 Items	Sista 10 objekt
+Bottom 10%	Sista 10 %
+Above Average	Över genomsnitt
+Below Average	Under genomsnitt
+Clear Rules from Entire Sheet	Rensa regler från hela bladet
+Clear Rules from Selected Cells	Rensa regler från markerade celler
+Constants	Konstanter
+Data Bars	Databaror
+Color Scales	Färgskalor
+Icon Sets	Ikonuppsättningar
+Home	Start
+Draw	Rita
+Page Layout	Sidlayout
+Formulas	Formler
+Data	Data
+Review	Granska
+View	Visa
+Automate	Automatisera
+Table Design	Tabelldesign
+Chart Design	Diagramdesign
+Ready	Klar
+Enter	Enter
+Edit	Redigera
+Point	Punkt
+Calculate	Beräkna
+Select destination and press Enter or choose Paste	Välj mål och tryck på Enter eller välj Klistra in
+General	Allmänt
+Number	Tal
+Currency	Valuta
+Accounting	Redovisning
+Date	Datum
+Time	Tid
+Percentage	Procent
+Fraction	Bråk
+Scientific	Vetenskaplig
+Text	Text
+Special	Special
+Custom	Anpassad
+Short Date	Kort datum
+Long Date	Långt datum
+More Number Formats…	Fler talformat…
+Financial	Finansiella
+Recently Used	Senast använda
+Logical	Logiska
+Date & Time	Datum och tid
+Lookup & Reference	Sök och referens
+Math & Trig	Matematik och trig
+More Functions	Fler funktioner
+Page Layout|Orientation	Orientering
+Display theme	Visningstema
+System	System
+Light	Ljus
+Dark	Mörk
+Sheet Options|View	Visa
+Print	Skriv ut
+Print What	Utskriftsvärde
+PivotTable Fields	Pivottabellfält
+Choose fields to add to report:	Välj fält att lägga till i rapporten:
+Use a field's menu to move it between areas:	Använd ett fälts meny för att flytta det mellan områden:
+Filters	Filter
+Columns	Kolumner
+Rows	Rader
+Values	Värden
+Move to Row Labels	Flytta till radetiketter
+Move to Column Labels	Flytta till kolumnetiketter
+Move to Report Filter	Flytta till rapportfilter
+Move to Values	Flytta till värden
+Summarize by Sum	Sammanfatta med summa
+Summarize by Count	Sammanfatta med antal
+Summarize by Average	Sammanfatta med medelvärde
+Summarize by Max	Sammanfatta med max
+Summarize by Min	Sammanfatta med min
+Show as No Calculation	Visa utan beräkning
+Show as % of Grand Total	Visa som % av totalsumma
+Show as Running Total	Visa som löpande summa
+Show as Rank	Visa som rangordning
+Group by Years	Gruppera efter år
+Group by Quarters	Gruppera efter kvartal
+Group by Months	Gruppera efter månader
+Remove Field	Ta bort fält
+Refresh	Uppdatera
+Calculated Field…	Beräknat fält…
+Report Layout	Rapportlayout
+Compact	Kompakt
+Outline	Disposition
+Tabular	Tabellform
+Insert Sheet	Infoga blad
+Rename	Byt namn
+Move or Copy…	Flytta eller kopiera…
+Duplicate	Duplicera
+Tab Color	Flikfärg
+No Color	Ingen färg
+Hide	Dölj
+Unhide…	Visa…
+Select All Sheets	Markera alla blad
+AutoSave	Autospara
+AutoSave: save after every change (workbooks saved to a file)	Autospara: spara efter varje ändring (arbetsböcker som sparats i en fil)
+Previous sheet	Föregående ark
+Next sheet	Nästa blad
+All sheets	Alla blad
+New sheet (⇧F11)	Nytt blad (⇧F11)
+Text Box	Textruta
+Macros	Makron
+Record Macro	Spela in makro
+Stop Recording	Stoppa inspelning
+Use Relative References	Använd relativa referenser
+Run\nMacro	Kör\nmakro
+Macros…	Makron…
+Recording	Inspelning
+Stop	Stoppa
+New Macro	Nytt makro
+Show	Visa
+Collapse dialog	Komprimera dialogruta
+Expand dialog	Utöka dialogruta
+OK	OK
+Cancel	Avbryt
+None	Ingen
+Font	Typsnitt
+Sample	Exempel
+Color:	Färg:
+Background Color:	Bakgrundsfärg:
+Category:	Kategori:
+Type (custom format code):	Typ (anpassad formatkod):
+Indent	Indrag
+Vertical	Lodrät
+Wrap text	Radbrytning
+Shrink to fit	Anpassa till cellstorlek
+Reading direction	Läsriktning
+Orientation (degrees)	Orientering (grader)
+Subscript	Nedsänkt
+Superscript	Upphöjd
+Locked	Låst
+Hidden	Dold
+Locking cells or hiding formulas has no effect until you protect the worksheet (Review › Protect Sheet).	Låsning av celler eller döljning av formler har ingen effekt förrän du skyddar kalkylbladet (Granska › Skydda blad).
+Auto Fill Options	Alternativ för automatisk ifyllnad
+Convert to Number	Konvertera till tal
+Number Stored as Text	Tal lagrat som text
+Error checking options	Alternativ för felkontroll
+Click to copy	Klicka för att kopiera
+Split tabs	Dela flikar
+Constraint Operator	Villkorsoperator
+Select a Solving Method:	Välj en lösningsmetod:
+Insert Function…	Infoga funktion…
+More Functions…	Fler funktioner…
+No functions match.	Inga funktioner matchar.
+Or select a category:	Eller välj en kategori:
+Search:	Sök:
+e.g. lookup, average, date	t.ex. sök, medelvärde, datum
+No names defined	Inga namn definierade
+Paste List	Klistra in lista
+Paste Names…	Klistra in namn…
+Paste name	Klistra in namn
+Paste formulas that refer to the copied cells	Klistra in formler som refererar till de kopierade cellerna
+Reference:	Referens:
+Show password	Visa lösenord
+Sort On	Sortera efter
+ (password)	(lösenord)
+ (password, unlocked)	(lösenord, upplåst)
+$ English (United States)	$ engelska (USA)
+'{file}' is protected.	”{file}” är skyddad.
+(No suggestions)	(Inga förslag)
+(unnamed)	(namnlös)
+100% Stacked Area	100 % staplad area
+100% Stacked Bar	100 % staplad stapel
+100% Stacked Column	100 % staplad kolumn
+20% - Accent1	20 % - Accent1
+20% - Accent2	20 % - Accent2
+20% - Accent3	20 % - Accent3
+20% - Accent4	20 % - Accent4
+20% - Accent5	20 % - Accent5
+20% - Accent6	20 % - Accent6
+3 Arrows	3 pilar
+3 Symbols	3 symboler
+3 Traffic Lights	3 trafikljus
+4 Ratings	4 betyg
+40% - Accent1	40 % - Accent1
+40% - Accent2	40 % - Accent2
+40% - Accent3	40 % - Accent3
+40% - Accent4	40 % - Accent4
+40% - Accent5	40 % - Accent5
+40% - Accent6	40 % - Accent6
+5 Arrows	5 pilar
+5 Quarters	5 kvartal
+60% - Accent1	60 % - Accent1
+60% - Accent2	60 % - Accent2
+60% - Accent3	60 % - Accent3
+60% - Accent4	60 % - Accent4
+60% - Accent5	60 % - Accent5
+60% - Accent6	60 % - Accent6
+A Date Occurring…	Ett datum som inträffar…
+A to Z	A till Ö
+About	Om
+Accent1	Accent1
+Accent2	Accent2
+Accent3	Accent3
+Accent4	Accent4
+Accent5	Accent5
+Accent6	Accent6
+Accessibility	Tillgänglighet
+Action	Åtgärd
+Action Journal	Åtgärdslogg
+Add	Lägg till
+Add Chart Element	Lägg till diagramelement
+Add subtotal to (columns, e.g. C,D):	Lägg till delsumma i (kolumner, t.ex. C,D):
+Add to Dictionary	Lägg till i ordlistan
+Add-in and Automation	Tillägg och automation
+Agent Control	Agentstyrning
+Aggregate duplicates using	Aggregera dubbletter med
+Align Left	Vänsterjustera
+Align Right	Högerjustera
+Alignment	Justering
+All	Alla
+All Borders	Alla kantlinjer
+All Charts	Alla diagram
+All done. We made {count} replacements.	Klart. Vi gjorde {count} ersättningar.
+All except borders	Allt utom kanter
+Allow	Tillåt
+Allow all users of this sheet to:	Tillåt alla användare av det här bladet att:
+Alpha:	Alfa:
+Analysis Tools	Analysverktyg
+Anova: Single Factor	Anova: enfaktor
+Any value	Vilket värde som helst
+Apply	Använd
+Area	Yta
+Arrow	Pil
+At each change in (column letter):	Vid varje ändring i (kolumnbokstav):
+AutoSum (⌘⇧T)	Autosumma (⌘⇧T)
+Average	Medelvärde
+Bad	Dåligt
+Bar	Lodstreck
+Before sheet (position, 0 = first):	Före blad (position, 0 = första):
+Between…	Mellan…
+Bin Range (blank for automatic bins):	Intervallområde (tomt för automatiska intervall):
+Blanks	Tomma
+Blue	Blå
+Blue - White - Red	Blå - vit - röd
+Bold (⌘B)	Fet (⌘B)
+Border	Kantlinje
+Bottom	Nederkant
+Bottom Align	Justera underst
+Bottom Border	Nedre kantlinje
+Bottom Double Border	Dubbel nederkant
+Bottom margin (in):	Nedre marginal (tum):
+Box & Whisker	Låda och morrhår
+Bubble	Bubbla
+By Changing Variable Cells:	Genom att ändra variabelceller:
+By changing cell:	Genom att ändra cell:
+Calculate Now (F9)	Beräkna nu (F9)
+Calculate Sheet (⇧F9)	Beräkna blad (⇧F9)
+Calculation	Beräkning
+Calculation Options	Beräkningsalternativ
+Cell Color	Cellfärg
+Cell Styles	Cellformat
+Cell Values	Cellvärden
+Center Across Selection	Centrera över markering
+Change	Ändra
+Change All	Ändra alla
+Change Chart Type	Ändra diagramtyp
+Chart	Diagram
+Chart Title	Diagramrubrik
+Chart data range:	Diagrammets dataområde:
+Check Accessibility	Kontrollera tillgänglighet
+Check Workbook	Kontrollera arbetsbok
+Check Cell	Kontrollera cell
+Choose a PNG or JPEG no larger than 16 MB.	Välj en PNG- eller JPEG-fil som är högst 16 MB.
+Clear Filter	Rensa filter
+Clear Rules	Rensa regler
+Clustered Bar	Grupperad liggande stapel
+Clustered Column	Grupperad stapel
+Column	Kolumn
+Column Width	Kolumnbredd
+Column chart	Kolumndiagram
+Column or Bar	Kolumn eller stapel
+Column width (characters):	Kolumnbredd (tecken):
+Column widths	Kolumnbredder
+Columns (blank = all, e.g. A,C):	Kolumner (tomt = alla, t.ex. A,C):
+Combo	Kombinerad
+Comma	Komma
+Comma [0]	Komma [0]
+Comment:	Kommentar:
+Comments and notes (C)	Kommentarer och noteringar (C)
+Comments pane	Kommentarsfönster
+Compatibility	Kompatibilitet
+Conditional Formatting Rules Manager	Hanteraren för villkorsstyrd formatering
+Conditional formats	Villkorsstyrda format
+Confidence Level (%):	Konfidensnivå (%):
+Confidence Level for Mean (%), blank for none:	Konfidensnivå för medelvärde (%), tomt för ingen:
+Confidence interval	Konfidensintervall
+Confidence level (%):	Konfidensnivå (%):
+Constant is Zero	Konstant är noll
+Contributors	Bidragsgivare
+Convert Text to Columns	Konvertera text till kolumner
+Convert the last ink stroke to a shape	Konvertera det senaste bläckstrecket till en form
+Convert to Range	Konvertera till område
+Copies	Kopior
+Copy (⌘C)	Kopiera (⌘C)
+Correlation	Korrelation
+Count	Antal
+CountA	ANTALV
+Covariance	Kovarians
+Create Forecast Worksheet	Skapa prognosblad
+Create Sparklines	Skapa sparklines
+Create a copy	Skapa en kopia
+Cube	Kub
+Cumulative Percentage	Kumulativ procent
+Currency [0]	Valuta [0]
+Current region	Aktuellt område
+Custom (%):	Anpassad (%):
+Custom Sort	Anpassad sortering
+Cut (⌘X)	Klipp ut (⌘X)
+Damping factor:	Dämpningsfaktor:
+Data Range:	Dataområde:
+Data and Model	Data och modell
+Data validation	Dataverifiering
+Database	Databas
+Date unit	Datumenhet
+Day	Dag
+Decimal	Decimal
+Define Name…	Definiera namn…
+Delete Comment	Ta bort kommentar
+Delete Sheet	Ta bort blad
+Delete chart	Ta bort diagram
+Delete rows	Ta bort rader
+Delete…	Ta bort…
+Description (optional):	Beskrivning (valfri):
+Descriptive Statistics	Beskrivande statistik
+Destination:	Destination:
+Diagonal ↗	Diagonal ↗
+Diagonal ↘	Diagonal ↘
+Dismiss	Stäng
+Display:	Visa:
+Distributed	Fördelad
+Divide	Dividera
+Do you want to save the changes you made to {title}?	Vill du spara ändringarna du gjort i {title}?
+Don't Save	Spara inte
+Double	Dubbel
+Double Accounting	Dubbel redovisning
+Doughnut	Ringdiagram
+Down	Nedåt
+Down, then over	Nedåt, sedan åt sidan
+Drag to fill cells. Drag from inside a cell to select a range.	Dra för att fylla celler. Dra från inne i en cell för att markera ett område.
+Duplicate Values…	Dubblettvärden…
+Edit Name	Redigera namn
+Edit chart title	Redigera diagramtitel
+Edit…	Redigera…
+End date:	Slutdatum:
+Engineering	Teknisk
+Entire column	Hela kolumnen
+Entire row	Hela raden
+Equal To…	Lika med…
+Erase ink strokes	Radera bläckstreck
+Error message:	Felmeddelande:
+Error style	Felformat
+Errors	Fel
+Every command run in this session (replayable)	Varje kommando som körts i den här sessionen (kan spelas upp igen)
+Expand formula bar	Utöka formelfältet
+Explanatory Text	Förklarande text
+Exponential Smoothing	Exponentiell utjämning
+Export as CSV…	Exportera som CSV…
+Export as PDF…	Exportera som PDF…
+Export as Web Page (.html)…	Exportera som webbsida (.html)…
+F-Test Two-Sample for Variances	F-test två stickprov för varianser
+Fill missing points using	Fyll saknade punkter med
+Filter (⌘⇧F)	Filter (⌘⇧F)
+Filter by Selected Cell's Value	Filtrera efter vald cells värde
+Find	Sök
+Find & Select	Sök och markera
+Find All	Sök alla
+Find Next	Sök nästa
+Find and Replace	Sök och ersätt
+Find what:	Sök efter:
+Finding printers…	Söker efter skrivare…
+Fits inside the selected cell and moves with its content.	Ryms inuti den valda cellen och flyttas med dess innehåll.
+Flash Fill (⌘E)	Snabbfyllning (⌘E)
+Footer (in):	Sidfot (tum):
+Footer:	Sidfot:
+Forecast Sheet	Prognosblad
+Forecast end (date or number; blank: a third of the history):	Prognosens slut (datum eller tal; tomt: en tredjedel av historiken):
+Format Cells	Formatera celler
+Format Cells|Fill	Fyllning
+Format Chart Area…	Formatera diagramyta…
+Format Chart pane	Formatrutan för diagram
+Format as Table	Formatera som tabell
+Format cells	Formatera celler
+Format cells that are (value):	Formatera celler som är (värde):
+Format cells that contain a date occurring:	Formatera celler som innehåller ett datum som inträffar:
+Format cells that contain the text:	Formatera celler som innehåller texten:
+Format columns	Formatera kolumner
+Format rows	Formatera rader
+Format values where this formula is true:	Formatera värden där den här formeln är sann:
+Formats (T)	Format (T)
+Formula:	Formel:
+Formulas (F)	Formler (F)
+Formulas and number formats	Formler och talformat
+Funnel	Tratt
+GRG Nonlinear	GRG icke-linjär
+Go To	Gå till
+Go To Special	Gå till special
+Goal Seek	Målsökning
+Goal Seeking found a solution: {value}	Målsökning hittade en lösning: {value}
+Good	Bra
+Good, Bad and Neutral	Bra, dåligt och neutralt
+Gradebook	Betygsbok
+Grayscale	Gråskala
+Greater Than…	Större än…
+Green	Grön
+Green - White - Red	Grön - vit - röd
+Green - Yellow - Red	Grön - gul - röd
+Green Fill with Dark Green Text	Grön fyllning med mörkgrön text
+Grouped By:	Grupperat efter:
+Growth	Tillväxt
+Header (in):	Sidhuvud (tum):
+Heading 1	Rubrik 1
+Heading 2	Rubrik 2
+Heading 3	Rubrik 3
+Heading 4	Rubrik 4
+Hex	Hex
+Hidden: {sheets}	Dolda: {sheets}
+Hide Sheet	Dölj blad
+Hierarchy & more	Hierarki och mer
+Highlight Cells Rules	Markera cellregler
+Highlighter	Överstrykningspenna
+Histogram	Histogram
+Horizontal (Category) Axis Labels:	Etiketter för vågrät (kategori) axel:
+Horizontal axis title:	Vågrät axeltitel:
+Household Budget	Hushållsbudget
+How agents drive Celdas (MCP / control channel)	Så styr agenter Celdas (MCP / kontrollkanal)
+Hypothesized Mean Difference:	Antagen medelvärdesskillnad:
+Ignore Once	Ignorera en gång
+Ignore blank	Ignorera tomma
+Import a text or CSV file	Importera en text- eller CSV-fil
+In the last 7 days	Under de senaste 7 dagarna
+In-cell dropdown	Rullgardinslista i cellen
+Include forecast statistics	Ta med statistik för prognosen
+Information	Information
+Input	Indata
+Input Range:	Indataområde:
+Input X Range:	Indataområde X:
+Input Y Range:	Indataområde Y:
+Input message:	Indatameddelande:
+Insert Calculated Field	Infoga beräknat fält
+Insert Chart	Infoga diagram
+Insert Function	Infoga funktion
+Insert Function (⇧F3)	Infoga funktion (⇧F3)
+Insert Hyperlink	Infoga hyperlänk
+Insert Link	Infoga länk
+Insert Link (⌘K)	Infoga länk (⌘K)
+Insert Slicer	Infoga segmenterare
+Insert a picture	Infoga en bild
+Insert a slicer to filter a table	Infoga en segmenterare för att filtrera en tabell
+Insert an icon	Infoga en ikon
+Insert rows	Infoga rader
+Insert\nSlicer	Infoga\nsegmenterare
+Insert…	Infoga…
+Inside Borders	Inre kantlinjer
+Interpolation	Interpolering
+Interval:	Intervall:
+Italic (⌘I)	Kursiv (⌘I)
+Justify	Marginaljustera
+Keep	Behåll
+Keep Solver Solution	Behåll Solver-lösningen
+Kth Largest (blank for none):	K:te största (tomt för ingen):
+Kth Smallest (blank for none):	K:te minsta (tomt för ingen):
+Labels in first row	Etiketter i första raden
+Last cell	Sista cell
+Last month	Förra månaden
+Last week	Förra veckan
+Left Border	Vänster kantlinje
+Left margin (in):	Vänster marginal (tum):
+Legend Entries (Series)	Förklaringsposter (serier)
+Less Than…	Mindre än…
+Light Blue	Ljusblå
+Light Red Fill	Ljusröd fyllning
+Light Red Fill with Dark Red Text	Ljusröd fyllning med mörkröd text
+Line	Linje
+Line chart	Linjediagram
+Line or Area	Linje eller yta
+Line with Markers	Linje med markörer
+Linear	Linjär
+Link to (web address, e-mail or Sheet!A1):	Länk till (webbadress, e-post eller Blad!A1):
+Linked Cell	Länkad cell
+Link…	Länk…
+List	Lista
+Location Range:	Platsområde:
+Macros and scripts in this workbook (Alt+F8)	Makron och skript i den här arbetsboken (Alt+F8)
+Make Unconstrained Variables Non-Negative	Gör obegränsade variabler icke-negativa
+Manage Rules…	Hantera regler…
+Markers	Markörer
+Match case	Matcha versal/gemen
+Match entire cell contents	Matcha hela cellinnehållet
+Max	Max
+Maximum:	Maximum:
+Median	Median
+Middle Align	Centrera vertikalt
+Min	Min
+Minimum / Source / Formula:	Minimum / källa / formel:
+Models	Modeller
+Modify	Ändra
+Month	Månad
+More Borders…	Fler kanter…
+More Colors…	Fler färger…
+More commands	Fler kommandon
+Move or Copy	Flytta eller kopiera
+Move or Copy Sheet…	Flytta eller kopiera blad…
+Moving Average	Glidande medelvärde
+Multiply	Multiplicera
+My data has headers	Mina data har rubriker
+My list has headers	Min lista har rubriker
+Name	Namn
+Name Manager	Namnhanterare
+Name:	Namn:
+Neutral	Neutral
+New Comment	Ny kommentar
+New Name	Nytt namn
+New Rule…	Ny regel…
+New Workbook	Ny arbetsbok
+New Worksheet Ply:	Ny bladplats:
+New title (Modify):	Ny titel (ändra):
+New…	Nytt…
+Next month	Nästa månad
+Next week	Nästa vecka
+No Border	Ingen kantlinje
+No Fill	Ingen fyllning
+No picture selected	Ingen bild vald
+No ranges yet.	Inga områden ännu.
+Normal Probability	Normal sannolikhet
+Not in Dictionary ({cell}):	Inte i ordlistan ({cell}):
+Note	Anteckning
+Note:	Obs:
+Number Format	Talformat
+Numbers	Siffror
+One-sided	Enkelsidig
+Open…	Öppna…
+Operation	Åtgärd
+Orange	Orange
+Other:	Annat:
+Output	Utdata
+Output Range:	Utdataområde:
+Output options	Utdataalternativ
+Outside Borders	Yttre kantlinjer
+Oval	Oval
+Over, then down	Över, sedan nedåt
+Page Break Preview	Förhandsgranskning av sidbrytningar
+Page Breaks	Sidbrytningar
+Page Setup	Sidinställningar
+Page order	Sidordning
+Paper Size	Pappersstorlek
+Pareto (sorted histogram)	Pareto (sorterat histogram)
+Password	Lösenord
+Password (optional):	Lösenord (valfritt):
+Password:	Lösenord:
+Paste (⌘V)	Klistra in (⌘V)
+Paste Special	Klistra in special
+Pen\nBlack	Penna\nsvart
+Pen\nBlue	Penna\nblå
+Pen\nRed	Penna\nröd
+Percent	Procent
+Pick From Drop-down List…	Välj från rullgardinslista…
+Pick From List	Välj från lista
+Picture file path (PNG or JPEG):	Sökväg till bildfil (PNG eller JPEG):
+Pie	Cirkeldiagram
+Pie or Doughnut	Cirkel- eller donutdiagram
+Place Picture in Cell	Placera bild i cell
+Place Picture over Cells	Placera bild över celler
+Place in Cell	Placera i cell
+Place over Cells	Placera över celler
+Print Area	Utskriftsområde
+Print Titles	Utskriftstitlar
+Print failed: the printing worker stopped.	Utskriften misslyckades: utskriftsprocessen avbröts.
+Print failed: {error}	Utskriften misslyckades: {error}
+Print job submitted.	Utskriften har skickats.
+Print job submitted: {receipt}	Utskriften har skickats: {receipt}
+Printer	Skrivare
+Printer default	Skrivarens standard
+Printer discovery failed.	Det gick inte att söka efter skrivare.
+Print…	Skriv ut…
+Product	Produkt
+Protect Sheet	Skydda blad
+Protect Structure and Windows	Skydda struktur och fönster
+Protect Workbook structure	Skydda arbetsbokens struktur
+Protect\nSheet	Skydda\nblad
+Protection	Skydd
+Purple	Lila
+Quarterly Sales Dashboard	Kvartalsförsäljningens instrumentpanel
+Radar	Radar
+Range password:	Områdeslösenord:
+Ranges that stay editable when the sheet is protected:	Områden som förblir redigerbara när bladet är skyddat:
+Rank and Percentile	Rang och percentil
+Recent Colors	Senaste färger
+Recommended Charts	Rekommenderade diagram
+Rectangle	Rektangel
+Red	Röd
+Red - Yellow - Green	Röd - gul - grön
+Red Border	Röd kantlinje
+Red Text	Röd text
+Redo	Gör om
+Redo (⌘Y)	Gör om (⌘Y)
+Refers To	Refererar till
+Refers to cells:	Refererar till celler:
+Refers to:	Refererar till:
+Refresh printers	Uppdatera skrivarlistan
+Regression	Regression
+Remove	Ta bort
+Remove Duplicates	Ta bort dubbletter
+Remove the password (Modify)	Ta bort lösenordet (ändra)
+Rename Sheet	Byt namn på blad
+Replace	Ersätt
+Replace All	Ersätt alla
+Replace with:	Ersätt med:
+Residuals	Residualer
+Restore Original Values	Återställ ursprungliga värden
+Right Border	Höger kantlinje
+Right margin (in):	Höger marginal (tum):
+Rounded Rectangle	Rundad rektangel
+Row Height	Radhöjd
+Row height (pixels):	Radhöjd (pixlar):
+Save (⌘S)	Spara (⌘S)
+Save As…	Spara som…
+Save Changes?	Spara ändringar?
+Save a Copy	Spara en kopia
+Save a Copy as Excel Workbook (.xlsx)…	Spara en kopia som Excel-arbetsbok (.xlsx)…
+Save a copy as .{format}	Spara en kopia som .{format}
+Scatter	Spridning
+Scatter or Bubble	Spridning eller bubbla
+Scatter with Lines	Spridning med linjer
+Scope	Omfång
+Scope (Workbook or sheet name):	Omfång (arbetsbok eller bladnamn):
+ScreenTip:	Skärmtips:
+Search	Sök
+Search Commands	Sök kommandon
+Search and run any command	Sök och kör valfritt kommando
+Search commands	Sök kommandon
+Search commands (⌘⇧Space)	Sök kommandon (⌘⇧Mellanslag)
+Seasonality (auto, 0 for none, or a season length):	Säsongsmönster (automatiskt, 0 för ingen, eller en säsongslängd):
+Select	Markera
+Select Data	Välj data
+Select Data Source	Välj datakälla
+Select Data…	Välj data…
+Select a chart first.	Markera ett diagram först.
+Select a printer	Välj en skrivare
+Select and move ink and shapes	Markera och flytta bläck och former
+Semicolon	Semikolon
+Series	Serie
+Series in	Serier i
+Series{n}	Serie{n}
+Series…	Serie…
+Set Objective:	Ange mål:
+Set cell:	Ange cell:
+Share: export or save a copy	Dela: exportera eller spara en kopia
+Sheets: {sheets}	Blad: {sheets}
+Shift cells down	Flytta celler nedåt
+Shift cells left	Flytta celler åt vänster
+Shift cells right	Flytta celler åt höger
+Shift cells up	Flytta celler uppåt
+Show Formulas (⌃`)	Visa formler (⌃`)
+Single	Enkel
+Single Accounting	Enkel redovisning
+Skip blanks	Hoppa över tomma
+Slicer	Segmenterare
+Solve	Lös
+Solver Parameters	Solver-parametrar
+Solver Results	Solver-resultat
+Sort & Filter	Sortera och filtrera
+Sort Ascending	Sortera stigande
+Sort Descending	Sortera fallande
+Sort by	Sortera efter
+Source:	Källa:
+Space	Blanksteg
+Special…	Special…
+Spelling (F7)	Stavningskontroll (F7)
+Stacked Area	Staplad area
+Stacked Bar	Staplad liggande stapel
+Stacked Column	Staplad stapel
+Stacked Line	Staplad linje
+Standard Colors	Standardfärger
+Standard Errors	Standardfel
+Standard Width	Standardbredd
+Standard column width (pixels):	Standardkolumnbredd (pixlar):
+Standardized Residuals	Standardiserade residualer
+Start a conversation:	Starta en konversation:
+Start a new workbook	Starta en ny arbetsbok
+Statistic	Statistik
+Statistical	Statistisk
+Step value:	Stegvärde:
+Stock	Aktie
+Stop value:	Stoppvärde:
+Subject to the Constraints:	Med hänsyn till villkoren:
+Submitting print job…	Skickar utskriften…
+Subtract	Subtrahera
+Suggestions:	Förslag:
+Sum	Summa
+Summary statistics	Sammanfattande statistik
+Sunburst	Solbrand
+Switch Row/Column	Byt rad/kolumn
+Tab	Tabb
+Table (⌘T)	Tabell (⌘T)
+Table Styles	Tabellstilar
+Tab|Insert	Infoga
+Text length	Textlängd
+Text that Contains…	Text som innehåller…
+Text to Columns	Text till kolumner
+The output range already holds data. Replace it with the report?	Utdataområdet innehåller redan data. Ersätt det med rapporten?
+The spelling check is complete for the entire sheet.	Stavningskontrollen är klar för hela bladet.
+Theme Colors	Temafärger
+Themed Cell Styles	Temabaserade cellformat
+Then by	Sedan efter
+There are no conditional formatting rules on this sheet.	Det finns inga villkorsstyrda formateringsregler på det här bladet.
+Thick Bottom Border	Tjock nederkant
+Thick Outside Borders	Tjocka yttre kanter
+This month	Den här månaden
+This week	Den här veckan
+This workbook	Den här arbetsboken
+This workbook has no scripts or macros.	Den här arbetsboken har inga skript eller makron.
+Timeline range (blank: first column of the selection):	Tidslinjeområde (tomt: första kolumnen i markeringen):
+Title:	Titel:
+Titles and Headings	Titlar och rubriker
+To value:	Till värde:
+To:	Till:
+Today	I dag
+Tomorrow	I morgon
+Top	Överkant
+Top Align	Överst justerat
+Top Border	Övre kantlinje
+Top and Bottom Border	Övre och nedre kant
+Top and Double Bottom Border	Övre kant och dubbel nederkant
+Top and Thick Bottom Border	Övre kant och tjock nederkant
+Top margin (in):	Övre marginal (tum):
+Top/Bottom Rules	Översta/nedersta regler
+Total	Totalt
+Transpose (E)	Transponera (E)
+Treat consecutive delimiters as one	Behandla på varandra följande avgränsare som en
+Treemap	Trädkarta
+Triangle	Triangel
+Two-sided printing	Dubbelsidig utskrift
+Two-sided: long edge	Dubbelsidig: vänd längs långsidan
+Two-sided: short edge	Dubbelsidig: vänd längs kortsidan
+Type	Typ
+Type a command, e.g. freeze, chart, bold…	Skriv ett kommando, t.ex. frys, diagram, fet…
+Type to filter…	Skriv för att filtrera…
+Underline (⌘U)	Understrykning (⌘U)
+Undo	Ångra
+Undo (⌘Z)	Ångra (⌘Z)
+Undo list	Lista över ångra
+Unhide	Visa
+Unhide Sheet…	Visa blad…
+Unhide sheet:	Visa blad:
+Unlock with password	Lås upp med lösenord
+Unprotect Sheet	Ta bort skydd från blad
+Unprotect Workbook	Ta bort skydd från arbetsbok
+Up	Upp
+Use AutoFilter	Använd AutoFilter
+Use function	Använd funktion
+Validation	Validering
+Value	Värde
+Value Of:	Värde av:
+Values (V)	Värden (V)
+Values and number formats	Värden och talformat
+Values range (blank: second column of the selection):	Värdeområde (tomt: andra kolumnen i markeringen):
+Variable 1 Range:	Variabel 1-område:
+Variable 2 Range:	Variabel 2-område:
+Version {version}	Version {version}
+Vertical axis title:	Vertikal axeltitel:
+Visible cells only	Endast synliga celler
+Warning	Varning
+Warning Text	Varningstext
+Watch\nWindow	Övervakningsfönster
+Waterfall	Vattenfall
+Web	Webb
+Weekday	Veckodag
+What-If Analysis	Vad-om-analys
+White - Green	Vit - grön
+White - Red	Vit - röd
+Whole number	Heltal
+Win/Loss	Vinst/förlust
+Within workbook	Inom arbetsboken
+Workbook	Arbetsbok
+Workbook Statistics	Arbetsboksstatistik
+Workbook\nStatistics	Arbetsbok\nstatistik
+Year	År
+Yellow Fill with Dark Yellow Text	Gul fyllning med mörkgul text
+Z to A	Ö till A
+Zeros	Nollor
+Zoom In	Zooma in
+Zoom Out	Zooma ut
+Zoom to 100%	Zooma till 100 %
+Zoom to Selection	Zooma till markering
+Zoom…	Zoom…
+and:	och:
+applies to	gäller
+between	mellan
+dashed	streckad
+dotted	prickad
+double	dubbel
+equal to	lika med
+greater than	större än
+greater than or equal to	större än eller lika med
+less than	mindre än
+less than or equal to	mindre än eller lika med
+medium	medium
+none	ingen
+not between	inte mellan
+not equal to	inte lika med
+t-Test: Paired Two Sample for Means	t-test: parat tvåstickprov för medelvärden
+t-Test: Two-Sample Assuming Equal Variances	t-test: tvåstickprov med antagen lika varians
+t-Test: Two-Sample Assuming Unequal Variances	t-test: tvåstickprov med antagen olika varians
+thick	tjock
+thin	tunn
+this workbook	den här arbetsboken
+with	med
+{count} cell(s) found	{count} cell(er) hittades
+£ English (United Kingdom)	£ engelska (Storbritannien)
+¥ Japanese	¥ japanska
+— 1 step	— 1 steg
+— VBA project (preserved, not run)	— VBA-projekt (bevarat, inte kört)
+— {steps} steps	— {steps} steg
+€ Euro	€ euro
+No printers found. Configure a system printer or export a PDF.	Inga skrivare hittades. Lägg till en skrivare i systemet eller exportera en PDF.
+Protect workbook for: Structure (sheets can't be added, moved, renamed, hidden or deleted).	Skydda arbetsbok för: Struktur (blad kan inte läggas till, flyttas, byta namn på, döljas eller tas bort).
+Forecast start (a date or number in the history; blank: after the last point):	Prognosens start (ett datum eller tal i historiken; tomt: efter sista punkten):
+Header (&L left, &C center, &R right; &P page, &N pages, &D date, &A sheet):	Sidhuvud (&L vänster, &C mitten, &R höger; &P sida, &N sidor, &D datum, &A blad):
+Restore Down	Återställ ned
+Add Level	Lägg till nivå
+Delete Level	Ta bort nivå
+Copy Level	Kopiera nivå
+Move Up	Flytta upp
+Move Down	Flytta ned
+Order	Ordning
+Sort|Column	Kolumn
+Column {letters}	Kolumn {letters}
+Smallest to Largest	Minst till störst
+Largest to Smallest	Störst till minst
+Close the Sort dialog before switching or changing worksheets.	Stäng dialogrutan Sortera innan du byter eller ändrar kalkylblad.
+Return to the original worksheet to sort, or cancel.	Gå tillbaka till det ursprungliga kalkylbladet för att sortera, eller avbryt.
+Numerical Count	Numerisk räkning
+Minimum	Minimum
+Maximum	Maximum
+Circular References: {cell}	Cirkelreferenser: {cell}
+Width: {chars} ({pixels} pixels)	Bredd: {chars} ({pixels} pixlar)
+Height: {points} ({pixels} pixels)	Höjd: {points} ({pixels} pixlar)
+Picture in cell	Bild i cell
+Picture: {alt}	Bild: {alt}
+Format Control: {name}	Formatera kontroll: {name}
+Error at character {position}: {message}	Fel vid tecken {position}: {message}
+Macro definitions are not supported in equations.	Makrodefinitioner stöds inte i ekvationer.
+A % can't be combined with a link in an equation.	Ett % kan inte kombineras med en länk i en ekvation.
+Equations can nest at most 32 levels deep.	Ekvationer kan vara kapslade högst 32 nivåer djupt.
+An equation can be at most 4096 bytes long.	En ekvation får vara högst 4096 byte lång.
+An equation can have at most 2500 matrix cells (rows times the widest row).	En ekvation får ha högst 2500 matrisceller (rader gånger den bredaste raden).
+This equation is too large to draw.	Den här ekvationen är för stor för att ritas.
+This equation could not be laid out.	Den här ekvationen kunde inte placeras ut.
+Saved macro “{name}” ({steps} step)	Sparat makro ”{name}” ({steps} steg)
+Saved macro “{name}” ({steps} steps)	Sparat makro ”{name}” ({steps} steg)
+without {key}: another macro took it while recording	utan {key}: ett annat makro tog den under inspelningen
+Recording stopped	Inspelningen stoppades
+Macro “{name}” stopped: {message}	Makrot ”{name}” stoppades: {message}
+Ran macro “{name}” ({steps} step)	Körde makrot ”{name}” ({steps} steg)
+Ran macro “{name}” ({steps} steps)	Körde makrot ”{name}” ({steps} steg)
+Double superscript	Dubbel upphöjning
+Double subscript	Dubbel nedsänkning
+Extra }	Överflödig }
+Unexpected end of input in a macro argument	Oväntat slut på indata i ett makroargument
+Expected \\right after \\left	Förväntade \\right efter \\left
+\\middle must be within \\left and \\right	\\middle måste finnas inom \\left och \\right
+Invalid environment name	Ogiltigt miljönamn
+Expected \\end after environment body	Förväntade \\end efter miljöns innehåll
+Expected URL	Förväntade URL
+\\tag requires an argument	\\tag kräver ett argument
+only one infix operator per group	endast en infix-operator per grupp
+Expected color token	Förväntade färgtoken
+Expected size for \\raisebox	Förväntad storlek för \\raisebox
+Expected size for \\rule width	Förväntad storlek för \\rule-bredd
+Expected size for \\rule height	Förväntad storlek för \\rule-höjd
+Cannot use both \\tag and \\nonumber in the same row	\\tag och \\nonumber kan inte användas samtidigt på samma rad
+Multiple \\tag in a row	Flera \\tag på en rad
+\\tag must appear at the end of the row after the equation body	\\tag måste stå sist på raden, efter ekvationens innehåll
+Multiple \\nonumber in a row	Flera \\nonumber på en rad
+\\nonumber must appear at the end of the row	\\nonumber måste stå sist på raden
+Too many tab characters: &	För många tabbtecken: &
+Invalid column alignment for array	Ogiltigt kolumnjusteringsvärde för array
+Expected column alignment character	Förväntade ett kolumnjusteringstecken
+Expected l or c or r	Förväntade l, c eller r
+Expected ]	Förväntade ]
+Unexpected end of CD row after @	Oväntat slut på CD-rad efter @
+Invalid column alignment for subarray	Ogiltigt kolumnjusteringsvärde för subarray
+{subarray} can contain only one column	{subarray} kan bara innehålla en kolumn
+prooftree has a \\LeftLabel or \\RightLabel without a following inference command	prooftree har ett \\LeftLabel eller \\RightLabel utan efterföljande slutledningskommando
+Recursion limit exceeded	Rekursionsgränsen överskreds
+Too many expansions: infinite loop or need to increase maxExpand setting	För många expansioner: oändlig loop, eller så behöver inställningen maxExpand höjas
+Expected raw style for \\htmlStyle	Förväntade rå stil för \\htmlStyle
+\\verb assertion failed	\\verb-påstående misslyckades
+Undefined control sequence: {name}	Odefinierad kontrollsekvens: {name}
+Expected '{expected}', got '{got}'	Förväntade ”{expected}”, fick ”{got}”
+Expected group after '{symbol}'	Förväntade grupp efter ”{symbol}”
+Expected delimiter as argument to '{function}'	Förväntade avgränsare som argument till ”{function}”
+Expected group as argument to '{function}'	Förväntade grupp som argument till ”{function}”
+Got function '{function}' with no arguments as superscript	Fick funktionen ”{function}” utan argument som upphöjning
+Got function '{function}' with no arguments as subscript	Fick funktionen ”{function}” utan argument som nedsänkning
+Got function '{function}' with no arguments as argument to '{parent}'	Fick funktionen ”{function}” utan argument som argument till ”{parent}”
+Got function '{function}' with no arguments as \\tag	Fick funktionen ”{function}” utan argument som \\tag
+Can't use function '{function}' in text mode	Funktionen ”{function}” kan inte användas i textläge
+Can't use function '{function}' in math mode	Funktionen ”{function}” kan inte användas i mattläge
+Invalid color: '{color}'	Ogiltig färg: ”{color}”
+Invalid size: '{size}'	Ogiltig storlek: ”{size}”
+Invalid unit: '{unit}'	Ogiltig enhet: ”{unit}”
+Invalid delimiter '{delimiter}' after '{function}'	Ogiltig avgränsare ”{delimiter}” efter ”{function}”
+Invalid delimiter type '{type}' after '{function}'	Ogiltig avgränsartyp ”{type}” efter ”{function}”
+Invalid delimiter type '{type}'	Ogiltig avgränsartyp ”{type}”
+No such environment: {name}	Miljön finns inte: {name}
+Expected argument to \\begin{{name}}	Förväntade argument till \\begin{{name}}
+Mismatch: \\begin{{begin}} matched by \\end{{end}}	Stämmer inte: \\begin{{begin}} avslutas av \\end{{end}}
+{command} valid only within array environment	{command} är endast giltigt inom en array-miljö
+Mismatched {command}	Felaktig {command}
+Expected & or \\\\ or \\cr or \\end, got '{got}'	Förväntade & eller \\\\ eller \\cr eller \\end, fick ”{got}”
+Unknown column alignment: {alignment}	Okänd kolumnjustering: {alignment}
+Too many math in a row: expected {expected}, but got {got}	För mycket matte på en rad: förväntade {expected}, fick {got}
+Unknown CD directive: @{directive}	Okänt CD-direktiv: @{directive}
+Expected argument for {command}	Förväntade argument till {command}
+{command} needs {count} premise(s), but only {available} available	{command} behöver {count} premiss(er), men bara {available} finns
+{command} valid only as a supported bussproofs command within prooftree	{command} är endast giltigt som ett stött bussproofs-kommando inom prooftree
+prooftree ended with {count} proof stack item(s), expected 1	prooftree slutade med {count} objekt på bevisstacken, förväntade 1
+\\@char has non-numeric argument {argument}	\\@char har ett icke-numeriskt argument {argument}
+\\@char with invalid code point {code}	\\@char med ogiltig kodpunkt {code}
+Invalid environment name character: {character}	Ogiltigt tecken i miljönamn: {character}
+VBA macros in this workbook	VBA-makron i den här arbetsboken
+Reverse the order	Vänd på ordningen
+Grab bag	Blandat
+No contributor data was built into this copy.	Ingen bidragsgivardata ingick i den här kopian.
+No model credits were built into this copy.	Inga modellkrediter ingick i den här kopian.
+Run a macro	Kör ett makro
+Run a command	Kör ett kommando
+Macro name:	Makronamn:
+This workbook has no macros yet.	Den här arbetsboken har inga makron än.
+Run it on:	Kör det på:
+The selection when the button is pressed	Markeringen när knappen trycks in
+Always this range:	Alltid det här området:
+Output to (optional):	Utdata till (valfritt):
+Command:	Kommando:
+Parameters (JSON):	Parametrar (JSON):
+Text:	Text:
+Orientation:	Orientering:
+Debugging “{name}”	Felsöker ”{name}”
+Open the macro in the step editor	Öppna makrot i stegredigeraren
+Stop recording and save the macro	Stoppa inspelningen och spara makrot
+Scripts in this workbook came from a file and are disabled.	Skript i den här arbetsboken kommer från en fil och är inaktiverade.
+Trust Scripts	Lita på skript
+Let this workbook's scripts run for the rest of this session	Låt den här arbetsbokens skript köras under resten av sessionen
+Run	Kör
+Step Into	Stega in
+Open the macro in the step editor and stop before its first step	Öppna makrot i stegredigeraren och stanna före första steget
+Create	Skapa
+Write a new macro with this name	Skriv ett nytt makro med det här namnet
+Options…	Alternativ…
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	Den här arbetsboken har också ett VBA-projekt. Celdas kör dess makron (den frågar först) och behåller projektet när du sparar.
+Macro name: {name}	Makronamn: {name}
+Shortcut key:	Kortkommando:
+Description:	Beskrivning:
+Preview	Förhandsgranska
+No comments on this sheet yet. Select a cell and choose New Comment.	Det finns inga kommentarer på det här bladet ännu. Markera en cell och välj Ny kommentar.
+Resolved	Löst
+Send	Skicka
+Reply…	Svara…
+Add Watch (active cell)	Lägg till övervakning (aktiv cell)
+Cell	Cell
+Formula	Formel
+There are no shapes, pictures or charts on this sheet.	Det finns inga former, bilder eller diagram på det här bladet.
+Bring Forward	Flytta framåt
+Send Backward	Flytta bakåt
+Select a chart to format it.	Markera ett diagram för att formatera det.
+The chart no longer exists.	Diagrammet finns inte längre.
+Chart Type	Diagramtyp
+Legend	Förklaring
+Elements	Element
+Data Labels	Dataetiketter
+Data Table	Datatabell
+Available for column, bar, line, area and compatible combo charts.	Tillgänglig för kolumn-, stapel-, linje-, area- och kompatibla kombinerade diagram.
+Fill…	Fyll…
+Colors & Layout	Färger och layout
+Layout {n}	Layout {n}
+LaTeX:	LaTeX:
+⌘/Ctrl+Enter to {verb}	⌘/Ctrl+Enter för att {verb}
+Macro: {name}{dirty}	Makro: {name}{dirty}
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	Det här makrot finns i ”{title}”. Byt tillbaka dit för att redigera, kontrollera eller köra makrot.
+Stop debugging	Stoppa felsökningen
+Keep the changes the macro has made so far? They are one undo step either way.	Behåll ändringarna som makrot har gjort hittills? De är ett enda ångra-steg i båda fallen.
+Undo Changes	Ångra ändringar
+Keep Changes	Behåll ändringar
+Save changes to macro “{name}”?	Spara ändringar i makrot ”{name}”?
+Runs with:	Körs med:
+Changed so far: {changes}	Ändrat hittills: {changes}
+nothing	ingenting
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	Kontrollen visar i rutnätet vad makrot läser och skriver. Klicka i ett stegs marginal för att ställa in en brytpunkt.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	Inga steg än. Lägg till steg väljer ett kommando, eller spela in ett med Automatisera › Spela in makro.
+Breakpoint: the debugger stops before this step	Brytpunkt: felsökaren stannar före det här steget
+Run this step (a disabled step is skipped)	Kör det här steget (ett inaktiverat steg hoppas över)
+Search commands, e.g. bold, sort, set…	Sök kommandon, t.ex. fet, sortera, ange…
+No command matches.	Inget kommando matchar.
+Rel	Rel
+Relative: a token that follows the input the macro runs on	Relativ: en token som följer den indata som makrot körs på
+Absolute: always these cells	Absolut: alltid dessa celler
+Tokens	Tokens
+= {cell} on the example	= {cell} i exemplet
+Select a step to see its settings.	Markera ett steg för att se dess inställningar.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	Steg här körs när If är {state}. Lägg till steg lägger ett steg i den här grenen.
+Step {path} · {title}	Steg {path} · {title}
+Change…	Ändra…
+Enabled	Aktiverad
+Breakpoint	Brytpunkt
+For each	För varje
+row	rad
+column	kolumn
+of:	i:
+At most	Högst
+times	gånger
+Inside, Row (or Column) stands for the current one, e.g. Row.right.	Inuti betyder Row (eller Column) den aktuella, t.ex. Row.right.
+If cell	Om cell
+value	värde
+Message:	Meddelande:
+Undo what the macro did before stopping	Ångra det makrot gjorde innan det stoppades
+parameter	parameter
+The ranges the macro works on. Each is checked before the macro runs.	Områdena makrot arbetar på. Varje kontrolleras innan makrot körs.
+No inputs: the macro works on fixed cells only.	Inga indata: makrot arbetar bara på fasta celler.
+Shape:	Form:
+range	område
+single cell	enskild cell
+Data rows:	Dataraderna:
+Columns:	Kolumner:
+First row holds column names	Första raden innehåller kolumnnamn
+Every cell must hold something	Varje cell måste innehålla något
+Each column must hold:	Varje kolumn måste innehålla:
+Example (what Check, Run and Debug use here):	Exempel (det som Kontrollera, Kör och Felsök använder här):
+Use current selection as example	Använd aktuell markering som exempel
+Always run on this range	Kör alltid på det här området
+Otherwise the macro runs on the selection	Annars körs makrot på markeringen
+Output anchor (what the Output token stands for):	Utdataankare (vad Output-token står för):
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	Lämna tomt om inget steg använder Output. En token som Input.right håller den bredvid data.
+When results would land on cells that hold data:	När resultaten skulle hamna på celler som innehåller data:
+Agents and other programs that run the macro get an error instead of the question.	Agenter och andra program som kör makrot får ett fel i stället för frågan.
+May use files through: {list}	Får använda filer via: {list}
+No macros in this workbook	Inga makron i den här arbetsboken
+Table Name:	Tabellnamn:
+Can't Undo	Kan inte ångra
+Undo {label}	Ångra {label}
+Require Bounds on Variables	Kräv gränser för variabler
+Reset All	Återställ alla
+Load/Save	Läs/spara
+Model Range:	Modellområde:
+Load	Läs in
+{range} already holds data. Replace it with the model?	{range} innehåller redan data. Ersätt den med modellen?
+Don't Replace	Ersätt inte
+Reports:	Rapporter:
+{n}. {kind}  applies to {ranges}	{n}. {kind}  gäller {ranges}
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	Celdas kan fullt ut styras av agenter. Varje menyval, knapp och gest är ett kommando:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	{count} motorkommandon finns tillgängliga. Se docs/mcp.md och docs/control-protocol.md.
+↑  Sort Ascending	↑  Sortera stigande
+↓  Sort Descending	↓  Sortera fallande
+apply	tillämpa
+insert	infoga
+true	sant
+false	falskt
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	Visa och redigera VBA-koden i den här arbetsboken (Alt+F11)
+Modules	Moduler
+Module	Modul
+Class module	Klassmodul
+The code behind a sheet or the workbook	Koden bakom ett blad eller arbetsboken
+Remove Module	Ta bort modul
+New module name	Nytt modulnamn
+Add Module	Lägg till modul
+Add Class	Lägg till klass
+Revert	Återgå
+Procedure	Procedur
+Remove module “{name}”?	Ta bort modulen ”{name}”?
+This can be undone with Undo until the workbook is closed.	Det här kan ångras med Ångra till arbetsboken stängs.
+Save changes to the VBA code?	Spara ändringar i VBA-koden?
+The active workbook has no VBA project.	Den aktiva arbetsboken har inget VBA-projekt.
+The project has no modules.	Projektet har inga moduler.
+Module added.	Modul tillagd.
+Module removed.	Modul borttagen.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	Koden för {n} modul(er) sparades. Resten av projektet behölls som det var.
+All done. We made {n} replacements.	Klart. Vi gjorde {n} ersättningar.
+Current value must be a whole number from 0 to {max}.	Aktuellt värde måste vara ett heltal från 0 till {max}.
+Current value must be between {min} and {max}.	Aktuellt värde måste ligga mellan {min} och {max}.
+Do you want to delete macro “{name}”?	Vill du ta bort makrot ”{name}”?
+Do you want to delete script “{name}”?	Vill du ta bort skriptet ”{name}”?
+Run macro '{name}'? It came with a workbook you opened.	Kör makrot '{name}'? Det följde med en arbetsbok du öppnade.
+{what}. Overwrite them, or move the data out of the way?	{what}. Skriv över dem, eller flytta undan data?
+Ranges that stay editable when the sheet is protected:\n{summary}	Områden som förblir redigerbara när bladet är skyddat:\n{summary}
+The model was saved to {range}.	Modellen sparades i {range}.
+The parameters aren't valid JSON: {error}	Parametrarna är inte giltig JSON: {error}
+The picture on the clipboard can't be pasted: {error}	Bilden på urklipp kan inte klistras in: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	Frågan gällde ”{book}”, som inte längre är den aktiva arbetsboken, så inget gjordes.
+{label} must be a whole number from 0 to {max}.	{label} måste vara ett heltal från 0 till {max}.
+ · at a breakpoint	· vid en brytpunkt
+ · pass {at} of {of}	· passage {at} av {of}
+, over no data	, över inga data
+, {n} of them hold data (red)	, {n} av dem innehåller data (röd)
+. Later steps can't be previewed.	. Senare steg kan inte förhandsgranskas.
+Accent {n}	Accent {n}
+Assign Action: {name}	Tilldela åtgärd: {name}
+Breakpoint {n}	Brytpunkt {n}
+Choose the cell to test.	Välj cellen att testa.
+Choose the range to repeat over.	Välj området att upprepa över.
+Column {n}	Kolumn {n}
+Height	Höjd
+Width	Bredd
+If	Om
+Repeat	Upprepa
+If {cell} is empty	Om {cell} är tom
+If {cell} isn't empty	Om {cell} inte är tom
+If {cell} {op} {value}	Om {cell} {op} {value}
+contains	innehåller
+Insert {symbol}	Infoga {symbol}
+Needs approval before it can run: it {asks}.	Kräver godkännande innan det kan köras: det {asks}.
+Paused before step {step} · {what}	Pausad före steg {step} · {what}
+Select {range}	Markera {range}
+Series {n}	Serie {n}
+Set {cell} to {value}	Ange {cell} till {value}
+Show Data Table	Visa datatabell
+Step {n}: {text}	Steg {n}: {text}
+Stop: {message}	Stopp: {message}
+Stopped: {message}	Stoppad: {message}
+Stopped; the changes were undone.	Stoppad; ändringarna ångrades.
+The macro failed; nothing was changed.	Makrot misslyckades; inget ändrades.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	Makrot ”{name}” finns i ”{book}”. Byt tillbaka dit för att spara, kontrollera eller köra makrot.
+There is no command “{id}”.	Det finns inget kommando ”{id}”.
+{id} can't run in a macro: {why}.	{id} kan inte köras i ett makro: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: makrot måste ange det i sina behörigheter.
+Repeat for each row of {range}	Upprepa för varje rad i {range}
+Repeat for each column of {range}	Upprepa för varje kolumn i {range}
+Check passed: writes {n} cell	Kontroll godkänd: skriver {n} cell
+Check passed: writes {n} cells	Kontroll godkänd: skriver {n} celler
+Ran {n} step.	Körde {n} steg.
+Ran {n} steps.	Körde {n} steg.
+Finished: {n} step ran, one undo step.	Klar: {n} steg kördes, ett ångra-steg.
+Finished: {n} steps ran, one undo step.	Klar: {n} steg kördes, ett ångra-steg.
+Stopped after {n} step; the changes were kept.	Stoppad efter {n} steg; ändringarna behölls.
+Stopped after {n} steps; the changes were kept.	Stoppad efter {n} steg; ändringarna behölls.
+Change the command	Ändra kommandot
+Add a step	Lägg till ett steg
+{name} options	Alternativ för {name}
+Actions	Åtgärder
+Activate Sheet	Aktivera blad
+Active Field	Aktivt fält
+Add Field	Lägg till fält
+Add Scenario	Lägg till scenario
+Add-ins	Tillägg
+Advanced…	Avancerat…
+Align	Justera
+All Scripts	Alla skript
+Allow Edit Ranges…	Tillåt redigering av områden…
+Analysis	Analys
+Arrange	Ordna
+Arrange All	Ordna alla
+Assign Action	Tilldela åtgärd
+AutoFill	Autofyll
+Background	Bakgrund
+Banded Columns	Randade kolumner
+Banded Rows	Randade rader
+Calculated Field	Beräknat fält
+Calculations	Beräkningar
+Cell Controls	Cellkontroller
+Cells	Celler
+Change Chart Type…	Ändra diagramtyp…
+Change Colors	Ändra färger
+Change Control Value	Ändra kontrollvärde
+Change Data Source	Ändra datakälla
+Chart Layouts	Diagramlayouter
+Chart Properties	Diagramegenskaper
+Chart Recommendations	Rekommenderade diagram
+Chart Styles	Diagramformat
+Charts	Diagram
+Check Macro	Kontrollera makro
+Check Value Against Validation	Kontrollera värde mot validering
+Clear Slicer Filter	Rensa segmenterarfilter
+Clipboard	Urklipp
+Close Window	Stäng fönster
+Colors	Färger
+Consolidate…	Konsolidera…
+Controls	Kontroller
+Convert	Konvertera
+Current Selection	Aktuellt val
+Custom Views…	Anpassade vyer…
+Customize Status Bar	Anpassa statusfältet
+Data Analysis…	Dataanalys…
+Data Tools	Dataverktyg
+Defined Names	Definierade namn
+Delete Chart	Ta bort diagram
+Delete Macro	Ta bort makro
+Delete Name	Ta bort namn
+Delete Object	Ta bort objekt
+Delete PivotTable	Ta bort pivottabell
+Delete Scenario	Ta bort scenario
+Delete Script	Ta bort skript
+Delete Slicer	Ta bort segmenterare
+Drag and Drop	Dra och släpp
+Draw Border	Rita kantlinje
+Edit Cell	Redigera cell
+Edit Equation	Redigera ekvation
+Edit Text Box	Redigera textruta
+Editing	Redigering
+Effects	Effekter
+Encode Workbook	Kryptera arbetsbok
+Enter Cell	Infoga cell
+Evaluate	Beräkna
+Expand/Collapse Field	Expandera/komprimera fält
+Export as CSV	Exportera som CSV
+Export as PDF	Exportera som PDF
+Field List	Fältlista
+Fill Down	Fyll nedåt
+Fill Left	Fyll åt vänster
+Fill Range With Input	Fyll intervall med indata
+Fill Right	Fyll åt höger
+Fill Up	Fyll uppåt
+Filter Column	Filtrera kolumn
+Filter Items	Filtrera objekt
+First Column	Första kolumnen
+Fonts	Typsnitt
+Forecast	Prognos
+Form Controls	Formulärkontroller
+Format Control	Formatera kontroll
+Format Painter	Formatpensel
+Format Selection	Formatera markering
+Formula Auditing	Granskning av formler
+From Table/Range	Från tabell/område
+From Text/CSV	Från text/CSV
+Function Library	Funktionsbibliotek
+Get & Transform Data	Hämta och omvandla data
+Get Cell	Hämta cell
+Get Data	Hämta data
+Get Macro	Hämta makro
+Grand Totals	Totalsummor
+Group Field	Gruppera fält
+Header Row	Rubrikrad
+Hide & Unhide	Dölj och visa
+Illustrations	Illustrationer
+Ink Stroke	Bläckstreck
+Ink to Shape	Bläck till figur
+Inspect Workbook	Granska arbetsbok
+Lasso Select	Lassomarkering
+Last Column	Sista kolumnen
+Layout	Layout
+Links	Länkar
+List Commands	Lista kommandon
+List Functions	Lista funktioner
+List Macros	Lista makron
+List VBA Procedures	Lista VBA-procedurer
+Load Model	Läs in modell
+Move Chart…	Flytta diagram…
+Move Columns	Flytta kolumner
+Move Field	Flytta fält
+Move Object	Flytta objekt
+Move Selection	Flytta markering
+New Cell Style…	Ny cellstil…
+New Script	Nytt skript
+New Window	Nytt fönster
+Next Cell in Selection	Nästa cell i markering
+Next Corner of Selection	Nästa hörn av markering
+Next Sheet	Nästa blad
+Object Properties	Objektegenskaper
+Outline Settings	Dispositionsinställningar
+Pen	Penna
+Picture	Bild
+PivotChart	Pivotdiagram
+PivotTable Analyze	Analysera pivottabell
+PivotTable Design	Utforma pivottabell
+PivotTable Layout	Layout för pivottabell
+PivotTable Options	Alternativ för pivottabell
+PivotTable Styles	Format för pivottabell
+PivotTables	Pivottabeller
+Press Button	Tryck på knapp
+Previous Sheet	Föregående blad
+Print Gridlines	Skriv ut rutnät
+Print Headings	Skriv ut rubriker
+Print Preview	Förhandsgranskning av utskrift
+Proofing	Korrektur
+Protect	Skydda
+Python Output	Python-utdata
+Queries & Connections	Frågor och anslutningar
+Quick Layout	Snabblayout
+Read Range	Läs område
+Recommended PivotTables	Rekommenderade pivottabeller
+Record Actions	Spela in åtgärder
+Refresh All	Uppdatera alla
+Remove VBA Module	Ta bort VBA-modul
+Rename Macro	Byt namn på makro
+Reply	Svara
+Resize Table	Ändra storlek på tabell
+Resolve Thread	Markera tråd som löst
+Rotate	Rotera
+Run Macro	Kör makro
+Run Script	Kör skript
+Run VBA Macro	Kör VBA-makro
+Save Macro	Spara makro
+Save Model	Spara modell
+Save VBA Module	Spara VBA-modul
+Save as Web Page	Spara som webbsida
+Scale to Fit	Skala till sida
+Scenario Summary	Scenariosammanfattning
+Scripting Tools	Skriptverktyg
+Select All	Markera alla
+Select Current Region	Markera aktuellt område
+Select Dependents	Markera beroende
+Select Entire Column	Markera hela kolumnen
+Select Entire Row	Markera hela raden
+Select Precedents	Markera föregångare
+Selection Pane	Markeringspanel
+Selection Statistics	Markeringsstatistik
+Set Python Code	Ställ in Python-kod
+Set Values	Ange värden
+Shape Fill	Figurfyllning
+Shape Outline	Figurkontur
+Shape Styles	Figurstilar
+Sheet Options	Bladalternativ
+Show Comments	Visa kommentarer
+Show Details	Visa detaljer
+Show Horizontal Scroll Bar	Visa vågrät rullningslist
+Show Objects	Visa objekt
+Show Outline Levels	Visa dispositionsnivåer
+Show Outline Symbols	Visa dispositionssymboler
+Show Scenario	Visa scenario
+Show Sheet Tabs	Visa bladflikar
+Show VBA Source	Visa VBA-källa
+Show Vertical Scroll Bar	Visa lodrät rullningslist
+Show Zeros	Visa nollor
+Shrink to Fit	Anpassa till cellstorlek
+Solver Reports	Solver-rapporter
+Solver…	Solver…
+Sort Field	Sortera fält
+Sort…	Sortera…
+Split	Dela
+Stop Action	Stoppa åtgärd
+Styles	Stilar
+Subtotals	Delsummor
+Summarize with PivotTable	Sammanfatta med pivottabell
+Switch Window	Byt fönster
+Switch Windows	Växla fönster
+Symbols	Symboler
+Table Name	Tabellnamn
+Table Style Options	Alternativ för tabellstil
+Tables	Tabeller
+Thesaurus	Synonymordlista
+Toggle Checkbox	Växla kryssruta
+Toggle Slicer Value	Växla segmenterarvärde
+Tools	Verktyg
+Total Row	Summarad
+Totals Function	Totalfunktion
+Undo History	Ångrahistorik
+Value Field Settings	Värdefältsinställningar
+Window	Fönster
+Windows	Windows
+Workbook Views	Arbetsboksvyer
+Add Step	Lägg till steg
+Advanced	Avancerat
+Advanced Filter	Avancerat filter
+Anova: Two-Factor With Replication	Anova: tvåfaktor med replikering
+Anova: Two-Factor Without Replication	Anova: tvåfaktor utan replikering
+Arrange Windows	Ordna fönster
+Cascade	Överlappande
+Check	Kontrollera
+Check for Updates…	Sök efter uppdateringar…
+Code Editor	Kodredigerare
+Constraint Cell Reference	Referens till bivillkorscell
+Constraint Value	Bivillkorsvärde
+Continue	Fortsätt
+Copy matching rows elsewhere	Kopiera matchande rader till annan plats
+Criteria range (optional):	Kriterieområde (valfritt):
+Delete columns	Ta bort kolumner
+Details	Detaljer
+Fourier Analysis	Fourieranalys
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG icke-linjär: ett lokalt optimum för en jämn modell, från de aktuella värdena.
+Inputs	Indata
+Insert Equation	Infoga ekvation
+Insert columns	Infoga kolumner
+List range:	Listområde:
+Most Recently Used	Senast använda
+New range for the table:	Nytt område för tabellen:
+No dictionary is available on this system (Celdas uses the system word list).	Ingen ordbok finns tillgänglig på det här systemet (Celdas använder systemets ordlista).
+Paste Name	Klistra in namn
+Random Number Generation	Generering av slumptal
+Range:	Område:
+Row height (points):	Radhöjd (punkter):
+Run to Here	Kör till här
+Sampling	Urval
+Select data for the chart first.	Markera data för diagrammet först.
+Select locked cells	Markera låsta celler
+Select unlocked cells	Markera olåsta celler
+Settings	Inställningar
+Show matching rows in place	Visa matchande rader på plats
+Step	Steg
+Summary columns to right of detail	Summeringskolumner till höger om detaljer
+Summary rows below detail	Summeringsrader under detaljer
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	Den här arbetsboken vill öppna adressen nedan. Länkar kan leda till skadliga webbplatser eller starta andra program: öppna den bara om du litar på arbetsboken.\n\n{url}
+Tiled	Sida vid sida
+Unique rows only	Endast unika rader
+Windows of active workbook	Fönster i aktiv arbetsbok
+z-Test: Two Sample for Means	z-test: tvåstickprov för medelvärden
+Expense Report	Utgiftsrapport
+Invoice	Faktura
+Loan Calculator	Låneberäknare
+Project Tracker	Projektuppföljning
+Savings Goal	Sparmål
+Stock Inventory	Lagerinventering
+Weekly Planner	Veckoplanerare
+Weekly Timesheet	Veckotidrapport
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	Den här arbetsboken har inget VBA-projekt. Öppna en .xlsm- (eller .xltm-) arbetsbok för att se och redigera dess makron.
+Arrange\nAll	Ordna\nalla
+New\nWindow	Nytt\nfönster
+Check for\nUpdates…	Sök efter\nuppdateringar…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Simplex LP: för linjära modeller; heltals- och binära villkor med gren och gräns.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	Evolutionär: en genetisk sökning efter modeller som inte är jämna; varje variabel cell behöver gränser.
+Agent Control (MCP)…	Agentstyrning (MCP)…
+Celdas on getnodalia.com	Celdas på getnodalia.com
+Cells…	Celler…
+Collapse Ribbon	Komprimera menyfliken
+Command Palette…	Kommandopalett…
+Conditional Formatting…	Villkorsstyrd formatering…
+Error Checking…	Felkontroll…
+Evaluate Formula…	Utvärdera formel…
+Function…	Funktion…
+Help	Hjälp
+Name…	Namn…
+New from Sample…	Nytt från exempel…
+Picture…	Bild…
+Preferences…	Inställningar…
+Properties…	Egenskaper…
+Remove Duplicates…	Ta bort dubbletter…
+Rename Sheet…	Byt namn på blad…
+Save as Web Page…	Spara som webbsida…
+Sheet	Blad
+Sparklines…	Sparklines…
+Spelling…	Stavning…
+Subtotal…	Delsumma…
+Text to Columns…	Text till kolumner…
+Settings…	Inställningar…
+Quit Celdas	Avsluta Celdas
+All Methods	Alla metoder
+Answer	Svar
+Ask (overwrite, shift down or shift right)	Fråga (skriv över, flytta ner eller flytta åt höger)
+Convergence:	Konvergens:
+Current step	Aktuellt steg
+Don't run	Kör inte
+Evolutionary	Evolutionär
+Integer Optimality (%):	Optimalitet för heltal (%):
+Limits	Ritningsgränser
+Max Evaluations:	Max antal utvärderingar:
+Maximum Generations without Improvement:	Högsta antal generationer utan förbättring:
+Mutation Rate:	Mutationsfrekvens:
+Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints.	Kräver Simplex LP eller GRG icke-linjär, ett mål för max eller min och inga heltalsvillkor.
+Needs an optimal or converged solution: Solver stopped before reaching one.	Kräver en optimal eller konvergerad lösning: Solver stoppade innan den nåddes.
+Overwrite the data	Skriv över data
+Population Size:	Populationsstorlek:
+Random Seed:	Slumpfrö:
+Sensitivity	Känslighet
+Shift the data down	Flytta data nedåt
+Shift the data right	Flytta data åt höger
+Writes	Skriver
+Writes over data	Skriver över data
+any	vilken som helst
+at least 	minst
+at most 	högst
+doesn't equal	är inte lika med
+equals	är lika med
+is at least	är minst
+is at most	är högst
+is empty	är tom
+is greater than	är större än
+is less than	är mindre än
+isn't empty	är inte tom
+Macros preserved (not executed)	Makron bevarade (inte körda)
+blank translation for {english:?}	tom översättning för {english:?}
+empty translation for {english:?}	tom översättning för {english:?}

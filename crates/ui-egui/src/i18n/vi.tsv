@@ -1,0 +1,524 @@
+# Vietnamese (vi) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+no styles part	không có phần kiểu dáng
+the workbook has no worksheets; added an empty sheet	sổ làm việc không có trang tính nào; đã thêm một trang tính trống
+missing part {part}	thiếu phần {part}
+skipped {part}: {error}	đã bỏ qua {part}: {error}
+sheet "{name}" has no part; skipped	trang tính “{name}” không có phần; đã bỏ qua
+sheet "{name}" could not be read: {error}	không thể đọc trang tính “{name}”: {error}
+PivotTables on sheet "{name}" could not be read: {error}	không thể đọc PivotTable trên trang tính “{name}”: {error}
+a linked (not embedded) picture was skipped	đã bỏ qua một hình ảnh được liên kết (không nhúng)
+missing picture {target}	thiếu hình ảnh {target}
+chart {target} has no supported plot and was skipped	biểu đồ {target} không có kiểu vẽ được hỗ trợ; đã bỏ qua
+some cells refer to missing shared strings	một số ô tham chiếu đến chuỗi dùng chung bị thiếu
+some date cells could not be read	không thể đọc một số ô ngày tháng
+some numeric cells could not be read	không thể đọc một số ô số
+what-if data tables are not supported; kept their values	không hỗ trợ bảng dữ liệu giả định (what-if); đã giữ lại giá trị
+some Excel 2010 conditional format extensions were skipped	đã bỏ qua một số phần mở rộng định dạng có điều kiện của Excel 2010
+date filters in AutoFilters are not supported	không hỗ trợ bộ lọc ngày trong AutoFilter
+a shared formula refers to a missing master cell; kept the cached value	một công thức dùng chung tham chiếu đến ô gốc bị thiếu; đã giữ lại giá trị đã lưu sẵn
+Record as:	Ghi lại dưới dạng:
+Steps	Các bước
+Saved as the procedure {name}	Đã lưu thành thủ tục {name}
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	Đã ghi “{name}” dưới dạng Visual Basic trong {module} ({steps} lệnh)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	Đã ghi “{name}” dưới dạng Visual Basic trong {module} ({steps} lệnh)
+{count} could not be written as code and are comments	{count} không thể ghi thành mã và đã được chuyển thành chú thích
+Check VBA Code	Kiểm tra mã VBA
+Complete VBA Code	Hoàn thành mã VBA
+Create VBA Project	Tạo dự án VBA
+Debug VBA Macro	Gỡ lỗi macro VBA
+Run Click Macros	Chạy macro khi nhấp
+Turn On Automatic Macros	Bật macro tự động
+Describe VBA Name	Mô tả tên VBA
+Find VBA Name Uses	Tìm nơi dùng tên VBA
+Format VBA Code	Định dạng mã VBA
+Run Immediate VBA	Chạy VBA tức thì
+Back to the workbook	Quay lại sổ làm việc
+Format Module	Định dạng mô-đun
+Start Debugging	Bắt đầu gỡ lỗi
+Step Over	Bước qua
+Step Out	Bước ra
+Show or Hide the Panel	Hiện hoặc ẩn bảng điều khiển
+Add a watch: a variable or an expression	Thêm biểu thức theo dõi: một biến hoặc một biểu thức
+Class	Lớp
+Close panel	Đóng bảng
+Create Macro Project	Tạo dự án macro
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	Tạo dự án macro để viết thủ tục làm việc trên trang tính của bạn, có gợi ý khi gõ, điểm dừng và gỡ lỗi từng bước.
+Debugging stopped.	Đã dừng gỡ lỗi.
+Formatted the module.	Đã định dạng mô-đun.
+Module name	Tên mô-đun
+Module-level variables	Biến cấp mô-đun
+Next match	Kết quả tiếp theo
+No definition found here.	Không tìm thấy định nghĩa ở đây.
+No problems found.	Không phát hiện sự cố nào.
+No results	Không có kết quả
+Nothing printed yet. Debug.Print writes here.	Chưa in gì. Debug.Print ghi kết quả ở đây.
+OUTLINE	ĐỀ CƯƠNG
+Open the macro in the editor	Mở macro trong trình soạn thảo
+Open the macro in the editor and stop before its first step	Mở macro trong trình soạn thảo và dừng trước bước đầu tiên
+PROJECT	DỰ ÁN
+Paused at {module}, line {line}	Tạm dừng tại {module}, dòng {line}
+Pick a module on the left to edit its code.	Chọn một mô-đun ở bên trái để chỉnh sửa mã của nó.
+Previous match	Kết quả trước
+Put the caret inside a Sub that takes no arguments to debug it.	Đặt con trỏ bên trong một Sub không có đối số để gỡ lỗi.
+Put the caret inside a Sub that takes no arguments to run it.	Đặt con trỏ bên trong một Sub không có đối số để chạy.
+Ran “{name}” ({steps} steps)	Đã chạy “{name}” ({steps} bước)
+Read-only while debugging	Chỉ đọc khi đang gỡ lỗi
+Record a Macro	Ghi macro
+Replace with	Thay thế bằng
+Replaced {n} occurrences.	Đã thay thế {n} lần xuất hiện.
+Run-time error {number}: {message}	Lỗi khi chạy {number}: {message}
+Runs in the paused procedure	Chạy trong thủ tục đang tạm dừng
+Runs in this workbook, with the project's names	Chạy trong sổ làm việc này, với các tên của dự án
+Show replace	Hiện thay thế
+Start the macro with F8 to see its variables here.	Chạy macro bằng F8 để xem các biến ở đây.
+Stop debugging and keep the changes	Dừng gỡ lỗi và giữ các thay đổi
+The macro finished.	Macro đã chạy xong.
+The module is already formatted.	Mô-đun đã được định dạng.
+This procedure has no variables yet.	Thủ tục này chưa có biến nào.
+Type a statement, or ? followed by an expression, and press Enter.	Nhập một câu lệnh, hoặc ? theo sau là một biểu thức, rồi nhấn Enter.
+Watches show the value of an expression at every step.	Biểu thức theo dõi hiển thị giá trị của biểu thức ở mỗi bước.
+Whole word	Toàn bộ từ
+Word	Từ
+Write macros in Visual Basic	Viết macro bằng Visual Basic
+{errors} errors, {warnings} warnings	{errors} lỗi, {warnings} cảnh báo
+{n} of {total}	{n} / {total}
+A module with that name exists.	Đã có mô-đun với tên đó.
+Call Stack	Ngăn xếp lệnh gọi
+Class Modules	Mô-đun lớp
+Immediate	Tức thì
+Locals	Biến cục bộ
+New Module	Mô-đun mới
+Problems	Vấn đề
+Standard Modules	Mô-đun chuẩn
+Use letters, digits and _, starting with a letter.	Dùng chữ cái, chữ số và _, bắt đầu bằng chữ cái.
+Watch	Theo dõi
+Workbook and Sheets	Sổ làm việc và trang tính
+New VBA Macro	Macro VBA mới
+Write a new macro in Visual Basic	Viết macro mới bằng Visual Basic
+Script · 1 step	Tập lệnh · 1 bước
+Script · {n} steps	Tập lệnh · {n} bước
+Debug Macro	Gỡ lỗi macro
+Debug	Gỡ lỗi
+Block not closed: “{open}” needs “{close}”	Khối chưa đóng: “{open}” cần “{close}”
+“{name}” is not defined	“{name}” chưa được định nghĩa
+Variable “{name}” is never used	Biến “{name}” không bao giờ được dùng
+“{close}” without a matching “{open}”	“{close}” không có “{open}” tương ứng
+“{word}” without a matching “{block}”	“{word}” không có “{block}” tương ứng
+“{exit}” is not valid here	“{exit}” không hợp lệ ở đây
+Unbalanced parentheses	Dấu ngoặc đơn không cân đối
+Missing closing quote	Thiếu dấu ngoặc kép đóng
+A procedure needs a name	Thủ tục cần có tên
+Statements are not allowed outside a procedure	Không được phép có câu lệnh bên ngoài thủ tục
+This operation is not allowed. The operation is attempting to merge cells in a table.	Thao tác này không được phép. Thao tác đang cố gộp ô trong một bảng.
+Syntax error: {message}	Lỗi cú pháp: {message}
+Insert Table Row	Chèn hàng vào bảng
+Insert Table Column	Chèn cột vào bảng
+Delete Table Row	Xóa hàng khỏi bảng
+Delete Table Column	Xóa cột khỏi bảng
+Appearance	Giao diện
+AI assistant	Trợ lý AI
+Animate the selection outline	Tạo hoạt ảnh cho khung chọn
+The outline glides to a new selection. Off, it jumps.	Khung chọn trượt đến vùng chọn mới. Khi tắt, khung sẽ nhảy thẳng.
+Stay on the cell	Ở lại ô hiện tại
+After pressing Enter, move selection	Sau khi nhấn Enter, di chuyển vùng chọn
+Move selection after pressing Enter	Di chuyển vùng chọn sau khi nhấn Enter
+Shift+Enter moves the other way.	Shift+Enter di chuyển theo hướng ngược lại.
+Open a workbook to change how it calculates.	Mở một sổ làm việc để thay đổi cách tính toán.
+The assistant is part of the desktop app.	Trợ lý là một phần của ứng dụng máy tính.
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	Cho phép TRANSLATE, DETECTLANGUAGE và COPILOT hỏi mô hình AI (gửi nội dung ô đến nhà cung cấp)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	Cho phép WEBSERVICE tải địa chỉ web (địa chỉ được gửi đến máy chủ đó)
+VBA macros in this workbook	Macro VBA trong sổ làm việc này
+Let this workbook's scripts run for the rest of this session	Cho phép tập lệnh của sổ làm việc này chạy đến hết phiên làm việc hiện tại
+Open the macro in the step editor and stop before its first step	Mở macro trong trình soạn từng bước và dừng trước bước đầu tiên
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	Sổ làm việc này cũng có một dự án VBA. Celdas chạy các macro của nó (hỏi trước) và giữ lại dự án khi bạn lưu.
+No comments on this sheet yet. Select a cell and choose New Comment.	Chưa có chú thích nào trên trang tính này. Chọn một ô rồi chọn Chú thích mới.
+Available for column, bar, line, area and compatible combo charts.	Khả dụng cho biểu đồ cột, thanh, đường, vùng và biểu đồ kết hợp tương thích.
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	Macro này nằm trong “{title}”. Chuyển lại đó để chỉnh sửa, kiểm tra hoặc chạy macro.
+Keep the changes the macro has made so far? They are one undo step either way.	Giữ các thay đổi macro đã thực hiện cho đến nay? Dù chọn gì, chúng vẫn là một bước hoàn tác.
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	Kiểm tra hiển thị trên lưới những gì macro đọc và ghi. Nhấp vào lề của một bước để đặt điểm dừng.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	Chưa có bước nào. Thêm bước sẽ chọn một lệnh, hoặc bạn có thể ghi một lệnh bằng Tự động hóa › Ghi macro.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	Các bước ở đây chạy khi If là {state}. Thêm bước sẽ đặt một bước vào nhánh này.
+The ranges the macro works on. Each is checked before the macro runs.	Các phạm vi macro xử lý. Mỗi phạm vi được kiểm tra trước khi macro chạy.
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	Để trống khi không bước nào dùng Output. Một mã như Input.right sẽ giữ nó bên cạnh dữ liệu.
+Agents and other programs that run the macro get an error instead of the question.	Tác nhân và các chương trình khác chạy macro sẽ nhận lỗi thay vì câu hỏi.
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	Celdas hoàn toàn có thể được tác nhân điều khiển. Mỗi mục menu, nút và thao tác đều là một lệnh:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	Có {count} lệnh của engine khả dụng. Xem docs/mcp.md và docs/control-protocol.md.
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	Xem và chỉnh sửa mã VBA của sổ làm việc này (Alt+F11)
+Modules	Mô-đun
+Module	Mô-đun
+Class module	Mô-đun lớp
+The code behind a sheet or the workbook	Mã nằm sau một trang tính hoặc sổ làm việc
+Remove Module	Xóa mô-đun
+New module name	Tên mô-đun mới
+Add Module	Thêm mô-đun
+Add Class	Thêm lớp
+Revert	Hoàn nguyên
+Procedure	Thủ tục
+Remove module “{name}”?	Xóa mô-đun “{name}”?
+This can be undone with Undo until the workbook is closed.	Có thể hoàn tác bằng Hoàn tác cho đến khi đóng sổ làm việc.
+Save changes to the VBA code?	Lưu các thay đổi trong mã VBA?
+The active workbook has no VBA project.	Sổ làm việc đang hoạt động không có dự án VBA.
+The project has no modules.	Dự án không có mô-đun nào.
+Module added.	Đã thêm mô-đun.
+Module removed.	Đã xóa mô-đun.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	Đã lưu mã của {n} mô-đun. Phần còn lại của dự án được giữ nguyên.
+All done. We made {n} replacements.	Xong. Đã thực hiện {n} lần thay thế.
+Current value must be a whole number from 0 to {max}.	Giá trị hiện tại phải là số nguyên từ 0 đến {max}.
+Current value must be between {min} and {max}.	Giá trị hiện tại phải nằm trong khoảng từ {min} đến {max}.
+Do you want to delete macro “{name}”?	Bạn có muốn xóa macro “{name}” không?
+Do you want to delete script “{name}”?	Bạn có muốn xóa tập lệnh “{name}” không?
+Run macro '{name}'? It came with a workbook you opened.	Chạy macro '{name}'? Macro này đi kèm với sổ làm việc bạn đã mở.
+{what}. Overwrite them, or move the data out of the way?	{what}. Ghi đè lên chúng, hay chuyển dữ liệu ra chỗ khác?
+Ranges that stay editable when the sheet is protected:\n{summary}	Các phạm vi vẫn có thể chỉnh sửa khi trang tính được bảo vệ:\n{summary}
+The model was saved to {range}.	Mô hình đã được lưu vào {range}.
+The parameters aren't valid JSON: {error}	Tham số không phải JSON hợp lệ: {error}
+The picture on the clipboard can't be pasted: {error}	Không thể dán hình ảnh trong bảng tạm: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	Câu hỏi liên quan đến “{book}”, không còn là sổ làm việc đang hoạt động, nên không có gì được thực hiện.
+{label} must be a whole number from 0 to {max}.	{label} phải là số nguyên từ 0 đến {max}.
+ · at a breakpoint	· tại điểm dừng
+ · pass {at} of {of}	· lượt {at} trên {of}
+, over no data	, trên không có dữ liệu
+, {n} of them hold data (red)	, {n} trong số đó có dữ liệu (đỏ)
+. Later steps can't be previewed.	. Không thể xem trước các bước sau.
+Accent {n}	Màu nhấn {n}
+Assign Action: {name}	Gán hành động: {name}
+Breakpoint {n}	Điểm dừng {n}
+Choose the cell to test.	Chọn ô cần kiểm tra.
+Choose the range to repeat over.	Chọn phạm vi cần lặp lại.
+Column {n}	Cột {n}
+Height	Chiều cao
+Width	Chiều rộng
+If	If
+Repeat	Lặp lại
+If {cell} is empty	Nếu {cell} trống
+If {cell} isn't empty	Nếu {cell} không trống
+If {cell} {op} {value}	Nếu {cell} {op} {value}
+Insert {symbol}	Chèn {symbol}
+Needs approval before it can run: it {asks}.	Cần được phê duyệt trước khi chạy: nó {asks}.
+Paused before step {step} · {what}	Tạm dừng trước bước {step} · {what}
+Select {range}	Chọn {range}
+Series {n}	Chuỗi {n}
+Set {cell} to {value}	Đặt {cell} thành {value}
+Show Data Table	Hiện bảng dữ liệu
+Step {n}: {text}	Bước {n}: {text}
+Stop: {message}	Điểm dừng: {message}
+Stopped: {message}	Đã dừng: {message}
+Stopped; the changes were undone.	Đã dừng; các thay đổi đã được hoàn tác.
+The macro failed; nothing was changed.	Macro thất bại; không có gì được thay đổi.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	Macro “{name}” nằm trong “{book}”. Chuyển lại đó để lưu, kiểm tra hoặc chạy macro.
+There is no command “{id}”.	Không có lệnh “{id}”.
+{id} can't run in a macro: {why}.	{id} không thể chạy trong macro: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: macro phải liệt kê lệnh này trong quyền của nó.
+Repeat for each row of {range}	Lặp lại cho từng hàng của {range}
+Repeat for each column of {range}	Lặp lại cho từng cột của {range}
+Check passed: writes {n} cell	Kiểm tra đạt: ghi {n} ô
+Check passed: writes {n} cells	Kiểm tra đạt: ghi {n} ô
+Ran {n} step.	Đã chạy {n} bước.
+Ran {n} steps.	Đã chạy {n} bước.
+Finished: {n} step ran, one undo step.	Hoàn tất: đã chạy {n} bước, thành một bước hoàn tác.
+Finished: {n} steps ran, one undo step.	Hoàn tất: đã chạy {n} bước, thành một bước hoàn tác.
+Stopped after {n} step; the changes were kept.	Đã dừng sau {n} bước; các thay đổi được giữ lại.
+Stopped after {n} steps; the changes were kept.	Đã dừng sau {n} bước; các thay đổi được giữ lại.
+Change the command	Đổi lệnh
+Add a step	Thêm bước
+{name} options	Tùy chọn {name}
+Actions	Hành động
+Activate Sheet	Kích hoạt trang tính
+Active Field	Trường đang hoạt động
+Add Field	Thêm trường
+Add Scenario	Thêm kịch bản
+Add-ins	Phần bổ trợ
+Advanced…	Nâng cao…
+Align	Căn chỉnh
+All Scripts	Tất cả hệ chữ
+Allow Edit Ranges…	Cho phép phạm vi chỉnh sửa…
+Analysis	Phân tích
+Arrange	Sắp xếp
+Arrange All	Sắp xếp tất cả
+Assign Action	Gán hành động
+AutoFill	Tự động điền
+Background	Nền
+Banded Columns	Cột xen kẽ
+Banded Rows	Hàng xen kẽ
+Calculated Field	Trường tính toán
+Calculations	Tính toán
+Cell Controls	Điều khiển ô
+Cells	Ô
+Change Chart Type…	Đổi loại biểu đồ…
+Change Colors	Đổi màu
+Change Control Value	Đổi giá trị điều khiển
+Change Data Source	Đổi nguồn dữ liệu
+Chart Layouts	Bố cục biểu đồ
+Chart Properties	Thuộc tính biểu đồ
+Chart Recommendations	Biểu đồ được đề xuất
+Chart Styles	Kiểu biểu đồ
+Charts	Biểu đồ
+Check Macro	Kiểm tra macro
+Check Value Against Validation	Kiểm tra giá trị theo quy tắc xác thực
+Clear Slicer Filter	Xóa bộ lọc Slicer
+Clipboard	Bảng tạm
+Close Window	Đóng cửa sổ
+Colors	Màu sắc
+Consolidate…	Hợp nhất…
+Controls	Điều khiển
+Convert	Chuyển đổi
+Current Selection	Vùng chọn hiện tại
+Custom Views…	Chế độ xem tùy chỉnh…
+Customize Status Bar	Tùy chỉnh thanh trạng thái
+Data Analysis…	Phân tích dữ liệu…
+Data Tools	Công cụ dữ liệu
+Defined Names	Tên đã xác định
+Delete Chart	Xóa biểu đồ
+Delete Macro	Xóa macro
+Delete Name	Xóa tên
+Delete Object	Xóa đối tượng
+Delete PivotTable	Xóa PivotTable
+Delete Scenario	Xóa kịch bản
+Delete Script	Xóa tập lệnh
+Delete Slicer	Xóa Slicer
+Drag and Drop	Kéo và thả
+Draw Border	Vẽ đường viền
+Edit Cell	Chỉnh sửa ô
+Edit Equation	Sửa phương trình
+Edit Text Box	Chỉnh sửa hộp văn bản
+Editing	Chỉnh sửa
+Effects	Hiệu ứng
+Encode Workbook	Mã hóa sổ làm việc
+Enter Cell	Nhập ô
+Evaluate	Tính giá trị
+Expand/Collapse Field	Mở rộng/Thu gọn trường
+Export as CSV	Xuất dưới dạng CSV
+Export as PDF	Xuất dưới dạng PDF
+Field List	Danh sách trường
+Fill Down	Điền xuống
+Fill Left	Điền sang trái
+Fill Range With Input	Điền phạm vi bằng đầu vào
+Fill Right	Điền sang phải
+Fill Up	Điền lên
+Filter Column	Lọc cột
+Filter Items	Lọc mục
+First Column	Cột đầu tiên
+Fonts	Phông chữ
+Forecast	Dự báo
+Form Controls	Điều khiển biểu mẫu
+Format Control	Định dạng điều khiển
+Format Painter	Sao chép định dạng
+Format Selection	Định dạng vùng chọn
+Formula Auditing	Kiểm tra công thức
+From Table/Range	Từ bảng/phạm vi
+From Text/CSV	Từ văn bản/CSV
+Function Library	Thư viện hàm
+Get & Transform Data	Nhận và chuyển đổi dữ liệu
+Get Cell	Lấy ô
+Get Data	Nhận dữ liệu
+Get Macro	Lấy macro
+Grand Totals	Tổng cộng
+Group Field	Nhóm trường
+Header Row	Hàng tiêu đề
+Hide & Unhide	Ẩn và hiện
+Illustrations	Hình minh họa
+Ink Stroke	Nét mực
+Ink to Shape	Mực thành hình
+Inspect Workbook	Kiểm tra sổ làm việc
+Lasso Select	Chọn bằng khoanh vùng
+Last Column	Cột cuối cùng
+Layout	Bố cục
+Links	Liên kết
+List Commands	Liệt kê lệnh
+List Functions	Liệt kê hàm
+List Macros	Liệt kê macro
+List VBA Procedures	Liệt kê thủ tục VBA
+Load Model	Tải mô hình
+Move Chart…	Di chuyển biểu đồ…
+Move Columns	Di chuyển cột
+Move Field	Di chuyển trường
+Move Object	Di chuyển đối tượng
+Move Selection	Di chuyển vùng chọn
+New Cell Style…	Kiểu ô mới…
+New Script	Tập lệnh mới
+New Window	Cửa sổ mới
+Next Cell in Selection	Ô tiếp theo trong vùng chọn
+Next Corner of Selection	Góc tiếp theo của vùng chọn
+Next Sheet	Trang tính tiếp theo
+Object Properties	Thuộc tính đối tượng
+Outline Settings	Cài đặt đề cương
+Pen	Bút
+Picture	Ảnh
+PivotChart	PivotChart
+PivotTable Analyze	Phân tích PivotTable
+PivotTable Design	Thiết kế PivotTable
+PivotTable Layout	Bố cục PivotTable
+PivotTable Options	Tùy chọn PivotTable
+PivotTable Styles	Kiểu PivotTable
+PivotTables	PivotTable
+Press Button	Nút bấm
+Previous Sheet	Trang tính trước
+Print Gridlines	In đường lưới
+Print Headings	In tiêu đề hàng và cột
+Print Preview	Xem trước in
+Proofing	Hiệu đính
+Protect	Bảo vệ
+Python Output	Đầu ra Python
+Queries & Connections	Truy vấn và kết nối
+Quick Layout	Bố cục nhanh
+Read Range	Đọc phạm vi
+Recommended PivotTables	PivotTable được đề xuất
+Record Actions	Ghi hành động
+Refresh All	Làm mới tất cả
+Remove VBA Module	Xóa mô-đun VBA
+Rename Macro	Đổi tên macro
+Reply	Trả lời
+Resize Table	Đổi kích thước bảng
+Resolve Thread	Đánh dấu chuỗi đã giải quyết
+Rotate	Xoay
+Run Macro	Chạy macro
+Run Script	Chạy tập lệnh
+Run VBA Macro	Chạy macro VBA
+Save Macro	Lưu macro
+Save Model	Lưu mô hình
+Save VBA Module	Lưu mô-đun VBA
+Save as Web Page	Lưu dưới dạng trang web
+Scale to Fit	Co giãn vừa khổ
+Scenario Summary	Tóm tắt kịch bản
+Scripting Tools	Công cụ tập lệnh
+Select All	Chọn tất cả
+Select Current Region	Chọn vùng hiện tại
+Select Dependents	Chọn ô phụ thuộc
+Select Entire Column	Chọn toàn bộ cột
+Select Entire Row	Chọn toàn bộ hàng
+Select Precedents	Chọn ô tiền nhiệm
+Selection Pane	Khung chọn đối tượng
+Selection Statistics	Thống kê vùng chọn
+Set Python Code	Đặt mã Python
+Set Values	Đặt giá trị
+Shape Fill	Tô nền hình
+Shape Outline	Viền hình
+Shape Styles	Kiểu hình
+Sheet Options	Tùy chọn trang tính
+Show Comments	Hiện nhận xét
+Show Details	Hiện chi tiết
+Show Horizontal Scroll Bar	Hiện thanh cuộn ngang
+Show Objects	Hiện đối tượng
+Show Outline Levels	Hiện các cấp đề cương
+Show Outline Symbols	Hiện ký hiệu đề cương
+Show Scenario	Hiện kịch bản
+Show Sheet Tabs	Hiện thẻ trang tính
+Show VBA Source	Hiện mã nguồn VBA
+Show Vertical Scroll Bar	Hiện thanh cuộn dọc
+Show Zeros	Hiện số 0
+Shrink to Fit	Thu nhỏ vừa khổ
+Solver Reports	Báo cáo Solver
+Solver…	Solver…
+Sort Field	Sắp xếp trường
+Sort…	Sắp xếp…
+Split	Tách
+Stop Action	Dừng hành động
+Styles	Kiểu
+Subtotals	Tổng phụ
+Summarize with PivotTable	Tóm tắt bằng PivotTable
+Switch Window	Chuyển cửa sổ
+Switch Windows	Chuyển cửa sổ
+Symbols	Ký hiệu
+Table Name	Tên bảng
+Table Style Options	Tùy chọn kiểu bảng
+Tables	Bảng
+Thesaurus	Từ điển đồng nghĩa
+Toggle Checkbox	Bật/tắt hộp kiểm
+Toggle Slicer Value	Bật/tắt giá trị Slicer
+Tools	Công cụ
+Total Row	Hàng tổng
+Totals Function	Hàm tổng
+Undo History	Lịch sử hoàn tác
+Value Field Settings	Cài đặt trường giá trị
+Window	Cửa sổ
+Windows	Windows
+Workbook Views	Chế độ xem sổ làm việc
+Add Step	Thêm bước
+Advanced	Nâng cao
+Advanced Filter	Bộ lọc nâng cao
+Anova: Two-Factor With Replication	Anova: hai nhân tố có lặp lại
+Anova: Two-Factor Without Replication	Anova: hai nhân tố không lặp lại
+Arrange Windows	Sắp xếp cửa sổ
+Cascade	Xếp tầng
+Check	Kiểm tra
+Check for Updates…	Kiểm tra cập nhật…
+Code Editor	Trình soạn mã
+Constraint Cell Reference	Tham chiếu ô ràng buộc
+Constraint Value	Giá trị ràng buộc
+Continue	Tiếp tục
+Copy matching rows elsewhere	Sao chép các hàng khớp sang vị trí khác
+Criteria range (optional):	Phạm vi tiêu chí (tùy chọn):
+Delete columns	Xóa cột
+Details	Chi tiết
+Fourier Analysis	Phân tích Fourier
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG Nonlinear: tối ưu cục bộ của mô hình trơn, bắt đầu từ các giá trị hiện tại.
+Insert Equation	Chèn phương trình
+Insert columns	Chèn cột
+List range:	Phạm vi danh sách:
+Most Recently Used	Dùng gần đây nhất
+New range for the table:	Phạm vi mới cho bảng:
+No dictionary is available on this system (Celdas uses the system word list).	Hệ thống này không có từ điển (Celdas dùng danh sách từ của hệ thống).
+Paste Name	Dán tên
+Random Number Generation	Tạo số ngẫu nhiên
+Range:	Phạm vi:
+Row height (points):	Chiều cao hàng (điểm):
+Run to Here	Chạy đến đây
+Sampling	Lấy mẫu
+Select data for the chart first.	Chọn dữ liệu cho biểu đồ trước.
+Select locked cells	Chọn ô đã khóa
+Select unlocked cells	Chọn ô chưa khóa
+Settings	Cài đặt
+Show matching rows in place	Hiện các hàng khớp tại chỗ
+Step	Bậc
+Summary columns to right of detail	Cột tóm tắt nằm bên phải chi tiết
+Summary rows below detail	Hàng tóm tắt nằm bên dưới chi tiết
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	Sổ làm việc này yêu cầu mở địa chỉ bên dưới. Liên kết có thể dẫn đến trang có hại hoặc khởi chạy chương trình khác: chỉ mở khi bạn tin cậy sổ làm việc.\n\n{url}
+Tiled	Xếp cạnh nhau
+Unique rows only	Chỉ các hàng duy nhất
+Windows of active workbook	Cửa sổ của sổ làm việc đang hoạt động
+z-Test: Two Sample for Means	z-Test: Hai mẫu cho trung bình
+Expense Report	Báo cáo chi phí
+Invoice	Hóa đơn
+Loan Calculator	Máy tính khoản vay
+Project Tracker	Theo dõi dự án
+Savings Goal	Mục tiêu tiết kiệm
+Stock Inventory	Kiểm kê hàng tồn kho
+Weekly Planner	Lịch tuần
+Weekly Timesheet	Bảng chấm công hàng tuần
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	Sổ làm việc này không có dự án VBA. Mở sổ .xlsm (hoặc .xltm) để xem và chỉnh sửa macro.
+Arrange\nAll	Sắp xếp\ntất cả
+New\nWindow	Cửa sổ\nmới
+Check for\nUpdates…	Kiểm tra\ncập nhật…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Simplex LP: cho mô hình tuyến tính; ràng buộc số nguyên và nhị phân bằng nhánh và cận.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	Evolutionary: tìm kiếm di truyền cho mô hình không trơn; mọi ô biến cần có giới hạn.
+Agent Control (MCP)…	Điều khiển tác nhân (MCP)…
+Celdas on getnodalia.com	Celdas trên getnodalia.com
+Cells…	Ô…
+Collapse Ribbon	Thu gọn dải lệnh
+Command Palette…	Bảng lệnh…
+Conditional Formatting…	Định dạng có điều kiện…
+Error Checking…	Kiểm tra lỗi…
+Evaluate Formula…	Đánh giá công thức…
+Function…	Hàm…
+Help	Trợ giúp
+Name…	Tên…
+New from Sample…	Mới từ mẫu…
+Picture…	Hình ảnh…
+Preferences…	Tùy chọn…
+Properties…	Thuộc tính…
+Remove Duplicates…	Xóa giá trị trùng lặp…
+Rename Sheet…	Đổi tên trang tính…
+Save as Web Page…	Lưu dưới dạng trang web…
+Sheet	Trang tính
+Sparklines…	Sparklines…
+Spelling…	Chính tả…
+Subtotal…	Tổng phụ…
+Text to Columns…	Chuyển văn bản thành cột…
+Settings…	Cài đặt…
+Quit Celdas	Thoát Celdas
+blank translation for {english:?}	bản dịch trống cho {english:?}
+empty translation for {english:?}	bản dịch rỗng cho {english:?}
