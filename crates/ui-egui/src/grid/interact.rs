@@ -1122,14 +1122,14 @@ fn scroll_by(app: &mut SheetApp, d: egui::Vec2) {
 /// The tip while a column border is dragged to `width` pixels: the width in characters, then in
 /// pixels (`Width: 8.43 (64 pixels)`).
 pub(crate) fn column_width_tip(lang: crate::i18n::Language, width: f32) -> String {
-    let chars = format!("{:.2}", celdas_engine::cmd::format::points_to_chars(f64::from(width)));
+    let chars = crate::regional::show(format!("{:.2}", celdas_engine::cmd::format::points_to_chars(f64::from(width))));
     lang.tr_fill("Width: {chars} ({pixels} pixels)", &[("chars", &chars), ("pixels", &width.round().to_string())])
 }
 
 /// The tip while a row border is dragged to `height` pixels: the height in points, then in pixels
 /// (`Height: 15.00 (20 pixels)`).
 pub(crate) fn row_height_tip(lang: crate::i18n::Language, height: f32) -> String {
-    let points = format!("{:.2}", height * 0.75);
+    let points = crate::regional::show(format!("{:.2}", height * 0.75));
     lang.tr_fill("Height: {points} ({pixels} pixels)", &[("points", &points), ("pixels", &height.round().to_string())])
 }
 

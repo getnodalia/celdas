@@ -754,7 +754,11 @@ impl Dialog {
                         for (k, x) in m {
                             v.insert(
                                 k.clone(),
-                                if k == "value" { json!(x.as_str().map_or_else(|| x.to_string(), str::to_string)) } else { x.clone() },
+                                if k == "value" {
+                                    json!(crate::regional::show_stored(&x.as_str().map_or_else(|| x.to_string(), str::to_string)))
+                                } else {
+                                    x.clone()
+                                },
                             );
                         }
                     }

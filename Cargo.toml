@@ -4,7 +4,7 @@ members = ["crates/*", "apps/*", "xtask"]
 default-members = ["crates/*", "apps/celdas", "apps/celdas-cli", "xtask"]
 
 [workspace.package]
-version = "0.29.1"
+version = "0.30.1"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
@@ -30,6 +30,8 @@ celdas-math = { path = "crates/math" }
 # Every nodalia-libs crate (nodalia-window and the file-format crates here, nodalia-ui in
 # ui-egui, nodalia-print in the app, nodalia-web-api and nodalia-web-host in the web app) comes from one
 # nodalia-libs revision.
+# The system's regional formats: decimal separator, grouping, dates and money.
+nodalia-region = { git = "https://github.com/getnodalia/nodalia-design", rev = "52cb30424ba9668129deaf54a210c6ba4ea83802" }
 # In-app updates from this app's GitHub releases, with the update windows for egui.
 nodalia-caption = { git = "https://github.com/getnodalia/nodalia-design", rev = "e862fd8e6151bde3903a45d0f659fd0087652011" }
 nodalia-open = { git = "https://github.com/getnodalia/nodalia-design", rev = "69d8d90ee236f9a7bdad4b472ad7b3cae3358442" }

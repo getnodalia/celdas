@@ -123,9 +123,14 @@ fn log_dir() -> Option<std::path::PathBuf> {
 }
 
 fn load_prefs(app: &mut SheetApp) {
-    if !prefs_enabled() {
-        return;
+    if prefs_enabled() {
+        read_prefs(app);
     }
+    // Numbers, dates and money as the system (or Options) says.
+    app.apply_region();
+}
+
+fn read_prefs(app: &mut SheetApp) {
     // First run (or a ui.json without a usable language): follow the desktop's language.
     app.ui.language = celdas_ui_egui::i18n::Language::system();
     // ...and its light or dark appearance (#239), until a theme is chosen and saved in ui.json.

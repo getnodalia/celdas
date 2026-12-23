@@ -49,8 +49,11 @@ pub(crate) enum Tok {
         upper: bool,
         plus: bool,
     },
-    /// The fraction bar (only after analysis decides the section is a fraction).
+    /// The fraction bar (only after analysis decides the section is a fraction), or the separator
+    /// of a date, shown as the region writes it.
     Slash,
+    /// The separator of a time, shown as the region writes it.
+    Colon,
     /// A fixed fraction denominator such as the `8` in `?/8`.
     FixedDenom(String),
     Fill(char),
@@ -73,6 +76,7 @@ impl Tok {
                 out.push(if *plus { '+' } else { '-' });
             }
             Tok::Slash => out.push('/'),
+            Tok::Colon => out.push(':'),
             Tok::Fill(_) | Tok::At | Tok::General | Tok::Date(_) => {}
         }
     }
@@ -146,9 +150,18 @@ pub(crate) struct Section {
     /// Date sections: has `AM/PM` or `A/P`, so hours show on the 12-hour clock.
     pub ampm: bool,
     pub calendar: Calendar,
+    /// The locale of a `[$-409]` tag, which names the months and days.
+    pub lcid: Option<u16>,
     /// Excel rejects the whole code because of this section: a `B` and digit that is not a
     /// calendar prefix, or a prefix before a number format (`B20.00`).
     pub invalid: bool,
+}
+
+impl Section {
+    /// Whether the month stands beside a day, where some languages decline its name.
+    pub(crate) fn month_after_day(&self) -> bool {
+        self.toks.iter().any(|t| matches!(t, Tok::Date(DatePart::Day(1 | 2))))
+    }
 }
 
 /// Splits a code into sections at unquoted, unescaped, unbracketed semicolons.
@@ -279,6 +292,7 @@ struct Raw {
     cond: Option<Cond>,
     currency: bool,
     calendar: Calendar,
+    lcid: Option<u16>,
     /// The section's calendar prefix as written, `'1'` or `'2'` (whether or not a locale tag
     /// cancels it).
     prefix: Option<char>,
@@ -305,7 +319,8 @@ fn after_leading_brackets(cs: &[char]) -> (usize, bool) {
 
 fn tokenize(src: &str) -> Raw {
     let cs: Vec<char> = src.chars().collect();
-    let mut raw = Raw { toks: Vec::new(), color: None, cond: None, currency: false, calendar: Calendar::Gregorian, prefix: None, invalid: false };
+    let mut raw =
+        Raw { toks: Vec::new(), color: None, cond: None, currency: false, calendar: Calendar::Gregorian, lcid: None, prefix: None, invalid: false };
     let toks = &mut raw.toks;
     // With no `]` at or after a `[`, that `[` is a literal; checking this once keeps the scan linear.
     let last_close = cs.iter().rposition(|&c| c == ']');
@@ -378,7 +393,7 @@ fn tokenize(src: &str) -> Raw {
                 let close = if last_close.is_some_and(|l| l > i) { cs.get(i + 1..).and_then(|r| r.iter().position(|&d| d == ']')) } else { None };
                 if let Some(p) = close {
                     let content: String = cs.get(i + 1..i + 1 + p).unwrap_or(&[]).iter().collect();
-                    bracket(&mut raw_parts(toks, &mut raw.color, &mut raw.cond, &mut raw.currency), &content);
+                    bracket(&mut raw_parts(toks, &mut raw.color, &mut raw.cond, &mut raw.currency, &mut raw.lcid), &content);
                     i += p + 2;
                 } else {
                     push_lit(toks, "[");
@@ -389,6 +404,7 @@ fn tokenize(src: &str) -> Raw {
             '0' | '#' | '?' => toks.push(Tok::Digit(c)),
             '.' => toks.push(Tok::Point),
             ',' => toks.push(Tok::Comma),
+            ':' => toks.push(Tok::Colon),
             '%' => toks.push(Tok::Percent),
             '@' => toks.push(Tok::At),
             '/' => {
@@ -468,10 +484,17 @@ struct RawParts<'a> {
     color: &'a mut Option<FormatColor>,
     cond: &'a mut Option<Cond>,
     currency: &'a mut bool,
+    lcid: &'a mut Option<u16>,
 }
 
-fn raw_parts<'a>(toks: &'a mut Vec<Tok>, color: &'a mut Option<FormatColor>, cond: &'a mut Option<Cond>, currency: &'a mut bool) -> RawParts<'a> {
-    RawParts { toks, color, cond, currency }
+fn raw_parts<'a>(
+    toks: &'a mut Vec<Tok>,
+    color: &'a mut Option<FormatColor>,
+    cond: &'a mut Option<Cond>,
+    currency: &'a mut bool,
+    lcid: &'a mut Option<u16>,
+) -> RawParts<'a> {
+    RawParts { toks, color, cond, currency, lcid }
 }
 
 /// Handles the content of a `[...]` tag.
@@ -488,7 +511,13 @@ fn bracket(p: &mut RawParts<'_>, content: &str) {
         return;
     }
     if let Some(body) = content.strip_prefix('$') {
-        let sym = body.split('-').next().unwrap_or("");
+        let (sym, locale) = body.split_once('-').unwrap_or((body, ""));
+        // The low half is the language; the rest picks digits and a calendar.
+        if let Ok(id) = u32::from_str_radix(locale, 16) {
+            *p.lcid = Some((id & 0xffff) as u16).filter(|id| *id != 0);
+        } else if let Some(r) = celdas_core::region::find(locale) {
+            *p.lcid = Some(r.lcid);
+        }
         if !sym.is_empty() {
             *p.currency = true;
             push_lit(p.toks, sym);
@@ -515,8 +544,19 @@ fn date_part(t: &Tok) -> Option<DatePart> {
 }
 
 fn analyze(raw: Raw) -> Section {
-    let Raw { toks, color, cond, currency, calendar, prefix, invalid } = raw;
+    let Raw { mut toks, color, cond, currency, calendar, lcid, prefix, invalid } = raw;
     let is_date = toks.iter().any(|t| matches!(t, Tok::Date(_)));
+    if !is_date && toks.contains(&Tok::Colon) {
+        let mut merged = Vec::with_capacity(toks.len());
+        for t in toks {
+            match t {
+                Tok::Colon => push_lit(&mut merged, ":"),
+                Tok::Lit(s) => push_lit(&mut merged, &s),
+                other => merged.push(other),
+            }
+        }
+        toks = merged;
+    }
     let has_general = toks.iter().any(|t| matches!(t, Tok::General));
     let mut sec = Section {
         toks: Vec::new(),
@@ -536,6 +576,7 @@ fn analyze(raw: Raw) -> Section {
         needs_date: false,
         ampm: false,
         calendar,
+        lcid,
         invalid,
     };
     if is_date {
@@ -601,7 +642,7 @@ fn analyze_date(mut toks: Vec<Tok>, mut sec: Section) -> Section {
             continue;
         }
         match t {
-            Tok::Date(_) | Tok::Fill(_) => out.push(t.clone()),
+            Tok::Date(_) | Tok::Fill(_) | Tok::Slash | Tok::Colon => out.push(t.clone()),
             other => push_lit(&mut out, &other.literal_text()),
         }
         i += 1;

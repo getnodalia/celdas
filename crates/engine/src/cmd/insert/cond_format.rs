@@ -45,7 +45,7 @@ fn is_string_literal(v: &str) -> bool {
 /// as a string literal (`"Closed"`, as in the file and in openpyxl's `CellIsRule`) stays; other
 /// text is quoted.
 pub(crate) fn comparison_value(v: String) -> String {
-    if celdas_core::parse::parse_number_text(&v).is_some() || v.starts_with('=') {
+    if celdas_core::parse::parse_canonical_number(&v).is_some() || v.starts_with('=') {
         v.trim_start_matches('=').to_string()
     } else if is_string_literal(&v) {
         v
@@ -160,6 +160,7 @@ pub(super) fn add_cf(s: &mut Session, p: &Json) -> Result<Json> {
         s.ui_requests.push(crate::UiRequest::Dialog("newFormattingRule".into(), json!({})));
         return ok();
     };
+    let date_system = s.doc()?.wb.date_system;
     let g = |k: &str| rule.get(k).and_then(Json::as_str).map(str::to_string);
     let style = Box::new(match rule.get("style") {
         Some(st) if !st.is_null() => {
@@ -201,11 +202,15 @@ pub(super) fn add_cf(s: &mut Session, p: &Json) -> Result<Json> {
                 "greater" | "greaterThan" => CfOperator::Greater,
                 other => return Err(bad("home.conditionalFormat", format!("unknown operator `{other}`"))),
             };
-            let a = rule.get("value").map(crate::cmd::edit::json_to_input).unwrap_or_default();
-            let b = rule.get("value2").map(crate::cmd::edit::json_to_input);
+            let value = |key: &str| rule.get(key).map(|v| crate::cmd::canonical_entry(&crate::cmd::edit::json_to_input(v), date_system));
+            let a = value("value").unwrap_or_default();
+            let b = value("value2");
             CfRule::CellIs { op, a: comparison_value(a), b: b.map(comparison_value), style }
         }
-        "expression" => CfRule::Expression { formula: g("formula").unwrap_or_default().trim_start_matches('=').to_string(), style },
+        "expression" => CfRule::Expression {
+            formula: crate::cmd::canonical_entry(&g("formula").unwrap_or_default(), date_system).trim_start_matches('=').to_string(),
+            style,
+        },
         "containsText" => CfRule::ContainsText { text: g("text").unwrap_or_default(), style },
         "notContainsText" => CfRule::NotContainsText { text: g("text").unwrap_or_default(), style },
         "beginsWith" => CfRule::BeginsWith { text: g("text").unwrap_or_default(), style },

@@ -2,13 +2,13 @@
 
 use crate::{Expr, ParseError, parser};
 
-/// Formula-entry syntax selected by the interface language. Other interface languages
-/// currently use the canonical English function table until a translation table is supplied.
+/// Formula-entry syntax: function names in the interface language, separators of the region.
+/// Interface languages other than Spanish use the English function table until a translation
+/// table is supplied.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum FormulaLocale {
-    #[default]
-    En,
-    Es,
+pub struct FormulaLocale {
+    spanish: bool,
+    decimal_comma: bool,
 }
 
 const SPANISH: &[(&str, &str)] = &[
@@ -31,24 +31,37 @@ const SPANISH: &[(&str, &str)] = &[
 ];
 
 impl FormulaLocale {
+    /// The canonical syntax: English names, `SUM(1.5,2)`.
+    pub const EN: Self = Self { spanish: false, decimal_comma: false };
+    /// Spanish names and separators: `SUMA(1,5;2)`.
+    pub const ES: Self = Self { spanish: true, decimal_comma: true };
+
+    /// The same function names with a decimal comma (and `;` between arguments) or a point.
+    pub fn with_decimal_comma(self, decimal_comma: bool) -> Self {
+        Self { decimal_comma, ..self }
+    }
+    /// Whether functions go by their Spanish names.
+    pub fn is_spanish(self) -> bool {
+        self.spanish
+    }
     pub fn list_separator(self) -> char {
-        if self == Self::Es { ';' } else { ',' }
+        if self.decimal_comma { ';' } else { ',' }
     }
     pub fn decimal_separator(self) -> char {
-        if self == Self::Es { ',' } else { '.' }
+        if self.decimal_comma { ',' } else { '.' }
     }
     pub fn array_column_separator(self) -> char {
-        if self == Self::Es { '\\' } else { ',' }
+        if self.decimal_comma { '\\' } else { ',' }
     }
     pub fn function_name(self, canonical: &str) -> &str {
-        if self == Self::Es {
+        if self.spanish {
             SPANISH.iter().find(|(en, _)| en.eq_ignore_ascii_case(canonical)).map(|(_, es)| *es).unwrap_or(canonical)
         } else {
             canonical
         }
     }
     pub fn canonical_name(self, localized: &str) -> &str {
-        if self == Self::Es {
+        if self.spanish {
             SPANISH.iter().find(|(_, es)| es.eq_ignore_ascii_case(localized)).map(|(en, _)| *en).unwrap_or(localized)
         } else {
             localized
@@ -60,7 +73,7 @@ impl FormulaLocale {
 /// LET/LAMBDA bindings take precedence over aliases. File and API syntax uses [`crate::parse`].
 pub fn parse_input(src: &str, locale: FormulaLocale, known_name: impl Fn(&str) -> bool) -> Result<Expr, ParseError> {
     let mut expr = parser::parse_syntax(src, locale)?;
-    if locale == FormulaLocale::Es {
+    if locale.spanish {
         normalize(&mut expr, &known_name, &mut Bindings::default(), 0, false)?;
     }
     Ok(expr)
@@ -92,11 +105,13 @@ pub fn print_input(expr: &Expr, locale: FormulaLocale, known_name: impl Fn(&str)
             _ => {}
         }
     }
-    if locale == FormulaLocale::En {
+    if locale == FormulaLocale::EN {
         return Ok(crate::print(expr));
     }
     let mut expr = expr.clone();
-    normalize(&mut expr, &known_name, &mut Bindings::default(), 0, true)?;
+    if locale.spanish {
+        normalize(&mut expr, &known_name, &mut Bindings::default(), 0, true)?;
+    }
     let canonical = crate::print(&expr);
     let tokens = crate::lexer::tokenize(&canonical).map_err(|e| ParseError { msg: e.msg, pos: e.pos })?;
     let mut out = String::new();
@@ -213,7 +228,7 @@ fn normalize(expr: &mut Expr, known_name: &impl Fn(&str) -> bool, bindings: &mut
             bindings.truncate(saved);
         }
         Expr::Call(name, args) => {
-            let alias = if display { FormulaLocale::Es.function_name(name) } else { FormulaLocale::Es.canonical_name(name) };
+            let alias = if display { FormulaLocale::ES.function_name(name) } else { FormulaLocale::ES.canonical_name(name) };
             if !bound(name, bindings) && (!display || !bound(alias, bindings)) {
                 *name = alias.to_string();
             }

@@ -1,19 +1,24 @@
 //! Celdas number formats: Excel format codes (`#,##0.00;[Red](#,##0.00)`, dates, fractions,
-//! scientific…), the General display format and the `TEXT()` worksheet function. en-US only.
+//! scientific…), the General display format and the `TEXT()` worksheet function. Codes are in the
+//! spelling files use (`.` for decimals, English letters); what they show follows the current
+//! [`celdas_core::region`].
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
 
 mod calendar;
 mod decimal;
+mod local;
 mod parse;
 mod render;
 
 use std::sync::Arc;
 
+use celdas_core::region::{self, Region};
 use celdas_core::{CellError, DateSystem, Value};
 
-pub use decimal::format_general_fit;
+pub use local::code_from_local;
 
+use decimal::general_fit;
 use parse::{DatePart, SecKind, Section, Tok};
 use render::Out;
 
@@ -26,6 +31,56 @@ pub fn general_width(n: f64) -> usize {
 }
 /// What Excel paints when a date is out of range.
 const OVERFLOW: &str = "########";
+
+/// General in at most `max_chars` characters, with the region's decimal separator.
+pub fn format_general_fit(n: f64, max_chars: usize) -> Option<String> {
+    general_fit(n, max_chars).map(|t| localized(t, region::current()))
+}
+
+/// Digits written with a decimal point, in a region.
+fn localized(text: String, region: &Region) -> String {
+    if region.decimal == '.' { text } else { text.replace('.', region.decimal.encode_utf8(&mut [0; 4])) }
+}
+
+/// The formats that stand for a system setting rather than for the code they are spelled with.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SystemFormat {
+    /// Built-in format 14, stored as `m/d/yyyy`.
+    ShortDate,
+    /// Built-in format 22, stored as `m/d/yyyy h:mm`.
+    DateTime,
+    /// `[$-F800]…`
+    LongDate,
+    /// `[$-F400]…`
+    LongTime,
+}
+
+impl SystemFormat {
+    fn of(code: &str) -> Option<SystemFormat> {
+        match code {
+            "m/d/yyyy" => return Some(SystemFormat::ShortDate),
+            "m/d/yyyy h:mm" | "m/d/yy h:mm" => return Some(SystemFormat::DateTime),
+            _ => {}
+        }
+        let tag = code.strip_prefix("[$-")?.split_once(']')?.0;
+        if tag.eq_ignore_ascii_case("F800") || tag.eq_ignore_ascii_case("x-sysdate") {
+            Some(SystemFormat::LongDate)
+        } else if tag.eq_ignore_ascii_case("F400") || tag.eq_ignore_ascii_case("x-systime") {
+            Some(SystemFormat::LongTime)
+        } else {
+            None
+        }
+    }
+
+    fn code(self, region: &Region) -> &'static str {
+        match self {
+            SystemFormat::ShortDate => region.short_date,
+            SystemFormat::DateTime => region.datetime,
+            SystemFormat::LongDate => region.long_date,
+            SystemFormat::LongTime => region.long_time,
+        }
+    }
+}
 
 /// Colour from a `[Red]` or `[ColorN]` section tag.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -103,6 +158,7 @@ struct Inner {
     /// A code Excel rejects (a misplaced `B1`/`B2` calendar prefix): shown as General, and
     /// `TEXT` returns `#VALUE!`, as for a code that is too long.
     invalid: bool,
+    system: Option<SystemFormat>,
 }
 
 /// A parsed number format code. Cheap to clone.
@@ -156,7 +212,15 @@ impl NumberFormat {
         // `checkbox` marks a checkbox cell (Insert › Checkbox): TRUE/FALSE draw as a box, any other
         // value displays as General.
         let general = |invalid: bool| NumberFormat {
-            inner: Arc::new(Inner { code: code.to_string(), general: true, sections: Vec::new(), num_sections: 0, text_section: None, invalid }),
+            inner: Arc::new(Inner {
+                code: code.to_string(),
+                general: true,
+                sections: Vec::new(),
+                num_sections: 0,
+                text_section: None,
+                invalid,
+                system: None,
+            }),
         };
         if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("general") || trimmed == "checkbox" || (!uncapped && too_long(code)) {
             return general(false);
@@ -181,7 +245,17 @@ impl NumberFormat {
         } else {
             len
         };
-        NumberFormat { inner: Arc::new(Inner { code: code.to_string(), general: false, sections, num_sections, text_section, invalid: false }) }
+        NumberFormat {
+            inner: Arc::new(Inner {
+                code: code.to_string(),
+                general: false,
+                sections,
+                num_sections,
+                text_section,
+                invalid: false,
+                system: SystemFormat::of(trimmed),
+            }),
+        }
     }
 
     pub fn general() -> NumberFormat {
@@ -299,8 +373,19 @@ impl NumberFormat {
 
     /// Formats a number. The flag is true when the value cannot be shown (date out of range).
     fn format_number(&self, n: f64, sys: DateSystem) -> (Formatted, bool) {
+        let region = region::current();
+        // The system's own format takes the place of the code. American files are shown as
+        // they are spelled, and a region's code never stands for another one.
+        if let Some(code) = self.inner.system.map(|s| s.code(region)).filter(|c| !std::ptr::eq(region, region::default_region()) && *c != self.code())
+        {
+            return NumberFormat::parse_cached(code).format_number_in(n, sys, region);
+        }
+        self.format_number_in(n, sys, region)
+    }
+
+    fn format_number_in(&self, n: f64, sys: DateSystem, region: &Region) -> (Formatted, bool) {
         let general = |n: f64| Formatted {
-            text: format_general_fit(n, general_width(n)).unwrap_or_else(|| OVERFLOW.into()),
+            text: general_fit(n, general_width(n)).map_or_else(|| OVERFLOW.into(), |t| localized(t, region)),
             color: None,
             fill: None,
             numeric: true,
@@ -311,11 +396,11 @@ impl NumberFormat {
         let Some((sec, drop_sign)) = self.select(n) else { return (general(n), false) };
         let minus = n < 0.0 && !drop_sign;
         let out: Option<Out> = match sec.kind {
-            SecKind::Text => Some(render::render_text(sec, &format_general_fit(n, general_width(n)).unwrap_or_default())),
+            SecKind::Text => Some(render::render_text(sec, &general_fit(n, general_width(n)).map_or_else(String::new, |t| localized(t, region)))),
             SecKind::General => {
                 // The sign is not one of General's eleven characters.
                 let width = if minus { GENERAL_WIDTH } else { general_width(n) };
-                Some(render::render_general(sec, n.abs(), width))
+                Some(render::render_general(sec, n.abs(), width, region))
             }
             SecKind::Date => {
                 // A negative duration is shown with a minus sign when the section counts
@@ -323,10 +408,10 @@ impl NumberFormat {
                 if minus && !sec.toks.iter().any(|t| matches!(t, Tok::Date(d) if d.is_elapsed())) {
                     None
                 } else {
-                    render::render_date(sec, n.abs(), sys)
+                    render::render_date(sec, n.abs(), sys, region)
                 }
             }
-            SecKind::Number => Some(render::render_number(sec, n.abs())),
+            SecKind::Number => Some(render::render_number(sec, n.abs(), region)),
         };
         let Some(mut out) = out else {
             return (Formatted { text: OVERFLOW.into(), color: sec.color, fill: None, numeric: true }, true);
@@ -505,6 +590,11 @@ impl NumberFormat {
 /// Longest text a cell holds, in UTF-16 code units (Excel's 32,767 characters, which XLSB also
 /// stores that way), and so the longest `TEXT` result.
 const MAX_CELL_TEXT_CHARS: usize = 32_767;
+
+/// [`text_function`] with a code spelled as the region does (`0,00`, `dd/mm/aaaa`).
+pub fn text_function_local(v: &Value, code: &str, sys: DateSystem) -> Result<String, CellError> {
+    text_function(v, &code_from_local(code, region::current()), sys)
+}
 
 pub fn text_function(v: &Value, code: &str, sys: DateSystem) -> Result<String, CellError> {
     if code.is_empty() {

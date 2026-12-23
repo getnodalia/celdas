@@ -174,7 +174,7 @@ fn json_value(v: &Json, wb: &Workbook) -> Value {
         Json::Bool(b) => Value::Bool(*b),
         Json::Number(n) => n.as_f64().map(Value::number).unwrap_or_default(),
         Json::String(s) if s.is_empty() => Value::Empty,
-        Json::String(s) => celdas_core::parse::parse_input(s, wb.date_system).value,
+        Json::String(s) => celdas_core::parse::parse_entry(s, wb.date_system).value,
         other => Value::text(other.to_string()),
     }
 }
@@ -321,7 +321,7 @@ fn goal_seek(s: &mut Session, p: &Json) -> Result<Json> {
     let (ssi, set) = cell_arg(s, p, "set", CMD)?;
     let (csi, chg) = cell_arg(s, p, "changing", CMD)?;
     let target = f64_param(p, "to")
-        .or_else(|| str_param(p, "to").and_then(celdas_core::parse::parse_number_text))
+        .or_else(|| str_param(p, "to").and_then(celdas_core::parse::parse_entry_number))
         .filter(|v| v.is_finite())
         .ok_or_else(|| bad(CMD, "`to` must be a number"))?;
     let d = s.doc()?;
