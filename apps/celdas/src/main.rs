@@ -365,9 +365,11 @@ fn main() -> eframe::Result<()> {
         viewport = viewport.with_fullsize_content_view(true).with_titlebar_shown(false).with_title_shown(false);
     }
     // Linux and the BSDs: Celdas's own title bar with Nodalia's window controls, unless the
-    // preferences ask for the desktop's. macOS and Windows keep their native controls.
+    // preferences ask for the desktop's. Windows: the same bar with caption buttons in its own
+    // style, always. macOS keeps its native controls.
     app.linux_desktop = cfg!(all(unix, not(target_os = "macos")));
-    app.ndl_window_controls = app.linux_desktop && app.ui.window_controls == celdas_ui_egui::window_controls::WindowControls::Nodalia;
+    app.ndl_window_controls =
+        cfg!(windows) || (app.linux_desktop && app.ui.window_controls == celdas_ui_egui::window_controls::WindowControls::Nodalia);
     if app.ndl_window_controls {
         viewport = viewport.with_decorations(false);
     }

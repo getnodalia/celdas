@@ -13,6 +13,7 @@ La próxima versión de Celdas está disponible en 30 idiomas.
 - **Los mismos en toda la suite.** Letra y Lámina dibujan sus iconos con el mismo juego.
 - **Nítidos en claro y en oscuro.** Los bordes se ajustan a los píxeles de la pantalla, y una orden desactivada muestra el mismo dibujo en un solo tono.
 - **Icono de la aplicación nuevo.** Blaise Pascal sigue siendo la cara de Celdas, ahora dibujado por Nodalia en el color de la app, delante de su hoja de cálculo. Las apps de Office comparten este trato, así que se reconocen juntas, y la cara se reconoce también a 16 píxeles.
+- **Una sola barra en Windows.** La ventana ya no tiene una barra de título del sistema encima de la de Celdas. Minimizar, maximizar y cerrar están al final de la barra de Celdas, con el aspecto de Windows, y en Windows 11 al detenerse sobre maximizar salen los diseños de acoplamiento. La ventana se arrastra por la barra, se maximiza con doble clic y se redimensiona desde los bordes.
 
 ## English
 
@@ -25,6 +26,7 @@ La próxima versión de Celdas está disponible en 30 idiomas.
 - **The same across the suite.** Letra and Lámina draw their icons from the same set.
 - **Sharp in light and dark.** Edges are fitted to the pixels of the screen, and a disabled command shows the same drawing in a single tone.
 - **A new app icon.** Blaise Pascal is still the face of Celdas, now drawn by Nodalia in the app's colour, in front of its spreadsheet. The Office apps share this treatment, so they are recognised together, and the face also reads at 16 pixels.
+- **A single bar on Windows.** The window no longer has a system title bar above Celdas's own. Minimize, maximize and close sit at the end of Celdas's bar, drawn as Windows draws them, and on Windows 11 resting on maximize offers the snap layouts. Drag the window by the bar, double-click it to maximize, and resize from the edges.
 
 ## Descargas · Downloads
 
