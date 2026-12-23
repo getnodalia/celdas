@@ -32,14 +32,36 @@ pub fn coerce(ty: &VType, v: Value) -> Result<Value> {
         }
         VType::Long => Value::Long(v.to_i32()?),
         VType::Single => Value::Single(v.to_f64()? as f32),
-        VType::Double | VType::Currency => Value::Double(v.to_f64()?),
+        VType::Double => Value::Double(v.to_f64()?),
+        VType::Currency => currency(&v)?,
         VType::Date => match &v {
             Value::Str(s) => Value::Date(crate::lexer::parse_date_literal(s).ok_or_else(VbError::type_mismatch)?),
             _ => Value::Date(v.to_f64()?),
         },
-        VType::String => Value::string(v.to_text()?),
+        VType::String => Value::Str(v.to_rc_str()?),
+        VType::FixedString(n) => {
+            let n = *n as usize;
+            let mut s: String = v.to_text()?.chars().take(n).collect();
+            s.extend(std::iter::repeat_n(' ', n.saturating_sub(s.chars().count())));
+            Value::string(s)
+        }
         VType::Object(_) => return Err(VbError::type_mismatch()),
     })
+}
+
+/// `CCur`: four decimals, rounded half to even.
+fn currency(v: &Value) -> Result<Value> {
+    if let Value::Currency(_) = v {
+        return Ok(v.clone());
+    }
+    let n = match v {
+        Value::Byte(_) | Value::Int(_) | Value::Long(_) => return Ok(Value::Currency(i64::from(v.to_i32()?) * 10_000)),
+        other => round_even(other.to_f64()? * 10_000.0),
+    };
+    if n.is_nan() || n.abs() >= 9.223_372_036_854_775e18 {
+        return Err(VbError::overflow());
+    }
+    Ok(Value::Currency(n as i64))
 }
 
 /// The value a variable of type `ty` holds before it is assigned.
@@ -51,9 +73,11 @@ pub fn default_value(ty: &VType) -> Value {
         VType::Integer => Value::Int(0),
         VType::Long => Value::Long(0),
         VType::Single => Value::Single(0.0),
-        VType::Double | VType::Currency => Value::Double(0.0),
+        VType::Double => Value::Double(0.0),
+        VType::Currency => Value::Currency(0),
         VType::Date => Value::Date(0.0),
         VType::String => Value::str(""),
+        VType::FixedString(n) => Value::string("\0".repeat(*n as usize)),
         VType::Object(_) => Value::nothing(),
     }
 }
@@ -66,18 +90,46 @@ fn is_null(v: &Value) -> bool {
     matches!(v, Value::Null)
 }
 
-/// A number in the narrowest type that holds it, the way VBA sizes the result of arithmetic on
-/// integral operands.
-fn integral_result(n: f64) -> Value {
-    if n.fract() == 0.0 && n.abs() <= 2_147_483_647.0 {
-        let n = n as i32;
-        match i16::try_from(n) {
-            Ok(i) => Value::Int(i),
-            Err(_) => Value::Long(n),
-        }
+/// The size of an integral type, for the type of a result: Byte, Integer, Long.
+fn width(v: &Value) -> u8 {
+    match v {
+        Value::Byte(_) => 0,
+        Value::Long(_) => 2,
+        _ => 1,
+    }
+}
+
+/// The result of arithmetic on integral operands: of the wider type of the two, or of the next
+/// one that holds it. (Between operands declared as numbers that is an overflow instead: see
+/// [`overflows`].)
+fn integral_result(width: u8, n: f64) -> Value {
+    if width == 0 && (0.0..=255.0).contains(&n) {
+        Value::Byte(n as u8)
+    } else if width <= 1 && (-32_768.0..=32_767.0).contains(&n) {
+        Value::Int(n as i16)
+    } else if (-2_147_483_648.0..=2_147_483_647.0).contains(&n) {
+        Value::Long(n as i32)
     } else {
         Value::Double(n)
     }
+}
+
+/// The counter of a `For` over these bounds and step, at `n`.
+pub fn counter(bounds: &[&Value; 3], n: f64) -> Value {
+    if bounds.iter().all(|v| matches!(v, Value::Byte(_) | Value::Int(_) | Value::Long(_))) {
+        integral_result(bounds.iter().map(|v| width(v)).max().unwrap_or(2), n)
+    } else if matches!(bounds, [Value::Date(_), ..]) {
+        Value::Date(n)
+    } else {
+        Value::Double(n)
+    }
+}
+
+/// Whether `result` of an operation on `a` and `b` left their type, which is an error when both
+/// were declared with it.
+pub fn overflows(a: &Value, b: &Value, result: &Value) -> bool {
+    let integral = |v: &Value| matches!(v, Value::Byte(_) | Value::Int(_) | Value::Long(_));
+    integral(a) && integral(b) && (!integral(result) || width(result) > width(a).max(width(b)))
 }
 
 /// The numeric operand of an arithmetic operator: text must read as a number.
@@ -98,6 +150,9 @@ pub fn arith(op: Bin, a: &Value, b: &Value) -> Result<Value> {
                 return Ok(Value::string(format!("{x}{y}")));
             }
             let (x, y) = (operand(a)?, operand(b)?);
+            if let Some(sum) = money(a, b, x + y)? {
+                return Ok(sum);
+            }
             Ok(number_result(a, b, x + y))
         }
         Bin::Sub => {
@@ -105,10 +160,19 @@ pub fn arith(op: Bin, a: &Value, b: &Value) -> Result<Value> {
             if matches!((a, b), (Value::Date(_), Value::Date(_))) {
                 return Ok(Value::Double(x - y));
             }
+            if let Some(sum) = money(a, b, x - y)? {
+                return Ok(sum);
+            }
             Ok(number_result(a, b, x - y))
         }
         Bin::Mul => {
             let (x, y) = (operand(a)?, operand(b)?);
+            if !matches!(a, Value::Double(_) | Value::Str(_))
+                && !matches!(b, Value::Double(_) | Value::Str(_))
+                && let Some(product) = money(a, b, x * y)?
+            {
+                return Ok(product);
+            }
             Ok(number_result(a, b, x * y))
         }
         Bin::Div => {
@@ -127,14 +191,14 @@ pub fn arith(op: Bin, a: &Value, b: &Value) -> Result<Value> {
             if q.abs() > 2_147_483_647.0 {
                 return Err(VbError::overflow());
             }
-            Ok(Value::Long(q as i32))
+            Ok(integral_result(division_width(a, b), q))
         }
         Bin::Mod => {
             let (x, y) = (round_even(operand(a)?), round_even(operand(b)?));
             if y == 0.0 {
                 return Err(VbError::div_zero());
             }
-            Ok(Value::Long((x % y) as i32))
+            Ok(integral_result(division_width(a, b), x % y))
         }
         Bin::Pow => {
             let (x, y) = (operand(a)?, operand(b)?);
@@ -148,12 +212,25 @@ pub fn arith(op: Bin, a: &Value, b: &Value) -> Result<Value> {
     }
 }
 
+/// The type of `\` and `Mod`: Long, unless both sides are narrower.
+fn division_width(a: &Value, b: &Value) -> u8 {
+    if is_integral(a) && is_integral(b) { width(a).max(width(b)) } else { 2 }
+}
+
+/// `n` as Currency when one of the operands is.
+fn money(a: &Value, b: &Value, n: f64) -> Result<Option<Value>> {
+    if !matches!(a, Value::Currency(_)) && !matches!(b, Value::Currency(_)) || matches!(a, Value::Date(_)) || matches!(b, Value::Date(_)) {
+        return Ok(None);
+    }
+    currency(&Value::Double(n)).map(Some)
+}
+
 fn number_result(a: &Value, b: &Value, n: f64) -> Value {
     if matches!(a, Value::Date(_)) || matches!(b, Value::Date(_)) {
         return Value::Date(n);
     }
     if is_integral(a) && is_integral(b) {
-        return integral_result(n);
+        return integral_result(width(a).max(width(b)), n);
     }
     if matches!(a, Value::Single(_)) && matches!(b, Value::Single(_)) {
         return Value::Single(n as f32);
@@ -166,12 +243,13 @@ pub fn concat(a: &Value, b: &Value) -> Result<Value> {
     Ok(Value::string(format!("{}{}", text(a)?, text(b)?)))
 }
 
-/// Compares two values the way `=`, `<` and friends do. `None` means "not comparable" (Null).
-pub fn compare(a: &Value, b: &Value) -> Result<Option<Ordering>> {
+/// Compares two values the way `=`, `<` and friends do; `fold` is `Option Compare Text`. `None` means "not comparable" (Null).
+pub fn compare(a: &Value, b: &Value, fold: bool) -> Result<Option<Ordering>> {
     if is_null(a) || is_null(b) {
         return Ok(None);
     }
     match (a, b) {
+        (Value::Str(x), Value::Str(y)) if fold => Ok(Some(x.to_lowercase().cmp(&y.to_lowercase()))),
         (Value::Str(x), Value::Str(y)) => Ok(Some(x.as_ref().cmp(y.as_ref()))),
         (Value::Empty, Value::Str(s)) | (Value::Str(s), Value::Empty) => {
             let o = s.is_empty();
@@ -203,8 +281,8 @@ fn compare_text_number(s: &str, n: &Value, flipped: bool) -> Result<Option<Order
     Ok(if flipped { ord.map(Ordering::reverse) } else { ord })
 }
 
-pub fn comparison(op: Bin, a: &Value, b: &Value) -> Result<Value> {
-    let Some(ord) = compare(a, b)? else {
+pub fn comparison(op: Bin, a: &Value, b: &Value, fold: bool) -> Result<Value> {
+    let Some(ord) = compare(a, b, fold)? else {
         return Ok(if is_null(a) || is_null(b) { Value::Null } else { Value::Bool(op == Bin::Ne) });
     };
     let r = match op {
@@ -238,13 +316,14 @@ pub fn logic(op: Bin, a: &Value, b: &Value) -> Result<Value> {
         });
     }
     let (x, y) = (a.to_i32()?, b.to_i32()?);
-    Ok(Value::Long(match op {
+    let n = match op {
         Bin::And => x & y,
         Bin::Or => x | y,
         Bin::Xor => x ^ y,
         Bin::Eqv => !(x ^ y),
         _ => !x | y,
-    }))
+    };
+    Ok(integral_result(division_width(a, b), f64::from(n)))
 }
 
 pub fn unary(op: Un, v: &Value) -> Result<Value> {
@@ -264,18 +343,25 @@ pub fn unary(op: Un, v: &Value) -> Result<Value> {
             Value::Bool(b) => Ok(Value::Int(if *b { 1 } else { 0 })),
             Value::Byte(n) => Ok(Value::Int(-i16::from(*n))),
             Value::Date(n) => Ok(Value::Date(-n)),
+            Value::Currency(n) => Ok(Value::Currency(n.saturating_neg())),
             other => Ok(Value::Double(-operand(other)?)),
         },
         Un::Not => match v {
             Value::Null => Ok(Value::Null),
             Value::Bool(b) => Ok(Value::Bool(!b)),
+            Value::Byte(n) => Ok(Value::Byte(!n)),
+            Value::Int(n) => Ok(Value::Int(!n)),
+            Value::Empty => Ok(Value::Int(-1)),
             other => Ok(Value::Long(!other.to_i32()?)),
         },
     }
 }
 
 /// The `Like` operator: `?` one character, `*` any run, `#` one digit, `[abc]`, `[!a-c]`.
-pub fn like(text: &str, pattern: &str) -> bool {
+pub fn like(text: &str, pattern: &str, fold: bool) -> bool {
+    if fold {
+        return like(&text.to_lowercase(), &pattern.to_lowercase(), false);
+    }
     let t: Vec<char> = text.chars().collect();
     let p: Vec<char> = pattern.chars().collect();
     like_at(&t, 0, &p, 0, 0)
@@ -338,8 +424,8 @@ mod tests {
         assert_eq!(arith(Bin::Add, &Value::str("1"), &Value::Int(2)).unwrap().to_f64().unwrap(), 3.0);
         assert_eq!(arith(Bin::Add, &Value::str("a"), &Value::str("b")).unwrap(), Value::str("ab"));
         assert!(arith(Bin::Add, &Value::str("a"), &Value::Int(1)).is_err());
-        assert_eq!(comparison(Bin::Eq, &Value::Empty, &Value::str("")).unwrap(), Value::Bool(true));
-        assert_eq!(comparison(Bin::Lt, &Value::str("a"), &Value::str("b")).unwrap(), Value::Bool(true));
+        assert_eq!(comparison(Bin::Eq, &Value::Empty, &Value::str(""), false).unwrap(), Value::Bool(true));
+        assert_eq!(comparison(Bin::Lt, &Value::str("a"), &Value::str("b"), false).unwrap(), Value::Bool(true));
     }
 
     #[test]
@@ -350,12 +436,12 @@ mod tests {
 
     #[test]
     fn like_patterns() {
-        assert!(like("abc123", "abc###"));
-        assert!(like("hello", "h*o"));
-        assert!(like("cat", "[a-c]at"));
-        assert!(!like("dat", "[!d]at"));
-        assert!(like("", "*"));
-        assert!(!like("ab", "a"));
+        assert!(like("abc123", "abc###", false));
+        assert!(like("hello", "h*o", false));
+        assert!(like("cat", "[a-c]at", false));
+        assert!(!like("dat", "[!d]at", false));
+        assert!(like("", "*", false));
+        assert!(!like("ab", "a", false));
     }
 
     #[test]

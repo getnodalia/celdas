@@ -792,6 +792,16 @@ mod tests {
         }
     }
 
+    #[test]
+    fn date_filters_are_translated_in_every_catalog() {
+        for (_, key) in crate::grid::DATE_FILTERS.into_iter().chain([("", "Date Filters"), ("", "(Select All)"), ("", "(Select All Search Results)")])
+        {
+            for language in Language::ALL.into_iter().filter(|l| *l != Language::En) {
+                assert_ne!(language.tr(key), key, "{} falls back to English for {key:?}", language.code());
+            }
+        }
+    }
+
     /// The Custom Sort dialog's own strings have a row in every catalog (no silent English
     /// fallback), keep the `{letters}` placeholder, and read as plain English in English.
     #[test]

@@ -45,6 +45,9 @@ impl SheetApp {
         let open: Vec<u64> = self.session.documents().iter().map(|d| d.uid).collect();
         for doc in open {
             if let Err(e) = self.session.before_close(doc) {
+                if matches!(e, celdas_engine::EngineError::Asking) {
+                    self.macros.asks.then = Some(crate::macro_ask::Then::Quit);
+                }
                 self.follow_active_window();
                 self.after_engine();
                 self.alert(e.to_string());
@@ -53,6 +56,15 @@ impl SheetApp {
         }
         self.after_engine();
         true
+    }
+
+    /// Goes on quitting, once a macro that asks something meanwhile has its answers.
+    fn quit_or_wait(&mut self, ctx: &egui::Context) {
+        if crate::macro_ask::asking(self) {
+            self.macros.asks.then = Some(crate::macro_ask::Then::Quit);
+        } else {
+            self.continue_quit(ctx);
+        }
     }
 
     /// Asks about the next unsaved workbook before quitting, in its window, or closes the app
@@ -87,7 +99,7 @@ impl SheetApp {
             SaveAnswer::DontSave => {
                 self.run_or_alert("file.close", json!({"force": true, "document": true}));
                 if quitting {
-                    self.continue_quit(ctx);
+                    self.quit_or_wait(ctx);
                 }
             }
             SaveAnswer::Save => {
@@ -96,10 +108,13 @@ impl SheetApp {
                     return false;
                 }
                 self.run_or_alert("file.save", json!({}));
-                if self.session.active().is_some_and(|x| !x.is_dirty()) {
+                if crate::macro_ask::asking(self) {
+                    // Its BeforeSave macro asks something: the rest comes after the answer.
+                    self.macros.asks.then = Some(if quitting { crate::macro_ask::Then::Quit } else { crate::macro_ask::Then::Close });
+                } else if self.session.active().is_some_and(|x| !x.is_dirty()) {
                     self.run_or_alert("file.close", json!({"force": true, "document": true}));
                     if quitting {
-                        self.continue_quit(ctx);
+                        self.quit_or_wait(ctx);
                     }
                 }
             }

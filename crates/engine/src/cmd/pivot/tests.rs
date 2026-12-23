@@ -1458,3 +1458,90 @@ fn distinct_count_numbers_ignore_blanks_and_negative_zero() {
     s.execute("pivot.valueSettings", json!({"index": 0, "func": "distinctCount"})).unwrap();
     assert_eq!(val(&s, "E4"), Value::Number(3.0));
 }
+
+/// The report's cells as text, row by row.
+fn report(s: &Session) -> Vec<Vec<String>> {
+    let r = pt(s).last_range.unwrap();
+    (r.start.row..=r.end.row).map(|row| (r.start.col..=r.end.col).map(|c| val(s, &CellRef::new(row, c).a1()).display()).collect()).collect()
+}
+fn first_col(s: &Session) -> Vec<String> {
+    report(s).into_iter().map(|r| r[0].clone()).collect()
+}
+
+#[test]
+fn items_sort_by_a_value_and_follow_its_caption() {
+    let mut s = sales();
+    s.execute("insert.pivotTable", json!({"rows": ["Region"], "columns": ["Product"], "values": ["Sales"]})).unwrap();
+    // East 415, West 285, North 135; Apples 420, Pears 270, Plums 145.
+    s.execute("pivot.sort", json!({"field": "Region", "order": "asc", "by": "Sum of Sales"})).unwrap();
+    s.execute("pivot.sort", json!({"field": "Product", "order": "desc", "by": "sum of sales"})).unwrap();
+    assert_eq!(first_col(&s)[2..5], ["North", "West", "East"]);
+    assert_eq!(report(&s)[1][1..4], ["Apples", "Pears", "Plums"]);
+    s.execute("pivot.sort", json!({"field": "Product", "order": "asc", "by": "Sum of Sales"})).unwrap();
+    assert_eq!(report(&s)[1][1..4], ["Plums", "Pears", "Apples"]);
+    s.execute("pivot.valueSettings", json!({"index": 0, "name": "Total"})).unwrap();
+    assert_eq!(pt(&s).rows[0].sort_by.as_deref(), Some("Total"));
+    assert_eq!(first_col(&s)[2..5], ["North", "West", "East"]);
+    // Without the value the labels decide again.
+    s.execute("pivot.removeField", json!({"field": "Total", "area": "values"})).unwrap();
+    assert_eq!(pt(&s).rows[0].sort_by, None);
+    assert!(s.execute("pivot.sort", json!({"field": "Region", "by": "Nothing"})).is_err());
+}
+
+#[test]
+fn a_field_can_go_without_subtotals_and_labels_repeat() {
+    let mut s = sales();
+    s.execute("insert.pivotTable", json!({"rows": ["Region", "Product"], "values": ["Sales"]})).unwrap();
+    s.execute("pivot.layout", json!({"layout": "tabular"})).unwrap();
+    assert!(first_col(&s).contains(&"East Total".to_string()));
+    s.execute("pivot.subtotals", json!({"field": "Region", "mode": "none"})).unwrap();
+    assert!(pt(&s).subtotals && pt(&s).rows[0].no_subtotal);
+    assert_eq!(first_col(&s)[1..], ["East", "", "", "North", "", "", "West", "", "", "Grand Total"]);
+    s.execute("pivot.layout", json!({"repeatLabels": true})).unwrap();
+    assert_eq!(first_col(&s)[1..], ["East", "East", "East", "North", "North", "North", "West", "West", "West", "Grand Total"]);
+    // Subtotals for the whole report bring back every field's.
+    s.execute("pivot.subtotals", json!({"mode": "bottom"})).unwrap();
+    assert!(!pt(&s).rows[0].no_subtotal);
+    assert!(first_col(&s).contains(&"East Total".to_string()));
+}
+
+#[test]
+fn renaming_a_pivot_keeps_its_chart_and_a_name_is_unique() {
+    let mut s = sales();
+    s.execute("insert.pivotTable", json!({"rows": ["Region"], "values": ["Sales"]})).unwrap();
+    s.execute("insert.pivotChart", json!({})).unwrap();
+    s.execute("insert.pivotTable", json!({"source": "Sheet1!A1:E13", "destination": "Sheet1!H3", "name": "Other"})).unwrap();
+    assert!(s.execute("pivot.options", json!({"pivot": "PivotTable1", "name": "other"})).is_err());
+    s.execute("pivot.options", json!({"pivot": "PivotTable1", "name": "By region"})).unwrap();
+    s.execute("cell.set", json!({"sheet": "Sheet1", "cell": "E2", "input": "1000"})).unwrap();
+    s.execute("pivot.refresh", json!({"pivot": "By region"})).unwrap();
+    let d = s.doc().unwrap();
+    let sh = d.wb.sheets.iter().find(|sh| !sh.charts.is_empty()).unwrap();
+    assert!(crate::pivot::links_to(sh.charts[0].pivot.as_deref().unwrap(), &sh.name, "By region"));
+}
+
+#[test]
+fn clearing_a_whole_report_removes_its_pivot() {
+    for command in ["edit.clearAll", "edit.clearContents"] {
+        let mut s = sales();
+        s.execute("insert.pivotTable", json!({"rows": ["Region"], "values": ["Sales"], "destination": "Sheet1!H3"})).unwrap();
+        let r = pt(&s).last_range.unwrap();
+        // Part of it leaves the PivotTable alone, and clearing formats does too.
+        s.execute(command, json!({"range": "H3"})).unwrap();
+        s.execute("edit.clearFormats", json!({"range": r.a1()})).unwrap();
+        assert_eq!(s.doc().unwrap().wb.active().unwrap().pivots.len(), 1, "{command}");
+        s.execute(command, json!({"range": r.a1()})).unwrap();
+        assert!(s.doc().unwrap().wb.active().unwrap().pivots.is_empty(), "{command}");
+        s.execute("edit.undo", json!({})).unwrap();
+        assert_eq!(s.doc().unwrap().wb.active().unwrap().pivots.len(), 1, "{command}");
+    }
+}
+
+#[test]
+fn a_pivot_can_be_made_without_leaving_the_sheet() {
+    let mut s = sales();
+    s.execute("home.insertSheet", json!({"name": "Report"})).unwrap();
+    s.execute("sheet.activate", json!({"sheet": "Sheet1"})).unwrap();
+    s.execute("insert.pivotTable", json!({"source": "Sheet1!A1:E13", "destination": "Report!B2", "activate": false})).unwrap();
+    assert_eq!(s.doc().unwrap().wb.active().unwrap().name, "Sheet1");
+}

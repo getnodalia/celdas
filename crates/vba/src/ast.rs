@@ -59,6 +59,8 @@ pub enum Expr {
     Binary(Bin, Box<Expr>, Box<Expr>),
     New(Name),
     TypeOf(Box<Expr>, Name),
+    /// `(x)` around something that has a place of its own. As an argument it is given by value.
+    Paren(Box<Expr>),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -73,9 +75,28 @@ pub enum VType {
     Currency,
     Date,
     String,
-    /// Any class: `Worksheet`, `Range`, `Object`, `Collection`…
+    /// `String * n`: text of exactly `n` characters.
+    FixedString(u32),
+    /// Any class, or a `Type` or `Enum` of the project: `Worksheet`, `Range`, `Object`, `Collection`…
     Object(Name),
 }
+
+/// VBA's own enumerations, whose variables hold a Long.
+const VB_ENUMS: [&str; 13] = [
+    "vbmsgboxresult",
+    "vbmsgboxstyle",
+    "vbvartype",
+    "vbdayofweek",
+    "vbcomparemethod",
+    "vbstrconv",
+    "vbfileattribute",
+    "vbtristate",
+    "vbdatetimeformat",
+    "vbfirstweekofyear",
+    "vbcalltype",
+    "vbcalendar",
+    "vbqueryclose",
+];
 
 impl VType {
     pub fn from_name(name: &str) -> VType {
@@ -90,6 +111,8 @@ impl VType {
             "currency" => VType::Currency,
             "date" => VType::Date,
             "string" => VType::String,
+            // The application's enumerations (`XlCalculation`, `VbMsgBoxResult`, `MsoShapeType`).
+            other if other.starts_with("xl") || other.starts_with("mso") || VB_ENUMS.contains(&other) => VType::Long,
             other => VType::Object(Rc::from(other)),
         }
     }
@@ -105,6 +128,16 @@ pub struct DimItem {
     pub dynamic: bool,
     /// `As New Class`.
     pub is_new: bool,
+    /// `WithEvents`: the module handles what the object it holds raises.
+    pub with_events: bool,
+}
+
+/// `ReDim target(bounds) As type`.
+#[derive(Clone, Debug)]
+pub struct ReDimItem {
+    pub target: Expr,
+    pub bounds: Vec<(Option<Expr>, Expr)>,
+    pub ty: VType,
 }
 
 #[derive(Clone, Debug)]
@@ -128,6 +161,17 @@ pub enum OnError {
     ResumeNext,
     Goto0,
     Goto(Name),
+    /// `On Error GoTo -1`: the error being handled is over.
+    Done,
+}
+
+/// Where `Resume` goes on.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Resume {
+    /// The statement that failed, again.
+    Same,
+    Next,
+    Label(Name),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -159,6 +203,62 @@ pub enum PrintItem {
     Column(Expr),
 }
 
+/// A statement about a file.
+#[derive(Clone, Debug)]
+pub enum FileStmt {
+    Open {
+        path: Expr,
+        mode: FileMode,
+        /// `Access Read`, `Access Write` or both.
+        reads: bool,
+        writes: bool,
+        number: Expr,
+        /// `Len = n`
+        record: Option<Expr>,
+    },
+    Close(Vec<Expr>),
+    /// `Print #n, …` and `Write #n, …` (`quoted`).
+    Print {
+        number: Expr,
+        items: Vec<PrintItem>,
+        quoted: bool,
+    },
+    LineInput {
+        number: Expr,
+        target: Expr,
+    },
+    /// `Input #n, a, b…`
+    Input {
+        number: Expr,
+        targets: Vec<Expr>,
+    },
+    Get {
+        number: Expr,
+        at: Option<Expr>,
+        target: Expr,
+    },
+    Put {
+        number: Expr,
+        at: Option<Expr>,
+        value: Expr,
+    },
+    Seek {
+        number: Expr,
+        to: Expr,
+    },
+    Width {
+        number: Expr,
+        to: Expr,
+    },
+    /// `Lock #n …` and `Unlock #n …`
+    Lock(Expr),
+    /// `Name a As b`
+    Name {
+        from: Expr,
+        to: Expr,
+    },
+}
+
 #[derive(Clone, Debug)]
 pub enum StmtKind {
     Dim {
@@ -168,7 +268,7 @@ pub enum StmtKind {
     Const(Vec<(Name, Expr)>),
     ReDim {
         preserve: bool,
-        items: Vec<DimItem>,
+        items: Vec<ReDimItem>,
     },
     Assign(Expr, Expr),
     SetAssign(Expr, Expr),
@@ -208,23 +308,24 @@ pub enum StmtKind {
     OnError(OnError),
     Goto(Name),
     Label(Name),
-    Resume(bool),
-    Open {
-        path: Expr,
-        mode: FileMode,
-        number: Expr,
+    Resume(Resume),
+    GoSub(Name),
+    Return,
+    /// `On n GoTo a, b` and `On n GoSub a, b`.
+    OnJump {
+        selector: Expr,
+        labels: Vec<Name>,
+        gosub: bool,
     },
-    Close(Vec<Expr>),
-    /// `Print #n, …` and `Write #n, …` (`quoted`), or `Debug.Print …` without a number.
-    Print {
-        number: Option<Expr>,
-        items: Vec<PrintItem>,
-        quoted: bool,
-    },
-    LineInput {
-        number: Expr,
+    /// `LSet x = e` and `RSet x = e` (`right`).
+    Align {
         target: Expr,
+        value: Expr,
+        right: bool,
     },
+    RaiseEvent(Name, Vec<Arg>),
+    File(FileStmt),
+    DebugPrint(Vec<PrintItem>),
     Erase(Vec<Expr>),
     End,
     /// `Stop`: ends the run, except under a debugger, where it is a breakpoint.
@@ -258,10 +359,23 @@ pub struct Proc {
     pub display: String,
     pub kind: ProcKind,
     pub public: bool,
+    /// `Static Sub`: its variables keep their values between calls.
+    pub is_static: bool,
     pub params: Vec<Param>,
     pub returns: VType,
+    /// `As T()`: it returns an array.
+    pub returns_array: bool,
     pub body: Vec<Stmt>,
     pub line: u32,
+}
+
+/// A `Type … End Type`.
+#[derive(Clone, Debug)]
+pub struct TypeDef {
+    pub name: Name,
+    /// The name as written.
+    pub display: String,
+    pub fields: Vec<DimItem>,
 }
 
 /// A module-level `Dim`/`Public`/`Const`.
@@ -276,6 +390,26 @@ pub struct Module {
     pub name: String,
     pub procs: Vec<Proc>,
     pub decls: Vec<Decl>,
+    /// The names in `decls` that other modules see too.
+    pub shared: Vec<Name>,
     /// `Option Explicit` is on: a name that is not declared is an error, not an empty Variant.
     pub explicit: bool,
+    /// `Option Base 1`.
+    pub base: i32,
+    /// `Option Compare Text`: text is compared without regard to case.
+    pub text_compare: bool,
+    pub types: Vec<TypeDef>,
+    /// The names of its enumerations.
+    pub enums: Vec<Name>,
+    /// The interfaces it `Implements`.
+    pub implements: Vec<Name>,
+    /// The member that stands for the object (`VB_UserMemId = 0`), and the one `For Each` goes
+    /// through (`-4`).
+    pub default_member: Option<Name>,
+    pub enumerator: Option<Name>,
+    /// `VB_PredeclaredId`: the class's name is an object of it.
+    pub predeclared: bool,
+    /// Whether the file says it is the code behind the workbook, a sheet or a form (or, `false`, a
+    /// class of its own). `None` when it says nothing.
+    pub document: Option<bool>,
 }

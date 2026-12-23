@@ -2055,3 +2055,27 @@ isn't empty	ليست فارغة
 Macros preserved (not executed)	وحدات الماكرو محفوظة (غير مُنفّذة)
 blank translation for {english:?}	ترجمة فارغة لـ {english:?}
 empty translation for {english:?}	ترجمة فارغة لـ {english:?}
+Sort Smallest to Largest	الفرز من الأصغر إلى الأكبر
+Sort Largest to Smallest	الفرز من الأكبر إلى الأصغر
+Repeat All Item Labels	تكرار كل تسميات العناصر
+Date Filters	عوامل تصفية التاريخ
+(Select All)	(تحديد الكل)
+(Select All Search Results)	(تحديد كل نتائج البحث)
+This quarter	هذا الربع
+Last quarter	الربع الماضي
+Next quarter	الربع القادم
+This year	هذه السنة
+Last year	السنة الماضية
+Next year	السنة القادمة
+Year to date	من بداية السنة حتى اليوم
+Yes	نعم
+No	لا
+Retry	إعادة المحاولة
+Abort	إحباط
+Ignore	تجاهل
+Stop Macro	إيقاف الماكرو
+The macro was stopped.	تم إيقاف الماكرو.
+File name:	اسم الملف:
+The number is not valid.	الرقم غير صالح.
+The reference is not valid.	المرجع غير صالح.
+The entry is not valid.	الإدخال غير صالح.

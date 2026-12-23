@@ -1,6 +1,6 @@
 # Macros
 
-> **Last updated:** 2026-12-22 · **Change:** minor (VBA colours, conditional formats, validation, sorting, charts and more events; earlier: VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: VBA events, defined names, multi-area ranges and R1C1 formulas; earlier: form buttons run macros, `macro.run` takes `output`, and a button action kept in a hidden name comes back on reopen only while the file still agrees with it; earlier: a close that waits on the step editor's question runs in the editor's window, and a further close asked meanwhile waits for the answer or is refused; earlier: closing a workbook or quitting asks about the step editor's unsaved draft first; recording macros and the management commands; Record Macro takes a name, shortcut and description; the macro interface: Automate › Macros, the Macros and Record Macro dialogs, the step editor, shortcuts)
+> **Last updated:** 2026-12-23 · **Change:** minor (`OnTime`, `OnKey`, `CommandBars` and values given to cells without `.Value`; earlier: PivotTables from VBA, `Application.Match` and names with a dot; earlier: VBA files, `WithEvents` on Excel objects, date and icon filters, sheets between workbooks; earlier: the whole VBA language: classes with events and interfaces, `Type`, `GoSub`, `Resume`, arguments by reference; earlier: VBA macros that ask, variables that stay, change events on undo and on inserting or deleting; earlier: VBA colours, conditional formats, validation, sorting, charts and more events; earlier: VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: VBA events, defined names, multi-area ranges and R1C1 formulas; earlier: form buttons run macros, `macro.run` takes `output`, and a button action kept in a hidden name comes back on reopen only while the file still agrees with it; earlier: a close that waits on the step editor's question runs in the editor's window, and a further close asked meanwhile waits for the answer or is refused; earlier: closing a workbook or quitting asks about the step editor's unsaved draft first; recording macros and the management commands; Record Macro takes a name, shortcut and description; the macro interface: Automate › Macros, the Macros and Record Macro dialogs, the step editor, shortcuts)
 
 Celdas macros are typed, declarative lists of commands, not VBA. Every step runs a Celdas
 command (the same ids the ribbon, CLI and MCP use) or one of three bounded control steps. A macro
@@ -421,8 +421,7 @@ several areas with `Union`, `Intersect` and `Areas`, merge,
 fonts, fills, borders, number formats, alignment, sizes, `AutoFit`, copy and paste, sort, clear),
 defined names (`Names.Add`, `Names("Rate").RefersTo`, `RefersToRange`, `Visible`, `Delete`, `Range.Name`),
 `Shapes` (text boxes, shapes, `OnAction`, `TextFrame2`), charts (`AddChart2`, series, titles,
-axes), text files (`Open … For Input/Output/Append`, `Print #`, `Line Input #`, `EOF`, `Dir`,
-`MkDir`, `Kill`; a file is written whole when it is closed) and the `xl*` constants. A cell loop
+axes), files (below) and the `xl*` constants. A cell loop
 is turned into a few range writes, so a macro that fills thousands of cells one by one stays fast.
 
 **Looks, rules, sorting and charts** (since 0.26.0):
@@ -449,14 +448,23 @@ is turned into a few range writes, so a macro that fills thousands of cells one 
   `Range("Sales[Total]")`. The header row can't be hidden, and tables come from cells only.
 - `Range.AutoFilter Field, Criteria1, Operator, Criteria2`: comparisons and wildcards, two
   criteria with `xlAnd` or `xlOr`, lists (`xlFilterValues`), top and bottom, above and below average,
-  and fill and font colours. Date periods and icons fail with an error that says so.
+  fill and font colours, icons (`xlFilterIcon`), the 32 date periods (`xlFilterDynamic`) and dates by year,
+  month or day (`Criteria2:=Array(1, "12/23/2026")` with `xlFilterValues`). `AutoFilter.Filters(i)` tells what
+  each column is filtered by.
   `Worksheet.AutoFilter`, `AutoFilterMode`, `FilterMode` and `ShowAllData` read and clear it.
 - `SpecialCells` finds visible, blank, constant and formula cells and the last cell; copying the visible
   cells of a filtered list or deleting their rows works as in Excel.
 - `Worksheet.Visible`, `Copy`, `Move`, `Protect`, `Unprotect`, `Next`, `Previous`, `CodeName`, `Tab.Color`.
   Without `Before` or `After`, `Copy` and `Move` make a new workbook; formulas that read the sheets left behind
-  keep their value there, where Excel would link them. Another open workbook is not a destination yet.
+  keep their value there, where Excel would link them. The same goes for a sheet that `Before` or `After`
+  sends to another open workbook: its styles, tables, objects and the names it uses go with it, and what the
+  workbook has already gets a new name (`Sales (2)`, `Table2`). The code behind the sheet stays.
   `Protect UserInterfaceOnly:=True` lets macros edit the sheet until the workbook closes.
+
+**Files** (since 0.31.0). `Open` in every mode (`Input`, `Output`, `Append`, `Binary`, `Random` with
+`Len =`), `Print #`, `Write #`, `Input #`, `Line Input #`, `Get`, `Put` (records of a `Type` and arrays
+included), `Seek`, `Loc`, `LOF`, `EOF`, `FreeFile`, `Reset`, `Name … As`, `FileCopy`, `FileLen`,
+`FileDateTime`, `GetAttr`, `Dir`, `MkDir`, `RmDir` and `Kill`. A file is written whole when it is closed.
 
 **Regular expressions and files.** `CreateObject("VBScript.RegExp")` (or `New RegExp`) runs on
 Celdas's own engine, on every system, and stops a pattern that would never end.
@@ -481,8 +489,15 @@ the text. In `Debug.Print` a `,` is a tab, and numbers have the space for their 
 | `Worksheet_Activate`, `Worksheet_Deactivate`, `Workbook_SheetActivate`, `Workbook_SheetDeactivate` | another sheet becomes active |
 | `Workbook_NewSheet(Sh)` | a sheet is added |
 
+A class, a form or a module behind a sheet can also declare `Private WithEvents App As Application`, or a
+`Workbook` or `Worksheet`, and hear the same events through it: `App_SheetChange`,
+`App_WorkbookBeforeSave(Wb, …)`, `App_NewWorkbook`, `Book_NewSheet`, `Sheet_Change`… What a macro does is
+heard in every open workbook it reaches; what a person does, only by the project of the workbook they
+work in. `WindowActivate` and `WorkbookOpen` are not raised for such a variable.
+
 A write inside a macro runs its handler before the macro's next statement, and
-`Application.EnableEvents = False` stops them until a macro sets it back. A formula that only
+`Application.EnableEvents = False` stops them until a macro sets it back. Undo, Redo and inserting or
+deleting rows, columns and cells run `Worksheet_Change` too. A formula that only
 recalculates, and a change of format, are not changes. What the handlers of a command do joins the
 command's undo step; the command's answer says which ran and what `MsgBox` said (`vbaEvents`).
 When a handler fails, everything the handlers of that command changed is put back, the command's
@@ -542,19 +557,135 @@ and hover cards, and the messages of the syntax checks (`Syntax error: …`, "Bl
 not defined"…) come out in Spanish when the interface is Spanish; the code, the names of the
 object model and the commands stay in English, as in Excel's editor.
 
-Not covered: UserForms (the form designer, `UserForm` modules and `Load`/`Show`: a form in a file
-is kept byte for byte when the project is saved but cannot be opened or run), ActiveX and
-form-control events, the other workbook and sheet events (`BeforeClose`, `BeforePrint`,
-`BeforeDoubleClick`, `BeforeRightClick`, `Calculate`…, which are read and can be run by name but
-nothing starts them), PivotTables and most dialogs. `Worksheet_Change` does not run for Undo, Redo or
-inserting and deleting rows, columns and cells, and module variables start afresh in each event
-instead of living as long as the workbook. A procedure that uses one fails with an error naming it, and changes nothing. The
+**Macros that ask** (since 0.31.0). In the window `MsgBox`, `InputBox`, `Application.InputBox`,
+`GetOpenFilename`, `GetSaveAsFilename` and `FileDialog` put a box on the screen, and the macro goes
+on with what the person answers: a macro can delete rows only after "Yes", or ask for a range that
+is picked on the sheet. While it waits, the sheet shows what the macro has done so far. **Stop
+Macro** ends it and puts everything back.
+
+- `vba.run {ask: true}` does the same without a window. The result is
+  `{asking: {kind, title, text, buttons, default…}}` when the macro waits; `vba.answer {answer}` or
+  `vba.answer {stop: true}` answers it. Without `ask`, the CLI, MCP and the control channel take
+  the default answer at once, as before, so an unattended run never waits.
+- To go on, Celdas puts back what the macro did and runs it again from its first statement with the
+  answers given so far. The clock, `Rnd` and what it read from files are remembered, so it reaches the
+  same point. The whole run is still one undo step.
+
+**Later, on a key, from a button** (since 0.31.0).
+
+- `Application.OnTime` runs a procedure at a time, once (it can schedule itself again), and
+  `Schedule:=False` with the same time and name takes it off the list. In the window it waits until
+  no cell is being edited and no box is open; past `LatestTime` it is dropped.
+- `Application.OnKey` gives a key another job (`"^k"`, `"+{F4}"`, `"{DEL}"`), none (`""`), or its own
+  back (no procedure). It is for the sheet: what is typed in a cell or a box stays there.
+- `Application.CommandBars` adds buttons and menus. Those of `"Cell"`, `"Row"`, `"Column"`, `"Ply"`
+  and `"List Range Popup"` show in the context menus, at their `Before` place, and `Enabled = False`
+  turns the menu off. Those of `"Worksheet Menu Bar"`, `"Standard"`, `"Formatting"` and of the
+  toolbars a macro makes show in an **Add-ins** tab that is there while it has any. A bar made with
+  `msoBarPopup` opens with `ShowPopup`. `ActionControl` is the button that was clicked, and
+  `ExecuteMso` does what about 40 ribbon buttons do.
+- They last while the workbook that set them is open, and a macro they run needs the same approval
+  as any other. `vba.list` lists them, and `vba.trigger` runs one without a window: `{}` for the next
+  due, `{key}` or `{control}`. The CLI and MCP have no clock of their own.
+
+Limits: the application's own entries are not in `Controls`, so a macro can't hide or move one;
+a button is `msoControlButton` or `msoControlPopup` (no boxes to type in); `FaceId` is kept but Celdas
+draws its own icon; `Execute` fails. Custom ribbon XML (`customUI`) is not read. Not compared with Excel.
+
+**Cells as values.** `Range("A1") = 1`, `Cells(1, 1) = 1`, `ActiveCell = 1`, `rng.Offset(1) = x` and
+`[A1] = 1` write to the cells, as with `.Value`. Until 0.30.0 they did nothing and said nothing. `[A1]`,
+`[SUM(A1:A3)]` and `sheet.[Total]` read through `Evaluate`. Giving a value to a property that can only
+be read is an error now.
+
+**Variables that stay.** Module and `Static` variables keep their value between one macro and the
+next, and between events, until the code changes, `End` runs, a macro fails or the workbook closes.
+
+**The language.** The interpreter covers modules, document modules and class modules:
+
+- `Sub`, `Function` and `Property Get/Let/Set` with `ByRef` (the default) and `ByVal`, `Optional` with
+  defaults, `ParamArray` and named arguments. An argument in brackets (`Save (total)`) goes by value.
+- `Type`, `Enum`, `Const`, `Static`, fixed and dynamic arrays with their own bounds, `ReDim Preserve`,
+  `Erase`, `Option Base`, `Option Compare` and `Option Explicit`, `LSet`, `RSet`, the `Mid` statement.
+- `GoTo`, `GoSub … Return`, `On … GoTo`, `On … GoSub`, line numbers and labels, `On Error` with
+  `Resume`, `Resume Next` and `Resume label`, `Err` and `Erl`. An error inside an active handler goes
+  to the caller, as the language says.
+- Class modules: `New`, `As New`, `Class_Initialize` and `Class_Terminate` (when the last reference
+  goes), `Event`, `RaiseEvent` and `WithEvents`, `Implements`, `TypeOf … Is`, default members,
+  `NewEnum` for `For Each`, `CallByName`. Calls and references are bounded, so endless recursion is
+  error 28 and not a crash.
+- Integer types overflow (error 6) and round to even; `Currency` keeps four decimals; dates and
+  amounts written into a General cell bring their number format.
+- The financial functions (`Pmt`, `FV`, `PV`, `NPer`, `Rate`, `IPmt`, `PPmt`, `NPV`, `IRR`, `MIRR`,
+  `SLN`, `SYD`, `DDB`), `Filter`, `Switch`, `Partition`, `DatePart`, `FormatCurrency`, `FormatDateTime`…
+
+Limits of the language: `Decimal` is kept as a Double; a call through an interface finds the public member of the same name
+first; `Range.Value` of a currency cell reads as a Double. The behaviour follows the public language
+specification and is checked by tests, not by comparing with Excel.
+
+### UserForms
+
+A form that a workbook brings is read from its designer streams (MS-OFORMS) and shown in a window
+of its own by `Show`: labels, text boxes, combo and list boxes, check boxes, options, toggles,
+buttons, frames, tab strips, pages, scroll bars, spin buttons and pictures, with their place, font,
+colours and Tab order. Its code runs with `Initialize`, `Activate`, `QueryClose`, `Terminate`,
+`Click`, `DblClick`, `Change`, `Enter`, `Exit`, `BeforeUpdate`, `AfterUpdate`, `KeyDown`,
+`KeyPress`, `KeyUp`, `SpinUp`, `SpinDown` and `Scroll`; `Load`, `Unload`, `Hide`, `UserForms`,
+`Controls.Add`, `RowSource` and `ControlSource` work too. Enter is the default button and Escape the
+cancel one.
+
+`vba.run {"ask": true}` gives a form as `asking` with `kind: "form"` and its controls, and
+`vba.answer` takes what was done in it: one action or a list of `{"set": name, "value": …}`,
+`{"click": name}`, `{"dblclick": name}`, `{"focus": name}`, `{"spin": name, "up": true}`, keys, and
+`{"close": true}`. Without `ask`, a macro that shows a form fails and changes nothing.
+
+Limits: Celdas has no form designer, so a form is made in Excel and only its code is edited here;
+its design is kept byte for byte. A modeless form (`vbModeless`) keeps the workbook locked while it
+is open. The code can't cancel a key in `KeyDown` (it can in `KeyPress`). Accelerator keys, special
+effects and zoom are kept and not drawn, and ActiveX controls from other makers show as an empty
+box. The order of events follows the documentation and was not compared with Excel.
+
+### PivotTables
+
+`PivotCaches.Create(…).CreatePivotTable`, `PivotTableWizard` and `PivotTables.Add` make a PivotTable
+from a range, a table or a name, written as a `Range`, in A1 or in R1C1. A macro that Excel's
+recorder writes runs as it is, its block of settings included. From there:
+
+- fields: `Orientation`, `Position`, `AddFields`, `AddDataField`, `Function`, `Calculation`,
+  `NumberFormat`, `Caption` of a value, `CalculatedFields.Add`, `DataPivotField`;
+- items: `PivotItems(…).Visible`, `ShowDetail`, `CurrentPage`, `ClearAllFilters`, `AutoSort` by the
+  label or by a value;
+- layout: `RowAxisLayout`, `RepeatAllLabels`, `Subtotals(1)` per field, `SubtotalLocation`, grand
+  totals, `TableStyle2`;
+- data: `RefreshTable`, `PivotCache.Refresh`, `RefreshAll`, `ChangePivotCache`, `GetPivotData` and the
+  ranges of the report (`TableRange1`, `TableRange2`, `DataBodyRange`, `RowRange`, `ColumnRange`,
+  `PageRange`). `TableRange2.Clear` deletes the PivotTable.
+
+With `Application.DisplayAlerts = False` a report that grows takes the cells it needs, as in Excel;
+otherwise the macro stops with an error and changes nothing. A setting that Celdas doesn't have
+(`NullString`, `MergeLabels`…) is accepted with Excel's default and fails with another value, so a
+macro never believes it did something it didn't. Settings that only concern Excel's window or cache
+are remembered while the macro runs and not saved.
+
+Limits: a row or column field keeps its header as its name (`Caption` changes only values),
+`PivotFilters`, `AutoShow` (top 10), `Range.Group` on the report's dates, `PivotSelect` of a part,
+`DataRange` of a row or column field, subtotals other than the automatic one, a layout per field and
+sources outside the workbook are missing. A PivotChart is made from the window, not from a macro.
+Not compared with Excel.
+
+### Worksheet functions
+
+`WorksheetFunction.Match(…)` stops the macro when the function gives an error, and
+`Application.Match(…)` gives the error back for `IsError`, as in Excel. Names with a dot are written
+with an underscore (`Norm_Dist`, `StDev_P`).
+
+Not covered: ActiveX and form-control events on the sheet and most built-in Excel
+dialogs. A procedure that uses one fails with an error naming it, and changes nothing. The
 project a new workbook gets is written by Celdas and has not been checked against a copy of Excel
 here; Excel may offer to repair a project it does not like, and the code in it is kept.
 
 In the window, **Macros** lists the public `Sub`s without arguments beside Celdas macros and
-scripts (marked "VBA"); Run asks for approval when the workbook came from a file, shows what
-`MsgBox` said, and a click on a shape with a macro assigned runs it (Ctrl/Cmd+click selects the
+scripts (marked "VBA"); Run asks for approval when the workbook came from a file, shows
+`MsgBox` and the other questions, and a click on a shape with a macro assigned runs it (Ctrl/Cmd+click selects the
 shape instead).
 
 `CELDAS_TURBO_XLSM=/path/book.xlsm cargo test -p celdas-engine --lib a_real_workbook` runs a real
@@ -570,12 +701,12 @@ unsupported names, now partly closed: the `xl*` constants (about 330 added), `Ra
 `Hidden` getter, unqualified `WorksheetFunction`/`Evaluate`/`Calculation`, `Public a, b As T`, and
 undeclared variables in modules without `Option Explicit`. A 49-idiom probe of common macro
 patterns went from 30 to the idioms listed in `crates/engine/src/vba/tests.rs`. Still missing:
-UserForms, CommandBars,
-`ChartObjects`, `PivotCaches`, validation and conditional-format objects,
-`GoalSeek` and Excel 4 macro sheets. Full 1:1 VBA is
+Excel 4 macro sheets. Full 1:1 VBA is
 not reached. Since 0.21.0 `Application.Run "Name", args` (also `Module.Name` and `'Book.xlsm'!Name`) calls a
 procedure of the project by name and returns its value. Since 0.22.0 events, `Union`/`Intersect`/`Areas`,
 `Names` and R1C1 formulas work, and the built-in constants of `MsgBox`, `Weekday` and `VarType` have
 Excel's values (`vbYes` is 6; some were wrong before, so `If MsgBox(…) = vbYes` never held). Since
 0.26.0 added conditional formats, validation, sorting, chart objects and more events. 0.25.0 `ListObjects`, filters with criteria, `SpecialCells`, sheet copying and protection, RegExp and
-FileSystemObject work.
+FileSystemObject work. Since 0.31.0 `MsgBox`, `InputBox` and the file dialogs ask in the window,
+and UserForms open and run. Since 0.31.0 `OnTime`, `OnKey` and `CommandBars` work, and a value given to
+a range without `.Value` is written.

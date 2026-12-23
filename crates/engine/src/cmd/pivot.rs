@@ -26,10 +26,13 @@ mod fields;
 mod layout;
 mod params;
 
+pub(crate) use layout::forget_pivot;
+pub(crate) use params::{func_name, show_as_name, sort_name};
+
 use charts::{insert_pivot_chart, recommended};
 use create::{insert_pivot, options, show_details, summarize_table};
 use fields::{add_field, calculated_field, fields, list, move_field, remove_field, value_settings};
-use layout::{change_source, collapse, delete, filter, grand_totals, group, layout, refresh, refresh_all, sort};
+use layout::{change_source, collapse, delete, filter, grand_totals, group, layout, refresh, refresh_all, sort, subtotals};
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
@@ -38,7 +41,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "PivotTable",
             ["Insert", "Tables"],
             None,
-            "{source?: \"Sheet1!$A$1:$E$200\" | table name (default: the table or current region of the selection), destination?: \"new\" (default: new sheet before the current one, report at A3) | \"Sheet1!H3\", name?, rows?: [field | {field, group?: years|quarters|months|days}], columns?: [..], values?: [field | {field, func?, name?}], filters?: [field], replace?: bool} → {id, name, sheet, anchor, fields}",
+            "{source?: \"Sheet1!$A$1:$E$200\" | table name (default: the table or current region of the selection), destination?: \"new\" (default: new sheet before the current one, report at A3) | \"Sheet1!H3\", name?, rows?: [field | {field, group?: years|quarters|months|days}], columns?: [..], values?: [field | {field, func?, name?}], filters?: [field], activate?: bool (go to an existing destination; default true), replace?: bool} → {id, name, sheet, anchor, fields}",
             has_doc,
             insert_pivot
         ),
@@ -118,7 +121,15 @@ pub fn specs() -> Vec<CommandSpec> {
             value_settings
         ),
         cmd!("pivot.filter", "Filter Items", [], None, "{pivot?, field, selected: [\"East\", ..] | null (all), replace?}", has_doc, filter),
-        cmd!("pivot.sort", "Sort Field", [], None, "{pivot?, field, order: asc|desc|none, replace?}", has_doc, sort),
+        cmd!(
+            "pivot.sort",
+            "Sort Field",
+            [],
+            None,
+            "{pivot?, field, order: asc|desc|none, by?: caption of the value field to sort by (default: the labels), replace?}",
+            has_doc,
+            sort
+        ),
         cmd!(
             "pivot.group",
             "Group Field",
@@ -142,7 +153,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "PivotTable Layout",
             ["PivotTable Design", "Layout"],
             None,
-            "{pivot?, layout?: compact|outline|tabular, grandTotalsRows?: bool, grandTotalsCols?: bool, subtotals?: bool|top|bottom|none, style?: \"PivotStyleLight16\", showHeaders?: bool, replace?}",
+            "{pivot?, layout?: compact|outline|tabular, grandTotalsRows?: bool, grandTotalsCols?: bool, subtotals?: bool|top|bottom|none, style?: \"PivotStyleLight16\", showHeaders?: bool, repeatLabels?: bool (outline and tabular), replace?}",
             has_doc,
             layout
         ),
@@ -155,10 +166,15 @@ pub fn specs() -> Vec<CommandSpec> {
             has_doc,
             grand_totals
         ),
-        cmd!("pivot.subtotals", "Subtotals", ["PivotTable Design", "Layout"], None, "{pivot?, mode: none|top|bottom}", has_doc, |s, p| {
-            let mode = str_param(p, "mode").unwrap_or("top");
-            layout(s, &with(p, "subtotals", json!(mode)))
-        }),
+        cmd!(
+            "pivot.subtotals",
+            "Subtotals",
+            ["PivotTable Design", "Layout"],
+            None,
+            "{pivot?, mode: none|top|bottom, field?: only the groups of this row or column field}",
+            has_doc,
+            subtotals
+        ),
         cmd!(
             "pivot.reportLayout",
             "Report Layout",
@@ -210,7 +226,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "PivotTable Options",
             ["PivotTable Analyze", "PivotTable"],
             None,
-            "{pivot?, enableShowDetails?: bool (Data › Enable show details: off, Show Details and double-clicking a value cell list no records)} → {enableShowDetails}",
+            "{pivot?, name?: new name of the PivotTable, enableShowDetails?: bool (Data › Enable show details: off, Show Details and double-clicking a value cell list no records)} → {name, enableShowDetails}",
             has_doc,
             options
         ),

@@ -219,6 +219,20 @@ fn field_ref(cx: &mut Ctx<'_>, cache: &CacheIn, i: usize) -> Option<(String, Piv
     }
 }
 
+/// The place of the value field that a field's items sort by. A sort by the values of one column
+/// of the report has more references, and isn't supported.
+fn sort_scope(e: &El) -> Option<u32> {
+    let refs = e.path(&["autoSortScope", "pivotArea", "references"])?;
+    let [one] = refs.children.as_slice() else { return None };
+    one.attr("field").filter(|f| *f == "4294967294")?;
+    one.child("x")?.attr_u32("v")
+}
+
+/// Repeat Item Labels, an extension of the field.
+fn repeats_labels(e: &El) -> bool {
+    e.child("extLst").into_iter().flat_map(|l| l.kids("ext")).filter_map(|x| x.child("pivotField")).any(|f| f.flag("fillDownLabels", false))
+}
+
 fn read_table(cx: &mut Ctx<'_>, x: &El, cache: &CacheIn, id: u32) -> Option<PivotTable> {
     let mut pt = PivotTable { id, ..PivotTable::default() };
     if let Some(n) = x.attr("name").filter(|n| !n.trim().is_empty()) {
@@ -254,7 +268,6 @@ fn read_table(cx: &mut Ctx<'_>, x: &El, cache: &CacheIn, id: u32) -> Option<Pivo
         PivotLayout::Tabular
     };
     if let Some(f) = first_axis {
-        pt.subtotals = f.flag("defaultSubtotal", true);
         pt.subtotals_top = f.flag("subtotalTop", true);
     }
     pt.grand_totals_rows = x.flag("colGrandTotals", true);
@@ -283,13 +296,15 @@ fn read_table(cx: &mut Ctx<'_>, x: &El, cache: &CacheIn, id: u32) -> Option<Pivo
             let i = i as usize;
             let Some((name, group)) = field_ref(cx, cache, i) else { continue };
             let labels = cache.fields.get(i).map(|f| f.labels().to_vec()).unwrap_or_default();
-            let mut f = PivotField { source_col: name.clone(), date_group: group, sort: PivotSort::None, collapsed_items: vec![] };
+            let mut f = PivotField { source_col: name.clone(), date_group: group, sort: PivotSort::None, ..PivotField::default() };
             if let Some(e) = pf(i) {
                 f.sort = match e.attr("sortType") {
                     Some("ascending") => PivotSort::Asc,
                     Some("descending") => PivotSort::Desc,
                     _ => PivotSort::None,
                 };
+                f.no_subtotal = !e.flag("defaultSubtotal", true);
+                f.sort_by = sort_scope(e).map(|i| i.to_string());
                 let items = items_of(e);
                 let lab = |it: &El| it.attr_u32("x").and_then(|k| labels.get(k as usize)).cloned();
                 f.collapsed_items = items.iter().filter(|it| !it.flag("sd", true)).filter_map(|it| lab(it)).collect();
@@ -330,6 +345,13 @@ fn read_table(cx: &mut Ctx<'_>, x: &El, cache: &CacheIn, id: u32) -> Option<Pivo
     let (columns, cols_values) = axis(cx, &col_x, &mut axis_filters);
     pt.rows = rows;
     pt.columns = columns;
+    // One field with subtotals is enough for the report to have them; the others say they don't.
+    let axes = || pt.rows.iter().chain(pt.columns.iter());
+    pt.subtotals = axes().next().is_none() || axes().any(|f| !f.no_subtotal);
+    if !pt.subtotals {
+        pt.rows.iter_mut().chain(pt.columns.iter_mut()).for_each(|f| f.no_subtotal = false);
+    }
+    pt.repeat_labels = pfs.iter().any(|f| repeats_labels(f));
     // Σ Values: where its `-2` entry is, else `dataOnRows` and `dataPosition`; after the last
     // field by default. In Columns it always comes last, as the column layout puts it there.
     pt.values_on_rows = rows_values.is_some() || (cols_values.is_none() && x.flag("dataOnRows", false));
@@ -392,6 +414,11 @@ fn read_table(cx: &mut Ctx<'_>, x: &El, cache: &CacheIn, id: u32) -> Option<Pivo
             };
             pt.values.push(PivotValue { source_col: f.name.clone(), func, name, show_as, number_format });
         }
+    }
+
+    // What a field sorts by: the place of the value field, until here.
+    for f in pt.rows.iter_mut().chain(pt.columns.iter_mut()) {
+        f.sort_by = f.sort_by.take().and_then(|i| i.parse::<usize>().ok()).and_then(|i| pt.values.get(i)).map(|v| v.name.clone());
     }
 
     // Calculated fields of the cache (each PivotTable on it can use them).

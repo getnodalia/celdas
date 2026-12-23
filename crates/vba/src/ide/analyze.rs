@@ -168,7 +168,7 @@ pub(super) fn used_names(stmt: &[char]) -> Vec<Word> {
         if KEYWORDS.contains(&l.as_str()) {
             continue;
         }
-        if prev_char(stmt, w.start) == Some('.') || next_chars(stmt, w.end, 2) == ":=" {
+        if matches!(prev_char(stmt, w.start), Some('.' | '!')) || next_chars(stmt, w.end, 2) == ":=" {
             continue;
         }
         // The type after `As` or `As New`, and the label after `GoTo`.

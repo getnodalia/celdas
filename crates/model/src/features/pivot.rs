@@ -47,6 +47,10 @@ pub struct PivotField {
     pub date_group: PivotDateGroup,
     /// Item labels whose detail is hidden (collapsed).
     pub collapsed_items: Vec<String>,
+    /// This field shows no subtotals although the report does ([`PivotTable::subtotals`]).
+    pub no_subtotal: bool,
+    /// Caption of the value field its items sort by, instead of by their labels.
+    pub sort_by: Option<String>,
 }
 
 /// Summarize-values-by function.
@@ -132,6 +136,8 @@ pub struct PivotTable {
     pub subtotals_top: bool,
     pub style: String,
     pub show_headers: bool,
+    /// Repeat All Item Labels: outer items show on every row (Outline and Tabular).
+    pub repeat_labels: bool,
     /// Area written by the last refresh.
     pub last_range: Option<RangeRef>,
     /// Calculated fields, usable in the Values area by name.
@@ -315,6 +321,7 @@ impl Default for PivotTable {
             subtotals_top: true,
             style: "PivotStyleLight16".into(),
             show_headers: true,
+            repeat_labels: false,
             last_range: None,
             calculated_fields: vec![],
             data_index: PivotLookup::default(),

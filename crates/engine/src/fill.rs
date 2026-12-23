@@ -49,7 +49,7 @@ impl FillMode {
 
 /// Whether a number format shows a calendar date (`YYYY-MM-DD` and `m/d/yyyy h:mm` do; `0 "days"`
 /// and `h:mm` don't).
-fn is_date_format(fmt: &str) -> bool {
+pub(crate) fn is_date_format(fmt: &str) -> bool {
     NumberFormat::parse(fmt).kind() == FormatKind::Date
 }
 

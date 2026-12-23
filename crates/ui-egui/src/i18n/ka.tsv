@@ -2055,3 +2055,27 @@ isn't empty	ცარიელი არ არის
 Macros preserved (not executed)	მაკროები შენარჩუნებულია (არ გაშვებულა)
 blank translation for {english:?}	ცარიელი თარგმანი {english:?}-სთვის
 empty translation for {english:?}	ცარიელი თარგმანი {english:?}-სთვის
+Sort Smallest to Largest	სორტირება უმცირესიდან უდიდესისკენ
+Sort Largest to Smallest	სორტირება უდიდესიდან უმცირესისკენ
+Repeat All Item Labels	ყველა ელემენტის წარწერის გამეორება
+Date Filters	თარიღის ფილტრები
+(Select All)	(ყველას მონიშვნა)
+(Select All Search Results)	(ძიების ყველა შედეგის მონიშვნა)
+This quarter	ეს კვარტალი
+Last quarter	გასული კვარტალი
+Next quarter	მომდევნო კვარტალი
+This year	ეს წელი
+Last year	გასული წელი
+Next year	მომდევნო წელი
+Year to date	წლის დასაწყისიდან
+Yes	დიახ
+No	არა
+Retry	ხელახლა ცდა
+Abort	შეწყვეტა
+Ignore	იგნორირება
+Stop Macro	მაკროს შეჩერება
+The macro was stopped.	მაკრო შეჩერდა.
+File name:	ფაილის სახელი:
+The number is not valid.	რიცხვი არასწორია.
+The reference is not valid.	მითითება არასწორია.
+The entry is not valid.	შეყვანილი მნიშვნელობა არასწორია.

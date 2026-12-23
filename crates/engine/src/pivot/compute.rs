@@ -1,4 +1,4 @@
-use super::items::{Acc, FieldItems, build_tree, collect_siblings, is_collapsed, item_label};
+use super::items::{Acc, FieldItems, build_tree, collect_siblings, is_collapsed, item_label, sort_by_values};
 use super::output::{
     AggMap, CellKind, ColKind, ColSpec, Ctx, Grid, Line, LineKind, Output, RowKind, ValSrc, caption, data_cols_exceed_sheet, flatten_cols,
 };
@@ -562,8 +562,15 @@ pub(super) fn compute_from(wb: &Workbook, pt: &PivotTable, src: &Source, mut pro
     let col_fields: Vec<&PivotField> = cols.iter().map(|(_, f)| *f).collect();
     let row_paths: Vec<&[u32]> = row_set.iter().map(Vec::as_slice).collect();
     let col_paths: Vec<&[u32]> = col_set.iter().map(Vec::as_slice).collect();
-    let row_tree = build_tree(&row_paths, 0, &row_fields, &row_items);
-    let col_tree = build_tree(&col_paths, 0, &col_fields, &col_items);
+    let mut row_tree = build_tree(&row_paths, 0, &row_fields, &row_items);
+    let mut col_tree = build_tree(&col_paths, 0, &col_fields, &col_items);
+    let lookup = ValueLookup { wb, source: src, calc: &calc, vals: &vals, extra: &extra, aggs: &aggs, value_count: k };
+    let total = |rows: &[u32], cols: &[u32], by: &str| {
+        let i = vals.iter().position(|(_, v)| v.name.eq_ignore_ascii_case(by))?;
+        number(&lookup.get(rows, cols, i))
+    };
+    sort_by_values(&mut row_tree, &mut Vec::new(), &row_fields, &|path, by| total(path, &[], by));
+    sort_by_values(&mut col_tree, &mut Vec::new(), &col_fields, &|path, by| total(&[], path, by));
     let mut siblings: HashMap<Vec<u32>, Vec<u32>> = HashMap::new();
     collect_siblings(&row_tree, &mut Vec::new(), &mut siblings);
     let level0: Vec<u32> = row_tree.iter().map(|n| n.item).collect();
@@ -578,6 +585,9 @@ pub(super) fn compute_from(wb: &Workbook, pt: &PivotTable, src: &Source, mut pro
             ctx.flatten_tabular(&row_tree, 0, None, &mut Vec::new(), &[], &mut lines);
         } else {
             ctx.flatten(&row_tree, 0, None, &mut Vec::new(), &mut lines);
+        }
+        if pt.repeat_labels && pt.layout != PivotLayout::Compact {
+            ctx.repeat_labels(&mut lines);
         }
         // With only Σ Values in Rows its items are the totals already.
         if pt.grand_totals_cols && !rows.is_empty() {
@@ -698,7 +708,6 @@ pub(super) fn compute_from(wb: &Workbook, pt: &PivotTable, src: &Source, mut pro
             }),
         })
         .collect();
-    let lookup = ValueLookup { wb, source: src, calc: &calc, vals: &vals, extra: &extra, aggs: &aggs, value_count: k };
     let show_cache = ShowCache::default();
     let mut chart_rows: Vec<u32> = Vec::new();
     let chart_cols: Vec<(u32, String)> = data_cols
