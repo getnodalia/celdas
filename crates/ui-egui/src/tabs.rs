@@ -115,6 +115,11 @@ fn tab_split_handle(app: &mut SheetApp, ui: &mut Ui, split: Rect, bar: (f32, f32
     }
 }
 
+/// Whether the bar with the sheet tabs and the horizontal scroll bar is there.
+pub(crate) fn shown(app: &SheetApp) -> bool {
+    app.session.active().is_some_and(|d| d.wb.view.show_sheet_tabs || d.wb.view.show_horizontal_scroll)
+}
+
 /// Draws the worksheet tab strip: navigation, scroll/reveal, rename/drag/move with optional copy, context menu, new-sheet button, split handle and grid scrollbar.
 pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());

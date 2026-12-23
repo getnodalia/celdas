@@ -269,16 +269,17 @@ impl SheetApp {
             if self.ui.status_bar {
                 tabs::status_bar(self, ui);
             }
-            tabs::sheet_tabs(self, ui);
-            // The assistant's chat keeps the right edge; the task panes sit beside it.
+            // The assistant's chat keeps the right edge; the task panes sit beside it. The sheet tabs
+            // come after them: they close the sheet's island, not the panes'.
             #[cfg(not(target_arch = "wasm32"))]
             assistant::panel(self, ui);
             pivot_pane::show(self, ui);
             panes::show(self, ui);
+            tabs::sheet_tabs(self, ui);
             // The sheet is an island (Nodalia Design): its top corners are rounded here, its
             // bottom ones by the sheet tabs below it.
             let g = theme::ISLAND_GAP as i8;
-            let tabs_below = self.session.active().is_some_and(|d| d.wb.view.show_sheet_tabs || d.wb.view.show_horizontal_scroll);
+            let tabs_below = tabs::shown(self);
             egui::CentralPanel::default()
                 .frame(egui::Frame::NONE.fill(t.grid_bg).outer_margin(egui::Margin {
                     left: g,
