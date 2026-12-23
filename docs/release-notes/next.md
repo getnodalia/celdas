@@ -20,13 +20,13 @@ La próxima versión de Celdas está disponible en 30 idiomas.
 
 | Sistema · System | Archivo · File |
 |---|---|
-| macOS (Apple Silicon e Intel) | `celdas-next release-macos-universal.dmg` |
-| macOS · línea de comandos / CLI | `celdas-cli-next release-macos-universal.zip` |
-| Windows x64 | `celdas-next release-windows-x64.msi` · `celdas-next release-windows-x64-portable.zip` |
-| Linux x86_64 · AppImage | `celdas-next release-linux-x86_64.AppImage` |
-| Debian, Ubuntu | `celdas-next release-linux-x86_64.deb` |
-| Fedora, openSUSE | `celdas-next release-linux-x86_64.rpm` |
-| Linux x86_64 · tar.gz | `celdas-next release-linux-x86_64.tar.gz` |
+| macOS (Apple Silicon e Intel) | `celdas-X.Y.Z-macos-universal.dmg` |
+| macOS · línea de comandos / CLI | `celdas-cli-X.Y.Z-macos-universal.zip` |
+| Windows x64 | `celdas-X.Y.Z-windows-x64.msi` · `celdas-X.Y.Z-windows-x64-portable.zip` |
+| Linux x86_64 · AppImage | `celdas-X.Y.Z-linux-x86_64.AppImage` |
+| Debian, Ubuntu | `celdas-X.Y.Z-linux-x86_64.deb` |
+| Fedora, openSUSE | `celdas-X.Y.Z-linux-x86_64.rpm` |
+| Linux x86_64 · tar.gz | `celdas-X.Y.Z-linux-x86_64.tar.gz` |
 
-- **AppImage:** `chmod +x celdas-next release-linux-x86_64.AppImage` y ábrela · *then run it*.
+- **AppImage:** `chmod +x celdas-X.Y.Z-linux-x86_64.AppImage` y ábrela · *then run it*.
 - Sumas SHA-256 en `SHA256SUMS`, `SHA256SUMS-macos` y `SHA256SUMS-windows`.
