@@ -71,6 +71,7 @@ mod interface_scale;
 mod keyboard_shortcuts;
 mod keytips_generated;
 mod legacy_keytips;
+mod macro_bars;
 mod macro_editor;
 mod macro_forms;
 mod macro_questions;

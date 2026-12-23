@@ -161,6 +161,7 @@ impl SheetApp {
         self.drive_ai_functions(ctx);
         // Files read asynchronously (web file picker, dropped files).
         self.poll_async_opens();
+        crate::macro_bars::clock(self, ctx);
         self.autosave(ctx);
         self.update_title(ctx);
         self.request_hidden_paint(ctx);
@@ -230,6 +231,7 @@ impl SheetApp {
         }
         // The language the widgets translate with this frame (see `i18n::current`).
         i18n::set_current(&ctx, self.ui.language);
+        crate::macro_bars::keys(self, &ctx);
         #[cfg(not(target_arch = "wasm32"))]
         updates_ui::show(self, &ctx);
         let t = theme::Tokens::get(&ctx);
@@ -297,6 +299,7 @@ impl SheetApp {
         macro_ui::forget_closed_editor(self);
         macro_ui::question_box(self, &ctx);
         crate::macro_ask::show(self, &ctx);
+        crate::macro_bars::show(self, &ctx);
         vba_ide::flush(self);
         widgets::message_box(self, &ctx);
         widgets::toast(self, &ctx);

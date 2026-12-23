@@ -237,6 +237,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Magnification" => "Měřítko",
         "Fit selection" => "Přizpůsobit výběru",
         "Forecast\nSheet" => "List\nprognózy",
+        "Add-ins" => "Doplňky",
         "Add footer" => "Přidat zápatí",
         "Add header" => "Přidat záhlaví",
         "Click to add data" => "Kliknutím přidáte data",

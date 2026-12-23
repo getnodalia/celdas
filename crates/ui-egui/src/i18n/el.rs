@@ -239,6 +239,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Headings" => "Επικεφαλίδες",
         "Zoom" => "Μεγέθυνση",
         "Forecast\nSheet" => "Φύλλο\nπρόβλεψης",
+        "Add-ins" => "Πρόσθετα",
         "Add footer" => "Προσθήκη υποσέλιδου",
         "Add header" => "Προσθήκη κεφαλίδας",
         "Click to add data" => "Κάντε κλικ για εισαγωγή δεδομένων",

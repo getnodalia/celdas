@@ -35,11 +35,22 @@ pub struct MacroUi {
     pub vba_result: Option<(String, Json)>,
     /// What macros say and ask.
     pub asks: crate::macro_ask::Asks,
+    /// The menu a macro opened.
+    pub(crate) popup: Option<crate::macro_bars::Popup>,
 }
 
 impl Default for MacroUi {
     fn default() -> Self {
-        MacroUi { relative: true, recent: vec![], question: None, editor: None, debug_result: None, vba_result: None, asks: Default::default() }
+        MacroUi {
+            relative: true,
+            recent: vec![],
+            question: None,
+            editor: None,
+            debug_result: None,
+            vba_result: None,
+            asks: Default::default(),
+            popup: None,
+        }
     }
 }
 
@@ -223,6 +234,13 @@ pub fn note_result(app: &mut SheetApp, id: &str, params: &Json, v: &Json) {
     if is_vba_run(id) {
         app.macros.vba_result = Some((id.into(), v.clone()));
         if id == "vba.run" {
+            note_vba_result(app, v);
+        }
+        return;
+    }
+    if id == "vba.trigger" {
+        // It ran by its time, its key or its button: only what it says is shown.
+        if v["messages"].as_array().is_some_and(|m| !m.is_empty()) {
             note_vba_result(app, v);
         }
         return;

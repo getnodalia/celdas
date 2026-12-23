@@ -289,6 +289,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Action\nJournal" => "Registro\nazioni",
         "About\nCeldas" => "Informazioni su\nCeldas",
         "Share" => "Condividi",
+        "Add-ins" => "Componenti aggiuntivi",
         "Add Chart\nElement" => "Aggiungi\nelemento grafico",
         "Change\nChart Type" => "Cambia tipo\ndi grafico",
         "Switch\nRow/Column" => "Inverti\nriga/colonna",

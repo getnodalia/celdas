@@ -291,6 +291,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Action\nJournal" => "Dnevnik\nradnji",
         "About\nCeldas" => "O programu\nCeldas",
         "Share" => "Deli",
+        "Add-ins" => "Dodaci",
         "Add Chart\nElement" => "Dodaj element\ngrafikona",
         "Change\nChart Type" => "Promeni\ntip grafikona",
         "Switch\nRow/Column" => "Zameni\nred/kolonu",

@@ -257,6 +257,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Magnification" => "Vergrößerung",
         "Fit selection" => "An Markierung anpassen",
         "Forecast\nSheet" => "Prognose-\nblatt",
+        "Add-ins" => "Add-Ins",
         "Add footer" => "Fußzeile hinzufügen",
         "Add header" => "Kopfzeile hinzufügen",
         "Click to add data" => "Klicken, um Daten hinzuzufügen",

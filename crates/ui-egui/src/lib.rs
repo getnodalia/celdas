@@ -39,6 +39,7 @@ pub mod icons;
 pub mod keymap;
 pub mod keytips;
 pub mod macro_ask;
+mod macro_bars;
 pub mod macro_editor;
 mod macro_form;
 pub mod macro_ui;

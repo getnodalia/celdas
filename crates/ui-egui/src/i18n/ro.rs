@@ -288,6 +288,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Action\nJournal" => "Jurnal de\nacțiuni",
         "About\nCeldas" => "Despre\nCeldas",
         "Share" => "Partajare",
+        "Add-ins" => "Programe de completare",
         "Add Chart\nElement" => "Adăugare element\nde diagramă",
         "Change\nChart Type" => "Schimbare\ntip diagramă",
         "Switch\nRow/Column" => "Comutare\nrând/coloană",

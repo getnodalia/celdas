@@ -30,6 +30,7 @@ mod view;
 use automate::automate;
 use contextual::{chart_design, table_design};
 use controls::keytip;
+pub(crate) use controls::sep;
 pub(crate) use controls::{ComboResult, editable_combo};
 use data::data;
 use formulas::formulas;
@@ -79,7 +80,7 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
                     tabs.extend(ctx_tabs.iter());
                     for tab in tabs {
                         let active = app.ui.ribbon_tab == tab;
-                        let contextual = ctx_tabs.contains(&tab);
+                        let contextual = ctx_tabs.contains(&tab) && tab != crate::macro_bars::TAB;
                         let font = theme::ui_font(13.5);
                         let label = app.ui.language.tr(tab);
                         let tw = ui.painter().layout_no_wrap(label.to_string(), font.clone(), t.text).size().x;
@@ -155,6 +156,7 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
                             "Automate" => automate(app, ui),
                             "Table Design" => table_design(app, ui),
                             "Chart Design" => chart_design(app, ui),
+                            crate::macro_bars::TAB => crate::macro_bars::ribbon_tab(app, ui),
                             crate::paper_view::TAB => crate::paper_view::ribbon_tab(app, ui),
                             _ => home(app, ui),
                         }
@@ -284,10 +286,13 @@ fn file_menu(app: &mut SheetApp, ui: &mut Ui) {
     }
 }
 
-const CONTEXTUAL_TABS: [&str; 3] = ["Table Design", "Chart Design", crate::paper_view::TAB];
+const CONTEXTUAL_TABS: [&str; 4] = ["Table Design", "Chart Design", crate::paper_view::TAB, crate::macro_bars::TAB];
 
 fn contextual_tabs(app: &SheetApp) -> Vec<&'static str> {
     let mut v = Vec::new();
+    if !app.session.vba_toolbars().is_empty() {
+        v.push(crate::macro_bars::TAB);
+    }
     if let Some(d) = app.session.active()
         && let Some(sh) = d.wb.active()
     {

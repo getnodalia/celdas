@@ -294,6 +294,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Action\nJournal" => "Actie-\nlogboek",
         "About\nCeldas" => "Over\nCeldas",
         "Share" => "Delen",
+        "Add-ins" => "Invoegtoepassingen",
         "Add Chart\nElement" => "Grafiekelement\ntoevoegen",
         "Change\nChart Type" => "Ander\ngrafiektype",
         "Switch\nRow/Column" => "Rij/kolom\nomwisselen",

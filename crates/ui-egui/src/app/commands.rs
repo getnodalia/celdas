@@ -386,6 +386,7 @@ impl SheetApp {
                 UiRequest::Dialog(name, params) => self.open_dialog(&name, params),
                 UiRequest::Message(m) => self.message = Some(("Celdas".into(), m)),
                 UiRequest::Said(m) => crate::macro_ask::say(self, [m]),
+                UiRequest::MacroMenu(bar) => crate::macro_bars::open(self, bar),
                 UiRequest::EditCell(text) => {
                     let text = text.map(|text| {
                         self.session

@@ -291,6 +291,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Action\nJournal" => "Nhật ký\nthao tác",
         "About\nCeldas" => "Giới thiệu\nCeldas",
         "Share" => "Chia sẻ",
+        "Add-ins" => "Phần bổ trợ",
         "Add Chart\nElement" => "Thêm thành phần\nbiểu đồ",
         "Change\nChart Type" => "Đổi kiểu\nbiểu đồ",
         "Switch\nRow/Column" => "Đổi\nhàng/cột",

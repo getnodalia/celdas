@@ -2018,6 +2018,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Run Macro" => "Ejecutar macro",
         "Run Script" => "Ejecutar script",
         "Run VBA Macro" => "Ejecutar macro VBA",
+        "Run Waiting Macro" => "Ejecutar macro en espera",
         "Save Macro" => "Guardar macro",
         "Save Model" => "Guardar modelo",
         "Save VBA Module" => "Guardar módulo VBA",

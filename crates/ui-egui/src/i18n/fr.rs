@@ -305,6 +305,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Action\nJournal" => "Journal des\nactions",
         "About\nCeldas" => "À propos de\nCeldas",
         "Share" => "Partager",
+        "Add-ins" => "Compléments",
         "Add Chart\nElement" => "Ajouter un élément\nde graphique",
         "Change\nChart Type" => "Modifier le type\nde graphique",
         "Switch\nRow/Column" => "Permuter\nligne/colonne",

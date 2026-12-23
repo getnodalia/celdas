@@ -298,6 +298,7 @@ pub(super) const CORE: &[(&str, &str)] = &[
     ("Action\nJournal", "操作ジャーナル"),
     ("About\nCeldas", "Celdas について"),
     ("Share", "共有"),
+    ("Add-ins", "アドイン"),
     ("Add Chart\nElement", "グラフ要素を追加"),
     ("Change\nChart Type", "グラフの種類の変更"),
     ("Switch\nRow/Column", "行/列の切り替え"),

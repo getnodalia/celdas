@@ -407,7 +407,7 @@ fn took(app: &mut SheetApp, ctx: &egui::Context, command: &str, v: &Json) {
         return;
     }
     match command {
-        "vba.run" | "vba.immediate" | "vba.debug" | "vba.enableEvents" => macro_ui::note_result(app, command, &json!({}), v),
+        "vba.run" | "vba.immediate" | "vba.debug" | "vba.enableEvents" | "vba.trigger" => macro_ui::note_result(app, command, &json!({}), v),
         // The double click goes on to edit the cell, unless the macro cancelled that.
         "vba.cellClick" if v["cancel"] != true && v["button"] == "double" => app.begin_edit(None, false),
         "vba.cellClick" => {

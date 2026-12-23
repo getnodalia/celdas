@@ -282,6 +282,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Action\nJournal" => "操作\n日志",
         "About\nCeldas" => "关于\nCeldas",
         "Share" => "分享",
+        "Add-ins" => "加载项",
         "Add Chart\nElement" => "添加图表\n元素",
         "Change\nChart Type" => "更改\n图表类型",
         "Switch\nRow/Column" => "切换\n行/列",

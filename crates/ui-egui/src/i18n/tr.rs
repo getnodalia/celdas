@@ -236,6 +236,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Headings" => "Başlıklar",
         "Zoom" => "Yakınlaştır",
         "Forecast\nSheet" => "Tahmin\nSayfası",
+        "Add-ins" => "Eklentiler",
         "Add footer" => "Altbilgi ekle",
         "Add header" => "Üstbilgi ekle",
         "Click to add data" => "Veri eklemek için tıklayın",
