@@ -20,9 +20,9 @@ pub(super) fn validation_defaults(app: &SheetApp) -> Json {
     v["type"] = json!(camel(json!(dv.kind)));
     v["operator"] = json!(camel(json!(dv.op)));
     v["errorStyle"] = json!(camel(json!(dv.error_style)));
-    v["formula1"] = json!(dv.f1);
+    v["formula1"] = json!(crate::regional::show_stored(&dv.f1));
     if let Some(f2) = &dv.f2 {
-        v["formula2"] = json!(f2);
+        v["formula2"] = json!(crate::regional::show_stored(f2));
     }
     v["ignoreBlank"] = json!(dv.allow_blank);
     v["dropdown"] = json!(dv.in_cell_dropdown);

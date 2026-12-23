@@ -1,4 +1,4 @@
-use super::{Arg, CellError, Ctx, R, Value, flatten, has, num, num_val, number_to_text, scalar, text, text_val};
+use super::{Arg, CellError, Ctx, R, Value, flatten, has, num, num_val, number_to_local_text, scalar, text, text_val};
 
 // ---------------------------------------------------------------------------------------------
 // Complex numbers
@@ -74,6 +74,17 @@ fn parse_real(s: &str) -> Option<f64> {
     if s.is_empty() || s.contains(char::is_whitespace) {
         return None;
     }
+    let decimal = celdas_core::region::current().decimal;
+    let canonical: String;
+    let s = if decimal == '.' {
+        s
+    } else {
+        if s.contains('.') {
+            return None;
+        }
+        canonical = s.replace(decimal, ".");
+        &canonical
+    };
     let ok = s.chars().all(|c| c.is_ascii_digit() || matches!(c, '.' | 'e' | 'E' | '+' | '-'));
     if !ok {
         return None;
@@ -149,11 +160,11 @@ fn fmt_complex(z: Cx, suffix: char) -> R<Value> {
     let im = clean(z.im);
     let mut s = String::new();
     if im == 0.0 {
-        s.push_str(&number_to_text(re));
+        s.push_str(&number_to_local_text(re));
         return text_val(s);
     }
     if re != 0.0 {
-        s.push_str(&number_to_text(re));
+        s.push_str(&number_to_local_text(re));
         if im > 0.0 {
             s.push('+');
         }
@@ -161,7 +172,7 @@ fn fmt_complex(z: Cx, suffix: char) -> R<Value> {
     if im == -1.0 {
         s.push('-');
     } else if im != 1.0 {
-        s.push_str(&number_to_text(im));
+        s.push_str(&number_to_local_text(im));
     }
     s.push(suffix);
     text_val(s)

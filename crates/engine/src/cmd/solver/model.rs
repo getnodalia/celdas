@@ -163,7 +163,7 @@ fn cells_of(wb: &Workbook, t: &str, default_sheet: usize, cap: usize) -> Result<
 }
 
 fn num_text(t: &str) -> Option<f64> {
-    celdas_core::parse::parse_number_text(t.trim()).filter(|v| v.is_finite())
+    celdas_core::parse::parse_entry_number(t.trim()).filter(|v| v.is_finite())
 }
 
 /// `t` split at the first `pat` outside quoted sheet names: `'A<=B'!$C$1 <= 5` splits at the

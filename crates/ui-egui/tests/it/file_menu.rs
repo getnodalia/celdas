@@ -599,18 +599,21 @@ fn options_sets_maximum_iterations_and_change_only_while_iteration_is_on() {
     assert_eq!(calc(&h).max_iterations, 32767, "an unconfirmed entry is not committed once iteration is off");
     assert!(h.state().message.is_none());
 
-    // Spanish accepts a decimal comma in Maximum Change, and still a dot.
-    h.get_by_role_and_label(Role::CheckBox, "Enable iterative calculation").click();
-    h.run_steps(3);
-    h.state_mut().run("app.language.set", serde_json::json!({"language": Language::Es.code()})).unwrap();
-    h.state_mut().run("file.options", serde_json::json!({})).unwrap();
-    h.run_steps(3);
-    let change = field(&h, "Cambio máximo:");
-    retype(&mut h, change, "0,02");
-    assert_eq!(calc(&h).max_change, 0.02);
-    retype(&mut h, change, "0.5");
-    assert_eq!(calc(&h).max_change, 0.5);
-    assert!(h.state().message.is_none());
+    // A region with a decimal comma accepts it in Maximum Change, and still a dot.
+    let spain = celdas_engine::core::region::lookup("es-ES");
+    celdas_engine::core::region::with(spain, || {
+        h.get_by_role_and_label(Role::CheckBox, "Enable iterative calculation").click();
+        h.run_steps(3);
+        h.state_mut().run("app.language.set", serde_json::json!({"language": Language::Es.code()})).unwrap();
+        h.state_mut().run("file.options", serde_json::json!({})).unwrap();
+        h.run_steps(3);
+        let change = field(&h, "Cambio máximo:");
+        retype(&mut h, change, "0,02");
+        assert_eq!(calc(&h).max_change, 0.02);
+        retype(&mut h, change, "0.5");
+        assert_eq!(calc(&h).max_change, 0.5);
+        assert!(h.state().message.is_none());
+    });
 }
 
 /// Share › Export as Web Page (and the native File menu's Save as Web Page) asks for a name in its

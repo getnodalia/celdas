@@ -1,7 +1,7 @@
 //! Pulls chart data (names, categories, values, formats, colours) out of a workbook.
 
 use celdas_calc::evaluate;
-use celdas_core::{CellRef, MAX_COLS, MAX_ROWS, RangeRef, Value, category_levels, number_to_text};
+use celdas_core::{CellRef, MAX_COLS, MAX_ROWS, RangeRef, Value, category_levels, number_to_local_text};
 use celdas_model::{Chart, ChartKind, ErrorBarDir, ErrorBarKind, ErrorBars, Theme, Workbook, style::apply_tint};
 use celdas_numfmt::{NumberFormat, format_value};
 
@@ -301,7 +301,7 @@ fn ref_format(wb: &Workbook, sheet: usize, formula: &str) -> String {
 fn value_text(v: &Value) -> String {
     match v {
         Value::Empty => String::new(),
-        Value::Number(n) => number_to_text(*n),
+        Value::Number(n) => number_to_local_text(*n),
         Value::Text(t) => t.to_string(),
         Value::Bool(b) => if *b { "TRUE" } else { "FALSE" }.into(),
         Value::Error(e) => e.as_str().into(),

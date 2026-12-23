@@ -132,7 +132,8 @@ pub(super) fn text_to_columns(s: &mut Session, p: &Json) -> Result<Json> {
         let Some(sh) = cx.wb.sheet(sheet) else { return Ok(()) };
         let mut out: Vec<(CellRef, String)> = Vec::new();
         for (i, row) in (r.start.row..=r.end.row).enumerate() {
-            let text = sh.value(CellRef::new(row, r.start.col)).display();
+            let value = sh.value(CellRef::new(row, r.start.col));
+            let text = celdas_core::region::with(celdas_core::region::entry(), || value.display());
             let parts: Vec<String> = match &fixed {
                 Some(w) => {
                     let chars: Vec<char> = text.chars().collect();
