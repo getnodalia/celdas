@@ -1549,6 +1549,45 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "삽입",
         "true" => "참",
         "false" => "거짓",
+        "All Methods" => "모든 메서드",
+        "Answer" => "해답",
+        "Ask (overwrite, shift down or shift right)" => "확인 (덮어쓰기, 아래로 이동, 오른쪽으로 이동)",
+        "Convergence:" => "수렴:",
+        "Current step" => "현재 단계",
+        "Don't run" => "실행 안 함",
+        "Evolutionary" => "진화",
+        "Inputs" => "입력",
+        "Integer Optimality (%):" => "정수 최적성(%):",
+        "Limits" => "한계",
+        "Max Evaluations:" => "최대 평가 수:",
+        "Maximum Generations without Improvement:" => "개선 없는 최대 세대 수:",
+        "Mutation Rate:" => "돌연변이율:",
+        "Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints." => {
+            "Simplex LP 또는 GRG 비선형, 최대 또는 최소 목표, 정수 제약 없음이 필요합니다."
+        }
+        "Needs an optimal or converged solution: Solver stopped before reaching one." => {
+            "최적 또는 수렴된 해가 필요합니다: 솔버가 도달하기 전에 중지되었습니다."
+        }
+        "Overwrite the data" => "데이터 덮어쓰기",
+        "Population Size:" => "개체군 크기:",
+        "Random Seed:" => "난수 시드:",
+        "Sensitivity" => "민감도",
+        "Shift the data down" => "데이터를 아래로 이동",
+        "Shift the data right" => "데이터를 오른쪽으로 이동",
+        "Writes" => "쓰기",
+        "Writes over data" => "데이터를 덮어씀",
+        "any" => "임의",
+        "at least " => "최소 ",
+        "at most " => "최대 ",
+        "contains" => "포함",
+        "doesn't equal" => "같지 않음",
+        "equals" => "같음",
+        "is at least" => "이상",
+        "is at most" => "이하",
+        "is empty" => "비어 있음",
+        "is greater than" => "보다 큼",
+        "is less than" => "보다 작음",
+        "isn't empty" => "비어 있지 않음",
         _ => return None,
     })
 }

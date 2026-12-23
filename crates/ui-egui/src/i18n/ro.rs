@@ -1570,6 +1570,45 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "inserează",
         "true" => "adevărat",
         "false" => "fals",
+        "All Methods" => "Toate metodele",
+        "Answer" => "Răspuns",
+        "Ask (overwrite, shift down or shift right)" => "Întreabă (suprascrie, deplasează în jos sau la dreapta)",
+        "Convergence:" => "Convergență:",
+        "Current step" => "Pasul curent",
+        "Don't run" => "Nu executa",
+        "Evolutionary" => "Evolutiv",
+        "Inputs" => "Intrări",
+        "Integer Optimality (%):" => "Optimalitate întreagă (%):",
+        "Limits" => "Limite",
+        "Max Evaluations:" => "Evaluări maxime:",
+        "Maximum Generations without Improvement:" => "Generații maxime fără îmbunătățire:",
+        "Mutation Rate:" => "Rata de mutație:",
+        "Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints." => {
+            "Necesită Simplex LP sau GRG neliniar, o funcție obiectiv Max sau Min și fără restricții de întreg."
+        }
+        "Needs an optimal or converged solution: Solver stopped before reaching one." => {
+            "Necesită o soluție optimă sau convergentă: Solverul s-a oprit înainte de a o atinge."
+        }
+        "Overwrite the data" => "Suprascrie datele",
+        "Population Size:" => "Dimensiunea populației:",
+        "Random Seed:" => "Valoare inițială aleatoare:",
+        "Sensitivity" => "Sensitivitate",
+        "Shift the data down" => "Deplasează datele în jos",
+        "Shift the data right" => "Deplasează datele la dreapta",
+        "Writes" => "Scrie",
+        "Writes over data" => "Suprascrie datele",
+        "any" => "oricare",
+        "at least " => "cel puțin ",
+        "at most " => "cel mult ",
+        "contains" => "conține",
+        "doesn't equal" => "nu este egal cu",
+        "equals" => "este egal cu",
+        "is at least" => "este cel puțin",
+        "is at most" => "este cel mult",
+        "is empty" => "este goală",
+        "is greater than" => "este mai mare decât",
+        "is less than" => "este mai mic decât",
+        "isn't empty" => "nu este goală",
         _ => return None,
     })
 }

@@ -1577,6 +1577,45 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "εισαγωγή",
         "true" => "αληθές",
         "false" => "ψευδές",
+        "All Methods" => "Όλες οι μέθοδοι",
+        "Answer" => "Απάντηση",
+        "Ask (overwrite, shift down or shift right)" => "Ερώτηση (αντικατάσταση, μετατόπιση προς τα κάτω ή προς τα δεξιά)",
+        "Convergence:" => "Σύγκλιση:",
+        "Current step" => "Τρέχον βήμα",
+        "Don't run" => "Να μην εκτελεστεί",
+        "Evolutionary" => "Εξελικτική",
+        "Inputs" => "Είσοδοι",
+        "Integer Optimality (%):" => "Βελτιστότητα ακεραίων (%):",
+        "Limits" => "Όρια",
+        "Max Evaluations:" => "Μέγ. αριθμός αξιολογήσεων:",
+        "Maximum Generations without Improvement:" => "Μέγ. γενεές χωρίς βελτίωση:",
+        "Mutation Rate:" => "Ρυθμός μετάλλαξης:",
+        "Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints." => {
+            "Απαιτεί Simplex LP ή GRG μη γραμμικό, αντικειμενική συνάρτηση Max ή Min και χωρίς περιορισμούς ακεραίων."
+        }
+        "Needs an optimal or converged solution: Solver stopped before reaching one." => {
+            "Απαιτεί βέλτιστη ή συγκλίνουσα λύση: ο Επιλυτής σταμάτησε πριν τη φτάσει."
+        }
+        "Overwrite the data" => "Αντικατάσταση δεδομένων",
+        "Population Size:" => "Μέγεθος πληθυσμού:",
+        "Random Seed:" => "Τυχαίος σπόρος:",
+        "Sensitivity" => "Ευαισθησία",
+        "Shift the data down" => "Μετατόπιση δεδομένων προς τα κάτω",
+        "Shift the data right" => "Μετατόπιση δεδομένων προς τα δεξιά",
+        "Writes" => "Εγγράφει",
+        "Writes over data" => "Αντικαθιστά δεδομένα",
+        "any" => "οποιοδήποτε",
+        "at least " => "τουλάχιστον ",
+        "at most " => "το πολύ ",
+        "contains" => "περιέχει",
+        "doesn't equal" => "δεν είναι ίσο με",
+        "equals" => "ισούται με",
+        "is at least" => "είναι τουλάχιστον",
+        "is at most" => "είναι το πολύ",
+        "is empty" => "είναι κενό",
+        "is greater than" => "είναι μεγαλύτερο από",
+        "is less than" => "είναι μικρότερο από",
+        "isn't empty" => "δεν είναι κενό",
         _ => return None,
     })
 }
