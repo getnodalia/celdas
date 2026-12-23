@@ -608,6 +608,16 @@ impl Session {
             self.activate_window(w);
         }
     }
+    /// Recalculates every open workbook after the region changed: text made from numbers (`A1&""`,
+    /// `TEXT`) and numbers read from text follow it. Not an edit, so nothing to undo or save.
+    pub fn region_changed(&mut self) {
+        for d in &mut self.docs {
+            let mut wb = (*d.wb).clone();
+            d.calc.recalc_all(&mut wb);
+            d.wb = std::sync::Arc::new(wb);
+        }
+    }
+
     pub fn active(&self) -> Option<&DocState> {
         self.docs.get(self.active)
     }
@@ -871,7 +881,11 @@ impl Session {
         let marked = doc_uid.zip(start).map(|(uid, (_, len))| (uid, len));
         self.marks.extend(marked);
         self.depth = self.depth.saturating_add(1);
-        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| (spec.run)(self, &params)));
+        // What a person typed comes with the region it was typed in (`typedIn`), so a recorded step
+        // means the same on another computer; other text is canonical.
+        let typed_in = params.get("typedIn").and_then(Json::as_str).map(celdas_core::region::typed_in);
+        let result =
+            celdas_core::region::with_entry(typed_in, || std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| (spec.run)(self, &params))));
         self.depth = self.depth.saturating_sub(1);
         if marked.is_some() {
             self.marks.pop();

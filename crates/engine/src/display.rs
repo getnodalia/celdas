@@ -3,6 +3,7 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
+use celdas_core::region;
 use celdas_core::{CellRef, RangeRef, Value};
 use celdas_model::{Cell, Sheet, Workbook};
 use celdas_numfmt::{Formatted, NumberFormat, format_value};
@@ -61,7 +62,7 @@ fn text_needs_quote_prefix(t: &str, sys: celdas_core::date::DateSystem) -> bool 
     if matches!(first, Some('+' | '-')) && second.is_some_and(|c| c.is_ascii_alphabetic() || c == '(') {
         return true;
     }
-    !matches!(celdas_core::parse::parse_input(t, sys).value, Value::Text(ref x) if x.as_ref() == t)
+    !matches!(celdas_core::parse::parse_entry(t, sys).value, Value::Text(ref x) if x.as_ref() == t)
 }
 
 /// What the cell editor and the formula bar start from. Same as `Cell::input_text`, except that a
@@ -69,8 +70,23 @@ fn text_needs_quote_prefix(t: &str, sys: celdas_core::date::DateSystem) -> bool 
 /// serial. When the formatted text would not read back as the same date (for example
 /// `dddd, mmmm d`), an ISO `yyyy-mm-dd` (with `hh:mm:ss` for a time of day; just `hh:mm:ss`
 /// for a time alone) is used instead, and if even that would not read back, the serial.
+///
+/// The spelling is the canonical one; [`typed_text`] gives the person's.
 pub fn edit_text(wb: &Workbook, sheet: &Sheet, c: CellRef) -> String {
-    let raw = sheet.input_text(c);
+    // Shown and read back in one region, so what doesn't read back is told apart.
+    region::with(region::entry(), || edit_text_as_shown(wb, sheet, c))
+}
+
+/// [`edit_text`] as a person edits it in the current region: `1,5` and `25/9/2026` in Spain.
+pub fn typed_text(wb: &Workbook, sheet: &Sheet, c: CellRef) -> String {
+    region::with_entry(Some(region::current()), || edit_text(wb, sheet, c))
+}
+
+fn edit_text_as_shown(wb: &Workbook, sheet: &Sheet, c: CellRef) -> String {
+    let raw = match sheet.cell(c) {
+        Some(cell) if cell.formula.is_none() && cell.py.is_none() => cell.value.display(),
+        _ => sheet.input_text(c),
+    };
     let Some(cell) = sheet.cell(c) else { return raw };
     if let Value::Text(t) = &cell.value
         && cell.formula.is_none()
@@ -84,7 +100,7 @@ pub fn edit_text(wb: &Workbook, sheet: &Sheet, c: CellRef) -> String {
     if cell.formula.is_some() || !parsed(code).is_date() {
         return raw;
     }
-    let reads_back = |s: &str| matches!(celdas_core::parse::parse_input(s, wb.date_system).value, Value::Number(m) if (m - n).abs() < 1e-9);
+    let reads_back = |s: &str| matches!(celdas_core::parse::parse_entry(s, wb.date_system).value, Value::Number(m) if (m - n).abs() < 1e-9);
     let shown = format(&cell.value, code, wb).text;
     if reads_back(&shown) {
         return shown;

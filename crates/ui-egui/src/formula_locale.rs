@@ -18,7 +18,7 @@ pub(crate) fn canonical(
     {
         return Ok(stored);
     }
-    if locale == FormulaLocale::En || wb.sheet(sheet).is_some_and(|sh| wb.styles.get(sh.style_id(cell)).num_fmt.as_str() == "@") {
+    if locale == FormulaLocale::EN || wb.sheet(sheet).is_some_and(|sh| wb.styles.get(sh.style_id(cell)).num_fmt.as_str() == "@") {
         return Ok(text.to_string());
     }
     // Same formula detection as the engine's `input_to_cell` (no trimming: " =1" is text).
@@ -31,19 +31,14 @@ pub(crate) fn canonical(
         let expr = formula::parse_closing_parens(body, |text| formula::parse_input(text, locale, known));
         return Ok(format!("={}", formula::print(&expr?)));
     }
-    // Decimal-comma number entry follows the same preference, without rewriting text or dates.
-    let normalized = body.trim().replace(locale.decimal_separator(), ".");
-    let number = normalized.strip_suffix('%').unwrap_or(&normalized);
-    if number.parse::<f64>().is_ok_and(f64::is_finite) {
-        return Ok(normalized);
-    }
+    // A constant is sent as typed, with its region.
     Ok(text.to_string())
 }
 
 pub(crate) fn display(text: &str, locale: FormulaLocale, wb: &Workbook, sheet: usize) -> String {
     // English (and every language without a formula table) shows the stored text, `_xludf.`
     // prefixes aside, and skips a parse per frame.
-    if locale == FormulaLocale::En {
+    if locale == FormulaLocale::EN {
         return hide_udf_prefix(text, locale);
     }
     let Some(body) = text.strip_prefix('=') else { return text.to_string() };
@@ -154,20 +149,21 @@ mod tests {
     /// only when the interface language has them all.
     #[test]
     fn function_help_follows_the_interface_language_and_the_formula_syntax() {
-        use FormulaLocale::{En, Es};
+        const EN: FormulaLocale = FormulaLocale::EN;
+        const ES: FormulaLocale = FormulaLocale::ES;
         // Spanish help over English formulas: the name and `,` stay as typed; brackets, indexes
         // and `...` survive.
-        assert_eq!(sig("IF", En, Language::Es), "IF(prueba_lógica, [valor_si_verdadero], [valor_si_falso])");
-        assert_eq!(sig("SUM", En, Language::Es), "SUM(número1, [número2], ...)");
-        assert_eq!(description("IF", En, Language::Es).as_deref(), Some("Devuelve un valor según una condición."));
+        assert_eq!(sig("IF", EN, Language::Es), "IF(prueba_lógica, [valor_si_verdadero], [valor_si_falso])");
+        assert_eq!(sig("SUM", EN, Language::Es), "SUM(número1, [número2], ...)");
+        assert_eq!(description("IF", EN, Language::Es).as_deref(), Some("Devuelve un valor según una condición."));
         // Spanish names and separators, from a localized name.
-        assert_eq!(sig("suma", Es, Language::Es), "SUMA(número1; [número2]; ...)");
-        assert_eq!(description("SUMA", Es, Language::Es).as_deref(), Some("Suma los números."));
+        assert_eq!(sig("suma", ES, Language::Es), "SUMA(número1; [número2]; ...)");
+        assert_eq!(description("SUMA", ES, Language::Es).as_deref(), Some("Suma los números."));
         // An argument list Spanish covers only in part stays English instead of mixing (the name
         // is whatever the Spanish formula table calls SUMIFS).
-        let sumifs = sig("SUMIFS", Es, Language::Es);
+        let sumifs = sig("SUMIFS", ES, Language::Es);
         assert!(sumifs.ends_with("(sum_range; criteria_range1; criteria1; ...)"), "{sumifs}");
-        assert_eq!(description("SUMIFS", Es, Language::Es).as_deref(), Some("Adds the cells that meet every condition."));
-        assert_eq!(sig("IF", En, Language::En), "IF(logical_test, [value_if_true], [value_if_false])");
+        assert_eq!(description("SUMIFS", ES, Language::Es).as_deref(), Some("Adds the cells that meet every condition."));
+        assert_eq!(sig("IF", EN, Language::En), "IF(logical_test, [value_if_true], [value_if_false])");
     }
 }

@@ -1,7 +1,14 @@
+use celdas_core::region;
+
 use super::cell::input_to_cell;
 use super::{Cell, CellRef, EngineError, Json, Result, Session, Value, bad, bool_param, edit, json, str_param};
 
 // ---------------------------------------------------------------- find & replace
+
+/// What a cell holds, spelled as the command's text is: as the person types it, or canonical.
+fn searched_text(cell: &Cell) -> String {
+    if cell.formula.is_some() || cell.py.is_some() { cell.input_text() } else { region::with(region::entry(), || cell.value.display()) }
+}
 
 /// What Find looks for, made ready once for all the cells.
 struct Needle {
@@ -159,7 +166,7 @@ pub(super) fn find(s: &mut Session, p: &Json) -> Result<Json> {
                     let text = if values || cell.formula.is_none() || crate::display::formula_hidden(&d.wb, sh, c) {
                         crate::display::stored_text(&d.wb, sh, c, cell)
                     } else {
-                        cell.input_text()
+                        searched_text(cell)
                     };
                     needle.is_in(&text).then_some((c, text))
                 })
@@ -233,7 +240,7 @@ pub(super) fn replace(s: &mut Session, p: &Json) -> Result<Json> {
                         .filter(|(c, cell)| {
                             wanted(*c) && (cell.formula.is_none() && cell.py.is_none() || !crate::display::formula_hidden(&cx.wb, sh, *c))
                         })
-                        .map(|(c, _)| (c, sh.input_text(c)))
+                        .map(|(c, cell)| (c, searched_text(cell)))
                         .filter(|(_, text)| needle.is_in(text))
                         .collect::<Vec<_>>()
                 })

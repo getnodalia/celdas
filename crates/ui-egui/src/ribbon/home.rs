@@ -616,7 +616,7 @@ pub const FONTS: &[&str] = &[
 /// as the Font box beside it, and as Letra's and Lámina's.
 fn size_combo(app: &mut SheetApp, ui: &mut Ui, st: &Style) {
     let size = st.font.size;
-    let current = if size.fract() == 0.0 { format!("{}", size as i32) } else { format!("{size}") };
+    let current = if size.fract() == 0.0 { format!("{}", size as i32) } else { crate::regional::show(size) };
     let forced = invoke(app, "home.fontSize");
     let sizes = [8.0, 9.0, 10.0, 11.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 36.0, 48.0, 72.0];
     let items: Vec<String> = sizes.iter().map(|s| format!("{}", *s as i32)).collect();
@@ -626,7 +626,7 @@ fn size_combo(app: &mut SheetApp, ui: &mut Ui, st: &Style) {
     combo.focus = forced;
     let (picked, resp) = nodalia_theme::office_combo::show(ui, combo);
     control_keytip(app, ui, &resp, "home.fontSize");
-    if let Some(v) = picked.and_then(|v| v.trim().parse::<f64>().ok()).filter(|v| v.is_finite()) {
+    if let Some(v) = picked.and_then(|v| crate::regional::parse(&v)) {
         act(app, "home.fontSize", json!({"size": v}));
         if app.message.is_some() {
             // A refusal (a size outside 1 to 409) opens its message this frame: the Enter that

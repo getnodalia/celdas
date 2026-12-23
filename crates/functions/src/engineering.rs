@@ -3,7 +3,7 @@
 
 use std::f64::consts::PI;
 
-use celdas_core::{CellError, Value, number_to_text};
+use celdas_core::{CellError, Value, number_to_local_text, number_to_text};
 
 use crate::special::{erf, erfc};
 use crate::util::{A, R, S, flatten, has, num, num_val, opt_num, scalar, text, text_val};

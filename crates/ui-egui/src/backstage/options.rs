@@ -66,7 +66,16 @@ fn general_pane(app: &mut SheetApp, ui: &mut Ui, lang: Language, look: &office::
         if let Some(percent) = office_prefs::dropdown_row(ui, look, lang.tr("Interface size"), "interface_size", &current, &sizes) {
             app.run_or_alert("view.interfaceScale", json!({"percent": percent.parse::<u16>().unwrap_or(100)}));
         }
+        let system = format!("{}: {}", lang.tr("System"), crate::regional::system().name);
+        let mut regions: Vec<(&str, &str)> = celdas_engine::core::region::all().map(|r| (r.tag, r.name)).collect();
+        regions.sort_by_key(|(_, name)| name.to_lowercase());
+        regions.insert(0, ("system", system.as_str()));
+        let current = if app.ui.region.is_empty() { "system".to_string() } else { app.ui.region.clone() };
+        if let Some(tag) = office_prefs::dropdown_row(ui, look, lang.tr("Regional format"), "region", &current, &regions) {
+            app.run_or_alert("app.region.set", json!({"region": tag}));
+        }
     });
+    ui.weak(crate::regional::sample());
     ui.add_space(10.0);
     let mut start_screen = app.ui.start_screen;
     if office_prefs::toggle(ui, look, lang.tr("Show the Start screen when Celdas starts"), None, &mut start_screen) {
@@ -254,12 +263,12 @@ fn iteration_options(app: &mut SheetApp, ui: &mut Ui, lang: Language, calc: &cel
                 ui.end_row();
                 let label = ui.label(lang.tr("Maximum Change:"));
                 let id = ui.make_persistent_id("backstage_max_change");
-                let committed = crate::widgets::committed_text(ui, id, &calc.max_change.to_string(), Some(80.0));
+                let committed = crate::widgets::committed_text(ui, id, &crate::regional::show(calc.max_change), Some(80.0));
                 if let Some(response) = ui.ctx().read_response(id) {
                     response.labelled_by(label.id);
                 }
                 if let Some(text) = committed.filter(|_| iterative) {
-                    match parse_max_change(&text, lang.formula_locale()) {
+                    match parse_max_change(&text) {
                         Some(d) if d != calc.max_change => {
                             app.run_or_alert("formulas.calculationOptions", json!({"maxChange": d}));
                         }
@@ -288,9 +297,8 @@ fn parse_max_iterations(text: &str) -> Option<u32> {
 
 /// Maximum Change as typed: a finite number of 0 or more, or `None`. The interface's decimal
 /// separator is accepted as well as a dot.
-fn parse_max_change(text: &str, locale: celdas_engine::formula::FormulaLocale) -> Option<f64> {
-    let d = text.trim().replace(locale.decimal_separator(), ".").parse::<f64>().ok()?;
-    (d.is_finite() && d >= 0.0).then_some(d)
+fn parse_max_change(text: &str) -> Option<f64> {
+    crate::regional::parse(text).filter(|d| *d >= 0.0)
 }
 
 /// The platform the app was built for, e.g. "macOS (aarch64)"; the web build reports "Web".

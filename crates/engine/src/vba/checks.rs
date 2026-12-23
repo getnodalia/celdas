@@ -134,7 +134,7 @@ impl ExcelHost<'_> {
                 for a in r.areas() {
                     let ok = self.with_sheet(r.book, &r.sheet, |sh, _| a.intersection(&sh.used_range().unwrap_or_default()))?;
                     for c in ok.iter().flat_map(RangeRef::iter).take(100_000) {
-                        let text = self.with_sheet(r.book, &r.sheet, |sh, _| sh.value(c).display())?;
+                        let text = self.with_sheet(r.book, &r.sheet, |sh, _| sh.value(c).canonical_text())?;
                         let answer = self.run(r.book, "data.validate", json!({"sheet": &*r.sheet, "cell": c.a1(), "input": text}))?;
                         if answer["ok"] == json!(false) {
                             return Ok(Value::Bool(false));
@@ -153,7 +153,7 @@ impl ExcelHost<'_> {
                 // A list and a number are told as they were typed.
                 match f.strip_prefix('"').and_then(|x| x.strip_suffix('"')).filter(|_| dv.kind == ValidationKind::List) {
                     Some(list) => list.replace("\"\"", "\""),
-                    None if celdas_core::parse::parse_number_text(&f).is_some() => f,
+                    None if celdas_core::parse::parse_canonical_number(&f).is_some() => f,
                     None => format!("={f}"),
                 }
             };

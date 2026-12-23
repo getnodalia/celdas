@@ -155,13 +155,15 @@ pub(super) fn validation(s: &mut Session, p: &Json) -> Result<Json> {
         Some(other) => return Err(bad("data.validation", format!("unknown errorStyle `{other}` (stop, warning, information)"))),
     };
     let f1 = str_param(p, "formula1").unwrap_or("");
-    let f1 = if kind == ValidationKind::List { list_source(f1) } else { f1.trim_start_matches('=').to_string() };
+    let sys = s.doc()?.wb.date_system;
+    let limit = |f: &str| crate::cmd::canonical_entry(f, sys).trim_start_matches('=').to_string();
+    let f1 = if kind == ValidationKind::List { list_source(&typed_list(f1)) } else { limit(f1) };
     let dv = Validation {
         ranges: ranges.clone(),
         kind,
         op: op_param(str_param(p, "operator")),
         f1,
-        f2: str_param(p, "formula2").map(|f| f.trim_start_matches('=').to_string()),
+        f2: str_param(p, "formula2").map(limit),
         allow_blank: bool_param(p, "ignoreBlank").unwrap_or(true),
         in_cell_dropdown: bool_param(p, "dropdown").unwrap_or(true),
         input_title: str_param(p, "inputTitle").unwrap_or("").into(),
@@ -186,6 +188,16 @@ fn is_literal_list(f: &str) -> bool {
     f.starts_with('"')
         || (!f.contains('!')
             && celdas_formula::parse(f).map(|e| !matches!(e, celdas_formula::Expr::Ref(_) | celdas_formula::Expr::Name(_))).unwrap_or(true))
+}
+
+/// A literal list typed where the comma marks decimals separates its items with semicolons; files
+/// separate them with commas.
+fn typed_list(f: &str) -> String {
+    if f.trim_start().starts_with('=') {
+        return crate::cmd::canonical_entry(f, celdas_core::date::DateSystem::D1900);
+    }
+    let typed = celdas_core::region::list_separator(celdas_core::region::entry());
+    if typed == ',' { f.to_string() } else { f.replace(typed, ",") }
 }
 
 /// A list rule's source as a file stores it. A literal list typed without quotes, as in Excel's
@@ -231,7 +243,7 @@ pub fn check_validation(wb: &Workbook, sheet: usize, at: CellRef, input: &str) -
     if input.is_empty() && dv.allow_blank {
         return None;
     }
-    let v = celdas_core::parse::parse_input(input, wb.date_system).value;
+    let v = celdas_core::parse::parse_entry(input, wb.date_system).value;
     // The formulas are written for the top-left cell of all the areas and see the value being entered,
     // as in Excel (a custom `=A1>10` on A1:A9 checks A5's new value at A5).
     let first = RangeRef::top_left(&dv.ranges).unwrap_or(at);

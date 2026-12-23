@@ -1,7 +1,7 @@
 //! Reading a big sheet with every processor: Find and the status bar's statistics visit each cell
 //! once, and a workbook can hold millions of them.
 
-use celdas_core::{CellRef, RangeRef};
+use celdas_core::{CellRef, RangeRef, region};
 use celdas_model::Sheet;
 
 /// Fewer stored cells than this are read where they are asked for.
@@ -32,13 +32,19 @@ fn on_threads<T: Send>(r: RangeRef, f: &(impl Fn(RangeRef) -> T + Sync)) -> Vec<
         })
         .collect();
     let next = AtomicUsize::new(0);
+    // The region that reads and shows text is set per thread: the helpers take the caller's.
+    let (shown, typed) = (region::current(), region::entry());
     let work = || {
-        let mut done = Vec::new();
-        loop {
-            let i = next.fetch_add(1, Ordering::Relaxed);
-            let Some(block) = blocks.get(i) else { return done };
-            done.push((i, f(*block)));
-        }
+        region::with(shown, || {
+            region::with_entry(Some(typed), || {
+                let mut done = Vec::new();
+                loop {
+                    let i = next.fetch_add(1, Ordering::Relaxed);
+                    let Some(block) = blocks.get(i) else { return done };
+                    done.push((i, f(*block)));
+                }
+            })
+        })
     };
     let helpers = std::thread::available_parallelism().map_or(1, usize::from).min(blocks.len()).min(16) - 1;
     let mut done = std::thread::scope(|scope| {
@@ -81,6 +87,26 @@ mod tests {
         let r = RangeRef::new(CellRef::new(0, 0), CellRef::new(100_000, 0));
         let caught = std::panic::catch_unwind(|| on_threads(r, &|b: RangeRef| assert!(b.start.row != 40_960)));
         assert!(caught.is_err());
+    }
+
+    #[test]
+    fn helper_threads_read_text_as_the_caller_does() {
+        if std::thread::available_parallelism().map_or(1, usize::from) < 2 {
+            return;
+        }
+        // Two blocks that wait for each other, so each one is read on a thread of its own.
+        let both = std::sync::Barrier::new(2);
+        let r = RangeRef::new(CellRef::new(0, 0), CellRef::new(4_095, 0));
+        let es = region::lookup("es-ES");
+        let seen = region::with(es, || {
+            region::with_entry(Some(es), || {
+                on_threads(r, &|_| {
+                    both.wait();
+                    (region::current().tag, region::entry().tag)
+                })
+            })
+        });
+        assert_eq!(seen, vec![("es-ES", "es-ES"); 2]);
     }
 
     /// A sheet big enough to be read on several threads gives the same hits, in the same order,

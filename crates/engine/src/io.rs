@@ -345,7 +345,12 @@ fn read_plain(name: &str, bytes: &[u8], csv_as_text: bool) -> Result<(Workbook, 
             Ok((wb, warnings))
         }
         Some(FileKind::Tsv) => {
-            let opts = celdas_xlsx::CsvOptions { delimiter: b'\t', parse_values: !csv_as_text, ..Default::default() };
+            let opts = celdas_xlsx::CsvOptions {
+                delimiter: b'\t',
+                parse_values: !csv_as_text,
+                region: Some(celdas_core::region::current()),
+                ..Default::default()
+            };
             let (mut wb, report) = celdas_xlsx::read_csv_with_report(bytes, &opts).map_err(|e| EngineError::Other(e.to_string()))?;
             // Tab is what makes it a .tsv/.txt; saved as .csv it gets the CSV default.
             wb.csv_delimiter = None;
@@ -353,7 +358,12 @@ fn read_plain(name: &str, bytes: &[u8], csv_as_text: bool) -> Result<(Workbook, 
             Ok((wb, report.warnings))
         }
         _ => {
-            let opts = celdas_xlsx::CsvOptions { delimiter: 0, parse_values: !csv_as_text, ..Default::default() };
+            let opts = celdas_xlsx::CsvOptions {
+                delimiter: 0,
+                parse_values: !csv_as_text,
+                region: Some(celdas_core::region::current()),
+                ..Default::default()
+            };
             let (mut wb, report) = celdas_xlsx::read_csv_with_report(bytes, &opts).map_err(|e| EngineError::Other(e.to_string()))?;
             rename_first_sheet(&mut wb, name);
             Ok((wb, report.warnings))
@@ -534,7 +544,9 @@ pub fn save_bytes_as(wb: &Workbook, path: &str, kind: FileKind) -> Result<Vec<u8
             Err(EngineError::Other("SYLK (.slk) is supported for import only. Save as .xlsx or another supported export format.".into()))
         }
         // A workbook read from CSV keeps the separator it was read with (a `;` file stays `;`).
-        FileKind::Csv => wb.sheet(sheet).map(|sh| csv(wb, sh, wb.csv_delimiter.unwrap_or(b','))).transpose().map(Option::unwrap_or_default),
+        FileKind::Csv => {
+            wb.sheet(sheet).map(|sh| csv(wb, sh, wb.csv_delimiter.unwrap_or(list_separator()))).transpose().map(Option::unwrap_or_default)
+        }
         FileKind::Tsv => wb.sheet(sheet).map(|sh| csv(wb, sh, b'\t')).transpose().map(Option::unwrap_or_default),
         FileKind::Json => crate::macros::json_bytes(wb),
         FileKind::Html => to_html(wb, sheet).map(String::into_bytes),
@@ -565,6 +577,18 @@ pub fn source_path(path: &str) -> Option<std::path::PathBuf> {
 /// characters in each cell" (Microsoft Support, *Excel formatting and features that are not
 /// transferred to other file formats*): number formats applied, never column-width `#####`.
 fn csv(wb: &Workbook, sh: &Sheet, delimiter: u8) -> Result<Vec<u8>> {
+    let region = celdas_core::region::current();
+    // Fields separated by commas keep a decimal point, as the file they came from.
+    let region = if delimiter == b',' && region.decimal == ',' { region.with_separators('.', ',') } else { region };
+    celdas_core::region::with(region, || csv_as_shown(wb, sh, delimiter))
+}
+
+/// What separates the fields of a new CSV file: a semicolon where the comma marks the decimals.
+fn list_separator() -> u8 {
+    u8::try_from(celdas_core::region::list_separator(celdas_core::region::current())).unwrap_or(b',')
+}
+
+fn csv_as_shown(wb: &Workbook, sh: &Sheet, delimiter: u8) -> Result<Vec<u8>> {
     celdas_xlsx::write_csv(sh, delimiter, |c| {
         // General's grid-width formatting rounds large identifiers to scientific notation.
         // Delimited files have no column width, so preserve the whole numeric value instead.
@@ -572,7 +596,7 @@ fn csv(wb: &Workbook, sh: &Sheet, delimiter: u8) -> Result<Vec<u8>> {
             && let celdas_core::Value::Number(number) = sh.value(c)
             && number.is_finite()
         {
-            number.to_string()
+            celdas_core::localize_number(number.to_string())
         } else {
             crate::display::value_text(wb, sh, c)
         }

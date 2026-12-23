@@ -9,6 +9,7 @@ description = "Celdas core types: cell addresses, values, errors, date serials"
 workspace = true
 
 [dependencies]
+nodalia-region = { workspace = true }
 serde = { workspace = true }
 thiserror = { workspace = true }
 chrono = { workspace = true }

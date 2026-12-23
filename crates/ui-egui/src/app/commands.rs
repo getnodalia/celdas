@@ -300,6 +300,21 @@ impl SheetApp {
                     None => Err(format!("unknown language {code:?} (use one of {})", i18n::Language::code_list(", "))),
                 }
             }
+            "app.region.set" => {
+                // `{"region": "es-ES"}`, or `"system"` to follow the computer's settings.
+                use celdas_engine::core::region;
+                let tag = p.get("region").and_then(Json::as_str).unwrap_or("").trim();
+                self.ui.region = match region::find(tag) {
+                    Some(r) => r.tag.to_string(),
+                    None if tag.eq_ignore_ascii_case("system") => String::new(),
+                    None => {
+                        let known: Vec<&str> = region::all().map(|r| r.tag).collect();
+                        return Some(Err(format!("unknown region {tag:?} (use system or one of {})", known.join(", "))));
+                    }
+                };
+                self.apply_region();
+                Ok(json!({"region": region::current().tag}))
+            }
             "app.language.english" => {
                 self.ui.language = i18n::Language::En;
                 Ok(json!({"language": i18n::Language::En}))
