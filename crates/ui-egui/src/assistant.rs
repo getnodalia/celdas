@@ -229,11 +229,12 @@ pub(crate) fn panel(app: &mut SheetApp, ui: &mut Ui) {
     let t = Tokens::get(&ctx);
     let look = look(&t);
     let gap = theme::ISLAND_GAP;
+    let bottom = if crate::tabs::shown(app) { 0 } else { gap as i8 };
     let mut open_preferences = false;
     egui::Panel::right("assistant_panel")
         .exact_size(nodalia_assistant::ui::PANEL_WIDTH + gap)
         .show_separator_line(false)
-        .frame(egui::Frame::NONE.fill(t.window).inner_margin(egui::Margin { left: 0, right: gap as i8, top: 0, bottom: gap as i8 }))
+        .frame(egui::Frame::NONE.fill(t.window).inner_margin(egui::Margin { left: 0, right: gap as i8, top: 0, bottom }))
         .show(ui, |ui| {
             open_preferences = app.with_assistant(&ctx, |a, host| nodalia_assistant::ui::panel(ui, &look, a, host)).open_preferences;
         });
