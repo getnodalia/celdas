@@ -25,13 +25,13 @@ pub const MAX_FORMULA_LEN: usize = 8_192;
 /// Parses formula text. A leading `=` (or `+`/`-` as Lotus users type) is accepted and skipped
 /// for `=`.
 pub fn parse(src: &str) -> Result<Expr, ParseError> {
-    parse_syntax(src, crate::FormulaLocale::En)
+    parse_syntax(src, crate::FormulaLocale::EN)
 }
 
 /// Parses a defined name's formula. Unlike a cell formula, a comma at the top level is the
 /// union operator: Excel stores and shows a name over several ranges as `Sheet1!$A$1,Sheet1!$C$1`.
 pub fn parse_name(src: &str) -> Result<Expr, ParseError> {
-    parse_top(src, crate::FormulaLocale::En, true)
+    parse_top(src, crate::FormulaLocale::EN, true)
 }
 
 /// Most closing parentheses [`parse_closing_parens`] adds.
@@ -66,7 +66,7 @@ fn parse_top(src: &str, locale: crate::FormulaLocale, allow_union: bool) -> Resu
     }
     let toks = tokenize_locale(body, locale).map_err(|e| ParseError { msg: e.msg, pos: e.pos })?;
     let toks = significant_spaces(toks);
-    let mut p = Parser { toks, i: 0, depth: 0, input: locale == crate::FormulaLocale::Es };
+    let mut p = Parser { toks, i: 0, depth: 0, input: locale.is_spanish() };
     let e = p.expr(0, allow_union)?;
     match p.peek() {
         Tok::Eof if wrapper_height(&e) > MAX_DEPTH => Err(ParseError { msg: "formula is nested too deeply".into(), pos: 0 }),

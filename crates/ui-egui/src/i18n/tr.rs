@@ -390,6 +390,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Unfreeze Panes" => "Bölmeleri Çöz",
         "Dark Mode" => "Koyu Mod",
         "Interface language" => "Arayüz dili",
+        "Regional format" => "Bölgesel biçim",
         "Command\nPalette" => "Komut\nPaleti",
         "Agent\nControl" => "Ajan\nKontrolü",
         "Action\nJournal" => "İşlem\nGünlüğü",

@@ -33,9 +33,9 @@ pub(super) fn goal_seek(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, c
         *confirm = false;
     }
     if *confirm {
-        match app.run("data.goalSeek", json!({"set": set, "to": to.parse::<f64>().unwrap_or(0.0), "changing": changing})) {
+        match app.run("data.goalSeek", json!({"set": set, "to": crate::regional::parse(&to).unwrap_or(0.0), "changing": changing})) {
             Ok(r) => {
-                let text = app.ui.language.tr_fill("Goal Seeking found a solution: {value}", &[("value", &r["value"].to_string())]);
+                let text = app.ui.language.tr_fill("Goal Seeking found a solution: {value}", &[("value", &crate::regional::show(&r["value"]))]);
                 app.toast = Some((text, crate::now_ms()));
             }
             Err(e) => app.message = Some(("Goal Seek".into(), crate::clean_error(&e))),
@@ -429,7 +429,9 @@ fn at_home(app: &mut SheetApp, d: &mut Dialog) -> bool {
 /// range that holds data is replaced only with `overwrite`; without it the form asks first.
 fn save_solver_model(app: &mut SheetApp, d: &mut Dialog, range: &str, overwrite: bool) {
     d.values.remove("askModelOverwrite");
-    let note = match app.run("data.solverSaveModel", json!({"to": range.trim(), "model": build_params(d), "overwrite": overwrite})) {
+    let note = match app
+        .run("data.solverSaveModel", crate::regional::typed(json!({"to": range.trim(), "model": build_params(d), "overwrite": overwrite})))
+    {
         Ok(r) => format!("The model was saved to {}.", r.get("range").and_then(Json::as_str).unwrap_or("")),
         Err(e) if !overwrite && e.contains(celdas_engine::cmd::analysis::OVERWRITE_ERROR) => {
             d.values.insert("askModelOverwrite".into(), json!(range.trim()));
@@ -613,7 +615,7 @@ pub(super) fn solver(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, conf
                             // The loaded model's options only: one it omits takes its default.
                             clear_solver_options(d);
                             for (k, x) in m {
-                                d.values.insert(k.clone(), if k == "value" { json!(x.to_string()) } else { x.clone() });
+                                d.values.insert(k.clone(), if k == "value" { json!(crate::regional::show(x)) } else { x.clone() });
                             }
                         }
                         d.values.insert("modelNote".into(), json!("The model was loaded."));

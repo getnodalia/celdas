@@ -148,7 +148,7 @@ pub(super) fn list_picker(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
                         .add(egui::Button::new(it.as_str()).frame_when_inactive(false).min_size(vec2(r.width().max(100.0), LIST_PICKER_ROW_H)))
                         .clicked()
                     {
-                        app.run_or_alert("cell.set", json!({"cell": c.a1(), "input": it}));
+                        app.run_or_alert("cell.set", crate::regional::typed(json!({"cell": c.a1(), "input": it})));
                         close = true;
                     }
                 }

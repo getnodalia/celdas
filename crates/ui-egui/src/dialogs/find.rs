@@ -63,7 +63,7 @@ pub(super) fn find(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
                 let mut p = base.clone();
                 p["with"] = json!(with);
                 p["all"] = json!(true);
-                match app.run("edit.replace", p) {
+                match app.run("edit.replace", crate::regional::typed(p)) {
                     Ok(r) => app.toast = Some((format!("All done. We made {} replacements.", r["replaced"]), crate::now_ms())),
                     Err(e) => app.message = Some(("Find and Replace".into(), crate::clean_error(&e))),
                 }
@@ -72,17 +72,17 @@ pub(super) fn find(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
                 let mut p = base.clone();
                 p["with"] = json!(with);
                 p["all"] = json!(false);
-                let _ = app.run("edit.replace", p);
-                let _ = app.run("edit.find", base.clone());
+                let _ = app.run("edit.replace", crate::regional::typed(p));
+                let _ = app.run("edit.find", crate::regional::typed(base.clone()));
             }
         }
         if ui.button(crate::i18n::ui_tr(ui, "Find All")).clicked() {
             let mut p = base.clone();
             p["all"] = json!(true);
-            d.result = app.run("edit.find", p).ok();
+            d.result = app.run("edit.find", crate::regional::typed(p)).ok();
         }
         if ui.button(crate::i18n::ui_tr(ui, "Find Next")).clicked() || ui.input(|i| i.key_pressed(Key::Enter)) {
-            if let Err(e) = app.run("edit.find", base.clone()) {
+            if let Err(e) = app.run("edit.find", crate::regional::typed(base.clone())) {
                 app.message = Some(("Find and Replace".into(), crate::clean_error(&e)));
             }
             app.grid.ensure_visible = true;

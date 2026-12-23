@@ -10,7 +10,7 @@ use crate::i18n::ui_tr;
 
 /// The number a field shows: the shortest text that parses back to the same value.
 fn shown(v: Option<f64>) -> String {
-    v.map(|n| n.to_string()).unwrap_or_default()
+    v.map(crate::regional::show).unwrap_or_default()
 }
 
 /// What to send for text typed in a number field: empty is automatic, a number is a number, and
@@ -20,9 +20,9 @@ fn number_or_text(text: &str) -> Json {
     if t.is_empty() {
         return Json::Null;
     }
-    match t.replace(',', ".").parse::<f64>() {
-        Ok(n) if n.is_finite() => json!(n),
-        _ => json!(t),
+    match crate::regional::parse(t) {
+        Some(n) => json!(n),
+        None => json!(t),
     }
 }
 
@@ -148,9 +148,8 @@ fn error_bars(app: &mut SheetApp, ui: &mut Ui, chart: &Chart) {
             let name = ui_tr(ui, "Error amount:");
             ui.label(name);
             let draft = egui::Id::unique(("celdas.chart_error_amount", id));
-            if let Some(text) = crate::widgets::committed_text_named(ui, draft, &a.to_string(), Some(90.0), name)
-                && let Ok(n) = text.trim().replace(',', ".").parse::<f64>()
-                && n.is_finite()
+            if let Some(text) = crate::widgets::committed_text_named(ui, draft, &crate::regional::show(a), Some(90.0), name)
+                && let Some(n) = crate::regional::parse(&text)
                 && n >= 0.0
                 && n != a
             {

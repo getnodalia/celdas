@@ -50,6 +50,7 @@ pub mod paper_view;
 pub mod pivot_pane;
 pub mod printing;
 pub(crate) mod recent_thumbs;
+mod regional;
 pub mod ribbon;
 pub mod selection_glide;
 pub mod tabs;
@@ -150,6 +151,9 @@ pub struct UiState {
     /// rather than failing the whole `UiState`.
     #[serde(deserialize_with = "i18n::lenient")]
     pub language: i18n::Language,
+    /// The region numbers, dates and money are typed and shown in, as a tag (`es-ES`); empty
+    /// follows the system. Applied by [`SheetApp::apply_region`].
+    pub region: String,
     /// Interface size in percent on top of the desktop's scale (100 = Auto), applied as egui's
     /// zoom factor so the ribbon, menus, dialogs and grid grow together. Kept within
     /// [`INTERFACE_SCALE_MIN`]..=[`INTERFACE_SCALE_MAX`]; a malformed saved value reads as 100.
@@ -196,6 +200,7 @@ impl Default for UiState {
             keytip_invoke: None,
             keytip_invoke_next: None,
             language: i18n::Language::En,
+            region: String::new(),
             interface_scale: 100,
             window_controls: window_controls::WindowControls::default(),
         }

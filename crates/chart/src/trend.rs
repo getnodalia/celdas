@@ -253,7 +253,7 @@ pub(crate) fn num_text(v: f64) -> String {
         let e: i32 = exp.parse().unwrap_or(0);
         return format!("{mant}E{}{:02}", if e < 0 { '-' } else { '+' }, e.unsigned_abs());
     }
-    let s = trim_zeros(&format!("{v:.4}"));
+    let s = celdas_core::localize_number(trim_zeros(&format!("{v:.4}")).to_string());
     if s == "-0" { "0".into() } else { s }
 }
 

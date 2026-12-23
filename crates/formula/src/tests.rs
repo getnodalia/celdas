@@ -488,7 +488,7 @@ fn spanish_input_counts_left_operand_of_a_chain_at_the_same_depth() -> Result<()
         }
         e
     };
-    let es = |e: &Expr| crate::print_input(e, FormulaLocale::Es, |_| false);
+    let es = |e: &Expr| crate::print_input(e, FormulaLocale::ES, |_| false);
     let deepest = (0..400).take_while(|&n| es(&wrap(n)).is_ok()).last().ok_or("none")?;
     assert!(deepest > 1 && deepest < 400);
     let chain = Expr::Binary(BinOp::Add, Box::new(wrap(deepest)), Box::new(Expr::Number(1.0)));

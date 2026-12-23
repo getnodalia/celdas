@@ -16,4 +16,6 @@ pub use addr::{
 };
 pub use date::DateSystem;
 pub use region::Region;
-pub use value::{Array, CellError, Value, compare, compare_numbers, compare_text, number_to_text, sort_compare};
+pub use value::{
+    Array, CellError, Value, compare, compare_numbers, compare_text, localize_number, number_to_local_text, number_to_text, sort_compare,
+};

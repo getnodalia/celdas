@@ -1,7 +1,14 @@
+use celdas_core::region;
+
 use super::cell::input_to_cell;
 use super::{Cell, CellRef, EngineError, Json, Result, Session, Value, bad, bool_param, edit, json, str_param};
 
 // ---------------------------------------------------------------- find & replace
+
+/// What a cell holds, spelled as the command's text is: as the person types it, or canonical.
+fn searched_text(cell: &Cell) -> String {
+    if cell.formula.is_some() || cell.py.is_some() { cell.input_text() } else { region::with(region::entry(), || cell.value.display()) }
+}
 
 fn matches(hay: &str, what: &str, case: bool, whole: bool) -> bool {
     let (h, w) = if case { (hay.to_string(), what.to_string()) } else { (hay.to_lowercase(), what.to_lowercase()) };
@@ -136,7 +143,7 @@ pub(super) fn find(s: &mut Session, p: &Json) -> Result<Json> {
                 let text = if values || cell.formula.is_none() || crate::display::formula_hidden(&d.wb, sh, c) {
                     crate::display::cell_text(&d.wb, sh, c)
                 } else {
-                    cell.input_text()
+                    searched_text(cell)
                 };
                 matches(&text, &what, case, whole).then_some((c, text))
             })
@@ -202,7 +209,7 @@ pub(super) fn replace(s: &mut Session, p: &Json) -> Result<Json> {
                 // A hidden formula's source is not searched: a count or error would reveal its text.
                 cx.wb
                     .sheet(si)
-                    .map(|sh| sh.cells.iter().filter(|(c, cell)| cell.formula.is_none() && cell.py.is_none() || !crate::display::formula_hidden(&cx.wb, sh, *c)).map(|(c, _)| (c, sh.input_text(c))).collect())
+                    .map(|sh| sh.cells.iter().filter(|(c, cell)| cell.formula.is_none() && cell.py.is_none() || !crate::display::formula_hidden(&cx.wb, sh, *c)).map(|(c, cell)| (c, searched_text(cell))).collect())
                     .unwrap_or_default();
             for (c, text) in cells {
                 if (!all && c != active) || selection.as_ref().is_some_and(|sel| !sel.contains(c)) {

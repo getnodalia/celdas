@@ -14,7 +14,7 @@ pub(crate) fn is_formula_input(input: &str) -> bool {
     input.starts_with('=')
         || (input.len() > 1
             && (input.starts_with('+') || input.starts_with('-'))
-            && celdas_core::parse::parse_number_text(input).is_none()
+            && celdas_core::parse::parse_entry_number(input).is_none()
             && input.chars().nth(1).is_some_and(|c| c.is_ascii_alphabetic() || c == '('))
 }
 
@@ -64,7 +64,7 @@ pub(crate) fn input_to_cell(input: &str, sheet: usize, at: CellRef, wb: &mut cel
         }
         return Ok(Some(cell));
     }
-    let mut parsed = celdas_core::parse::parse_input(input, wb.date_system);
+    let mut parsed = celdas_core::parse::parse_entry(input, wb.date_system);
     // Like Excel's automatic percent entry: a bare number of 1 or more typed into a cell already
     // formatted as a percentage is a percent (3 -> 3%); smaller numbers are taken as fractions.
     if parsed.format.is_none()
@@ -137,6 +137,7 @@ pub(super) fn cell_set(s: &mut Session, p: &Json) -> Result<Json> {
         return Err(EngineError::Other(m));
     }
     let active_sheet = s.doc()?.wb.active_sheet();
+    let measure = if bool_param(p, "widen").unwrap_or(false) { s.text_width.clone() } else { None };
     edit(s, |cx| {
         if array {
             // Legacy Ctrl+Shift+Enter array formula over the selection, when the selection holds
@@ -172,11 +173,14 @@ pub(super) fn cell_set(s: &mut Session, p: &Json) -> Result<Json> {
             }
         }
         crate::cmd::data::grow_autofilter(sh, at);
+        if let Some(measure) = measure {
+            crate::cmd::format::widen_for_number(&mut cx.wb, sheet, at, &measure);
+        }
         cx.touch(sheet, at);
         Ok(Json::Null)
     })?;
     let v = s.doc()?.wb.sheet(sheet).map(|sh| sh.value(at)).unwrap_or_default();
-    Ok(json!({"cell": at.a1(), "value": v.display()}))
+    Ok(json!({"cell": at.a1(), "value": v.canonical_text()}))
 }
 
 pub(crate) fn json_to_input(v: &Json) -> String {

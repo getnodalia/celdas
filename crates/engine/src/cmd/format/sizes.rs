@@ -189,6 +189,26 @@ fn arabic_em(c: char) -> Option<f32> {
 /// quick measure so a huge column doesn't lay out every value.
 const EXACT_TEXT_WIDTHS: usize = 2_000;
 
+/// Widens the column of a number or date just typed at `at` when its format does not fit, so
+/// `14/02/2026` never shows as `########`. A width the person chose stays, and General has no
+/// need: it rounds to the column.
+pub(crate) fn widen_for_number(wb: &mut celdas_model::Workbook, si: usize, at: CellRef, measure: &crate::TextWidth) {
+    let Some(sh) = wb.sheet(si) else { return };
+    let st = wb.styles.get(sh.style_id(at));
+    let own = sh.cols.get(&at.col).is_some_and(|c| c.size.is_some() || c.hidden);
+    let typed = sh.cell(at).is_some_and(|c| c.formula.is_none() && matches!(c.value, celdas_core::Value::Number(_)));
+    if own || sh.is_protected() || !typed || st.num_fmt.as_str() == "General" || st.align.shrink || sh.merge_at(at).is_some_and(|m| !m.is_single()) {
+        return;
+    }
+    let text = crate::display::cell_text(wb, sh, at);
+    let w = (measure(&text, &st.font, true) + 6.0 + st.align.indent as f32 * 9.0).ceil().min(1785.0);
+    if w > sh.col_width(at.col)
+        && let Some(sh) = wb.sheet_mut(si)
+    {
+        sh.cols.entry(at.col).or_default().size = Some(w);
+    }
+}
+
 pub(super) fn autofit_cols(s: &mut Session, p: &Json) -> Result<Json> {
     let (si, lines) = line_targets(s, p, false)?;
     let measure = s.text_width.clone();
