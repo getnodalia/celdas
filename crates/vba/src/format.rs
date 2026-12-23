@@ -32,7 +32,9 @@ pub fn format(v: &Value, code: &str) -> Result<String> {
         Value::Empty | Value::Missing => CoreValue::number(0.0),
         other => CoreValue::number(other.to_f64()?),
     };
-    celdas_numfmt::text_function(&core, &code, DateSystem::D1900).map_err(|_| VbError::invalid_call())
+    // Macros spell numbers the canonical way everywhere, whatever the region of the workbook.
+    let region = celdas_core::region::default_region();
+    celdas_core::region::with(region, || celdas_numfmt::text_function(&core, &code, DateSystem::D1900)).map_err(|_| VbError::invalid_call())
 }
 
 enum Named {

@@ -243,7 +243,7 @@ impl Fmt {
             v = 0.0;
         }
         if self.general {
-            return general_text(v, step);
+            return celdas_core::localize_number(general_text(v, step));
         }
         let mut t = format_value(&Value::Number(v), &self.fmt, DateSystem::D1900).text;
         if t.chars().count() > 40 {

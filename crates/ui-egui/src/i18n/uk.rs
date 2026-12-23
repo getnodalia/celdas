@@ -267,6 +267,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Unfreeze Panes" => "Зняти закріплення областей",
         "Dark Mode" => "Темний режим",
         "Interface language" => "Мова інтерфейсу",
+        "Regional format" => "Регіональний формат",
         "Interface size" => "Розмір інтерфейсу",
         "Auto" => "Авто",
         "Drag to freeze columns" => "Перетягніть, щоб закріпити стовпці",

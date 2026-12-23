@@ -125,7 +125,8 @@ impl Cell {
         self.formula = None;
         self.py = None;
     }
-    /// What the formula bar shows: a formula, a Python cell's code, or the value.
+    /// What a cell holds, as files and commands spell it: a formula, a Python cell's code, or the
+    /// value.
     pub fn input_text(&self) -> String {
         if let Some(py) = &self.py {
             return py.code.clone();
@@ -139,7 +140,7 @@ impl Cell {
                 // only when entered that way; we show it plainly.
                 t.to_string()
             }
-            v => v.display(),
+            v => v.canonical_text(),
         }
     }
     /// What the formula bar shows when not editing: [`input_text`](Self::input_text), with a

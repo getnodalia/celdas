@@ -5,7 +5,8 @@
 use std::sync::Arc;
 
 use celdas_core::date::{days_in_month_in, serial_from_ymd};
-use celdas_core::parse::{Parsed, parse_input};
+use celdas_core::parse::{Parsed, parse_input, parse_input_in};
+use celdas_core::region::{DateOrder, Region, default_region};
 use celdas_core::{CellRef, DateSystem, MAX_COLS, MAX_ROWS, Value, col_to_letters};
 use celdas_model::{Cell, NumFmt, Sheet, StyleId, Workbook};
 
@@ -34,7 +35,7 @@ enum DateRule {
     MonthFirst,
     /// A value reads only day first (`31/05/2026`), none reads only month first.
     DayFirst,
-    /// Every date is ambiguous (`03/04/2026`): keep the input parser's month-first reading.
+    /// Every date is ambiguous (`03/04/2026`): read as the region writes dates.
     Ambiguous,
     /// Values read only day first and values read only month first: the dates stay text.
     Conflict,
@@ -72,9 +73,10 @@ struct NumericDate {
 
 impl NumericDate {
     /// The field under the column's rule: a date when that reading is valid, else text.
-    fn read(&self, field: &str, rule: DateRule) -> Parsed {
+    fn read(&self, field: &str, rule: DateRule, region: &Region) -> Parsed {
         let serial = match rule {
             DateRule::DayFirst => self.day_first,
+            DateRule::Ambiguous if region.date_order == DateOrder::Dmy => self.day_first,
             DateRule::MonthFirst | DateRule::Ambiguous => self.month_first,
             DateRule::Conflict | DateRule::NoDates => None,
         };
@@ -216,14 +218,15 @@ fn infer_date_rules(rows: &[Vec<String>], sys: DateSystem) -> Vec<(DateRule, Dat
     columns.into_iter().map(|c| (DateRule::of(c.day_first, c.month_first, c.ambiguous), c)).collect()
 }
 
-/// Warns when the sample could not choose a date order: an all-ambiguous column keeps the
-/// month-first reading, and a column with both kinds keeps its dates as text.
-fn date_warnings(columns: &[(DateRule, DateEvidence)], report: &mut ReadReport) {
+/// Warns when the sample could not choose a date order: an all-ambiguous column is read
+/// in the region's order, and a column with both kinds keeps its dates as text.
+fn date_warnings(columns: &[(DateRule, DateEvidence)], region: &Region, report: &mut ReadReport) {
     for (col, (rule, evidence)) in columns.iter().enumerate() {
         match rule {
             DateRule::Ambiguous => report.warn(format!(
-                "column {}: every date is ambiguous, so it was read month first ({})",
+                "column {}: every date is ambiguous, so it was read {} first ({})",
                 col_to_letters(col as u32),
+                if region.date_order == DateOrder::Dmy { "day" } else { "month" },
                 evidence.ambiguous_example.as_deref().unwrap_or("a date")
             )),
             DateRule::Conflict => report.warn(format!(
@@ -238,11 +241,31 @@ fn date_warnings(columns: &[(DateRule, DateEvidence)], report: &mut ReadReport) 
 }
 
 /// Reads one field with the column's date rule; other values go through typed input.
-fn read_field(field: &str, sys: DateSystem, rule: DateRule) -> Parsed {
+fn read_field(field: &str, sys: DateSystem, rule: DateRule, region: &Region) -> Parsed {
     match numeric_date(field, sys) {
-        Some(date) if rule != DateRule::NoDates => date.read(field, rule),
-        _ => parse_input(field, sys),
+        Some(date) if rule != DateRule::NoDates => date.read(field, rule, region),
+        _ => parse_input_in(field, sys, region),
     }
+}
+
+/// The region whose separators the file's numbers follow. Files travel: a file with decimal points
+/// opened where the comma marks decimals keeps its points, unless its fields say otherwise.
+fn number_region(rows: &[Vec<String>], delim: char, sys: DateSystem, region: &'static Region) -> &'static Region {
+    if region.decimal == '.' {
+        return region;
+    }
+    let pointed = region.with_separators('.', ',');
+    let reads = |field: &str, r: &Region| matches!(parse_input_in(field, sys, r), Parsed { value: Value::Number(_), format } if format.is_none_or(|f| !f.contains(['d', 'h'])));
+    let (mut local, mut point) = (0usize, 0usize);
+    for field in rows.iter().flatten().filter(|f| f.contains([',', '.'])) {
+        match (reads(field, region), reads(field, pointed)) {
+            (true, false) => local += 1,
+            (false, true) => point += 1,
+            _ => {}
+        }
+    }
+    // A comma between the fields leaves the point for the decimals.
+    if point > local || (point == local && delim == ',') { pointed } else { region }
 }
 
 pub fn read_csv(bytes: &[u8], opts: &CsvOptions) -> Result<Workbook, IoError> {
@@ -258,9 +281,12 @@ pub fn read_csv_with_report(bytes: &[u8], opts: &CsvOptions) -> Result<(Workbook
     if delim == quote {
         return Err(IoError::Format("the delimiter and quote character must differ".into()));
     }
-    let date_columns = if opts.parse_values { infer_date_rules(&sample_records(&text, delim, quote), opts.date_system) } else { vec![] };
+    let sample = if opts.parse_values { sample_records(&text, delim, quote) } else { vec![] };
+    let date_columns = infer_date_rules(&sample, opts.date_system);
+    let region = number_region(&sample, delim, opts.date_system, opts.region.unwrap_or(default_region()));
+    drop(sample);
     let mut report = ReadReport::default();
-    date_warnings(&date_columns, &mut report);
+    date_warnings(&date_columns, region, &mut report);
     let mut wb = Workbook::new();
     wb.date_system = opts.date_system;
     wb.csv_delimiter = u8::try_from(delim).ok();
@@ -288,7 +314,7 @@ pub fn read_csv_with_report(bytes: &[u8], opts: &CsvOptions) -> Result<(Workbook
             used = Some((r0, c0, row, c1));
             let cell = if opts.parse_values {
                 let rule = date_columns.get(col).map_or(DateRule::NoDates, |(rule, _)| *rule);
-                let p = read_field(&f, opts.date_system, rule);
+                let p = read_field(&f, opts.date_system, rule, region);
                 let style = match p.format {
                     Some(code) => match fmt_cache.iter().find(|(c, _)| *c == code) {
                         Some((_, id)) => *id,

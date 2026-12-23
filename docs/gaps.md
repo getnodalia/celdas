@@ -1,6 +1,6 @@
 # Gaps
 
-> **Last reviewed:** 2026-10-11 · **Last updated:** 2026-12-22 · **Change:** minor (§21: VBA rules, validation, sorting, charts and more events; earlier: §21: VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: §21: VBA events, defined names, multi-area ranges, R1C1; earlier: §21: VBA recording and document modules; earlier: §21: the VBA editor writes modules back into the project; earlier: §21: VBA macros run; earlier: §5: Arabic PDF output preserves cell direction, joined glyphs and RTL sheet geometry; earlier: §17: equations; earlier: §13: Solver Sensitivity report; earlier: §4: chart resizing is no longer a gap; earlier: §13: Analysis ToolPak has all 19 tools; earlier: §4: chart data tables implemented with XLSX round-trip and print/PDF; earlier: §13: Solver Options; earlier: §13: Solver Load/Save Model and Reset All) · **Target:** Microsoft Excel (Microsoft 365)
+> **Last reviewed:** 2026-10-11 · **Last updated:** 2026-12-23 · **Change:** minor (§11: regional formats; earlier: §21: VBA rules, validation, sorting, charts and more events; earlier: §21: VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: §21: VBA events, defined names, multi-area ranges, R1C1; earlier: §21: VBA recording and document modules; earlier: §21: the VBA editor writes modules back into the project; earlier: §21: VBA macros run; earlier: §5: Arabic PDF output preserves cell direction, joined glyphs and RTL sheet geometry; earlier: §17: equations; earlier: §13: Solver Sensitivity report; earlier: §4: chart resizing is no longer a gap; earlier: §13: Analysis ToolPak has all 19 tools; earlier: §4: chart data tables implemented with XLSX round-trip and print/PDF; earlier: §13: Solver Options; earlier: §13: Solver Load/Save Model and Reset All) · **Target:** Microsoft Excel (Microsoft 365)
 
 Every known shortfall against Excel, one entry each, ranked by user impact (what blocks someone
 using Celdas for real work first). This is the work list: pick from the top, check the open
@@ -129,7 +129,10 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
 - Catalog: ribbon-only in five languages (#31, #104, #82; ~12% of strings each), and 943 strings
   (~43%) in Japanese (10-17) and Brazilian Portuguese, including the dialog labels, messages, File
   view and menus. The remaining dialogs, menus and messages are English; en-US function names and
-  separators (#45); German in PR #163. **Estimate:**
+  separators (#45); German in PR #163.
+- Regional formats: numbers, dates, money, list separators and CSV follow the system's region
+  (0.28.0). Left: the custom-format box shows canonical codes (`#,##0.00`, `m/d/yyyy`), macros
+  read and write numbers canonically, and only Spanish has localized function names. **Estimate:**
   100–165 h including #5. [localization-parity.md](localization-parity.md)
 
 ### 12. Get & Transform, external data, data model (F)
@@ -202,6 +205,7 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-23 | minor | §11: number, date and money formats and CSV separators follow the region |
 | 2026-12-22 | minor | §21: VBA conditional formats, validation, sorting, chart objects, goal seek and the remaining events done |
 | 2026-12-22 | minor | §21: VBA tables, filters with criteria, `SpecialCells`, sheet visibility, copy, move and protection, RegExp and FileSystemObject done; what is left listed |
 | 2026-12-21 | minor | §21: VBA events run (own approval), `Names`, `Union`/`Intersect`/`Areas` and R1C1 formulas done; the events and objects still missing listed |

@@ -1,7 +1,7 @@
 //! Renders the whole Celdas window offscreen (wgpu, no window) to a PNG.
 //!
 //! `cargo run --release -p celdas-ui-egui --example snapshot -- [--sample sales] [--in file.xlsx]
-//!  [--size 1440x900] [--scale 2] [--cmd 'id={json}']... [--tab Insert] [--dark] [--window-controls] [--file-page options] [--language en|es|zh|ja|ko|ru|pt|de|cs|fr|tr]
+//!  [--size 1440x900] [--scale 2] [--cmd 'id={json}']... [--tab Insert] [--dark] [--window-controls] [--file-page options] [--region es-ES] [--language en|es|zh|ja|ko|ru|pt|de|cs|fr|tr]
 //!  [--assistant] [--pane name] [--object id] [--dialog 'name={json}'] [--refedit key=A1:B2] [--hf-edit header|footer] out.png`
 //!
 //! `--refedit key=range` collapses the open dialog to its reference box `key`, then selects
@@ -28,6 +28,7 @@ fn main() {
     let mut chart: Option<u32> = None;
     let mut dialog: Option<String> = None;
     let mut language: Option<String> = None;
+    let mut region: Option<String> = None;
     let mut recent: Vec<String> = vec![];
     let mut hf_edit: Option<String> = None;
     let mut refedit: Option<String> = None;
@@ -99,6 +100,10 @@ fn main() {
                 i += 1;
                 hf_edit = args.get(i).cloned();
             }
+            "--region" => {
+                i += 1;
+                region = args.get(i).cloned();
+            }
             "--language" => {
                 i += 1;
                 language = args.get(i).cloned();
@@ -110,6 +115,9 @@ fn main() {
     // Catalog the installed fonts first (the app scans in the background from its first frame), so
     // the workbook's fonts are drawn in their own faces, not a substitute.
     let _ = celdas_ui_egui::fonts::catalog();
+    if let Some(tag) = &region {
+        celdas_engine::core::region::set_current(celdas_engine::core::region::lookup(tag));
+    }
     let mut session = Session::new();
     if let Some(p) = &input {
         session.execute("file.open", json!({"path": p})).expect("open");
@@ -148,6 +156,7 @@ fn main() {
                 {
                     app.ui.language = l;
                 }
+                app.ui.region = region.clone().unwrap_or_default();
                 if input.is_some() {
                     // As the app does after opening a file.
                     celdas_ui_egui::macro_ui::ask_about_events(&mut app);

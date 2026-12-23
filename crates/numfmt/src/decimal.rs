@@ -219,7 +219,7 @@ pub(crate) fn fixed(a: f64, decimals: usize) -> (String, String) {
 
 /// General format squeezed into `max_chars` characters. Excel shows fewer decimals, then
 /// scientific notation, then "####" when a column is narrow; `None` means the caller paints "####".
-pub fn format_general_fit(n: f64, max_chars: usize) -> Option<String> {
+pub(crate) fn general_fit(n: f64, max_chars: usize) -> Option<String> {
     // The widest fixed rendering of a double is about 330 characters; a larger request only
     // pads zero decimals the trim below throws away.
     let max_chars = max_chars.min(1024);
@@ -316,26 +316,26 @@ mod tests {
     }
 
     #[test]
-    fn general_fit() {
-        assert_eq!(format_general_fit(1e11, 11).as_deref(), Some("1E+11"));
-        assert_eq!(format_general_fit(12345678901.0, 11).as_deref(), Some("12345678901"));
+    fn general_fits() {
+        assert_eq!(general_fit(1e11, 11).as_deref(), Some("1E+11"));
+        assert_eq!(general_fit(12345678901.0, 11).as_deref(), Some("12345678901"));
         // A huge width neither allocates width-sized padding nor changes the text.
-        assert_eq!(format_general_fit(1.5, usize::MAX).as_deref(), Some("1.5"));
-        assert_eq!(format_general_fit(123456789012.0, 11).as_deref(), Some("1.23457E+11"));
-        assert_eq!(format_general_fit(0.1 + 0.2, 11).as_deref(), Some("0.3"));
-        assert_eq!(format_general_fit(1.0 / 3.0, 11).as_deref(), Some("0.333333333"));
-        assert_eq!(format_general_fit(123456.789012, 11).as_deref(), Some("123456.789"));
-        assert_eq!(format_general_fit(1e-10, 11).as_deref(), Some("1E-10"));
-        assert_eq!(format_general_fit(0.0000123456789, 11).as_deref(), Some("1.23457E-05"));
-        assert_eq!(format_general_fit(0.0001, 11).as_deref(), Some("0.0001"));
-        assert_eq!(format_general_fit(-5.0, 11).as_deref(), Some("-5"));
-        assert_eq!(format_general_fit(0.0, 11).as_deref(), Some("0"));
-        assert_eq!(format_general_fit(1234.5678, 6).as_deref(), Some("1234.6"));
-        assert_eq!(format_general_fit(1234.5678, 4).as_deref(), Some("1235"));
-        assert_eq!(format_general_fit(123456.0, 5).as_deref(), Some("1E+05"));
-        assert_eq!(format_general_fit(123456.0, 3), None);
-        assert_eq!(format_general_fit(9.99999999999, 5).as_deref(), Some("10"));
-        assert_eq!(format_general_fit(f64::NAN, 11), None);
-        assert_eq!(format_general_fit(1.7976931348623157e308, 11).as_deref(), Some("1.7977E+308"));
+        assert_eq!(general_fit(1.5, usize::MAX).as_deref(), Some("1.5"));
+        assert_eq!(general_fit(123456789012.0, 11).as_deref(), Some("1.23457E+11"));
+        assert_eq!(general_fit(0.1 + 0.2, 11).as_deref(), Some("0.3"));
+        assert_eq!(general_fit(1.0 / 3.0, 11).as_deref(), Some("0.333333333"));
+        assert_eq!(general_fit(123456.789012, 11).as_deref(), Some("123456.789"));
+        assert_eq!(general_fit(1e-10, 11).as_deref(), Some("1E-10"));
+        assert_eq!(general_fit(0.0000123456789, 11).as_deref(), Some("1.23457E-05"));
+        assert_eq!(general_fit(0.0001, 11).as_deref(), Some("0.0001"));
+        assert_eq!(general_fit(-5.0, 11).as_deref(), Some("-5"));
+        assert_eq!(general_fit(0.0, 11).as_deref(), Some("0"));
+        assert_eq!(general_fit(1234.5678, 6).as_deref(), Some("1234.6"));
+        assert_eq!(general_fit(1234.5678, 4).as_deref(), Some("1235"));
+        assert_eq!(general_fit(123456.0, 5).as_deref(), Some("1E+05"));
+        assert_eq!(general_fit(123456.0, 3), None);
+        assert_eq!(general_fit(9.99999999999, 5).as_deref(), Some("10"));
+        assert_eq!(general_fit(f64::NAN, 11), None);
+        assert_eq!(general_fit(1.7976931348623157e308, 11).as_deref(), Some("1.7977E+308"));
     }
 }

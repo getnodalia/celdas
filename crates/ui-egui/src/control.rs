@@ -297,6 +297,11 @@ pub fn handle(app: &mut SheetApp, ctx: &egui::Context, method: &str, p: &Json) -
                     "existing file.print sheet/pagination params → {printing,bytes,pending}; submits without opening a dialog",
                 ),
                 ("app.language.set", "Interface Language", language_params.as_str()),
+                (
+                    "app.region.set",
+                    "Region",
+                    "{region: tag such as \"es-ES\", or \"system\"} → {region}; how numbers, dates and money are typed and shown",
+                ),
                 ("app.language.english", "Interface Language: English", ""),
                 ("app.language.japanese", "Interface Language: Japanese", ""),
             ] {

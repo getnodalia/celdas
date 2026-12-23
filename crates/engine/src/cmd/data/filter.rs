@@ -119,10 +119,10 @@ fn filter_column(s: &mut Session, p: &Json) -> Result<Json> {
             blanks: bool_param(p, "blanks").unwrap_or(false),
         })
     } else if let Some(c) = p.get("custom") {
-        let a =
-            (c.get("op").and_then(Json::as_str).unwrap_or("=").to_string(), c.get("value").map(crate::cmd::edit::json_to_input).unwrap_or_default());
-        let b =
-            c.get("op2").and_then(Json::as_str).map(|o| (o.to_string(), c.get("value2").map(crate::cmd::edit::json_to_input).unwrap_or_default()));
+        let sys = s.doc()?.wb.date_system;
+        let value = |key: &str| c.get(key).map(|v| crate::cmd::canonical_entry(&crate::cmd::edit::json_to_input(v), sys)).unwrap_or_default();
+        let a = (c.get("op").and_then(Json::as_str).unwrap_or("=").to_string(), value("value"));
+        let b = c.get("op2").and_then(Json::as_str).map(|o| (o.to_string(), value("value2")));
         Some(FilterCriterion::Custom { a, b, and: c.get("and").and_then(Json::as_bool).unwrap_or(true) })
     } else if let Some(t) = p.get("top") {
         Some(FilterCriterion::Top10 {
@@ -155,7 +155,7 @@ fn filter_column(s: &mut Session, p: &Json) -> Result<Json> {
 
 /// Does a value pass a custom comparison (`>`, `=*abc*`, `<>x`…)?
 fn custom_ok(v: &Value, text: &str, op: &str, crit: &str) -> bool {
-    let num = celdas_core::parse::parse_number_text(crit);
+    let num = celdas_core::parse::parse_canonical_number(crit);
     let cmp = match (v.as_f64(), num) {
         (Some(a), Some(b)) => a.partial_cmp(&b),
         // A numeric ordering comparison only matches numbers; blanks and text never do.
@@ -256,7 +256,9 @@ pub(crate) fn apply_filter(wb: &mut Workbook, sheet: usize) {
                     if filter_blank(&v) {
                         *blanks
                     } else {
-                        values.iter().any(|x| x.eq_ignore_ascii_case(&text) || x.eq_ignore_ascii_case(&v.display()))
+                        values.iter().any(|x| {
+                            x.eq_ignore_ascii_case(&text) || x.eq_ignore_ascii_case(&v.display()) || x.eq_ignore_ascii_case(&v.canonical_text())
+                        })
                     }
                 }
                 FilterCriterion::Custom { a, b, and } => {
