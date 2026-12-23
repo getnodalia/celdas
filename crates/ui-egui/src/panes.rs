@@ -10,6 +10,14 @@ use crate::theme::{self, Tokens};
 
 mod chart_axes;
 
+/// A task pane is an island beside the sheet's (Nodalia Design), ending level with it. The gap to
+/// the sheet is the sheet's own margin.
+pub(crate) fn frame(app: &SheetApp, t: &Tokens) -> egui::Frame {
+    let g = theme::ISLAND_GAP as i8;
+    let bottom = if crate::tabs::shown(app) { 0 } else { g };
+    theme::island(t, egui::Margin::same(12), egui::Margin { left: 0, right: g, top: 0, bottom })
+}
+
 pub fn show(app: &mut SheetApp, ui: &mut Ui) {
     // The Comments pane is engine state (`review.showComments`, so agents can drive it); the other
     // panes are UI state. One pane shows at a time: opening another one closes Comments.
@@ -24,7 +32,7 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
     // Capped at half the window so a pane can never cover the sheet, whatever its content asks for.
     let max = (ui.available_width() / 2.0).max(300.0);
     let panel = egui::Panel::right("task_pane").default_size(300.0).max_size(max).resizable(true);
-    panel.frame(egui::Frame::NONE.fill(t.ribbon).inner_margin(10)).show(ui, |ui| {
+    panel.show_separator_line(false).frame(frame(app, &t)).show(ui, |ui| {
         ui.horizontal(|ui| {
             let title = match pane.as_str() {
                 "comments" => "Comments",
@@ -64,51 +72,45 @@ fn comments(app: &mut SheetApp, ui: &mut Ui) {
     }
     let t = crate::theme::Tokens::get(ui.ctx());
     for (cell, c) in list {
-        egui::Frame::NONE
-            .fill(if c.resolved { t.window } else { t.menu_bg })
-            .corner_radius(6.0)
-            .inner_margin(8.0)
-            .stroke(egui::Stroke::new(1.0, t.separator))
-            .show(ui, |ui| {
-                ui.set_width(ui.available_width());
-                ui.horizontal_wrapped(|ui| {
-                    if ui.link(egui::RichText::new(&cell).strong()).clicked() {
-                        let _ = app.run("selection.set", json!({"cell": cell}));
-                        app.grid.ensure_visible = true;
-                    }
-                    ui.label(egui::RichText::new(&c.author).color(t.text_dim));
-                    if c.resolved {
-                        ui.label(egui::RichText::new(crate::i18n::ui_tr(ui, "Resolved")).small().color(t.accent));
-                    }
-                });
-                ui.label(&c.text);
-                for (a, txt) in &c.replies {
-                    ui.label(egui::RichText::new(format!("↳ {a}: {txt}")).color(t.text));
+        egui::Frame::NONE.fill(theme::ndl(theme::palette_of(&t).control_bg)).corner_radius(8.0).inner_margin(10.0).show(ui, |ui| {
+            // The card has the fill controls have on the pane, so on it they take the pane's.
+            ui.visuals_mut().widgets.inactive.weak_bg_fill = t.ribbon;
+            ui.visuals_mut().extreme_bg_color = t.ribbon;
+            ui.set_width(ui.available_width());
+            ui.horizontal_wrapped(|ui| {
+                if ui.link(egui::RichText::new(&cell).strong()).clicked() {
+                    let _ = app.run("selection.set", json!({"cell": cell}));
+                    app.grid.ensure_visible = true;
                 }
-                let key = egui::Id::unique(("reply", &cell));
-                let mut draft: String = ui.ctx().data_mut(|m| m.get_temp(key)).unwrap_or_default();
-                // Buttons first, right to left, so the reply field gets exactly the width they leave:
-                // a field sized by a guess wider than the row pushes the resizable pane wider every frame.
-                ui.horizontal(|ui| {
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.small_button(crate::i18n::ui_tr(ui, "Delete")).clicked() {
-                            app.run_or_alert("review.deleteComment", json!({"cell": cell}));
-                        }
-                        if ui.small_button(crate::i18n::ui_tr(ui, if c.resolved { "Reopen" } else { "Resolve" })).clicked() {
-                            app.run_or_alert("review.resolveComment", json!({"cell": cell, "resolved": !c.resolved}));
-                        }
-                        let send = ui.small_button(crate::i18n::ui_tr(ui, "Send")).clicked();
-                        let r = ui.add(
-                            egui::TextEdit::singleline(&mut draft).hint_text(crate::i18n::ui_tr(ui, "Reply…")).desired_width(ui.available_width()),
-                        );
-                        if (r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) || send) && !draft.is_empty() {
-                            app.run_or_alert("review.replyComment", json!({"cell": cell, "text": draft}));
-                            draft.clear();
-                        }
-                    });
-                });
-                ui.ctx().data_mut(|m| m.insert_temp(key, draft));
+                ui.label(egui::RichText::new(&c.author).color(t.text_dim));
+                if c.resolved {
+                    ui.label(egui::RichText::new(crate::i18n::ui_tr(ui, "Resolved")).small().color(t.accent));
+                }
             });
+            ui.label(&c.text);
+            for (a, txt) in &c.replies {
+                ui.label(egui::RichText::new(format!("↳ {a}: {txt}")).color(t.text));
+            }
+            let key = egui::Id::unique(("reply", &cell));
+            let mut draft: String = ui.ctx().data_mut(|m| m.get_temp(key)).unwrap_or_default();
+            let r = ui.add(egui::TextEdit::singleline(&mut draft).hint_text(crate::i18n::ui_tr(ui, "Reply…")).desired_width(ui.available_width()));
+            let mut send = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            // Wrapped: a row wider than the card pushes the resizable pane wider every frame.
+            ui.horizontal_wrapped(|ui| {
+                send |= ui.small_button(crate::i18n::ui_tr(ui, "Send")).clicked();
+                if ui.small_button(crate::i18n::ui_tr(ui, if c.resolved { "Reopen" } else { "Resolve" })).clicked() {
+                    app.run_or_alert("review.resolveComment", json!({"cell": cell, "resolved": !c.resolved}));
+                }
+                if ui.small_button(crate::i18n::ui_tr(ui, "Delete")).clicked() {
+                    app.run_or_alert("review.deleteComment", json!({"cell": cell}));
+                }
+            });
+            if send && !draft.is_empty() {
+                app.run_or_alert("review.replyComment", json!({"cell": cell, "text": draft}));
+                draft.clear();
+            }
+            ui.ctx().data_mut(|m| m.insert_temp(key, draft));
+        });
         ui.add_space(6.0);
     }
 }
@@ -149,6 +151,7 @@ fn selection(app: &mut SheetApp, ui: &mut Ui) {
     if items.is_empty() {
         ui.label(egui::RichText::new(crate::i18n::ui_tr(ui, "There are no shapes, pictures or charts on this sheet.")).italics());
     }
+    let dim = Tokens::get(ui.ctx()).text_dim;
     for it in items.iter().rev() {
         let kind = it["kind"].as_str().unwrap_or("").to_string();
         let id = it["id"].as_u64().unwrap_or(0) as u32;
@@ -158,13 +161,13 @@ fn selection(app: &mut SheetApp, ui: &mut Ui) {
             if ui.selectable_label(sel, it["name"].as_str().unwrap_or("")).clicked() {
                 app.selected_object = obj;
             }
-            if ui.small_button("▲").on_hover_text(crate::i18n::ui_tr(ui, "Bring Forward")).clicked() {
+            if crate::widgets::icon_button(ui, crate::icons::Icon::ChevronUp, dim, "Bring Forward", vec2(18.0, 18.0)).clicked() {
                 app.run_or_alert("arrange.bringForward", json!({"kind": kind, "id": id}));
             }
-            if ui.small_button("▼").on_hover_text(crate::i18n::ui_tr(ui, "Send Backward")).clicked() {
+            if crate::widgets::icon_button(ui, crate::icons::Icon::Chevron, dim, "Send Backward", vec2(18.0, 18.0)).clicked() {
                 app.run_or_alert("arrange.sendBackward", json!({"kind": kind, "id": id}));
             }
-            if crate::widgets::icon_button(ui, crate::icons::Icon::Close, Tokens::get(ui.ctx()).text_dim, "Delete", vec2(18.0, 18.0)).clicked() {
+            if crate::widgets::icon_button(ui, crate::icons::Icon::Close, dim, "Delete", vec2(18.0, 18.0)).clicked() {
                 app.run_or_alert("object.delete", json!({"kind": kind, "id": id}));
             }
         });
