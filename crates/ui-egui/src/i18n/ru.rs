@@ -1580,6 +1580,45 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "The number is not valid." => "Недопустимое число.",
         "The reference is not valid." => "Недопустимая ссылка.",
         "The entry is not valid." => "Недопустимое значение.",
+        "All Methods" => "Все методы",
+        "Answer" => "Результаты",
+        "Ask (overwrite, shift down or shift right)" => "Спрашивать (перезаписать, сдвинуть вниз или вправо)",
+        "Convergence:" => "Сходимость:",
+        "Current step" => "Текущий шаг",
+        "Don't run" => "Не запускать",
+        "Evolutionary" => "Эволюционный",
+        "Inputs" => "Входные данные",
+        "Integer Optimality (%):" => "Целочисленная оптимальность (%):",
+        "Limits" => "Пределы",
+        "Max Evaluations:" => "Макс. число вычислений:",
+        "Maximum Generations without Improvement:" => "Макс. число поколений без улучшения:",
+        "Mutation Rate:" => "Частота мутаций:",
+        "Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints." => {
+            "Требуется Simplex LP или GRG нелинейный, целевая функция Max или Min и отсутствие ограничений целочисленности."
+        }
+        "Needs an optimal or converged solution: Solver stopped before reaching one." => {
+            "Требуется оптимальное или сошедшееся решение: Поиск решения остановился, не достигнув его."
+        }
+        "Overwrite the data" => "Перезаписать данные",
+        "Population Size:" => "Размер популяции:",
+        "Random Seed:" => "Начальное значение генератора:",
+        "Sensitivity" => "Чувствительность",
+        "Shift the data down" => "Сдвинуть данные вниз",
+        "Shift the data right" => "Сдвинуть данные вправо",
+        "Writes" => "Записывает",
+        "Writes over data" => "Перезаписывает данные",
+        "any" => "любое",
+        "at least " => "не менее ",
+        "at most " => "не более ",
+        "contains" => "содержит",
+        "doesn't equal" => "не равно",
+        "equals" => "равно",
+        "is at least" => "не менее",
+        "is at most" => "не более",
+        "is empty" => "пуста",
+        "is greater than" => "больше",
+        "is less than" => "меньше",
+        "isn't empty" => "не пуста",
         _ => return None,
     })
 }

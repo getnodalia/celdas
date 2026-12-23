@@ -1575,6 +1575,45 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "The number is not valid." => "Číslo není platné.",
         "The reference is not valid." => "Odkaz není platný.",
         "The entry is not valid." => "Zadání není platné.",
+        "All Methods" => "Všechny metody",
+        "Answer" => "Výsledek",
+        "Ask (overwrite, shift down or shift right)" => "Zeptat se (přepsat, posunout dolů nebo doprava)",
+        "Convergence:" => "Konvergence:",
+        "Current step" => "Aktuální krok",
+        "Don't run" => "Nespouštět",
+        "Evolutionary" => "Evoluční",
+        "Inputs" => "Vstupy",
+        "Integer Optimality (%):" => "Celočíselná optimalita (%):",
+        "Limits" => "Meze",
+        "Max Evaluations:" => "Maximální počet vyhodnocení:",
+        "Maximum Generations without Improvement:" => "Maximální počet generací bez zlepšení:",
+        "Mutation Rate:" => "Míra mutace:",
+        "Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints." => {
+            "Vyžaduje Simplex LP nebo GRG nelineární, účelovou funkci Max nebo Min a žádná celočíselná omezení."
+        }
+        "Needs an optimal or converged solution: Solver stopped before reaching one." => {
+            "Vyžaduje optimální nebo konvergované řešení: Řešitel se zastavil dříve, než jej dosáhl."
+        }
+        "Overwrite the data" => "Přepsat data",
+        "Population Size:" => "Velikost populace:",
+        "Random Seed:" => "Náhodné semeno:",
+        "Sensitivity" => "Citlivost",
+        "Shift the data down" => "Posunout data dolů",
+        "Shift the data right" => "Posunout data doprava",
+        "Writes" => "Zapisuje",
+        "Writes over data" => "Přepisuje data",
+        "any" => "libovolné",
+        "at least " => "alespoň ",
+        "at most " => "nejvýše ",
+        "contains" => "obsahuje",
+        "doesn't equal" => "nerovná se",
+        "equals" => "se rovná",
+        "is at least" => "je alespoň",
+        "is at most" => "je nejvýše",
+        "is empty" => "je prázdná",
+        "is greater than" => "je větší než",
+        "is less than" => "je menší než",
+        "isn't empty" => "není prázdná",
         _ => return None,
     })
 }

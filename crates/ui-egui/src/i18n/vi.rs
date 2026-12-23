@@ -1567,6 +1567,45 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "The number is not valid." => "Số không hợp lệ.",
         "The reference is not valid." => "Tham chiếu không hợp lệ.",
         "The entry is not valid." => "Mục nhập không hợp lệ.",
+        "All Methods" => "Tất cả phương pháp",
+        "Answer" => "Đáp án",
+        "Ask (overwrite, shift down or shift right)" => "Hỏi (ghi đè, dịch xuống hoặc dịch sang phải)",
+        "Convergence:" => "Hội tụ:",
+        "Current step" => "Bước hiện tại",
+        "Don't run" => "Không chạy",
+        "Evolutionary" => "Tiến hóa",
+        "Inputs" => "Đầu vào",
+        "Integer Optimality (%):" => "Độ tối ưu nguyên (%):",
+        "Limits" => "Giới hạn",
+        "Max Evaluations:" => "Số lần đánh giá tối đa:",
+        "Maximum Generations without Improvement:" => "Số thế hệ tối đa không cải thiện:",
+        "Mutation Rate:" => "Tỷ lệ đột biến:",
+        "Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints." => {
+            "Cần Simplex LP hoặc GRG phi tuyến, hàm mục tiêu Max hoặc Min và không có ràng buộc số nguyên."
+        }
+        "Needs an optimal or converged solution: Solver stopped before reaching one." => {
+            "Cần lời giải tối ưu hoặc đã hội tụ: Solver đã dừng trước khi đạt được."
+        }
+        "Overwrite the data" => "Ghi đè dữ liệu",
+        "Population Size:" => "Kích thước quần thể:",
+        "Random Seed:" => "Hạt giống ngẫu nhiên:",
+        "Sensitivity" => "Độ nhạy",
+        "Shift the data down" => "Dịch dữ liệu xuống",
+        "Shift the data right" => "Dịch dữ liệu sang phải",
+        "Writes" => "Ghi",
+        "Writes over data" => "Ghi đè dữ liệu",
+        "any" => "bất kỳ",
+        "at least " => "ít nhất ",
+        "at most " => "tối đa ",
+        "contains" => "chứa",
+        "doesn't equal" => "không bằng",
+        "equals" => "bằng",
+        "is at least" => "ít nhất là",
+        "is at most" => "tối đa là",
+        "is empty" => "trống",
+        "is greater than" => "lớn hơn",
+        "is less than" => "nhỏ hơn",
+        "isn't empty" => "không trống",
         _ => return None,
     })
 }

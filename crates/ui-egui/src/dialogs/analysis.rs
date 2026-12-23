@@ -329,10 +329,10 @@ fn solver_options(ui: &mut egui::Ui, d: &mut Dialog, edit: impl Fn(&mut egui::Ui
     let mut done = false;
     egui::Grid::new("solverOptions").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
         for (title, keys) in [("All Methods", &SOLVER_OPTIONS[..2]), ("Evolutionary", &SOLVER_OPTIONS[2..])] {
-            ui.label(egui::RichText::new(title).strong());
+            ui.label(egui::RichText::new(crate::i18n::ui_tr(ui, title)).strong());
             ui.end_row();
             for (key, label, _) in keys {
-                ui.label(*label);
+                ui.label(crate::i18n::ui_tr(ui, label));
                 edit(ui, d, key, 100.0, label);
                 ui.end_row();
             }
@@ -703,7 +703,9 @@ pub(super) fn solver_results(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dial
         ui.label(crate::i18n::ui_tr(ui, "Reports:"));
         for (key, label) in [("answerReport", "Answer"), ("sensitivityReport", "Sensitivity"), ("limitsReport", "Limits")] {
             let mut on = offered(key) && d.values.get(key).and_then(Json::as_bool).unwrap_or(false);
-            let check = ui.add_enabled(offered(key), egui::Checkbox::new(&mut on, label)).on_disabled_hover_text(why_not);
+            let check = ui
+                .add_enabled(offered(key), egui::Checkbox::new(&mut on, crate::i18n::ui_tr(ui, label).to_string()))
+                .on_disabled_hover_text(crate::i18n::ui_tr(ui, why_not).to_string());
             if check.changed() {
                 d.values.insert(key.into(), json!(on));
             }
