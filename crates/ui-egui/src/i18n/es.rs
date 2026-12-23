@@ -1646,6 +1646,10 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "No comments on this sheet yet. Select a cell and choose New Comment." => {
             "Esta hoja aún no tiene comentarios. Selecciona una celda y elige Nuevo comentario."
         }
+        "Resolve" => "Resolver",
+        "Reopen" => "Reabrir",
+        "Selection" => "Selección",
+        "Format Chart Area" => "Formato del área del gráfico",
         "Resolved" => "Resuelto",
         "Send" => "Enviar",
         "Reply…" => "Responder…",
