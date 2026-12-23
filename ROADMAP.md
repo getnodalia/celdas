@@ -135,6 +135,7 @@ Ranked; estimates in Opus 5.5 agent-hours. Detail and the full beta-gate list in
 
 | Date | What landed |
 |---|---|
+| 2026-12-23 | 0.31.0: Nodalia's own icons across the ribbon and menus, from the Office set of `nodalia_theme::icons::suite` (nodalia-design#190). Scores unchanged. Checked with light and dark screenshots of every tab |
 | 2026-12-23 | 0.30.0: numbers, dates and money are typed and shown in the system's region (or the one chosen in Preferences): cells, formulas, `TEXT`, CSV, charts and dialogs; files and commands stay canonical (`crates/ui-egui/tests/it/regional_format.rs`); not compared with Excel |
 | 2026-12-22 | 0.27.2: the docked panes (Comments, Watch, Selection, Format Chart, PivotTable Fields) are islands beside the sheet, with the sheet tabs under the sheet only; comments are filled cards; four pane strings translated in the 18 catalogues. Evidence: `pane_islands`; light, dark and Spanish screenshots on Linux only. Scores unchanged |
 | 2026-12-22 | 0.27.2: the title bar's command search is a field that says what it does, as in Letra and Lámina (its magnifier alone in a narrow window), and a long workbook name moves aside before it is cut. Evidence: `title_search` and `title_bar_tests`; light, dark, Spanish and German screenshots on Linux only. Scores unchanged |

@@ -31,8 +31,8 @@ render "$SVG" 1024 "$DIR/celdas-1024.png"
 render "$MAC" 512 "$DIR/celdas-macos-512.png"
 
 # Linux hicolor theme: the scalable icon sits on the Nodalix/Colloid app grid (224/256 tile,
-# 16 px margin, 51.5 px radius, soft shadow). It is made by tools/nodalia-app-icon.py in
-# nodalix-icon-theme and committed; every hicolor size is rendered from it.
+# 16 px margin, 51.5 px radius, soft shadow). It is made by tools/app-icon in
+# nodalia-design and committed; every hicolor size is rendered from it.
 LINUX="$DIR/hicolor/scalable/apps/$ID.svg"
 for s in 16 24 32 48 64 128 256 512; do
   mkdir -p "$DIR/hicolor/${s}x${s}/apps"

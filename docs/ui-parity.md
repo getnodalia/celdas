@@ -268,6 +268,7 @@ scrollbar bugs 2–4 · pixel/feel pass against observed Excel 7–12.
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | Nodalia's own icons (0.31.0): the ribbon and menus draw the Office set of `nodalia_theme::icons::suite`, 269 drawings of solid pieces in the colour of what each stands for, one ink when disabled; formatting glyphs stay in ink. Checked with light and dark screenshots of every ribbon tab; parity scores unchanged |
 | 2026-12-21 | minor | Alt+F11 and the Visual Basic editor listed as done (they shipped in 0.5.0); opening a workbook with event macros asks whether they may run on their own |
 | 2026-11-05 | minor | Reconcile upstream form-control coverage with the CJK baseline and cell-alignment updates |
 | 2026-11-04 | minor | Keep centered emoji and symbol fallback placement when a row starts with a fallback or contains only fallbacks; use primary or baseline-aligned glyphs to anchor cell alignment |
