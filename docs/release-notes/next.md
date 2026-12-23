@@ -46,8 +46,6 @@ La próxima versión de Celdas abre los formularios de las macros, les da botone
 
 ### Correcciones
 
-- **`Range("A1") = 1` escribe en la celda.** También `Cells(1, 1) = 1`, `ActiveCell = 1` y `[A1] = 1`. Antes no hacían nada ni avisaban, así que una macro podía terminar con celdas sin rellenar.
-- Asignar un valor a una propiedad de solo lectura da un error en vez de ignorarse.
 - Los cuadros de texto y formas de un `.xlsx` conservan al guardar sus colores, alineación y márgenes.
 - Un eje de gráfico con texto en su formato, como `0"°"`, ya no deja el gráfico dañado al guardar.
 - Convertir a JSON un libro que ocuparía demasiado da un error en vez de cerrar el programa.
@@ -115,8 +113,6 @@ La próxima versión de Celdas abre los formularios de las macros, les da botone
 
 ### Fixes
 
-- **`Range("A1") = 1` writes to the cell.** So do `Cells(1, 1) = 1`, `ActiveCell = 1` and `[A1] = 1`. They did nothing and gave no warning, so a macro could end with cells left unfilled.
-- Giving a value to a read-only property is an error instead of being ignored.
 - Text boxes and shapes of an `.xlsx` keep their colours, alignment and margins when you save.
 - A chart axis with text in its format, such as `0"°"`, no longer leaves the chart damaged on save.
 - Converting to JSON a workbook that would grow too large gives an error instead of closing the program.

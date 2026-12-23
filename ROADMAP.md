@@ -135,6 +135,7 @@ Ranked; estimates in Opus 5.5 agent-hours. Detail and the full beta-gate list in
 
 | Date | What landed |
 |---|---|
+| 2026-12-23 | 0.30.1: a VBA value given to a range without `.Value` (`Range("A1") = 1`) is written, it was silently lost; not compared with Excel |
 | 2026-12-23 | next release: VBA macros run later, on a key and from their own buttons in the menus and an Add-ins tab; `Range("A1") = 1` without `.Value` writes to the cell, which it did not ([macros.md](docs/macros.md#vba-macros)); not compared with Excel |
 | 2026-12-23 | next release: VBA makes, fills, filters, sorts and refreshes PivotTables, with the code Excel's recorder writes ([macros.md](docs/macros.md#pivottables)); PivotTables sort by a value, drop the subtotals of one field and repeat labels, kept in XLSX; not compared with Excel |
 | 2026-12-23 | next release: VBA reads and writes any file, `WithEvents` hears the application, workbooks and sheets, sheets go to another open workbook; filters by date period, date group and icon, kept in XLSX ([macros.md](docs/macros.md#vba-macros)); not compared with Excel |
