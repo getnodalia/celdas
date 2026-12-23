@@ -81,6 +81,58 @@ End Sub
 }
 
 #[test]
+fn cells_take_a_value_without_naming_their_property() {
+    let mut s = session(
+        r#"
+Sub Pon()
+    Dim ws As Worksheet, c As Range, d As Range
+    Set ws = ActiveSheet
+    Range("A1") = 1
+    Cells(2, 1) = 2
+    ws.Range("A3") = Range("A1")
+    ws.Cells(4, 1) = "=A2*2"
+    ThisWorkbook.Worksheets(1).Cells(5, 1) = 5
+    Set c = Range("B1")
+    c.Value = "b1"
+    c.Offset(1, 0) = "b2"
+    c.Offset(0, 1) = "c1"
+    Set d = c.Offset(1, 1)
+    d.Value = c.Value
+    c.Cells(3, 1) = "b3"
+    c(4, 1) = "b4"
+    c.Resize(1, 2).Offset(4, 0) = "b5"
+    Application.Range("D1") = "d1"
+    Range("D2").Select
+    ActiveCell = "d2"
+    Selection.Offset(1) = "d3"
+    With ws
+        .Range("D4") = "d4"
+        .Cells(5, 4) = Array("d5", "no")
+        .Rows(7) = 7
+    End With
+End Sub
+Sub Mal()
+    Range("A1").Address = "B2"
+End Sub
+Sub Peor()
+    ActiveSheet.Index = 3
+End Sub
+"#,
+    );
+    run(&mut s, "Pon");
+    let column = |a: &str| (1..=5).map(|r| text(&s, 0, &format!("{a}{r}"))).collect::<Vec<_>>();
+    assert_eq!(column("A"), ["1", "2", "1", "4", "5"]);
+    assert_eq!(column("B"), ["b1", "b2", "b3", "b4", "b5"]);
+    assert_eq!(column("D"), ["d1", "d2", "d3", "d4", "d5"]);
+    assert_eq!((text(&s, 0, "C1"), text(&s, 0, "C2")), ("c1".into(), "b1".into()));
+    assert_eq!((text(&s, 0, "C5"), text(&s, 0, "XFD7"), text(&s, 0, "F3")), ("b5".into(), "7".into(), "".into()));
+    // A property that can only be read says so instead of taking the value and losing it.
+    for name in ["Mal", "Peor"] {
+        assert!(s.execute("vba.run", json!({"procedure": name})).unwrap_err().to_string().contains("only be read"), "{name}");
+    }
+}
+
+#[test]
 fn a_cell_by_cell_loop_goes_in_as_blocks_and_one_undo_step() {
     let mut s =
         session("Sub Llena()\nDim i As Long, j As Long\nFor i = 1 To 200\nFor j = 1 To 20\nCells(i, j).Value = i + j\nNext j\nNext i\nEnd Sub\n");
