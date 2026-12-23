@@ -517,6 +517,7 @@ impl ExcelHost<'_> {
             },
             "areas" => self.areas_member(r, "item_or_all", args),
             "listobject" => self.table_at(r),
+            "pivottable" => self.pivot_at(r),
             "specialcells" => self.special_cells(r, args),
             "name" => self.range_name(r, assign),
             "font" | "interior" => Ok(self.look(Styled::Cells(r.clone()), name)),

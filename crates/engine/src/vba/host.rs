@@ -64,6 +64,8 @@ pub struct ExcelHost<'a> {
     pub caller: Option<String>,
     /// Properties of `Application` a macro sets and reads back (`ScreenUpdating`…).
     pub(super) props: HashMap<String, Value>,
+    /// The caption a value field of a PivotTable got after the one a macro holds it by (lower case).
+    pub(super) pivot_captions: HashMap<(usize, u32, String), Rc<str>>,
     pub(super) files: Files,
     /// The text streams of its FileSystemObject.
     pub(super) streams: Streams,
@@ -185,6 +187,7 @@ impl<'a> ExcelHost<'a> {
             messages: Vec::new(),
             caller: None,
             props: HashMap::new(),
+            pivot_captions: HashMap::new(),
             files: Files::default(),
             streams: Streams::default(),
             smooth: Default::default(),
@@ -453,8 +456,11 @@ impl Host for ExcelHost<'_> {
             };
         }
         // `ListRows(2).Range(1, 2)`: the arguments are the range's, not the property's.
-        let of_a_table = matches!(&x, XObj::ListObject(..) | XObj::ListColumn(..) | XObj::ListRow(..) | XObj::AutoFilter(..));
-        if of_a_table && !args.is_empty() && (name.ends_with("range") || name == "total") {
+        let of_a_table = matches!(
+            &x,
+            XObj::ListObject(..) | XObj::ListColumn(..) | XObj::ListRow(..) | XObj::AutoFilter(..) | XObj::PivotTable(..) | XObj::PivotField(..)
+        );
+        if of_a_table && !args.is_empty() && (name.ends_with("range") || name.starts_with("tablerange") || name == "total") {
             return match super::app::object_of(&self.member(obj, name, &[], None)?) {
                 Some(XObj::Range(r)) => self.range_member(&r, "item", args, assign),
                 _ => Err(VbError::new(91, "Object variable or With block variable not set")),
@@ -462,7 +468,7 @@ impl Host for ExcelHost<'_> {
         }
         match x {
             XObj::AutoFilter(b, n, t) if name == "filters" && !args.is_empty() => self.filters_member(b, &n, t, "item", args),
-            XObj::Application => self.app_member(name, args, assign),
+            XObj::Application => self.application(name, args, assign),
             XObj::WorksheetFunction => self.function_member(name, args),
             XObj::Workbooks => self.workbooks_member(name, args),
             XObj::Shell => self.shell_member(name, args),
@@ -500,6 +506,14 @@ impl Host for ExcelHost<'_> {
             XObj::ListColumn(b, id, i) => self.list_column_member(b, id, i, name, assign),
             XObj::ListRows(b, id) => self.list_rows_member(b, id, name, args),
             XObj::ListRow(b, id, i) => self.list_row_member(b, id, i, name),
+            XObj::PivotCaches(b) => self.pivot_caches_member(b, name, args),
+            XObj::PivotCache(b, source) => self.pivot_cache_member(b, &source, name, args, assign),
+            XObj::PivotTables(b, n) => self.pivot_tables_member(b, &n, name, args),
+            XObj::PivotTable(b, id) => self.pivot_table_member(b, id, name, args, assign),
+            XObj::PivotFields(b, id, set) => self.pivot_fields_member(b, id, set, name, args),
+            XObj::PivotField(b, id, key) => self.pivot_field_member(b, id, &key, name, args, assign),
+            XObj::PivotItems(b, id, f, shown) => self.pivot_items_member(b, id, &f, shown, name, args),
+            XObj::PivotItem(b, id, f, label) => self.pivot_item_member(b, id, &f, &label, name, assign),
             XObj::Names(b, n) => self.names_member(b, n, name, args),
             XObj::Name(b, n, d) => self.name_member(b, n, &d, name, assign),
             XObj::Font(r) => self.font_member(&r, name, assign),
@@ -603,6 +617,13 @@ impl Host for ExcelHost<'_> {
             XObj::ListObjects(b, n) => Ok(self.table_ids(b, &n)?.into_iter().map(|id| X::value(XObj::ListObject(b, id))).collect()),
             XObj::ListColumns(b, id) => Ok((0..self.table(b, id, |_, t| t.range.width())?).map(|i| X::value(XObj::ListColumn(b, id, i))).collect()),
             XObj::ListRows(b, id) => Ok((0..self.table_rows(b, id)?).map(|i| X::value(XObj::ListRow(b, id, i))).collect()),
+            XObj::PivotCaches(b) => Ok(self.cache_list(b)?.into_iter().map(|s| X::value(XObj::PivotCache(b, s))).collect()),
+            XObj::PivotTables(b, n) => self.pivot_list(b, &n),
+            XObj::PivotFields(b, id, set) => Ok(self.field_keys(b, id, set)?.into_iter().map(|k| X::value(XObj::PivotField(b, id, k))).collect()),
+            XObj::PivotItems(b, id, f, shown) => {
+                let items = self.item_list(b, id, &f, shown)?;
+                Ok(items.into_iter().map(|l| X::value(XObj::PivotItem(b, id, f.clone(), l))).collect())
+            }
             XObj::Entries(p, folders) => self.on_disk(false, |_| super::fso::entry_list(&p, folders)),
             XObj::SelectedItems(kind) => Ok(self.selected_items(kind)),
             XObj::Workbooks => Ok(std::iter::once(0)

@@ -37,6 +37,9 @@ pub mod ide;
 mod name_tests;
 mod names;
 mod objects;
+#[cfg(test)]
+mod pivot_tests;
+mod pivots;
 mod r1c1;
 mod range;
 mod range_ops;

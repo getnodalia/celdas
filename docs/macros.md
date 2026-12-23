@@ -1,6 +1,6 @@
 # Macros
 
-> **Last updated:** 2026-12-23 · **Change:** minor (VBA files, `WithEvents` on Excel objects, date and icon filters, sheets between workbooks; earlier: the whole VBA language: classes with events and interfaces, `Type`, `GoSub`, `Resume`, arguments by reference; earlier: VBA macros that ask, variables that stay, change events on undo and on inserting or deleting; earlier: VBA colours, conditional formats, validation, sorting, charts and more events; earlier: VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: VBA events, defined names, multi-area ranges and R1C1 formulas; earlier: form buttons run macros, `macro.run` takes `output`, and a button action kept in a hidden name comes back on reopen only while the file still agrees with it; earlier: a close that waits on the step editor's question runs in the editor's window, and a further close asked meanwhile waits for the answer or is refused; earlier: closing a workbook or quitting asks about the step editor's unsaved draft first; recording macros and the management commands; Record Macro takes a name, shortcut and description; the macro interface: Automate › Macros, the Macros and Record Macro dialogs, the step editor, shortcuts)
+> **Last updated:** 2026-12-23 · **Change:** minor (PivotTables from VBA, `Application.Match` and names with a dot; earlier: VBA files, `WithEvents` on Excel objects, date and icon filters, sheets between workbooks; earlier: the whole VBA language: classes with events and interfaces, `Type`, `GoSub`, `Resume`, arguments by reference; earlier: VBA macros that ask, variables that stay, change events on undo and on inserting or deleting; earlier: VBA colours, conditional formats, validation, sorting, charts and more events; earlier: VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: VBA events, defined names, multi-area ranges and R1C1 formulas; earlier: form buttons run macros, `macro.run` takes `output`, and a button action kept in a hidden name comes back on reopen only while the file still agrees with it; earlier: a close that waits on the step editor's question runs in the editor's window, and a further close asked meanwhile waits for the answer or is refused; earlier: closing a workbook or quitting asks about the step editor's unsaved draft first; recording macros and the management commands; Record Macro takes a name, shortcut and description; the macro interface: Automate › Macros, the Macros and Record Macro dialogs, the step editor, shortcuts)
 
 Celdas macros are typed, declarative lists of commands, not VBA. Every step runs a Celdas
 command (the same ids the ribbon, CLI and MCP use) or one of three bounded control steps. A macro
@@ -618,7 +618,41 @@ is open. The code can't cancel a key in `KeyDown` (it can in `KeyPress`). Accele
 effects and zoom are kept and not drawn, and ActiveX controls from other makers show as an empty
 box. The order of events follows the documentation and was not compared with Excel.
 
-Not covered: ActiveX and form-control events on the sheet, PivotTables and most built-in Excel
+### PivotTables
+
+`PivotCaches.Create(…).CreatePivotTable`, `PivotTableWizard` and `PivotTables.Add` make a PivotTable
+from a range, a table or a name, written as a `Range`, in A1 or in R1C1. A macro that Excel's
+recorder writes runs as it is, its block of settings included. From there:
+
+- fields: `Orientation`, `Position`, `AddFields`, `AddDataField`, `Function`, `Calculation`,
+  `NumberFormat`, `Caption` of a value, `CalculatedFields.Add`, `DataPivotField`;
+- items: `PivotItems(…).Visible`, `ShowDetail`, `CurrentPage`, `ClearAllFilters`, `AutoSort` by the
+  label or by a value;
+- layout: `RowAxisLayout`, `RepeatAllLabels`, `Subtotals(1)` per field, `SubtotalLocation`, grand
+  totals, `TableStyle2`;
+- data: `RefreshTable`, `PivotCache.Refresh`, `RefreshAll`, `ChangePivotCache`, `GetPivotData` and the
+  ranges of the report (`TableRange1`, `TableRange2`, `DataBodyRange`, `RowRange`, `ColumnRange`,
+  `PageRange`). `TableRange2.Clear` deletes the PivotTable.
+
+With `Application.DisplayAlerts = False` a report that grows takes the cells it needs, as in Excel;
+otherwise the macro stops with an error and changes nothing. A setting that Celdas doesn't have
+(`NullString`, `MergeLabels`…) is accepted with Excel's default and fails with another value, so a
+macro never believes it did something it didn't. Settings that only concern Excel's window or cache
+are remembered while the macro runs and not saved.
+
+Limits: a row or column field keeps its header as its name (`Caption` changes only values),
+`PivotFilters`, `AutoShow` (top 10), `Range.Group` on the report's dates, `PivotSelect` of a part,
+`DataRange` of a row or column field, subtotals other than the automatic one, a layout per field and
+sources outside the workbook are missing. A PivotChart is made from the window, not from a macro.
+Not compared with Excel.
+
+### Worksheet functions
+
+`WorksheetFunction.Match(…)` stops the macro when the function gives an error, and
+`Application.Match(…)` gives the error back for `IsError`, as in Excel. Names with a dot are written
+with an underscore (`Norm_Dist`, `StDev_P`).
+
+Not covered: ActiveX and form-control events on the sheet and most built-in Excel
 dialogs. A procedure that uses one fails with an error naming it, and changes nothing. The
 project a new workbook gets is written by Celdas and has not been checked against a copy of Excel
 here; Excel may offer to repair a project it does not like, and the code in it is kept.
@@ -641,8 +675,8 @@ unsupported names, now partly closed: the `xl*` constants (about 330 added), `Ra
 `Hidden` getter, unqualified `WorksheetFunction`/`Evaluate`/`Calculation`, `Public a, b As T`, and
 undeclared variables in modules without `Option Explicit`. A 49-idiom probe of common macro
 patterns went from 30 to the idioms listed in `crates/engine/src/vba/tests.rs`. Still missing:
-CommandBars,
-`PivotCaches` and Excel 4 macro sheets. Full 1:1 VBA is
+CommandBars
+and Excel 4 macro sheets. Full 1:1 VBA is
 not reached. Since 0.21.0 `Application.Run "Name", args` (also `Module.Name` and `'Book.xlsm'!Name`) calls a
 procedure of the project by name and returns its value. Since 0.22.0 events, `Union`/`Intersect`/`Areas`,
 `Names` and R1C1 formulas work, and the built-in constants of `MsgBox`, `Weekday` and `VarType` have

@@ -353,6 +353,14 @@ fn clear(s: &mut Session, p: &Json, what: &str) -> Result<Json> {
                     _ => {}
                 }
             }
+            // A report that is cleared whole takes its PivotTable with it, as in Excel.
+            let reports: Vec<usize> = match what {
+                "all" | "contents" => {
+                    let whole_report = |r: RangeRef| whole.contains_range(&r) && !(r.start.row..=r.end.row).any(|row| skip.contains(&row));
+                    (0..sh.pivots.len()).filter(|i| sh.pivots.get(*i).and_then(|p| p.last_range).is_some_and(whole_report)).collect()
+                }
+                _ => Vec::new(),
+            };
             if matches!(what, "all" | "comments") {
                 sh.comments.retain(|c, _| !cleared(*c));
             }
@@ -380,6 +388,9 @@ fn clear(s: &mut Session, p: &Json, what: &str) -> Result<Json> {
                         .collect();
                     cx.changed.extend(blocked);
                 }
+            }
+            for i in reports.into_iter().rev() {
+                super::pivot::forget_pivot(cx, sheet, i)?;
             }
         }
         Ok(Json::Null)

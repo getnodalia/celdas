@@ -287,3 +287,18 @@ fn a_filter_shows_the_rows_with_an_icon() {
     );
     assert_eq!(out, [" 40  50 ", "3"]);
 }
+
+#[test]
+fn application_calls_a_worksheet_function_and_gives_its_error_back() {
+    let out = printed(
+        "Debug.Print Application.Match(\"Sur\", Range(\"A1:A6\"), 0), IsError(Application.Match(\"Nada\", Range(\"A1:A6\"), 0)), Application.Sum(Range(\"B2:B6\"))\n\
+         Debug.Print Application.Pi, WorksheetFunction.Norm_S_Dist(0, True), Application.StDev_P(1, 3)",
+    );
+    assert_eq!(out, ["3\tTrue\t150", "3.14159265358979\t0.5\t1"]);
+    assert!(
+        run(&mut list(), "Debug.Print WorksheetFunction.Match(\"Nada\", Range(\"A1:A6\"), 0)")
+            .unwrap_err()
+            .contains("Unable to get the match property")
+    );
+    assert!(run(&mut list(), "Application.Nothing_Like_It").unwrap_err().contains("438"));
+}

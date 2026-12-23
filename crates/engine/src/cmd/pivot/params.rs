@@ -29,7 +29,7 @@ pub(super) fn func_param(v: Option<&str>) -> Option<PivotFunc> {
     })
 }
 
-pub(super) fn func_name(f: PivotFunc) -> &'static str {
+pub(crate) fn func_name(f: PivotFunc) -> &'static str {
     match f {
         PivotFunc::Sum => "sum",
         PivotFunc::Count => "count",
@@ -58,7 +58,7 @@ pub(super) fn show_as_param(v: &str) -> Option<PivotShowAs> {
     })
 }
 
-pub(super) fn show_as_name(v: PivotShowAs) -> &'static str {
+pub(crate) fn show_as_name(v: PivotShowAs) -> &'static str {
     match v {
         PivotShowAs::Normal => "normal",
         PivotShowAs::PercentOfGrandTotal => "percentOfGrandTotal",
@@ -87,7 +87,7 @@ pub(super) fn group_name(g: PivotDateGroup) -> &'static str {
     }
 }
 
-pub(super) fn sort_name(o: PivotSort) -> &'static str {
+pub(crate) fn sort_name(o: PivotSort) -> &'static str {
     match o {
         PivotSort::Asc => "asc",
         PivotSort::Desc => "desc",

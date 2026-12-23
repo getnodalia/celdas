@@ -109,21 +109,31 @@ impl ExcelHost<'_> {
 
     /// `Application.WorksheetFunction.Name(args)`: the function evaluated on the arguments.
     pub(super) fn function_member(&mut self, name: &str, args: &[CallArg]) -> Result<Value> {
-        if name == "pi" {
-            return Ok(Value::Double(std::f64::consts::PI));
+        match self.call_function(name, args)? {
+            Value::Error(_) => Err(VbError::app(format!("Unable to get the {name} property of the WorksheetFunction class"))),
+            v => Ok(v),
         }
+    }
+
+    /// A member of `Application`. A worksheet function can be called there too, and then an error is a
+    /// value the macro can look at (`If IsError(Application.Match(…))`) instead of a run-time error.
+    pub(super) fn application(&mut self, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Value> {
+        let reads = assign.is_none();
+        match self.app_member(name, args, assign) {
+            Err(e) if e.number == 438 && reads && celdas_functions::lookup(&function_name(name)).is_some() => self.call_function(name, args),
+            r => r,
+        }
+    }
+
+    fn call_function(&mut self, name: &str, args: &[CallArg]) -> Result<Value> {
         let mut parts = Vec::new();
         for a in args {
             parts.push(self.formula_argument(&a.value)?);
         }
-        let text = format!("{}({})", name.to_uppercase(), parts.join(","));
+        let text = format!("{}({})", function_name(name), parts.join(","));
         let book = self.active_book;
         let sheet = self.active_sheet_name(book)?;
-        let v = self.evaluate(book, &sheet, &text)?;
-        match v {
-            Value::Error(_) => Err(VbError::app(format!("Unable to get the {name} property of the WorksheetFunction class"))),
-            v => Ok(v),
-        }
+        self.evaluate(book, &sheet, &text)
     }
 
     /// An argument written into a formula.
@@ -240,6 +250,9 @@ impl ExcelHost<'_> {
             }
             "application" => Ok(X::value(XObj::Application)),
             "names" => self.names_or_item(book, None, args),
+            "pivotcaches" if args.is_empty() => Ok(X::value(XObj::PivotCaches(book))),
+            "pivotcaches" => self.pivot_caches_member(book, "item", args),
+            "refreshall" => self.run(book, "data.refreshAll", json!({})).map(|_| Value::Empty),
             "iconsets" if args.is_empty() => Ok(X::value(XObj::IconSets(book))),
             "iconsets" => self.icon_sets_member(book, "item", args),
             "activechart" if book == self.active_book => self.active_chart(),
@@ -487,4 +500,9 @@ fn line_range(v: &Value, cols: bool) -> Result<RangeRef> {
         return Err(VbError::subscript());
     }
     Ok(make(n, n))
+}
+
+/// The worksheet function a member of `WorksheetFunction` stands for: VBA writes `Norm_Dist` for `NORM.DIST`.
+fn function_name(member: &str) -> String {
+    member.to_uppercase().replace('_', ".")
 }
