@@ -19,7 +19,7 @@ pub(super) const TITLE_BAR_H: f32 = if MAC { MAC_TITLE_BAR } else { 44.0 };
 /// The tallest title-bar controls, smaller on macOS to keep a margin in the shorter bar.
 pub(super) const TITLE_CONTROL_H: f32 = if MAC { 22.0 } else { 28.0 };
 
-/// Draws the title bar: the main menu, AutoSave toggle, Home/Save/Undo/Redo/More, search, share and comments, a centred truncated
+/// Draws the title bar: the main menu, AutoSave toggle, Home/Save/Undo/Redo/More, search, share and comments, a centred
 /// title, and the window controls on Linux and Windows; its free stretch drags the window and a double-click maximizes it.
 pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
@@ -49,7 +49,8 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
             app_menu(app, ui, ch);
             if app.on_start_screen() {
                 // No workbook to save, undo in, share or search: only the app's name.
-                paint_title(ui, rect.center(), "Celdas", false, rect.width(), t.text);
+                let free = (ui.min_rect().right(), rect.right() - insets.right.max(TITLE_PAD));
+                paint_title(ui, rect.center(), free, "Celdas", false, t.text);
                 return;
             }
             ui.add_space(4.0);
@@ -128,7 +129,7 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
             let left_end = ui.min_rect().right();
             let right = ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.add_space(insets.right.max(TITLE_PAD));
-                let __k = plain_icon_button(ui, Icon::Search, t.text_dim, "Search commands", vec2(28.0, ch));
+                let __k = search_field(ui, search_width(rect.center().x, rect.right()), ch);
                 control_keytip(app, ui, &__k, "commandSearch");
                 if __k.clicked() {
                     app.open_dialog("commandSearch", json!({}));
@@ -161,10 +162,51 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
             // Centred title, cut with "…" so it never runs under the controls on either side.
             let title = app.session.active().map(|d| d.display_title()).unwrap_or_default();
             let dirty = app.session.active().is_some_and(|d| d.is_dirty());
-            let max_w = title_max_width(rect.center().x, left_end, right.inner);
-            paint_title(ui, rect.center(), &title, dirty, max_w, t.text);
+            paint_title(ui, rect.center(), (left_end, right.inner), &title, dirty, t.text);
         });
     });
+}
+
+/// The widest the search field gets, and the narrowest worth drawing: below it, its magnifier alone.
+const SEARCH_W: f32 = 240.0;
+const SEARCH_MIN_W: f32 = 150.0;
+
+/// What the title bar keeps for Share, Comments and the assistant between the title and the search.
+const RIGHT_CONTROLS_W: f32 = 190.0;
+
+/// Half the width the centred workbook name keeps when the search field is drawn.
+const TITLE_HALF_W: f32 = 100.0;
+
+/// The search field's width in a bar whose title is centred on `center_x` and whose controls end
+/// at `right`; `None` where only the magnifier fits.
+fn search_width(center_x: f32, right: f32) -> Option<f32> {
+    let room = right - center_x - TITLE_HALF_W - TITLE_GAP - RIGHT_CONTROLS_W;
+    (room >= SEARCH_MIN_W).then(|| room.min(SEARCH_W))
+}
+
+/// The command search, drawn as a rounded field that says what it does (as in Letra and Lámina), or
+/// as its magnifier with no `width`. A click opens the command search.
+fn search_field(ui: &mut Ui, width: Option<f32>, h: f32) -> egui::Response {
+    let t = Tokens::get(ui.ctx());
+    let name = crate::i18n::ui_tr(ui, "Search commands");
+    let Some(width) = width else {
+        let resp = plain_icon_button(ui, Icon::Search, t.text_dim, "Search commands", vec2(28.0, h));
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
+        return resp;
+    };
+    let (rect, resp) = ui.allocate_exact_size(vec2(width, h), Sense::click());
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
+    ui.painter().rect_filled(rect, h / 2.0, if resp.hovered() { t.hover } else { t.input_bg });
+    if let Some(icon) = nodalia_theme::icons::get("search") {
+        let glyph = Rect::from_center_size(pos2(rect.min.x + h / 2.0 + 2.0, rect.center().y), vec2(16.0, 16.0));
+        nodalia_theme::icons::paint(ui.painter(), glyph, icon, nodalia_theme::icons::Style::bold(t.text_dim));
+    }
+    let left = rect.min.x + h + 4.0;
+    let mut job = egui::text::LayoutJob::simple_singleline(name.to_string(), theme::ui_font(12.5), t.text_dim);
+    job.wrap = egui::text::TextWrapping::truncate_at_width((rect.max.x - h / 2.0 - left).max(0.0));
+    let galley = ui.painter().layout_job(job);
+    ui.painter().galley(pos2(left, rect.center().y - galley.size().y / 2.0), galley, t.text_dim);
+    resp
 }
 
 /// The main menu button's id (stable, so tests and agents can find it).
@@ -256,22 +298,24 @@ fn title_galleys(
 /// Gap kept between the title and the controls beside it.
 const TITLE_GAP: f32 = 12.0;
 
-/// The widest the centred title may be without reaching the controls that end at `left_end` or
-/// start at `right_start`.
-fn title_max_width(center_x: f32, left_end: f32, right_start: f32) -> f32 {
-    let half = (center_x - left_end).min(right_start - center_x) - TITLE_GAP;
-    (2.0 * half).max(0.0)
+/// The widest the title may be between controls that end at `left_end` and start at `right_start`.
+fn title_max_width(left_end: f32, right_start: f32) -> f32 {
+    (right_start - left_end - 2.0 * TITLE_GAP).max(0.0)
 }
 
-/// Paint the workbook title centred on `center`, truncated with "…" to `max_w`. The unsaved
-/// marker stays visible however short the title gets.
-fn paint_title(ui: &Ui, center: egui::Pos2, title: &str, dirty: bool, max_w: f32, color: Color32) {
-    let (galley, dot) = title_galleys(ui.painter(), title, dirty, max_w, color);
-    let dot_w = dot.as_ref().map_or(0.0, |g| g.size().x);
-    let w = galley.size().x + dot_w;
-    let left = center.x - w / 2.0;
-    let top = center.y - galley.size().y / 2.0;
+/// Left edge of a title `width` wide: centred on `center_x`, moved aside only as far as the
+/// controls on either side ask.
+fn title_left(center_x: f32, width: f32, left_end: f32, right_start: f32) -> f32 {
+    (center_x - width / 2.0).min(right_start - TITLE_GAP - width).max(left_end + TITLE_GAP)
+}
+
+/// Paint the workbook title around `center`, between the controls that end and start at `free`,
+/// truncated with "…" when it is wider. The unsaved marker stays visible however short it gets.
+fn paint_title(ui: &Ui, center: egui::Pos2, free: (f32, f32), title: &str, dirty: bool, color: Color32) {
+    let (galley, dot) = title_galleys(ui.painter(), title, dirty, title_max_width(free.0, free.1), color);
     let galley_w = galley.size().x;
+    let left = title_left(center.x, galley_w + dot.as_ref().map_or(0.0, |g| g.size().x), free.0, free.1);
+    let top = center.y - galley.size().y / 2.0;
     ui.painter().galley(pos2(left, top), galley, color);
     if let Some(dot) = dot {
         ui.painter().galley(pos2(left + galley_w, top), dot, color);
@@ -397,12 +441,28 @@ mod title_bar_tests {
     use super::*;
 
     #[test]
+    fn the_search_field_gives_way_before_the_title_does() {
+        assert_eq!(search_width(960.0, 1912.0), Some(SEARCH_W));
+        // Every width that draws the field leaves the title its room beside it.
+        for w in 600..2000 {
+            let (center, right) = (w as f32 / 2.0, w as f32 - 8.0);
+            if let Some(field) = search_width(center, right) {
+                assert!((SEARCH_MIN_W..=SEARCH_W).contains(&field));
+                assert!(right - field - RIGHT_CONTROLS_W - TITLE_GAP - center >= TITLE_HALF_W - 0.01, "window {w}");
+            }
+        }
+        assert_eq!(search_width(400.0, 792.0), None);
+    }
+
+    #[test]
     fn title_fits_between_the_controls() {
-        // Room limited by the nearer side, symmetric about the centre.
-        assert_eq!(title_max_width(500.0, 300.0, 900.0), 2.0 * (200.0 - TITLE_GAP));
-        assert_eq!(title_max_width(500.0, 100.0, 650.0), 2.0 * (150.0 - TITLE_GAP));
-        // Controls overlapping the centre leave no room rather than a negative width.
-        assert_eq!(title_max_width(500.0, 520.0, 900.0), 0.0);
+        assert_eq!(title_max_width(300.0, 900.0), 600.0 - 2.0 * TITLE_GAP);
+        // Overlapping controls leave no room rather than a negative width.
+        assert_eq!(title_max_width(520.0, 500.0), 0.0);
+        // Room to spare: centred. Otherwise it moves aside instead of being cut.
+        assert_eq!(title_left(500.0, 100.0, 300.0, 900.0), 450.0);
+        assert_eq!(title_left(400.0, 200.0, 350.0, 900.0), 350.0 + TITLE_GAP);
+        assert_eq!(title_left(500.0, 200.0, 100.0, 550.0), 550.0 - TITLE_GAP - 200.0);
     }
 
     /// Lay out a title in a real egui frame, checking baselines and returning (text, width, dot width).
