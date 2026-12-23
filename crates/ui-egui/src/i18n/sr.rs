@@ -1551,6 +1551,45 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "umetni",
         "true" => "tačno",
         "false" => "netačno",
+        "All Methods" => "Сви методи",
+        "Answer" => "Одговор",
+        "Ask (overwrite, shift down or shift right)" => "Питај (преписати, помери надоле или удесно)",
+        "Convergence:" => "Конвергенција:",
+        "Current step" => "Тренутни корак",
+        "Don't run" => "Не покрећи",
+        "Evolutionary" => "Еволуциони",
+        "Inputs" => "Улази",
+        "Integer Optimality (%):" => "Оптималност целих бројева (%):",
+        "Limits" => "Границе",
+        "Max Evaluations:" => "Максимум евалуација:",
+        "Maximum Generations without Improvement:" => "Максимум генерација без побољшања:",
+        "Mutation Rate:" => "Стопа мутације:",
+        "Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints." => {
+            "Захтева Simplex LP или GRG нелинеарни, циљну функцију Max или Min и без ограничења целих бројева."
+        }
+        "Needs an optimal or converged solution: Solver stopped before reaching one." => {
+            "Потребно је оптимално или конвергирано решење: Решавач се зауставио пре него што га је достигао."
+        }
+        "Overwrite the data" => "Преписати податке",
+        "Population Size:" => "Величина популације:",
+        "Random Seed:" => "Семе случајних бројева:",
+        "Sensitivity" => "Осетљивост",
+        "Shift the data down" => "Помери податке надоле",
+        "Shift the data right" => "Помери податке удесно",
+        "Writes" => "Уписује",
+        "Writes over data" => "Преписује податке",
+        "any" => "било који",
+        "at least " => "најмање ",
+        "at most " => "највише ",
+        "contains" => "садржи",
+        "doesn't equal" => "није једнако",
+        "equals" => "је једнако",
+        "is at least" => "је најмање",
+        "is at most" => "је највише",
+        "is empty" => "је празна",
+        "is greater than" => "је веће од",
+        "is less than" => "је мање од",
+        "isn't empty" => "није празна",
         _ => return None,
     })
 }
