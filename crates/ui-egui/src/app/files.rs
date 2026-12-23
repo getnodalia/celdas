@@ -62,9 +62,7 @@ impl SheetApp {
     pub fn after_open(&mut self, path: Option<&str>, r: &Json) {
         self.backstage = None;
         if let Some(path) = path {
-            self.ui.recent.retain(|p| p != path);
-            self.ui.recent.insert(0, path.to_string());
-            self.ui.recent.truncate(20);
+            self.ui.remember(path);
         }
         self.show_open_warnings(r);
         crate::macro_ui::ask_about_events(self);

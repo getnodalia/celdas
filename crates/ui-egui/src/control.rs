@@ -276,6 +276,12 @@ pub fn handle(app: &mut SheetApp, ctx: &egui::Context, method: &str, p: &Json) -
                 ("ui.windowControls", "Window Controls", "{value: nodalia|system} (Linux and the BSDs; at the next start) → {value, restart}"),
                 ("options.autoComplete", "Enable AutoComplete for cell values", "{on?: bool} (toggles without it) → {on}"),
                 ("options.enterDirection", "Move selection after pressing Enter", "{value: \"down\"|\"right\"|\"up\"|\"left\"|\"none\"} → {value}"),
+                (
+                    "options.set",
+                    "Set Preferences",
+                    "{userName?, fontName?, fontSize?: 1–409, sheets?: 1–255, undoLevels?: 10–500, recentLimit?: 5–50, wheelSpeed?: 25–300, statusBar?: bool} → all of them",
+                ),
+                ("options.clearRecent", "Clear Recent Workbooks", "→ {cleared}"),
                 ("options.startScreen", "Show the Start screen when Celdas starts", "{on?: bool} (toggles without it) → {on}"),
                 ("options.recentThumbnails", "Show thumbnails of recent files", "{on?: bool} (toggles without it) → {on}"),
                 ("options.highlightActiveRow", "Highlight the active cell's row", "{on?: bool} (toggles without it) → {on}"),
