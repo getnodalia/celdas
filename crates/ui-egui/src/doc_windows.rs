@@ -233,7 +233,7 @@ impl DocWindows {
                     .ctx()
                     .input(|i| i.raw.dropped_files.iter().filter_map(|f| f.path().to_str().map(str::to_string)).filter(|p| !p.is_empty()).collect());
                 for path in dropped {
-                    app.open_path(&path);
+                    app.open_path_in_background(&path);
                 }
                 app.ui(ui);
                 if app.session.active_window() != Some(*w) {

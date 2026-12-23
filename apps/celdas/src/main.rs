@@ -75,7 +75,7 @@ impl eframe::App for App {
         // Files dropped on the window open as workbooks.
         for f in std::mem::take(&mut raw.dropped_files) {
             if let Some(p) = f.path().to_str().map(str::to_string).filter(|p| !p.is_empty()) {
-                self.0.open_path(&p);
+                self.0.open_path_in_background(&p);
             }
         }
     }
@@ -84,6 +84,8 @@ impl eframe::App for App {
     }
     fn on_exit(&mut self) {
         print::finish_pending_jobs();
+        // An AutoSave still being written ends first.
+        let _ = self.0.session.finish_background_save();
         save_prefs(&self.0);
         // macOS (#117): end the process here, before eframe tears the window down. AccessKit's
         // macOS adapter subclasses the window's content view and restores its class on teardown;
@@ -384,7 +386,7 @@ fn main() -> eframe::Result<()> {
     // opens them: a password-protected one asks for its password, and errors are shown, not
     // only logged.
     for f in &files {
-        app.open_path(f);
+        app.open_path_in_background(f);
     }
     // Nothing to open, or nothing that did: File › Home, as every Nodalia office app starts, or
     // a blank workbook when Preferences turn that screen off.

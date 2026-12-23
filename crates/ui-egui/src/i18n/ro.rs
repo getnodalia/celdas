@@ -1282,6 +1282,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Print…" => "Imprimare…",
         "Purple" => "Violet",
         "Quit" => "Ieșire din aplicație",
+        "Opening {name}…" => "Se deschide {name}…",
         "Reading direction" => "Direcția de citire",
         "Recent Colors" => "Culori recente",
         "Recently Used" => "Utilizate recent",

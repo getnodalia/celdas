@@ -1049,6 +1049,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Range password:" => "범위 암호:",
         "Ranges that stay editable when the sheet is protected:" => "시트가 보호되어 있을 때 편집할 수 있는 범위:",
         "Rank and Percentile" => "순위와 백분율",
+        "Opening {name}…" => "{name} 여는 중…",
         "Reading direction" => "읽기 방향",
         "Recent Colors" => "최근에 사용한 색",
         "Recommended Charts" => "추천 차트",

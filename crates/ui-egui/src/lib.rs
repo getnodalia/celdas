@@ -45,6 +45,7 @@ mod macro_form;
 pub mod macro_ui;
 mod nodalia_fonts_policy;
 pub mod objects;
+pub mod opening;
 pub mod outline;
 pub mod panes;
 pub mod paper_view;
@@ -367,6 +368,9 @@ pub struct SheetApp {
     /// Rendered charts kept between frames ([`chartcache`]).
     pub(crate) chart_cache: std::sync::Mutex<chartcache::ChartCache>,
     /// File › Home and Open: a picture of each recent workbook.
+    /// The workbook being read in the background, if any.
+    pub opening: opening::Openings,
+    pub(crate) stats_cache: std::cell::RefCell<tabs::StatsCache>,
     pub(crate) recent_thumbs: recent_thumbs::RecentThumbs,
     /// The system clipboard's text when Celdas last copied without publishing to it (a
     /// control-channel or MCP `edit.copy`/`edit.cut`). While the system clipboard still holds this

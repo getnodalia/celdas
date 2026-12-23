@@ -6,6 +6,8 @@ La próxima versión de Celdas abre los formularios de las macros, les da botone
 
 ### Novedades
 
+- **Libros grandes en segundo plano.** Un libro muy grande se abre sin parar la ventana, con un aviso que dice cuánto lleva y deja cancelar, y el guardado automático ya no interrumpe.
+- **Más fluido con millones de celdas.** Seleccionar es inmediato, y Buscar, Reemplazar y los cálculos de la barra de estado usan todos los núcleos.
 - **Libros nuevos.** Elige la fuente, el tamaño y el número de hojas con que empiezan, y el nombre que firma tus comentarios.
 - **Barra de estado.** Muéstrala u ocúltala, y elige qué estadísticas de la selección enseña.
 - **Rueda del ratón.** Ajusta su velocidad en la hoja, del 25 % al 300 %.
@@ -73,6 +75,8 @@ La próxima versión de Celdas abre los formularios de las macros, les da botone
 
 ### What's new
 
+- **Big workbooks in the background.** A very large workbook opens without stopping the window, with a message that says how long it has taken and lets you cancel, and AutoSave no longer interrupts.
+- **Smoother with millions of cells.** Selecting is immediate, and Find, Replace and the status bar's figures use every core.
 - **New workbooks.** Choose the font, the size and the number of sheets they start with, and the name that signs your comments.
 - **Status bar.** Show or hide it, and choose which statistics of the selection it lists.
 - **Mouse wheel.** Set its speed on the sheet, from 25 % to 300 %.

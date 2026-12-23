@@ -10,14 +10,35 @@ fn searched_text(cell: &Cell) -> String {
     if cell.formula.is_some() || cell.py.is_some() { cell.input_text() } else { region::with(region::entry(), || cell.value.display()) }
 }
 
-fn matches(hay: &str, what: &str, case: bool, whole: bool) -> bool {
-    let (h, w) = if case { (hay.to_string(), what.to_string()) } else { (hay.to_lowercase(), what.to_lowercase()) };
-    let has_wild = w.contains(['*', '?']);
-    if has_wild {
-        let pat = if whole { w } else { format!("*{w}*") };
-        return wildcard(&h, &pat);
+/// What Find looks for, made ready once for all the cells.
+struct Needle {
+    what: String,
+    case: bool,
+    whole: bool,
+    wild: bool,
+}
+
+impl Needle {
+    fn new(what: &str, case: bool, whole: bool) -> Needle {
+        let what = if case { what.to_string() } else { what.to_lowercase() };
+        let wild = what.contains(['*', '?']);
+        Needle { what: if wild && !whole { format!("*{what}*") } else { what }, case, whole, wild }
     }
-    if whole { h == w } else { h.contains(&w) }
+
+    fn is_in(&self, text: &str) -> bool {
+        let lower;
+        let text = if self.case {
+            text
+        } else {
+            lower = text.to_lowercase();
+            &lower
+        };
+        match (self.wild, self.whole) {
+            (true, _) => wildcard(text, &self.what),
+            (false, true) => text == self.what,
+            (false, false) => text.contains(&self.what),
+        }
+    }
 }
 
 /// `*`/`?` wildcard match with `~` escapes.
@@ -132,22 +153,26 @@ pub(super) fn find(s: &mut Session, p: &Json) -> Result<Json> {
     s.last_find = Some(p.clone());
     let d = s.doc()?;
     let sheets: Vec<usize> = if workbook { (0..d.wb.sheets.len()).collect() } else { vec![d.wb.active_sheet()] };
+    let needle = Needle::new(&what, case, whole);
     let mut hits: Vec<(usize, CellRef, String)> = Vec::new();
     for si in sheets {
         let Some(sh) = d.wb.sheet(si) else { continue };
-        let mut cells: Vec<(CellRef, String)> = sh
-            .cells
-            .iter()
-            .filter(|(c, _)| !in_selection || d.selection.contains(*c))
-            .filter_map(|(c, cell)| {
-                let text = if values || cell.formula.is_none() || crate::display::formula_hidden(&d.wb, sh, c) {
-                    crate::display::cell_text(&d.wb, sh, c)
-                } else {
-                    searched_text(cell)
-                };
-                matches(&text, &what, case, whole).then_some((c, text))
-            })
-            .collect();
+        let Some(used) = sh.cells.used_range() else { continue };
+        let mut cells: Vec<(CellRef, String)> = crate::parallel::over_rows(sh, used, |rows| {
+            sh.cells
+                .iter_range(rows)
+                .filter(|(c, _)| !in_selection || d.selection.contains(*c))
+                .filter_map(|(c, cell)| {
+                    let text = if values || cell.formula.is_none() || crate::display::formula_hidden(&d.wb, sh, c) {
+                        crate::display::stored_text(&d.wb, sh, c, cell)
+                    } else {
+                        searched_text(cell)
+                    };
+                    needle.is_in(&text).then_some((c, text))
+                })
+                .collect::<Vec<_>>()
+        })
+        .concat();
         if by_cols {
             cells.sort_by_key(|(c, _)| (c.col, c.row));
         }
@@ -199,25 +224,30 @@ pub(super) fn replace(s: &mut Session, p: &Json) -> Result<Json> {
     let workbook = str_param(p, "within") == Some("workbook");
     let selection = (str_param(p, "within") == Some("selection")).then(|| s.doc().map(|d| d.selection.clone())).transpose()?;
     let active = s.doc()?.selection.active;
+    let needle = Needle::new(&what, case, whole);
     let mut skipped = 0usize;
     let n = edit(s, |cx| {
         let sheets: Vec<usize> = if workbook { (0..cx.wb.sheets.len()).collect() } else { vec![cx.wb.active_sheet()] };
         let mut n = 0;
         let mut total = 0usize;
         for si in sheets {
-            let cells: Vec<(CellRef, String)> =
-                // A hidden formula's source is not searched: a count or error would reveal its text.
-                cx.wb
-                    .sheet(si)
-                    .map(|sh| sh.cells.iter().filter(|(c, cell)| cell.formula.is_none() && cell.py.is_none() || !crate::display::formula_hidden(&cx.wb, sh, *c)).map(|(c, cell)| (c, searched_text(cell))).collect())
-                    .unwrap_or_default();
+            let wanted = |c: CellRef| (all || c == active) && selection.as_ref().is_none_or(|sel| sel.contains(c));
+            let cells = match cx.wb.sheet(si).and_then(|sh| Some((sh, sh.cells.used_range()?))) {
+                Some((sh, used)) => crate::parallel::over_rows(sh, used, |rows| {
+                    sh.cells
+                        .iter_range(rows)
+                        // A hidden formula's source is not searched: a count or error would reveal its text.
+                        .filter(|(c, cell)| {
+                            wanted(*c) && (cell.formula.is_none() && cell.py.is_none() || !crate::display::formula_hidden(&cx.wb, sh, *c))
+                        })
+                        .map(|(c, cell)| (c, searched_text(cell)))
+                        .filter(|(_, text)| needle.is_in(text))
+                        .collect::<Vec<_>>()
+                })
+                .concat(),
+                None => vec![],
+            };
             for (c, text) in cells {
-                if (!all && c != active) || selection.as_ref().is_some_and(|sel| !sel.contains(c)) {
-                    continue;
-                }
-                if !matches(&text, &what, case, whole) {
-                    continue;
-                }
                 let new = if whole {
                     (with.len() <= REPLACE_CELL_MAX_BYTES).then(|| with.to_string())
                 } else if case {

@@ -1,8 +1,22 @@
 use super::{Json, Notice, NoticeKind, OpenWindow, SheetApp, clean_error, json};
 
+/// The least time between two AutoSaves, in milliseconds.
+const AUTOSAVE_MS: f64 = 2000.0;
+
+/// How long to leave a workbook that took `took` milliseconds to write before saving it again.
+fn autosave_interval(took: f64) -> f64 {
+    (took * 4.0).clamp(AUTOSAVE_MS, 120_000.0)
+}
+
 impl SheetApp {
     pub fn open_path(&mut self, path: &str) {
-        match self.run("file.open", json!({"path": path})) {
+        let opened = self.run("file.open", json!({"path": path}));
+        self.opened(path, opened);
+    }
+
+    /// Shows the workbook opened from `path`, or why it didn't open.
+    pub(crate) fn opened(&mut self, path: &str, opened: Result<Json, String>) {
+        match opened {
             Ok(r) => self.after_open(Some(path), &r),
             // A password-protected workbook: ask for the password; the dialog opens it.
             Err(e) if e.contains(celdas_engine::io::PASSWORD_REQUIRED) => self.open_dialog("openPassword", json!({"path": path})),
@@ -151,20 +165,38 @@ impl SheetApp {
 
     /// AutoSave: save workbooks that have a file shortly after they change. This decision lives in
     /// `logic` so a hidden or logic-only frame still saves; the monotonic timestamp check keeps a
-    /// forced hidden UI pass from saving the same change twice.
+    /// forced hidden UI pass from saving the same change twice. The file is written on its own
+    /// thread, and a workbook that takes long to write is saved less often.
     pub(super) fn autosave(&mut self, ctx: &egui::Context) {
-        let dirty_xlsx = self.session.active().is_some_and(|d| d.is_dirty() && d.path.as_deref().is_some_and(|p| p.ends_with(".xlsx")));
         let now = crate::monotonic_ms();
-        let autosave_due =
-            self.ui.autosave && self.editor.is_none() && self.text_box_editor.is_none() && now - self.grid.last_autosave > 2000.0 && dirty_xlsx;
-        if autosave_due {
+        if self.session.poll_background_save().is_some() {
+            self.grid.autosave_every = autosave_interval(now - self.grid.last_autosave);
             self.grid.last_autosave = now;
-            self.store_view_state();
-            let _ = self.session.run("file.save", json!({}));
-        } else if self.ui.autosave && dirty_xlsx {
-            // Keep checking even when no input arrives while the window is hidden.
-            ctx.request_repaint_after(std::time::Duration::from_secs(2));
         }
+        if !self.ui.autosave || self.session.saving_in_background() {
+            return;
+        }
+        if !self.session.active().is_some_and(|d| d.is_dirty() && d.path.as_deref().is_some_and(|p| p.ends_with(".xlsx"))) {
+            return;
+        }
+        let wait = self.grid.autosave_every.max(AUTOSAVE_MS) - (now - self.grid.last_autosave);
+        if wait >= 0.0 || self.editor.is_some() || self.text_box_editor.is_some() {
+            // Keep checking even when no input arrives while the window is hidden.
+            ctx.request_repaint_after(std::time::Duration::from_millis(wait.max(AUTOSAVE_MS) as u64));
+            return;
+        }
+        self.grid.last_autosave = now;
+        self.store_view_state();
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let ctx = ctx.clone();
+            if self.session.save_in_background(move || ctx.request_repaint()) {
+                return;
+            }
+        }
+        let _ = self.session.run("file.save", json!({}));
+        self.grid.autosave_every = autosave_interval(crate::monotonic_ms() - now);
+        self.grid.last_autosave = crate::monotonic_ms();
     }
 
     /// Flip AutoSave (title-bar switch / Options ▸ Save). Persisted with the other UI

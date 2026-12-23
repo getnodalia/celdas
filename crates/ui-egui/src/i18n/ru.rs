@@ -1055,6 +1055,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Range password:" => "Пароль диапазона:",
         "Ranges that stay editable when the sheet is protected:" => "Диапазоны, которые можно изменять при защищенном листе:",
         "Rank and Percentile" => "Ранг и персентиль",
+        "Opening {name}…" => "Открывается {name}…",
         "Reading direction" => "Направление текста",
         "Recent Colors" => "Последние цвета",
         "Recommended Charts" => "Рекомендуемые диаграммы",

@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 use std::collections::btree_map::Entry;
 use std::ops::RangeInclusive;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use celdas_core::{CellRef, RangeRef};
 use serde::{Deserialize, Serialize};
@@ -23,6 +23,36 @@ fn has_value(cell: &Cell) -> bool {
 struct Band {
     /// row → (col → cell)
     rows: BTreeMap<u32, BTreeMap<u32, Cell>>,
+    /// First and last column stored, once asked for.
+    #[serde(skip)]
+    cols: ColumnSpan,
+}
+
+/// A band's first and last column, remembered until the band changes: the grid asks for the used
+/// range on every frame, and a sheet can hold a million rows.
+#[derive(Clone, Debug, Default)]
+struct ColumnSpan(OnceLock<Option<(u32, u32)>>);
+
+/// Derived from the rows, which are what is compared.
+impl PartialEq for ColumnSpan {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+impl Band {
+    /// The band to change (a copy when shared), forgetting what was remembered about it.
+    fn edit(band: &mut Arc<Band>) -> &mut Band {
+        let band = Arc::make_mut(band);
+        band.cols = ColumnSpan::default();
+        band
+    }
+
+    fn column_span(&self) -> Option<(u32, u32)> {
+        *self.cols.0.get_or_init(|| {
+            self.rows.values().filter_map(|cols| Some((*cols.keys().next()?, *cols.keys().next_back()?))).reduce(|a, b| (a.0.min(b.0), a.1.max(b.1)))
+        })
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -50,7 +80,7 @@ impl CellStore {
         if !band.rows.get(&c.row).is_some_and(|r| r.contains_key(&c.col)) {
             return None;
         }
-        Arc::make_mut(band).rows.get_mut(&c.row)?.get_mut(&c.col)
+        Band::edit(band).rows.get_mut(&c.row)?.get_mut(&c.col)
     }
     /// Stores a cell; a default (empty, unstyled) cell is removed instead.
     pub fn set(&mut self, c: CellRef, cell: Cell) {
@@ -58,7 +88,7 @@ impl CellStore {
             self.remove(c);
             return;
         }
-        let band = Arc::make_mut(self.bands.entry(c.row / BAND).or_default());
+        let band = Band::edit(self.bands.entry(c.row / BAND).or_default());
         if band.rows.entry(c.row).or_default().insert(c.col, cell).is_none() {
             self.len += 1;
         }
@@ -91,7 +121,7 @@ impl CellStore {
         if !band.rows.get(&c.row).is_some_and(|r| r.contains_key(&c.col)) {
             return None;
         }
-        let b = Arc::make_mut(band);
+        let b = Band::edit(band);
         let row = b.rows.get_mut(&c.row)?;
         let old = row.remove(&c.col);
         if row.is_empty() {
@@ -129,19 +159,7 @@ impl CellStore {
         let last_band = self.bands.values().next_back()?;
         let r0 = *first_band.rows.keys().next()?;
         let r1 = *last_band.rows.keys().next_back()?;
-        let mut c0 = u32::MAX;
-        let mut c1 = 0;
-        for band in self.bands.values() {
-            for cols in band.rows.values() {
-                if let (Some(a), Some(b)) = (cols.keys().next(), cols.keys().next_back()) {
-                    c0 = c0.min(*a);
-                    c1 = c1.max(*b);
-                }
-            }
-        }
-        if c0 == u32::MAX {
-            return None;
-        }
+        let (c0, c1) = self.bands.values().filter_map(|band| band.column_span()).reduce(|a, b| (a.0.min(b.0), a.1.max(b.1)))?;
         Some(RangeRef::new(CellRef::new(r0, c0), CellRef::new(r1, c1)))
     }
     /// Last stored row in column `col` at or above `below_or_at` (for Ctrl+arrow navigation).
@@ -335,7 +353,7 @@ impl CellStore {
                 }
                 continue;
             }
-            let band = Arc::make_mut(band);
+            let band = Band::edit(band);
             let mut block = band.rows.split_off(&r0);
             let mut tail = match r1.checked_add(1) {
                 Some(next) => block.split_off(&next),
@@ -391,7 +409,7 @@ impl CellStore {
             if !writes {
                 continue;
             }
-            let band = Arc::make_mut(self.bands.entry(key).or_default());
+            let band = Band::edit(self.bands.entry(key).or_default());
             for (row, mut cols) in group.drain(..) {
                 match band.rows.entry(row) {
                     Entry::Vacant(slot) => {
@@ -452,6 +470,39 @@ mod tests {
 
     fn c(r: u32, col: u32) -> CellRef {
         CellRef::new(r, col)
+    }
+
+    /// The remembered columns of a band never outlive a change to it, in this store or in a copy.
+    #[test]
+    fn used_range_follows_every_change() {
+        let walk = |s: &CellStore| s.iter().map(|(c, _)| RangeRef::new(c, c)).reduce(|a, b| a.union(&b));
+        let mut s = CellStore::new();
+        let mut seed = 7u32;
+        let mut next = |n: u32| {
+            seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+            (seed >> 8) % n
+        };
+        for step in 0..600 {
+            let at = CellRef::new(next(200), next(30));
+            let before = (s.clone(), s.used_range());
+            match next(8) {
+                0 => s.shift_rows(at.row, 3),
+                1 => s.shift_cols(at.col, 2),
+                2 | 3 => {
+                    s.take_range(RangeRef::new(at, CellRef::new(at.row + 40, at.col + 9)));
+                }
+                4 => {
+                    s.remove(at);
+                }
+                5 => {
+                    let first = s.iter().next().map(|(c, _)| c);
+                    first.and_then(|c| s.remove(c));
+                }
+                _ => s.set(at, Cell { value: celdas_core::Value::Number(1.0), ..Cell::default() }),
+            }
+            assert_eq!(s.used_range(), walk(&s), "step {step}");
+            assert_eq!(before.0.used_range(), before.1, "step {step}: the snapshot");
+        }
     }
 
     #[test]

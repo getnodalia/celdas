@@ -1259,6 +1259,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         }
         "Purple" => "Фіолетовий",
         "Quit" => "Вийти",
+        "Opening {name}…" => "Відкривається {name}…",
         "Reading direction" => "Напрямок читання",
         "Recent Colors" => "Останні кольори",
         "Recently Used" => "Нещодавно використані",

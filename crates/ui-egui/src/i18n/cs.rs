@@ -1093,6 +1093,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Range password:" => "Heslo oblasti:",
         "Ranges that stay editable when the sheet is protected:" => "Oblasti, které zůstanou upravitelné, když je list zamčený:",
         "Rank and Percentile" => "Pořadí a percentil",
+        "Opening {name}…" => "Otevírá se {name}…",
         "Reading direction" => "Směr čtení",
         "Recent Colors" => "Poslední barvy",
         "Rectangle" => "Obdélník",

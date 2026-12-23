@@ -1083,6 +1083,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Range password:" => "Wachtwoord van bereik:",
         "Ranges that stay editable when the sheet is protected:" => "Bereiken die bewerkbaar blijven als het blad is beveiligd:",
         "Rank and Percentile" => "Rangorde en percentiel",
+        "Opening {name}…" => "{name} openen…",
         "Reading direction" => "Leesrichting",
         "Recent Colors" => "Recente kleuren",
         "Recently Used" => "Recent gebruikt",

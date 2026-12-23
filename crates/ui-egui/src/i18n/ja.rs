@@ -1481,6 +1481,7 @@ pub(super) const EXTRA: &[(&str, &str)] = &[
         "ブックの保護対象: 構成 (シートの追加、移動、名前の変更、非表示、削除はできません)。",
     ),
     ("Quit", "終了"),
+    ("Opening {name}…", "{name} を開いています…"),
     ("Reading direction", "文字の方向"),
     ("Refresh", "更新"),
     ("Refresh printers", "プリンターの更新"),
