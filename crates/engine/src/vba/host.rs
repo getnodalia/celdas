@@ -382,8 +382,27 @@ fn blocks(cells: &BTreeMap<(u32, u32), Json>) -> Vec<(CellRef, Vec<Vec<Json>>)> 
     out.into_iter().map(|(at, rows, ..)| (at, rows)).collect()
 }
 
-impl Host for ExcelHost<'_> {
-    fn member(&mut self, obj: &Obj, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Value> {
+impl ExcelHost<'_> {
+    /// What is left of `… = value` once a property answered: one that took the value answers
+    /// nothing, one that gave cells (`Range("A1") = 1`, `c.Offset(1, 0) = 2`) has it written in
+    /// them, and any other can only be read.
+    fn assigned(&mut self, name: &str, got: Value, assign: Option<Value>) -> Result<Value> {
+        let Some(value) = assign else { return Ok(got) };
+        match super::app::object_of(&got) {
+            _ if matches!(got, Value::Empty) => Ok(got),
+            Some(XObj::Range(r)) => {
+                let value = match super::app::object_of(&value) {
+                    Some(XObj::Range(from)) => self.range_member(&from, "value", &[], None)?,
+                    _ => value,
+                };
+                self.range_member(&r, "value", &[], Some(value))
+            }
+            _ if name.is_empty() => Err(VbError::no_member("=")),
+            _ => Err(VbError::app(format!("The property '{name}' can only be read."))),
+        }
+    }
+
+    fn member_of(&mut self, obj: &Obj, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Value> {
         let Some(x) = obj.downcast::<X>() else { return Err(VbError::no_member(name)) };
         let x = x.0.clone();
         // A range assigned to a property stands for its value, except where the property takes the range itself.
@@ -483,6 +502,14 @@ impl Host for ExcelHost<'_> {
             XObj::ChartTitle(k) => self.chart_title_member(&k, name, assign),
         }
     }
+}
+
+impl Host for ExcelHost<'_> {
+    fn member(&mut self, obj: &Obj, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Value> {
+        let value = assign.clone();
+        let got = self.member_of(obj, name, args, assign)?;
+        self.assigned(name, got, value)
+    }
 
     fn global(&mut self, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Option<Value>> {
         if args.is_empty()
@@ -506,17 +533,19 @@ impl Host for ExcelHost<'_> {
             "sheets" | "worksheets" => self.sheets_member(book, "item", args)?,
             "range" | "cells" | "rows" | "columns" | "selection" | "activecell" | "usedrange" => {
                 let n = self.active_sheet_name(book)?;
-                return self.sheet_member(book, &n, name, args, assign).map(Some);
+                let got = self.sheet_member(book, &n, name, args, None)?;
+                return self.assigned(name, got, assign).map(Some);
             }
             _ => match self.code_name_object(name) {
                 Some(v) => v,
                 // Every member of Application can be written without `Application.`
                 // (`WorksheetFunction.Sum`, `Evaluate("1+1")`, `Calculation = xlCalculationManual`).
                 None => {
-                    return match self.app_member(name, args, assign) {
-                        Err(e) if e.number == 438 => Ok(None),
-                        r => r.map(Some),
+                    let got = match self.app_member(name, args, assign.clone()) {
+                        Err(e) if e.number == 438 => return Ok(None),
+                        r => r?,
                     };
+                    return self.assigned(name, got, assign).map(Some);
                 }
             },
         };
@@ -527,6 +556,10 @@ impl Host for ExcelHost<'_> {
             ));
         }
         Ok(Some(v))
+    }
+
+    fn takes_value(&self, name: &str) -> bool {
+        matches!(name, "activecell" | "selection" | "cells" | "rows" | "columns")
     }
 
     fn module_object(&mut self, module: &str) -> Option<Value> {
