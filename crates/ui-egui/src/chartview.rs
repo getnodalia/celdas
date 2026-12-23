@@ -411,12 +411,11 @@ pub(crate) fn paint_objects(app: &SheetApp, p: &Painter, geo: &Geo, wb: &Arc<Wor
             ShapeKind::Ink => {
                 let pt = celdas_engine::cmd::draw::ink_width(sp);
                 let w = pt * geo.z;
-                let pts: Vec<Pos2> =
-                    celdas_engine::cmd::draw::ink_points(sp).iter().map(|q| pos2(r.left() + q[0] * geo.z, r.top() + q[1] * geo.z)).collect();
-                if pts.len() >= 2 {
-                    let col = ink_color(line, pt);
-                    p.add(PathShape::line(pts, PathStroke::new(w, col)));
-                }
+                let pts: Vec<(Pos2, f32)> = celdas_engine::cmd::draw::ink_samples(sp)
+                    .iter()
+                    .map(|(q, pressure)| (pos2(r.left() + q[0] * geo.z, r.top() + q[1] * geo.z), *pressure))
+                    .collect();
+                paint_ink(p, &pts, w, ink_color(line, pt));
                 label = false;
             }
             ShapeKind::Icon => {
@@ -667,6 +666,24 @@ pub fn hit(app: &SheetApp, geo: &Geo, sh: &Sheet, p: Pos2) -> Option<(ObjRef, Re
         }
     }
     None
+}
+
+/// Ink through `pts`, each with the pen pressure there, `w` wide at full pressure. A see-through
+/// highlighter is one line whatever the pressure: segments would darken it where they meet.
+pub(crate) fn paint_ink(p: &egui::Painter, pts: &[(Pos2, f32)], w: f32, color: Color32) {
+    if color.a() < 255 || pts.iter().all(|(_, pressure)| *pressure >= 1.0) {
+        if pts.len() >= 2 {
+            p.add(PathShape::line(pts.iter().map(|(q, _)| *q).collect(), PathStroke::new(w, color)));
+        }
+        return;
+    }
+    // A fifth of the width is the least the pen draws, so a light touch still shows.
+    let width = |pressure: f32| w * (0.2 + 0.8 * pressure);
+    for pair in pts.windows(2) {
+        let [(a, pa), (b, pb)] = pair else { continue };
+        p.line_segment([*a, *b], Stroke::new((width(*pa) + width(*pb)) / 2.0, color));
+        p.circle_filled(*b, width(*pb) / 2.0, color);
+    }
 }
 
 /// The colour ink is painted in: a highlighter (a stroke over 8 pt wide) is translucent, by its

@@ -46,7 +46,7 @@ pub use editor::validation_arrow;
 #[cfg(test)]
 use editor::{editor_slack, editor_width, list_picker_height};
 pub use geo::Geo;
-pub use interact::{follow_link, freeze_handles, point_move};
+pub use interact::{InkPoint, follow_link, freeze_handles, point_move};
 pub(crate) use preview::paint_preview;
 pub(crate) use quadrant::{QuadrantPaint, paint_quadrant};
 pub use selection::selection_fill;
@@ -295,7 +295,9 @@ pub struct GridState {
     /// Open task pane: comments, watch, selection, formatChart.
     pub pane: Option<String>,
     /// Ink stroke being drawn (sheet points).
-    pub ink: Vec<[f32; 2]>,
+    pub ink: Vec<InkPoint>,
+    /// The eraser is down on the sheet.
+    pub erasing: bool,
     /// Page ranges for Page Break Preview, cached per (doc uid, revision, sheet).
     pub pages: Option<PagesCache>,
     /// The PivotTable Fields pane's `pivot.fields` answer, cached per (doc uid, revision, pivot):
