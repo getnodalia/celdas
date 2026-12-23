@@ -761,6 +761,7 @@ version = "0.31.0"
 dependencies = [
  "chrono",
  "js-sys",
+ "nodalia-region",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
@@ -3312,6 +3313,16 @@ dependencies = [
  "tempfile",
  "winprint",
  "winsafe",
+]
+
+[[package]]
+name = "nodalia-region"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=52cb30424ba9668129deaf54a210c6ba4ea83802#52cb30424ba9668129deaf54a210c6ba4ea83802"
+dependencies = [
+ "objc2-foundation 0.3.2",
+ "web-sys",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]

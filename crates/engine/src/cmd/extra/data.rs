@@ -72,64 +72,66 @@ pub(super) fn from_csv(s: &mut Session, p: &Json) -> Result<Json> {
     };
     let text = String::from_utf8_lossy(&bytes);
     // JSON array of objects → rows.
-    let rows: Vec<Vec<Json>> =
-        if text.trim_start().starts_with('[') {
-            let arr: Vec<Json> = serde_json::from_str(&text).map_err(|e| bad("data.getData", e.to_string()))?;
-            let mut keys: Vec<String> = Vec::new();
-            let mut seen: std::collections::HashSet<&str> = std::collections::HashSet::new();
-            for o in &arr {
-                if let Some(m) = o.as_object() {
-                    for k in m.keys() {
-                        if !seen.contains(k.as_str()) {
-                            // Stop collecting at the column limit.
-                            if keys.len() >= celdas_core::MAX_COLS as usize {
-                                return Err(EngineError::Other("The data has more fields than a sheet has columns.".into()));
-                            }
-                            seen.insert(k.as_str());
-                            keys.push(k.clone());
+    let rows: Vec<Vec<Json>> = if text.trim_start().starts_with('[') {
+        let arr: Vec<Json> = serde_json::from_str(&text).map_err(|e| bad("data.getData", e.to_string()))?;
+        let mut keys: Vec<String> = Vec::new();
+        let mut seen: std::collections::HashSet<&str> = std::collections::HashSet::new();
+        for o in &arr {
+            if let Some(m) = o.as_object() {
+                for k in m.keys() {
+                    if !seen.contains(k.as_str()) {
+                        // Stop collecting at the column limit.
+                        if keys.len() >= celdas_core::MAX_COLS as usize {
+                            return Err(EngineError::Other("The data has more fields than a sheet has columns.".into()));
                         }
+                        seen.insert(k.as_str());
+                        keys.push(k.clone());
                     }
                 }
             }
-            if arr.len() as u64 + 1 > u64::from(celdas_core::MAX_ROWS) {
-                return Err(EngineError::Other("The data has more rows than a sheet has.".into()));
-            }
-            if (arr.len() as u64 + 1).saturating_mul(keys.len().max(1) as u64) > MAX_IMPORT_CELLS {
-                return Err(too_many_cells());
-            }
-            let mut out = vec![keys.iter().map(|k| json!(k)).collect::<Vec<_>>()];
-            for o in &arr {
-                out.push(keys.iter().map(|k| o.get(k).cloned().unwrap_or(Json::Null)).collect());
-            }
-            out
-        } else {
-            let delim = str_param(p, "delimiter")
-                .and_then(|d| d.chars().next())
-                .unwrap_or(if text.lines().next().is_some_and(|l| l.contains('\t')) { '\t' } else { ',' });
-            let opts = celdas_xlsx::CsvOptions { delimiter: delim as u8, max_used_cells: Some(MAX_IMPORT_CELLS), ..Default::default() };
-            // The cell limit is enforced while parsing, before an oversized file is stored.
-            let wb = celdas_xlsx::read_csv(&bytes, &opts).map_err(|e| match e {
-                celdas_xlsx::IoError::TooLarge(_) => too_many_cells(),
-                e => EngineError::Other(e.to_string()),
-            })?;
-            let sh = wb.sheet(0).ok_or(EngineError::NoDocument)?;
-            let Some(u) = sh.used_range() else { return Err(EngineError::Other("The file is empty.".into())) };
-            if u.count() > MAX_IMPORT_CELLS {
-                return Err(too_many_cells());
-            }
-            (u.start.row..=u.end.row)
-                .map(|r| {
-                    (u.start.col..=u.end.col)
-                        .map(|c| match sh.value(CellRef::new(r, c)) {
-                            Value::Number(n) => json!(n),
-                            Value::Bool(b) => json!(b),
-                            Value::Empty => Json::Null,
-                            v => json!(v.display()),
-                        })
-                        .collect()
-                })
-                .collect()
-        };
+        }
+        if arr.len() as u64 + 1 > u64::from(celdas_core::MAX_ROWS) {
+            return Err(EngineError::Other("The data has more rows than a sheet has.".into()));
+        }
+        if (arr.len() as u64 + 1).saturating_mul(keys.len().max(1) as u64) > MAX_IMPORT_CELLS {
+            return Err(too_many_cells());
+        }
+        let mut out = vec![keys.iter().map(|k| json!(k)).collect::<Vec<_>>()];
+        for o in &arr {
+            out.push(keys.iter().map(|k| o.get(k).cloned().unwrap_or(Json::Null)).collect());
+        }
+        out
+    } else {
+        let delim = str_param(p, "delimiter").and_then(|d| d.chars().next()).unwrap_or_else(|| {
+            let first = text.lines().next().unwrap_or_default();
+            let region_list = celdas_core::region::list_separator(celdas_core::region::current());
+            ['\t', region_list].into_iter().find(|d| first.contains(*d)).unwrap_or(',')
+        });
+        let region = Some(celdas_core::region::current());
+        let opts = celdas_xlsx::CsvOptions { delimiter: delim as u8, max_used_cells: Some(MAX_IMPORT_CELLS), region, ..Default::default() };
+        // The cell limit is enforced while parsing, before an oversized file is stored.
+        let wb = celdas_xlsx::read_csv(&bytes, &opts).map_err(|e| match e {
+            celdas_xlsx::IoError::TooLarge(_) => too_many_cells(),
+            e => EngineError::Other(e.to_string()),
+        })?;
+        let sh = wb.sheet(0).ok_or(EngineError::NoDocument)?;
+        let Some(u) = sh.used_range() else { return Err(EngineError::Other("The file is empty.".into())) };
+        if u.count() > MAX_IMPORT_CELLS {
+            return Err(too_many_cells());
+        }
+        (u.start.row..=u.end.row)
+            .map(|r| {
+                (u.start.col..=u.end.col)
+                    .map(|c| match sh.value(CellRef::new(r, c)) {
+                        Value::Number(n) => json!(n),
+                        Value::Bool(b) => json!(b),
+                        Value::Empty => Json::Null,
+                        v => json!(v.display()),
+                    })
+                    .collect()
+            })
+            .collect()
+    };
     if rows.is_empty() || rows.len() > 1_048_576 {
         return Err(EngineError::Other("Nothing to import.".into()));
     }

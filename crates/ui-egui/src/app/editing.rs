@@ -61,7 +61,7 @@ impl SheetApp {
         } else {
             match sh.cell(at) {
                 Some(c) if c.formula.is_some() => formula_locale::display(&c.input_text(), locale, &d.wb, d.wb.active_sheet()),
-                _ => celdas_engine::display::edit_text(&d.wb, sh, at),
+                _ => celdas_engine::display::typed_text(&d.wb, sh, at),
             }
         };
         let (text, replace) = match text {
@@ -168,7 +168,9 @@ impl SheetApp {
         };
         // Data validation.
         if let Some(d) = self.session.active()
-            && let Some((dv, msg)) = celdas_engine::cmd::data::check_validation(&d.wb, ed.sheet, ed.cell, &text)
+            && let Some((dv, msg)) = celdas_engine::core::region::with_entry(Some(celdas_engine::core::region::current()), || {
+                celdas_engine::cmd::data::check_validation(&d.wb, ed.sheet, ed.cell, &text)
+            })
         {
             if dv.error_style == celdas_engine::model::ErrorStyle::Stop {
                 let title = if dv.error_title.is_empty() { "Celdas".to_string() } else { dv.error_title.clone() };
@@ -199,9 +201,9 @@ impl SheetApp {
         let r = if unchanged {
             Ok(json!({}))
         } else if fill_selection {
-            self.session.run("range.fill", json!({"input": text}))
+            self.session.run("range.fill", crate::regional::typed(json!({"input": text})))
         } else {
-            self.session.run("cell.set", json!({"cell": ed.cell.a1(), "input": text, "array": array}))
+            self.session.run("cell.set", crate::regional::typed(json!({"cell": ed.cell.a1(), "input": text, "array": array, "widen": true})))
         };
         match r {
             Ok(_) => {

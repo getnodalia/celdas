@@ -186,8 +186,11 @@ impl Language {
         }
     }
 
+    /// How formulas are typed and shown: function names in this language, separators of the region.
     pub fn formula_locale(self) -> celdas_engine::formula::FormulaLocale {
-        if self == Self::Es { celdas_engine::formula::FormulaLocale::Es } else { celdas_engine::formula::FormulaLocale::En }
+        use celdas_engine::formula::FormulaLocale;
+        let names = if self == Self::Es { FormulaLocale::ES } else { FormulaLocale::EN };
+        names.with_decimal_comma(celdas_engine::core::region::current().decimal == ',')
     }
 
     /// Translates an interface label; untranslated labels fall back to English.

@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use celdas_core::parse::parse_number_text_in;
-use celdas_core::{CellError, Value, number_to_text};
+use celdas_core::{CellError, Value, number_to_local_text, region};
 
 use crate::criteria::wildcard_find;
 use crate::util::{
@@ -360,8 +360,8 @@ fn value(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
 
 fn numbervalue(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
     let s = text(a, 0)?;
-    let dec = if a.len() > 1 { text(a, 1)?.chars().next().ok_or(CellError::Value)? } else { '.' };
-    let grp = if a.len() > 2 { text(a, 2)?.chars().next().ok_or(CellError::Value)? } else { ',' };
+    let dec = if a.len() > 1 { text(a, 1)?.chars().next().ok_or(CellError::Value)? } else { region::current().decimal };
+    let grp = if a.len() > 2 { text(a, 2)?.chars().next().ok_or(CellError::Value)? } else { region::current().group };
     if dec == grp {
         return Err(CellError::Value);
     }
@@ -393,7 +393,9 @@ fn numbervalue(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
             out.push(c);
         }
     }
-    let mut n = parse_number_text_in(&out, c.date_system()).ok_or(CellError::Value)?;
+    // A plain number is spelled canonically by now; anything else (a date, money) reads as text does.
+    let plain = out.parse::<f64>().ok().filter(|n| n.is_finite());
+    let mut n = plain.or_else(|| parse_number_text_in(&out, c.date_system())).ok_or(CellError::Value)?;
     for _ in 0..pct {
         n /= 100.0;
     }
@@ -408,14 +410,15 @@ fn format_fixed(x: f64, decimals: i64, commas: bool) -> String {
         Some((i, f)) => (i, f),
         None => (s.as_str(), ""),
     };
+    let region = region::current();
     let int_part = if commas {
-        let b = int_part.as_bytes();
+        let digits = int_part.len();
         let mut o = String::new();
-        for (i, ch) in b.iter().enumerate() {
-            if i > 0 && (b.len() - i) % 3 == 0 {
-                o.push(',');
+        for (i, ch) in int_part.chars().enumerate() {
+            if i > 0 && region.group_before(digits - i) {
+                o.push(region.group);
             }
-            o.push(char::from(*ch));
+            o.push(ch);
         }
         o
     } else {
@@ -424,7 +427,7 @@ fn format_fixed(x: f64, decimals: i64, commas: bool) -> String {
     let mut out = int_part;
     if d > 0 {
         let frac_len = frac.len().min(d);
-        out.push('.');
+        out.push(region.decimal);
         out.push_str(&frac[..frac_len]);
         out.extend(std::iter::repeat_n('0', d - frac_len));
     }
@@ -459,7 +462,13 @@ fn dollar(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
     let (r, d) = rounded(a, 2.0)?;
     let negative = r < 0.0 || (r == 0.0 && d >= 0 && num(a, 0)? < 0.0);
     let body = format_fixed(r, d, true);
-    let out = if negative { format!("(${body})") } else { format!("${body}") };
+    let region = region::current();
+    let money = if region.currency_first() { format!("{}{body}", region.currency) } else { format!("{body} {}", region.currency) };
+    let out = match negative {
+        false => money,
+        true if region.currency_first() => format!("({money})"),
+        true => format!("-{money}"),
+    };
     if out.len() > 254 {
         return Err(CellError::Value);
     }
@@ -740,7 +749,7 @@ fn value_text(v: &Value, strict: bool) -> String {
         Value::Text(t) if strict => format!("\"{}\"", t.replace('"', "\"\"")),
         Value::Text(t) => t.to_string(),
         Value::Error(e) => e.as_str().to_string(),
-        Value::Number(n) => number_to_text(*n),
+        Value::Number(n) => number_to_local_text(*n),
         other => other.to_text().unwrap_or_default(),
     }
 }

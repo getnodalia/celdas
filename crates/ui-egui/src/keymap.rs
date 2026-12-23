@@ -322,7 +322,14 @@ pub(crate) fn dispatch(app: &mut SheetApp, ctx: &egui::Context, key: Key, physic
         Shortcut::FormulaAbove | Shortcut::ValueAbove => {
             let Some(above) = active.row.checked_sub(1).map(|r| CellRef::new(r, active.col)) else { return true };
             let text = if shortcut == Shortcut::FormulaAbove {
-                app.session.active().map(|d| celdas_engine::display::edit_text(&d.wb, sh, above)).unwrap_or_default()
+                {
+                    let locale = app.ui.language.formula_locale();
+                    let text = |d: &celdas_engine::DocState| match sh.cell(above) {
+                        Some(c) if c.formula.is_some() => crate::formula_locale::display(&c.input_text(), locale, &d.wb, d.wb.active_sheet()),
+                        _ => celdas_engine::display::typed_text(&d.wb, sh, above),
+                    };
+                    app.session.active().map(text).unwrap_or_default()
+                }
             } else {
                 app.session
                     .active()
