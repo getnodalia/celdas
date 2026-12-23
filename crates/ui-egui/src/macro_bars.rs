@@ -148,6 +148,17 @@ impl Extra {
         (!app.session.vba_menu_is_off(bar)).then(|| Extra { items: app.session.vba_menu(bar), ..Extra::default() })
     }
 
+    /// Those of the menu of the active cell, which is another one in a table.
+    pub(crate) fn of_cell(app: &SheetApp) -> Option<Extra> {
+        let in_table = app.session.active().is_some_and(|d| d.wb.active().is_some_and(|sh| sh.table_at(d.selection.active).is_some()));
+        Extra::of(app, if in_table { "List Range Popup" } else { "Cell" })
+    }
+
+    /// Those of the menu of a row's or a column's header.
+    pub(crate) fn of_header(app: &SheetApp, rows: bool) -> Option<Extra> {
+        Extra::of(app, if rows { "Row" } else { "Column" })
+    }
+
     /// Before each of the menu's own entries: draws those that go there.
     pub(crate) fn next(&mut self, ui: &mut Ui) {
         self.own = self.own.saturating_add(1);

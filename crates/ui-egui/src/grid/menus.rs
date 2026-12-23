@@ -198,8 +198,7 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
 /// Draws and dispatches the cell context menu, including Show Details when offered, clipboard and insert/format actions; closes on Esc or an outside press.
 pub(super) fn context_menu(app: &mut SheetApp, ui: &mut egui::Ui) {
     let Some(at) = app.grid.context_menu else { return };
-    let in_table = app.session.active().is_some_and(|d| d.wb.active().is_some_and(|sh| sh.table_at(d.selection.active).is_some()));
-    let Some(mut extra) = Extra::of(app, if in_table { "List Range Popup" } else { "Cell" }) else {
+    let Some(mut extra) = Extra::of_cell(app) else {
         app.grid.context_menu = None;
         return;
     };
@@ -569,7 +568,7 @@ pub(super) fn error_check_tag(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, 
 /// Draws row/column header context menus with insert/delete, format, size, hide/unhide and group actions, plus Insert Copied Cells when available.
 pub(super) fn header_menu(app: &mut SheetApp, ui: &mut egui::Ui, was_open: bool) {
     let Some((at, rows)) = app.grid.header_menu else { return };
-    let Some(mut extra) = Extra::of(app, if rows { "Row" } else { "Column" }) else {
+    let Some(mut extra) = Extra::of_header(app, rows) else {
         app.grid.header_menu = None;
         return;
     };
