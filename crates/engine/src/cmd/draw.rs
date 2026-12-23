@@ -14,7 +14,15 @@ pub fn specs() -> Vec<CommandSpec> {
             s.draw_tool = String::new();
             ok()
         }),
-        cmd!("draw.stroke", "Ink Stroke", [], None, "{points: [[x,y],…] in sheet points, color?: hex, width?: 2}", has_doc, stroke),
+        cmd!(
+            "draw.stroke",
+            "Ink Stroke",
+            [],
+            None,
+            "{points: [[x,y] or [x,y,pressure 0-1],…] in sheet points, color?: hex, width?: 2}",
+            has_doc,
+            stroke
+        ),
         cmd!(
             "draw.inkToShape",
             "Ink to Shape",
@@ -46,17 +54,29 @@ fn eraser(s: &mut Session, p: &Json) -> Result<Json> {
 }
 
 fn parse_points(t: &str) -> Vec<[f32; 2]> {
-    t.split(';').filter_map(|pt| pt.split_once(',').and_then(|(x, y)| Some([x.parse().ok()?, y.parse().ok()?]))).collect()
+    parse_ink(t).into_iter().map(|(q, _)| q).collect()
+}
+
+/// The points of a stroke with the pen pressure at each (1 where the stroke has none).
+fn parse_ink(t: &str) -> Vec<([f32; 2], f32)> {
+    t.split(';')
+        .filter_map(|pt| {
+            let mut v = pt.split(',');
+            let (x, y) = (v.next()?.parse().ok()?, v.next()?.parse().ok()?);
+            let pressure = v.next().and_then(|p| p.parse::<f32>().ok()).filter(|p| p.is_finite()).unwrap_or(1.0);
+            Some(([x, y], pressure.clamp(0.0, 1.0)))
+        })
+        .collect()
 }
 
 fn stroke(s: &mut Session, p: &Json) -> Result<Json> {
-    let pts: Vec<[f64; 2]> = p
+    let pts: Vec<([f64; 2], Option<f64>)> = p
         .get("points")
         .and_then(Json::as_array)
         .map(|a| {
             a.iter()
-                .filter_map(|q| Some([q.get(0)?.as_f64()?, q.get(1)?.as_f64()?]))
-                .filter(|q| q[0].is_finite() && q[1].is_finite())
+                .filter_map(|q| Some(([q.get(0)?.as_f64()?, q.get(1)?.as_f64()?], q.get(2).and_then(Json::as_f64))))
+                .filter(|(q, _)| q[0].is_finite() && q[1].is_finite())
                 .take(20_000)
                 .collect()
         })
@@ -64,10 +84,10 @@ fn stroke(s: &mut Session, p: &Json) -> Result<Json> {
     if pts.len() < 2 {
         return Err(bad("draw.stroke", "a stroke needs at least two points"));
     }
-    let minx = pts.iter().map(|q| q[0]).fold(f64::INFINITY, f64::min).max(0.0);
-    let miny = pts.iter().map(|q| q[1]).fold(f64::INFINITY, f64::min).max(0.0);
-    let maxx = pts.iter().map(|q| q[0]).fold(f64::NEG_INFINITY, f64::max);
-    let maxy = pts.iter().map(|q| q[1]).fold(f64::NEG_INFINITY, f64::max);
+    let minx = pts.iter().map(|(q, _)| q[0]).fold(f64::INFINITY, f64::min).max(0.0);
+    let miny = pts.iter().map(|(q, _)| q[1]).fold(f64::INFINITY, f64::min).max(0.0);
+    let maxx = pts.iter().map(|(q, _)| q[0]).fold(f64::NEG_INFINITY, f64::max);
+    let maxy = pts.iter().map(|(q, _)| q[1]).fold(f64::NEG_INFINITY, f64::max);
     let color =
         str_param(p, "color").map(str::to_string).unwrap_or_else(|| if s.draw_color.is_empty() { "#1F5FC9".into() } else { s.draw_color.clone() });
     let width = f64_param(p, "width").map(|w| w as f32).unwrap_or(if s.draw_width <= 0.0 { 2.0 } else { s.draw_width }).clamp(0.5, 40.0);
@@ -77,7 +97,14 @@ fn stroke(s: &mut Session, p: &Json) -> Result<Json> {
     let cell = CellRef::new(sh.row_at(miny), sh.col_at(minx));
     let dx = (minx - sh.col_left(cell.col)) as f32;
     let dy = (miny - sh.row_top(cell.row)) as f32;
-    let text = pts.iter().map(|q| format!("{:.1},{:.1}", q[0] - minx, q[1] - miny)).collect::<Vec<_>>().join(";");
+    let point = |([x, y], pressure): &([f64; 2], Option<f64>)| {
+        let xy = format!("{:.1},{:.1}", x - minx, y - miny);
+        match pressure {
+            Some(p) if p.is_finite() => format!("{xy},{:.2}", p.clamp(0.0, 1.0)),
+            _ => xy,
+        }
+    };
+    let text = pts.iter().map(point).collect::<Vec<_>>().join(";");
     let id = d.wb.next_object_id();
     let shape = Shape {
         math: Default::default(),
@@ -115,6 +142,11 @@ pub fn ink_width(sh: &Shape) -> f32 {
 
 pub fn ink_points(sh: &Shape) -> Vec<[f32; 2]> {
     parse_points(&sh.text)
+}
+
+/// The points of a stroke with the pen pressure at each: 1 all along one drawn with the mouse.
+pub fn ink_samples(sh: &Shape) -> Vec<([f32; 2], f32)> {
+    parse_ink(&sh.text)
 }
 
 fn ink_to_shape(s: &mut Session, p: &Json) -> Result<Json> {
