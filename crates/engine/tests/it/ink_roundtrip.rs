@@ -1,7 +1,7 @@
 //! Native ink remains editable after XLSX saves, including a save after an unrelated cell edit.
 
 use celdas_engine::Session;
-use celdas_engine::cmd::draw::{ink_points, ink_width};
+use celdas_engine::cmd::draw::{ink_points, ink_samples, ink_width};
 use celdas_engine::core::{CellRef, Value};
 use celdas_engine::model::{Shape, ShapeKind};
 use serde_json::json;
@@ -131,5 +131,24 @@ fn horizontal_vertical_and_signed_highlighter_strokes_survive_reopening() {
             session = reopen(&mut session);
             assert_ink(&shapes(&session)[0], &expected);
         }
+    }
+}
+
+#[test]
+fn the_pressure_of_a_pen_survives_two_saves() {
+    let mut session = workbook();
+    session
+        .execute("draw.stroke", json!({"points": [[20, 20, 0.1], [60, 45, 0.55], [100, 30, 1.0], [140, 60, 0.0]], "color": "#A12BCD", "width": 5}))
+        .unwrap();
+    // A mouse has none, and neither does a value that is no number.
+    session.execute("draw.stroke", json!({"points": [[20, 120], [60, 145, "x"], [100, 130, null]], "color": "#A12BCD"})).unwrap();
+    for _ in 0..2 {
+        session = reopen(&mut session);
+        let pressures = |shape: &Shape| ink_samples(shape).iter().map(|(_, p)| *p).collect::<Vec<_>>();
+        for (got, want) in pressures(&shapes(&session)[0]).iter().zip([0.1, 0.55, 1.0, 0.0]) {
+            assert!((got - want).abs() < 0.006, "{got} != {want}");
+        }
+        assert_eq!(pressures(&shapes(&session)[0]).len(), 4);
+        assert_eq!(pressures(&shapes(&session)[1]), [1.0; 3]);
     }
 }
