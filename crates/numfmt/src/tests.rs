@@ -1128,7 +1128,7 @@ fn b2_out_of_range_does_not_panic() {
     assert_eq!(f("B2dd/mm/yyyy", 2958466.0), f("dd/mm/yyyy", 2958466.0));
     // Before 1 Muharram 1 AH there is no Hijri date (no serial reaches it).
     let before_epoch = celdas_core::date::DateTime { year: 600, month: 3, day: 9, ..Default::default() };
-    assert!(calendar::Calendar::Hijri.date(&before_epoch).is_none());
+    assert!(calendar::Calendar::Hijri.date(&before_epoch, celdas_core::region::default_region(), false).is_none());
 }
 
 /// "Set precision as displayed": the value each format stores. Expected values observed in Excel
@@ -1278,4 +1278,53 @@ fn elapsed_time_follows_excel() {
     assert_eq!(t(-3.14159, "[mm]:ss.0").unwrap(), "-4523:53.4");
     assert_eq!(t(-0.5, "h:mm"), Err(CellError::Value));
     assert_eq!(t(-0.5, "yyyy-mm-dd"), Err(CellError::Value));
+}
+
+/// Values shown in a region with the canonical codes files hold.
+#[test]
+fn regional_display() {
+    use celdas_core::region;
+    let day = 46290.75; // 25 September 2026, 18:00
+    for (tag, n, code, shown) in [
+        ("es-ES", 1234567.891, "#,##0.00", "1.234.567,89"),
+        ("es-ES", 1.5, "General", "1,5"),
+        ("es-ES", 1.5, "0.00E+00", "1,50E+00"),
+        ("es-ES", 0.125, "0.0%", "12,5%"),
+        ("es-ES", -1234.5, "#,##0.00;[Red](#,##0.00)", "(1.234,50)"),
+        ("es-ES", 1234.5, "\"$\"#,##0.00", "$1.234,50"),
+        ("es-ES", 1.5, "# ?/?", "1 1/2"),
+        ("es-ES", 2.0, "0.0\" v1.2:3\"", "2,0 v1.2:3"),
+        ("es-ES", day, "m/d/yyyy", "25/09/2026"),
+        ("es-ES", day, "m/d/yyyy h:mm", "25/09/2026 18:00"),
+        ("es-ES", day, "dddd, d mmmm yyyy", "viernes, 25 septiembre 2026"),
+        ("es-ES", day, "d-mmm-yy", "25-sep-26"),
+        ("es-ES", day, "[$-F800]dddd, mmmm dd, yyyy", "viernes, 25 de septiembre de 2026"),
+        ("es-ES", day, "[$-409]mmmm d", "September 25"),
+        ("en-US", day, "[$-C0A]d mmmm", "25 septiembre"),
+        ("en-US", day, "m/d/yyyy", "9/25/2026"),
+        ("en-GB", day, "m/d/yyyy", "25/09/2026"),
+        ("de-DE", day, "m/d/yyyy", "25.09.2026"),
+        ("de-DE", day, "dd/mm/yyyy", "25.09.2026"),
+        ("de-DE", 0.5 + 0.125 / 86400.0, "h:mm:ss.000", "12:00:00,125"),
+        ("pl-PL", day, "d mmmm", "25 września"),
+        ("pl-PL", day, "mmmm yyyy", "wrzesień 2026"),
+        ("en-IN", 12345678.5, "#,##0.0", "1,23,45,678.5"),
+        ("de-CH", 1234.5, "#,##0.0", "1'234.5"),
+    ] {
+        let text = region::with(region::lookup(tag), || format_value(&Value::Number(n), &NumberFormat::parse(code), DateSystem::D1900).text);
+        assert_eq!(text.replace('’', "'"), shown, "{tag} {code}");
+    }
+}
+
+/// `TEXT` in a region: the code, numeric text and the result are all spelled its way.
+#[test]
+fn regional_text_function() {
+    use celdas_core::region;
+    region::with(region::lookup("es-ES"), || {
+        let text = |v: Value, code: &str| text_function_local(&v, code, DateSystem::D1900);
+        assert_eq!(text(Value::Number(1234.5), "#.##0,00").as_deref(), Ok("1.234,50"));
+        assert_eq!(text(Value::Number(1234.5), "0.00").as_deref(), Ok("1234,50"));
+        assert_eq!(text(Value::text("1,5"), "0,00").as_deref(), Ok("1,50"));
+        assert_eq!(text(Value::Number(46290.0), "dd/mm/aaaa").as_deref(), Ok("25/09/2026"));
+    });
 }

@@ -261,7 +261,7 @@ fn sheet_range_end(chars: &[(usize, char)], locale: crate::FormulaLocale, array_
 
 /// Tokenizes formula text (without the leading `=`).
 pub fn tokenize(src: &str) -> Result<Vec<Token>, LexError> {
-    tokenize_locale(src, crate::FormulaLocale::En)
+    tokenize_locale(src, crate::FormulaLocale::EN)
 }
 
 /// Tokenizes UI syntax while retaining byte spans in the original text.

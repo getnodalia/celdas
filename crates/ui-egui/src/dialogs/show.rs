@@ -92,7 +92,7 @@ pub(crate) fn build_params(d: &Dialog) -> Json {
             }
         }
         "series" => {
-            if let Some(s) = d.values.get("stop").and_then(Json::as_str).and_then(|s| s.parse::<f64>().ok()) {
+            if let Some(s) = d.values.get("stop").and_then(Json::as_str).and_then(crate::regional::parse) {
                 v["stop"] = json!(s);
             } else if let Some(m) = v.as_object_mut() {
                 m.remove("stop");
@@ -311,7 +311,7 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                         .unwrap_or_default();
                     for it in items {
                         if ui.button(&it).clicked() {
-                            app.run_or_alert("cell.set", json!({"input": it}));
+                            app.run_or_alert("cell.set", crate::regional::typed(json!({"input": it})));
                             open = false;
                         }
                     }
@@ -420,7 +420,7 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
         confirm = false;
     }
     if confirm && let Some(cmd) = d.command {
-        let params = build_params(&d);
+        let params = crate::regional::typed(build_params(&d));
         match app.run(cmd, params) {
             Ok(r) => {
                 open = false;
