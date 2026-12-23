@@ -135,12 +135,12 @@ Ranked; estimates in Opus 5.5 agent-hours. Detail and the full beta-gate list in
 
 | Date | What landed |
 |---|---|
-| 2026-12-23 | 0.28.0: VBA makes, fills, filters, sorts and refreshes PivotTables, with the code Excel's recorder writes ([macros.md](docs/macros.md#pivottables)); PivotTables sort by a value, drop the subtotals of one field and repeat labels, kept in XLSX; not compared with Excel |
-| 2026-12-23 | 0.28.0: VBA reads and writes any file, `WithEvents` hears the application, workbooks and sheets, sheets go to another open workbook; filters by date period, date group and icon, kept in XLSX ([macros.md](docs/macros.md#vba-macros)); not compared with Excel |
-| 2026-12-22 | 0.28.0: shapes and text boxes from real files keep their formatting on save, and chart axis formats with quotes no longer break the chart ([file-format-parity.md](docs/file-format-parity.md)) |
-| 2026-12-22 | 0.28.0: UserForms open and run: the design is read from the file, the window shows its 17 kinds of control and their events reach the code ([macros.md](docs/macros.md#userforms)); no form designer, not compared with Excel |
-| 2026-12-22 | 0.28.0: the VBA language is covered: class modules with events and interfaces, `Type`, `GoSub`, `Resume`, arguments by reference, the financial functions ([macros.md](docs/macros.md#vba-macros)); not compared with Excel |
-| 2026-12-22 | 0.28.0: VBA macros ask in the window (`MsgBox`, `InputBox`, range picking, file dialogs), module variables last between runs, and change events run on undo, redo and inserting or deleting ([macros.md](docs/macros.md#vba-macros)); not compared with Excel |
+| 2026-12-23 | 0.30.0: VBA makes, fills, filters, sorts and refreshes PivotTables, with the code Excel's recorder writes ([macros.md](docs/macros.md#pivottables)); PivotTables sort by a value, drop the subtotals of one field and repeat labels, kept in XLSX; not compared with Excel |
+| 2026-12-23 | 0.30.0: VBA reads and writes any file, `WithEvents` hears the application, workbooks and sheets, sheets go to another open workbook; filters by date period, date group and icon, kept in XLSX ([macros.md](docs/macros.md#vba-macros)); not compared with Excel |
+| 2026-12-22 | 0.30.0: shapes and text boxes from real files keep their formatting on save, and chart axis formats with quotes no longer break the chart ([file-format-parity.md](docs/file-format-parity.md)) |
+| 2026-12-22 | 0.30.0: UserForms open and run: the design is read from the file, the window shows its 17 kinds of control and their events reach the code ([macros.md](docs/macros.md#userforms)); no form designer, not compared with Excel |
+| 2026-12-22 | 0.30.0: the VBA language is covered: class modules with events and interfaces, `Type`, `GoSub`, `Resume`, arguments by reference, the financial functions ([macros.md](docs/macros.md#vba-macros)); not compared with Excel |
+| 2026-12-22 | 0.30.0: VBA macros ask in the window (`MsgBox`, `InputBox`, range picking, file dialogs), module variables last between runs, and change events run on undo, redo and inserting or deleting ([macros.md](docs/macros.md#vba-macros)); not compared with Excel |
 | 2026-12-22 | 0.27.2: the docked panes (Comments, Watch, Selection, Format Chart, PivotTable Fields) are islands beside the sheet, with the sheet tabs under the sheet only; comments are filled cards; four pane strings translated in the 18 catalogues. Evidence: `pane_islands`; light, dark and Spanish screenshots on Linux only. Scores unchanged |
 | 2026-12-22 | 0.27.2: the title bar's command search is a field that says what it does, as in Letra and Lámina (its magnifier alone in a narrow window), and a long workbook name moves aside before it is cut. Evidence: `title_search` and `title_bar_tests`; light, dark, Spanish and German screenshots on Linux only. Scores unchanged |
 | 2026-12-22 | 0.27.0: the app starts on the Start screen with no workbook behind it, and a template or file replaces a blank workbook that was only looked at (`a_template_replaces_a_blank_workbook_that_was_only_looked_at`, `the_app_starts_with_no_workbook_and_a_template_opens_in_the_only_window`); ribbon icons redrawn in colour and shared by command across Letra, Celdas and Lámina (`commands_shared_by_the_office_apps_use_the_suite_icons`); pens drawn in their colour; borderless active buttons; the shared zoom slider. Scores unchanged. Checked with light and dark screenshots on Linux only |
@@ -300,10 +300,10 @@ Ranked; estimates in Opus 5.5 agent-hours. Detail and the full beta-gate list in
 
 | Date | Change | Summary |
 |---|---|---|
-| 2026-12-23 | minor | Progress log: PivotTables from VBA (0.28.0); parity scores unchanged |
-| 2026-12-23 | minor | Progress log: VBA files, `WithEvents`, filters by date and icon (0.28.0); parity scores unchanged |
-| 2026-12-22 | minor | Progress log: VBA language and class modules (0.28.0); parity scores unchanged |
-| 2026-12-22 | minor | Progress log: VBA macros that ask (0.28.0); parity scores unchanged |
+| 2026-12-23 | minor | Progress log: PivotTables from VBA (0.30.0); parity scores unchanged |
+| 2026-12-23 | minor | Progress log: VBA files, `WithEvents`, filters by date and icon (0.30.0); parity scores unchanged |
+| 2026-12-22 | minor | Progress log: VBA language and class modules (0.30.0); parity scores unchanged |
+| 2026-12-22 | minor | Progress log: VBA macros that ask (0.30.0); parity scores unchanged |
 | 2026-12-22 | minor | Progress log: VBA rules, validation, sorting, charts and events (0.26.0); parity scores unchanged |
 | 2026-12-22 | minor | Progress log: VBA tables, filters, sheets, RegExp and files (0.25.0); parity scores unchanged |
 | 2026-12-21 | minor | Progress log: VBA events, names, multi-area ranges and R1C1 (0.22.0); parity scores unchanged |
