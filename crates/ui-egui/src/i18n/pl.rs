@@ -1557,6 +1557,45 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "wstawić",
         "true" => "prawda",
         "false" => "fałsz",
+        "All Methods" => "Wszystkie metody",
+        "Answer" => "Odpowiedź",
+        "Ask (overwrite, shift down or shift right)" => "Pytaj (nadpisz, przesuń w dół lub w prawo)",
+        "Convergence:" => "Zbieżność:",
+        "Current step" => "Bieżący krok",
+        "Don't run" => "Nie uruchamiaj",
+        "Evolutionary" => "Ewolucyjny",
+        "Inputs" => "Dane wejściowe",
+        "Integer Optimality (%):" => "Optymalność całkowitoliczbowa (%):",
+        "Limits" => "Granice",
+        "Max Evaluations:" => "Maks. liczba ocen:",
+        "Maximum Generations without Improvement:" => "Maks. liczba pokoleń bez poprawy:",
+        "Mutation Rate:" => "Współczynnik mutacji:",
+        "Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints." => {
+            "Wymaga metody Simplex LP lub GRG nieliniowej, celu Max lub Min i braku ograniczeń całkowitoliczbowych."
+        }
+        "Needs an optimal or converged solution: Solver stopped before reaching one." => {
+            "Wymaga optymalnego lub zbieżnego rozwiązania: Solver zatrzymał się, zanim je osiągnął."
+        }
+        "Overwrite the data" => "Nadpisz dane",
+        "Population Size:" => "Rozmiar populacji:",
+        "Random Seed:" => "Ziarno losowe:",
+        "Sensitivity" => "Wrażliwość",
+        "Shift the data down" => "Przesuń dane w dół",
+        "Shift the data right" => "Przesuń dane w prawo",
+        "Writes" => "Zapisuje",
+        "Writes over data" => "Nadpisuje dane",
+        "any" => "dowolne",
+        "at least " => "co najmniej ",
+        "at most " => "najwyżej ",
+        "contains" => "zawiera",
+        "doesn't equal" => "nie równa się",
+        "equals" => "równa się",
+        "is at least" => "jest co najmniej",
+        "is at most" => "jest najwyżej",
+        "is empty" => "jest pusta",
+        "is greater than" => "jest większe niż",
+        "is less than" => "jest mniejsze niż",
+        "isn't empty" => "nie jest pusta",
         _ => return None,
     })
 }

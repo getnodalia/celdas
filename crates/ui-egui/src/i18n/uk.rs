@@ -1557,6 +1557,45 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "вставити",
         "true" => "істина",
         "false" => "хибність",
+        "All Methods" => "Усі методи",
+        "Answer" => "Відповідь",
+        "Ask (overwrite, shift down or shift right)" => "Запитувати (перезаписати, зсунути вниз або вправо)",
+        "Convergence:" => "Збіжність:",
+        "Current step" => "Поточний крок",
+        "Don't run" => "Не запускати",
+        "Evolutionary" => "Еволюційний",
+        "Inputs" => "Вхідні дані",
+        "Integer Optimality (%):" => "Цілочисельна оптимальність (%):",
+        "Limits" => "Межі",
+        "Max Evaluations:" => "Макс. кількість обчислень:",
+        "Maximum Generations without Improvement:" => "Макс. кількість поколінь без покращення:",
+        "Mutation Rate:" => "Частота мутацій:",
+        "Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints." => {
+            "Потрібні Simplex LP або GRG нелінійний, цільова функція Max або Min і відсутність цілочисельних обмежень."
+        }
+        "Needs an optimal or converged solution: Solver stopped before reaching one." => {
+            "Потрібен оптимальний або збіжний розв'язок: Розв'язувач зупинився, не досягнувши його."
+        }
+        "Overwrite the data" => "Перезаписати дані",
+        "Population Size:" => "Розмір популяції:",
+        "Random Seed:" => "Початкове значення генератора:",
+        "Sensitivity" => "Чутливість",
+        "Shift the data down" => "Зсунути дані вниз",
+        "Shift the data right" => "Зсунути дані вправо",
+        "Writes" => "Записує",
+        "Writes over data" => "Перезаписує дані",
+        "any" => "будь-яке",
+        "at least " => "щонайменше ",
+        "at most " => "не більше ",
+        "contains" => "містить",
+        "doesn't equal" => "не дорівнює",
+        "equals" => "дорівнює",
+        "is at least" => "щонайменше",
+        "is at most" => "не більше",
+        "is empty" => "порожня",
+        "is greater than" => "більше",
+        "is less than" => "менше",
+        "isn't empty" => "не порожня",
         _ => return None,
     })
 }

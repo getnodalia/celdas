@@ -1561,6 +1561,45 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "insert" => "invoegen",
         "true" => "waar",
         "false" => "onwaar",
+        "All Methods" => "Alle methoden",
+        "Answer" => "Antwoord",
+        "Ask (overwrite, shift down or shift right)" => "Vragen (overschrijven, omlaag of naar rechts verschuiven)",
+        "Convergence:" => "Convergentie:",
+        "Current step" => "Huidige stap",
+        "Don't run" => "Niet uitvoeren",
+        "Evolutionary" => "Evolutionair",
+        "Inputs" => "Invoer",
+        "Integer Optimality (%):" => "Gehele optimaliteit (%):",
+        "Limits" => "Limieten",
+        "Max Evaluations:" => "Max. evaluaties:",
+        "Maximum Generations without Improvement:" => "Max. generaties zonder verbetering:",
+        "Mutation Rate:" => "Mutatiesnelheid:",
+        "Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints." => {
+            "Vereist Simplex LP of GRG Niet-lineair, een doel van Max of Min en geen gehele-getalbeperkingen."
+        }
+        "Needs an optimal or converged solution: Solver stopped before reaching one." => {
+            "Vereist een optimale of geconvergeerde oplossing: Solver is gestopt voordat die bereikt was."
+        }
+        "Overwrite the data" => "Gegevens overschrijven",
+        "Population Size:" => "Populatiegrootte:",
+        "Random Seed:" => "Willekeurig startgetal:",
+        "Sensitivity" => "Gevoeligheid",
+        "Shift the data down" => "Gegevens omlaag verschuiven",
+        "Shift the data right" => "Gegevens naar rechts verschuiven",
+        "Writes" => "Schrijft",
+        "Writes over data" => "Overschrijft gegevens",
+        "any" => "elk",
+        "at least " => "ten minste ",
+        "at most " => "maximaal ",
+        "contains" => "bevat",
+        "doesn't equal" => "is niet gelijk aan",
+        "equals" => "is gelijk aan",
+        "is at least" => "is minstens",
+        "is at most" => "is maximaal",
+        "is empty" => "is leeg",
+        "is greater than" => "is groter dan",
+        "is less than" => "is kleiner dan",
+        "isn't empty" => "is niet leeg",
         _ => return None,
     })
 }
