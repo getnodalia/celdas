@@ -1200,6 +1200,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Thick Outside Borders" => "Debele spoljne ivice",
         "This month" => "Ovog meseca",
         "Date Filters" => "Filteri datuma",
+        "(Select All)" => "(Izaberi sve)",
+        "(Select All Search Results)" => "(Izaberi sve rezultate pretrage)",
         "This quarter" => "Ovog kvartala",
         "Last quarter" => "Prošlog kvartala",
         "Next quarter" => "Sledećeg kvartala",

@@ -1182,6 +1182,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Thick Outside Borders" => "粗外侧框线",
         "This month" => "本月",
         "Date Filters" => "日期筛选",
+        "(Select All)" => "(全选)",
+        "(Select All Search Results)" => "(选择所有搜索结果)",
         "This quarter" => "本季度",
         "Last quarter" => "上季度",
         "Next quarter" => "下季度",

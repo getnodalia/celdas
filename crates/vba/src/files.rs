@@ -653,10 +653,12 @@ impl<'a> Vm<'a> {
     /// Closes every file, writing them all even when one fails.
     pub(crate) fn close_files(&mut self) -> Result<()> {
         let numbers: Vec<i32> = self.files.keys().copied().collect();
-        numbers.into_iter().fold(Ok(()), |done, n| {
+        let mut done = Ok(());
+        for n in numbers {
             let closed = self.close_file(n);
-            done.and(closed)
-        })
+            done = done.and(closed);
+        }
+        done
     }
 
     /// What the variable `e` holds, and the type it is declared with.

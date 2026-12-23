@@ -1212,6 +1212,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Thick Outside Borders" => "Bordure extérieure épaisse",
         "This month" => "Ce mois-ci",
         "Date Filters" => "Filtres chronologiques",
+        "(Select All)" => "(Sélectionner tout)",
+        "(Select All Search Results)" => "(Sélectionner tous les résultats)",
         "This quarter" => "Ce trimestre",
         "Last quarter" => "Le trimestre dernier",
         "Next quarter" => "Le trimestre prochain",

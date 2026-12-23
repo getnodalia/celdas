@@ -1200,6 +1200,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Thick Outside Borders" => "Толстая внешняя граница",
         "This month" => "В этом месяце",
         "Date Filters" => "Фильтры по дате",
+        "(Select All)" => "(Выделить все)",
+        "(Select All Search Results)" => "(Выделить все результаты поиска)",
         "This quarter" => "В этом квартале",
         "Last quarter" => "В прошлом квартале",
         "Next quarter" => "В следующем квартале",

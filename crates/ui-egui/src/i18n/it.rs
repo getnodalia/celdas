@@ -721,6 +721,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Last month" => "Mese scorso",
         "This month" => "Questo mese",
         "Date Filters" => "Filtri per data",
+        "(Select All)" => "(Seleziona tutto)",
+        "(Select All Search Results)" => "(Seleziona tutti i risultati)",
         "This quarter" => "Questo trimestre",
         "Last quarter" => "Trimestre scorso",
         "Next quarter" => "Trimestre prossimo",

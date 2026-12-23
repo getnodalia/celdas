@@ -1194,6 +1194,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Thick Outside Borders" => "굵은 바깥쪽 테두리",
         "This month" => "이번 달",
         "Date Filters" => "날짜 필터",
+        "(Select All)" => "(모두 선택)",
+        "(Select All Search Results)" => "(모든 검색 결과 선택)",
         "This quarter" => "이번 분기",
         "Last quarter" => "지난 분기",
         "Next quarter" => "다음 분기",

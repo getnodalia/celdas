@@ -737,6 +737,8 @@ pub(super) const DIALOGS: &[(&str, &str)] = &[
     ("Last month", "先月"),
     ("This month", "今月"),
     ("Date Filters", "日付フィルター"),
+    ("(Select All)", "(すべて選択)"),
+    ("(Select All Search Results)", "(すべての検索結果を選択)"),
     ("This quarter", "今四半期"),
     ("Last quarter", "前四半期"),
     ("Next quarter", "来四半期"),

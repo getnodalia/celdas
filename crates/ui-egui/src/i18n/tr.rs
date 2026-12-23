@@ -1197,6 +1197,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Thick Outside Borders" => "Kalın Dış Kenarlıklar",
         "This month" => "Bu ay",
         "Date Filters" => "Tarih Filtreleri",
+        "(Select All)" => "(Tümünü Seç)",
+        "(Select All Search Results)" => "(Tüm Arama Sonuçlarını Seç)",
         "This quarter" => "Bu çeyrek",
         "Last quarter" => "Geçen çeyrek",
         "Next quarter" => "Gelecek çeyrek",

@@ -713,6 +713,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Last month" => "Luna trecută",
         "This month" => "Luna aceasta",
         "Date Filters" => "Filtre de dată",
+        "(Select All)" => "(Selectare totală)",
+        "(Select All Search Results)" => "(Selectați toate rezultatele căutării)",
         "This quarter" => "Trimestrul acesta",
         "Last quarter" => "Trimestrul trecut",
         "Next quarter" => "Trimestrul următor",

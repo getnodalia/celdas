@@ -706,6 +706,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Last month" => "Минулого місяця",
         "This month" => "Цього місяця",
         "Date Filters" => "Фільтри дат",
+        "(Select All)" => "(Виділити все)",
+        "(Select All Search Results)" => "(Виділити всі результати пошуку)",
         "This quarter" => "Цього кварталу",
         "Last quarter" => "Минулого кварталу",
         "Next quarter" => "Наступного кварталу",

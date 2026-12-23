@@ -1,6 +1,6 @@
 # Macros
 
-> **Last updated:** 2026-12-22 · **Change:** minor (the whole VBA language: classes with events and interfaces, `Type`, `GoSub`, `Resume`, arguments by reference; earlier: VBA macros that ask, variables that stay, change events on undo and on inserting or deleting; earlier: VBA colours, conditional formats, validation, sorting, charts and more events; earlier: VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: VBA events, defined names, multi-area ranges and R1C1 formulas; earlier: form buttons run macros, `macro.run` takes `output`, and a button action kept in a hidden name comes back on reopen only while the file still agrees with it; earlier: a close that waits on the step editor's question runs in the editor's window, and a further close asked meanwhile waits for the answer or is refused; earlier: closing a workbook or quitting asks about the step editor's unsaved draft first; recording macros and the management commands; Record Macro takes a name, shortcut and description; the macro interface: Automate › Macros, the Macros and Record Macro dialogs, the step editor, shortcuts)
+> **Last updated:** 2026-12-23 · **Change:** minor (VBA files, `WithEvents` on Excel objects, date and icon filters, sheets between workbooks; earlier: the whole VBA language: classes with events and interfaces, `Type`, `GoSub`, `Resume`, arguments by reference; earlier: VBA macros that ask, variables that stay, change events on undo and on inserting or deleting; earlier: VBA colours, conditional formats, validation, sorting, charts and more events; earlier: VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: VBA events, defined names, multi-area ranges and R1C1 formulas; earlier: form buttons run macros, `macro.run` takes `output`, and a button action kept in a hidden name comes back on reopen only while the file still agrees with it; earlier: a close that waits on the step editor's question runs in the editor's window, and a further close asked meanwhile waits for the answer or is refused; earlier: closing a workbook or quitting asks about the step editor's unsaved draft first; recording macros and the management commands; Record Macro takes a name, shortcut and description; the macro interface: Automate › Macros, the Macros and Record Macro dialogs, the step editor, shortcuts)
 
 Celdas macros are typed, declarative lists of commands, not VBA. Every step runs a Celdas
 command (the same ids the ribbon, CLI and MCP use) or one of three bounded control steps. A macro
@@ -421,8 +421,7 @@ several areas with `Union`, `Intersect` and `Areas`, merge,
 fonts, fills, borders, number formats, alignment, sizes, `AutoFit`, copy and paste, sort, clear),
 defined names (`Names.Add`, `Names("Rate").RefersTo`, `RefersToRange`, `Visible`, `Delete`, `Range.Name`),
 `Shapes` (text boxes, shapes, `OnAction`, `TextFrame2`), charts (`AddChart2`, series, titles,
-axes), text files (`Open … For Input/Output/Append`, `Print #`, `Line Input #`, `EOF`, `Dir`,
-`MkDir`, `Kill`; a file is written whole when it is closed) and the `xl*` constants. A cell loop
+axes), files (below) and the `xl*` constants. A cell loop
 is turned into a few range writes, so a macro that fills thousands of cells one by one stays fast.
 
 **Looks, rules, sorting and charts** (since 0.26.0):
@@ -449,14 +448,23 @@ is turned into a few range writes, so a macro that fills thousands of cells one 
   `Range("Sales[Total]")`. The header row can't be hidden, and tables come from cells only.
 - `Range.AutoFilter Field, Criteria1, Operator, Criteria2`: comparisons and wildcards, two
   criteria with `xlAnd` or `xlOr`, lists (`xlFilterValues`), top and bottom, above and below average,
-  and fill and font colours. Date periods and icons fail with an error that says so.
+  fill and font colours, icons (`xlFilterIcon`), the 32 date periods (`xlFilterDynamic`) and dates by year,
+  month or day (`Criteria2:=Array(1, "12/23/2026")` with `xlFilterValues`). `AutoFilter.Filters(i)` tells what
+  each column is filtered by.
   `Worksheet.AutoFilter`, `AutoFilterMode`, `FilterMode` and `ShowAllData` read and clear it.
 - `SpecialCells` finds visible, blank, constant and formula cells and the last cell; copying the visible
   cells of a filtered list or deleting their rows works as in Excel.
 - `Worksheet.Visible`, `Copy`, `Move`, `Protect`, `Unprotect`, `Next`, `Previous`, `CodeName`, `Tab.Color`.
   Without `Before` or `After`, `Copy` and `Move` make a new workbook; formulas that read the sheets left behind
-  keep their value there, where Excel would link them. Another open workbook is not a destination yet.
+  keep their value there, where Excel would link them. The same goes for a sheet that `Before` or `After`
+  sends to another open workbook: its styles, tables, objects and the names it uses go with it, and what the
+  workbook has already gets a new name (`Sales (2)`, `Table2`). The code behind the sheet stays.
   `Protect UserInterfaceOnly:=True` lets macros edit the sheet until the workbook closes.
+
+**Files** (since 0.28.0). `Open` in every mode (`Input`, `Output`, `Append`, `Binary`, `Random` with
+`Len =`), `Print #`, `Write #`, `Input #`, `Line Input #`, `Get`, `Put` (records of a `Type` and arrays
+included), `Seek`, `Loc`, `LOF`, `EOF`, `FreeFile`, `Reset`, `Name … As`, `FileCopy`, `FileLen`,
+`FileDateTime`, `GetAttr`, `Dir`, `MkDir`, `RmDir` and `Kill`. A file is written whole when it is closed.
 
 **Regular expressions and files.** `CreateObject("VBScript.RegExp")` (or `New RegExp`) runs on
 Celdas's own engine, on every system, and stops a pattern that would never end.
@@ -480,6 +488,12 @@ the text. In `Debug.Print` a `,` is a tab, and numbers have the space for their 
 | `Worksheet_SelectionChange`, `Workbook_SheetSelectionChange` | the selection moves |
 | `Worksheet_Activate`, `Worksheet_Deactivate`, `Workbook_SheetActivate`, `Workbook_SheetDeactivate` | another sheet becomes active |
 | `Workbook_NewSheet(Sh)` | a sheet is added |
+
+A class, a form or a module behind a sheet can also declare `Private WithEvents App As Application`, or a
+`Workbook` or `Worksheet`, and hear the same events through it: `App_SheetChange`,
+`App_WorkbookBeforeSave(Wb, …)`, `App_NewWorkbook`, `Book_NewSheet`, `Sheet_Change`… What a macro does is
+heard in every open workbook it reaches; what a person does, only by the project of the workbook they
+work in. `WindowActivate` and `WorkbookOpen` are not raised for such a variable.
 
 A write inside a macro runs its handler before the macro's next statement, and
 `Application.EnableEvents = False` stops them until a macro sets it back. Undo, Redo and inserting or
@@ -578,8 +592,7 @@ next, and between events, until the code changes, `End` runs, a macro fails or t
 - The financial functions (`Pmt`, `FV`, `PV`, `NPer`, `Rate`, `IPmt`, `PPmt`, `NPV`, `IRR`, `MIRR`,
   `SLN`, `SYD`, `DDB`), `Filter`, `Switch`, `Partition`, `DatePart`, `FormatCurrency`, `FormatDateTime`…
 
-Limits of the language: `Decimal` is kept as a Double; `WithEvents` works on the project's own
-classes, not on Excel objects; a call through an interface finds the public member of the same name
+Limits of the language: `Decimal` is kept as a Double; a call through an interface finds the public member of the same name
 first; `Range.Value` of a currency cell reads as a Double. The behaviour follows the public language
 specification and is checked by tests, not by comparing with Excel.
 

@@ -707,6 +707,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Last month" => "W zeszłym miesiącu",
         "This month" => "W tym miesiącu",
         "Date Filters" => "Filtry dat",
+        "(Select All)" => "(Zaznacz wszystko)",
+        "(Select All Search Results)" => "(Zaznacz wszystkie wyniki wyszukiwania)",
         "This quarter" => "W tym kwartale",
         "Last quarter" => "W zeszłym kwartale",
         "Next quarter" => "W przyszłym kwartale",

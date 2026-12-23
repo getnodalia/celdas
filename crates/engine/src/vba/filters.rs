@@ -68,12 +68,11 @@ fn listed(list: &Value) -> Result<Json> {
 /// counts (0 the year, 1 the month… 5 the second) and the date, written as month/day/year.
 fn date_groups(list: &Value) -> Result<Vec<String>> {
     let items = items(list);
-    let pairs = items.chunks_exact(2);
-    if !pairs.remainder().is_empty() {
+    let (pairs, rest) = items.as_chunks::<2>();
+    if !rest.is_empty() {
         return Err(failed());
     }
-    let group = |pair: &[Value]| -> Result<String> {
-        let [level, date] = pair else { return Err(failed()) };
+    let group = |[level, date]: &[Value; 2]| -> Result<String> {
         let level = usize::try_from(level.to_i32()?).ok().filter(|l| *l < 6).ok_or_else(failed)?;
         let parts = match date {
             Value::Date(_) => {
@@ -90,7 +89,7 @@ fn date_groups(list: &Value) -> Result<Vec<String>> {
         let text = |i: usize, sep: &str| parts.get(i).filter(|_| i <= level).map_or_else(String::new, |n| format!("{sep}{n}"));
         Ok([text(0, ""), text(1, "-"), text(2, "-"), text(3, " "), text(4, ":"), text(5, ":")].concat())
     };
-    pairs.map(group).collect()
+    pairs.iter().map(group).collect()
 }
 
 /// What a filter shows, as `data.filterBy` takes it: `Criteria1`, `Operator` and `Criteria2`.
@@ -153,7 +152,7 @@ fn described(c: &FilterCriterion, theme: &Theme) -> (Option<Value>, i32, Option<
     let array = |items| Value::array(VArray::from_vec(items, 1));
     let list = |values: &[String], blanks: bool| {
         let items = values.iter().map(|v| format!("={v}")).chain(blanks.then(|| "=".to_string())).map(Value::string).collect();
-        Some(array(items)).filter(|_| blanks || !values.is_empty())
+        (blanks || !values.is_empty()).then(|| array(items))
     };
     match c {
         FilterCriterion::Values { values, blanks } if values.len() + usize::from(*blanks) <= 1 => {

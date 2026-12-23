@@ -2,7 +2,9 @@
 //!
 //! `cargo run --release -p celdas-ui-egui --example snapshot -- [--sample sales] [--in file.xlsx]
 //!  [--size 1440x900] [--scale 2] [--cmd 'id={json}']... [--tab Insert] [--dark] [--window-controls] [--file-page options] [--language en|es|zh|ja|ko|ru|pt|de|cs|fr|tr]
-//!  [--assistant] [--pane name] [--object id] [--dialog 'name={json}'] [--refedit key=A1:B2] [--hf-edit header|footer] out.png`
+//!  [--assistant] [--pane name] [--object id] [--dialog 'name={json}'] [--refedit key=A1:B2] [--hf-edit header|footer] [--filter A1] out.png`
+//!
+//! `--filter cell` opens the filter menu of the heading in that cell.
 //!
 //! `--refedit key=range` collapses the open dialog to its reference box `key`, then selects
 //! `range` on the grid, as a person picking a range for that box does.
@@ -31,6 +33,7 @@ fn main() {
     let mut recent: Vec<String> = vec![];
     let mut hf_edit: Option<String> = None;
     let mut refedit: Option<String> = None;
+    let mut filter: Option<String> = None;
     let mut out = "snapshot.png".to_string();
     let mut i = 0;
     while i < args.len() {
@@ -98,6 +101,10 @@ fn main() {
             "--hf-edit" => {
                 i += 1;
                 hf_edit = args.get(i).cloned();
+            }
+            "--filter" => {
+                i += 1;
+                filter = args.get(i).cloned();
             }
             "--language" => {
                 i += 1;
@@ -184,6 +191,12 @@ fn main() {
         // The main (hamburger) menu, open.
         egui_kittest::kittest::Queryable::get_by_label(&harness, "Main menu").click();
         harness.run_steps(4);
+    }
+    if let Some(cell) = filter {
+        harness.state_mut().session.execute("selection.set", json!({"cell": cell})).expect("select");
+        harness.run_steps(4);
+        harness.key_press_modifiers(egui::Modifiers::ALT, egui::Key::ArrowDown);
+        harness.run_steps(8);
     }
     if let Some((key, range)) = refedit.as_deref().and_then(|r| r.split_once('=')) {
         let app = harness.state_mut();

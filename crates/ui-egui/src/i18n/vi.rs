@@ -1191,6 +1191,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Thick Outside Borders" => "Viền ngoài dày",
         "This month" => "Tháng này",
         "Date Filters" => "Bộ lọc ngày",
+        "(Select All)" => "(Chọn tất cả)",
+        "(Select All Search Results)" => "(Chọn tất cả kết quả tìm kiếm)",
         "This quarter" => "Quý này",
         "Last quarter" => "Quý trước",
         "Next quarter" => "Quý sau",

@@ -834,6 +834,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Last month" => "Τον προηγούμενο μήνα",
         "This month" => "Αυτόν τον μήνα",
         "Date Filters" => "Φίλτρα ημερομηνίας",
+        "(Select All)" => "(Επιλογή όλων)",
+        "(Select All Search Results)" => "(Επιλογή όλων των αποτελεσμάτων αναζήτησης)",
         "This quarter" => "Αυτό το τρίμηνο",
         "Last quarter" => "Το προηγούμενο τρίμηνο",
         "Next quarter" => "Το επόμενο τρίμηνο",

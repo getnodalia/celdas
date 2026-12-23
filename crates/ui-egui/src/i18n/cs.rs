@@ -1219,6 +1219,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Thick Outside Borders" => "Silné vnější ohraničení",
         "This month" => "Tento měsíc",
         "Date Filters" => "Filtry kalendářních dat",
+        "(Select All)" => "(Vybrat vše)",
+        "(Select All Search Results)" => "(Vybrat všechny výsledky hledání)",
         "This quarter" => "Toto čtvrtletí",
         "Last quarter" => "Minulé čtvrtletí",
         "Next quarter" => "Příští čtvrtletí",
