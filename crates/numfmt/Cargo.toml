@@ -10,3 +10,7 @@ workspace = true
 
 [dependencies]
 celdas-core = { workspace = true }
+
+[[bench]]
+name = "spec_numfmt"
+harness = false
