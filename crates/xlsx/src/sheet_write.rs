@@ -365,7 +365,20 @@ fn write_sheet_drawing(s: &mut String, wb: &Workbook, si: usize, sheet: &Sheet, 
                 drels.add_uri(crate::chartex::REL_CHARTEX, &format!("../charts/chartEx{n}.xml"))
             } else {
                 let name = format!("xl/charts/chart{}.xml", out.charts);
-                out.part(&name, Some(CT_CHART), crate::chart::write_chart(wb, si, ch, &out.book_name).into_bytes());
+                let xml = chart_xml(wb, si, ch, &out.book_name);
+                out.part(&name, Some(CT_CHART), xml.into_bytes());
+                if let Some(origin) = ch.origin()
+                    && !origin.parts.is_empty()
+                {
+                    let n = out.charts;
+                    let mut crels = Rels::default();
+                    for p in &origin.parts {
+                        let file = if p.rel_type == crate::chartex::REL_STYLE { "style" } else { "colors" };
+                        out.part(&format!("xl/charts/{file}{n}.xml"), Some(&p.content_type), p.data.clone());
+                        crels.add_uri(&p.rel_type, &format!("{file}{n}.xml"));
+                    }
+                    out.part(&format!("xl/charts/_rels/chart{n}.xml.rels"), None, crels.xml().into_bytes());
+                }
                 drels.add("chart", &format!("../charts/chart{}.xml", out.charts))
             };
             objs.push(Obj::Chart(ch, rid));
@@ -886,3 +899,10 @@ pub(crate) const DEFAULT_NOTE_BOX: NoteBox = NoteBox {
     size_pt: Some(DEFAULT_NOTE_SIZE_PT),
 };
 const DEFAULT_NOTE_SIZE_PT: (f64, f64) = (108.0, 59.25);
+
+/// The chart's part: the one it was read from with what changed since, or a new one.
+fn chart_xml(wb: &Workbook, si: usize, ch: &celdas_model::Chart, book_name: &str) -> String {
+    let new = crate::chart::write_chart(wb, si, ch, book_name);
+    let kept = ch.origin().and_then(|o| crate::chart_kept::apply(&o.xml, &crate::chart::write_chart(wb, si, &o.read, book_name), &new));
+    kept.unwrap_or(new)
+}

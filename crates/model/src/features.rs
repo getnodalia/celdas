@@ -713,9 +713,52 @@ pub struct Chart {
     /// Axis scaling options (min, max, unit, log scale, label format).
     #[serde(default, skip_serializing_if = "ChartAxes::is_auto")]
     pub axes: ChartAxes,
+    /// The part the chart was read from, so a save keeps the styling the model doesn't hold.
+    #[serde(skip)]
+    pub kept: ChartSource,
+}
+
+/// A chart part read from a file, beside the chart as it was read. A save writes the part back with
+/// only what changed since. Never saved in the JSON format, and ignored when charts are compared.
+#[derive(Clone, Debug, Default)]
+pub struct ChartSource(Option<std::sync::Arc<ChartOrigin>>);
+
+impl PartialEq for ChartSource {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+/// Where a chart was read from.
+#[derive(Debug)]
+pub struct ChartOrigin {
+    pub xml: String,
+    /// The chart as read, to tell what has been edited since.
+    pub read: Chart,
+    /// The chart's style and colour parts.
+    pub parts: Vec<ChartPart>,
+}
+
+/// A part a chart relates to.
+#[derive(Debug)]
+pub struct ChartPart {
+    pub rel_type: String,
+    pub content_type: String,
+    pub data: Vec<u8>,
 }
 
 impl Chart {
+    /// Remembers the part this chart was read from, and what it related to.
+    pub fn keep_source(&mut self, xml: String, parts: Vec<ChartPart>) {
+        let read = Chart { kept: ChartSource::default(), ..self.clone() };
+        self.kept = ChartSource(Some(std::sync::Arc::new(ChartOrigin { xml, read, parts })));
+    }
+
+    /// The part this chart was read from, if it was read from one that can be kept.
+    pub fn origin(&self) -> Option<&ChartOrigin> {
+        self.kept.0.as_deref()
+    }
+
     /// Data tables belong to category-axis column, bar, line and area charts.
     pub fn supports_data_table(&self) -> bool {
         let eligible = |kind| {
@@ -1384,6 +1427,7 @@ mod tests {
             by_rows: false,
             pivot: None,
             name: String::new(),
+            kept: Default::default(),
         };
         let mut json = serde_json::to_value(&chart).expect("serialize chart");
         json.as_object_mut().expect("chart object").remove("hole_size");

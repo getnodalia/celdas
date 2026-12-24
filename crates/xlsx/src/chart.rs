@@ -354,6 +354,7 @@ pub fn read_chart(root: &El) -> Option<Chart> {
         by_rows: false,
         pivot: root.path(&["pivotSource", "name"]).map(|n| strip_book(n.text.trim()).to_string()).filter(|n| !n.is_empty()),
         name: String::new(),
+        kept: Default::default(),
     })
 }
 

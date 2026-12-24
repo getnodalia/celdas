@@ -55,6 +55,7 @@ fn literal_category_with_separators_survives_save() {
         by_rows: false,
         pivot: None,
         name: String::new(),
+        kept: Default::default(),
     });
     wb.sheets = vec![Arc::new(s)];
     let bytes = write_xlsx(&wb).unwrap();
