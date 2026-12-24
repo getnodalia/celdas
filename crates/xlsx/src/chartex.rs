@@ -140,6 +140,7 @@ pub fn read_chartex(root: &El) -> Option<Chart> {
         by_rows: false,
         pivot: None,
         name: String::new(),
+        kept: Default::default(),
     })
 }
 

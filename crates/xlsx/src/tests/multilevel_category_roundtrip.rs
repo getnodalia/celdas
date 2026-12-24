@@ -55,6 +55,7 @@ fn workbook(categories: &str, values: &str) -> Workbook {
         by_rows: false,
         pivot: None,
         name: String::new(),
+        kept: Default::default(),
     });
     Workbook { sheets: vec![Arc::new(s)], ..Workbook::default() }
 }

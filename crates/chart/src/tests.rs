@@ -61,6 +61,7 @@ fn chart(kind: ChartKind) -> Chart {
         by_rows: false,
         pivot: None,
         name: String::new(),
+        kept: Default::default(),
     }
 }
 

@@ -215,6 +215,7 @@ impl ExcelHost<'_> {
                         by_rows: false,
                         pivot: None,
                         name: String::new(),
+                        kept: Default::default(),
                     });
                     Ok(id)
                 })?;

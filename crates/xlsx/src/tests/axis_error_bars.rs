@@ -42,6 +42,7 @@ fn chart(id: u32, kind: ChartKind, error_bars: Option<ErrorBars>, axes: ChartAxe
         by_rows: false,
         pivot: None,
         name: String::new(),
+        kept: Default::default(),
     }
 }
 

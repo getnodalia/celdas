@@ -294,6 +294,7 @@ pub fn build_chart(s: &Session, p: &Json) -> Result<(usize, Chart)> {
         by_rows,
         pivot: None,
         name: String::new(),
+        kept: Default::default(),
     };
     Ok((sheet, chart))
 }

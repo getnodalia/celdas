@@ -446,6 +446,7 @@ fn sample() -> Workbook {
         by_rows: false,
         pivot: None,
         name: String::new(),
+        kept: Default::default(),
     };
     for kind in [
         ChartKind::ColumnClustered,
