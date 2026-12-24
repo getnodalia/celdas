@@ -412,3 +412,36 @@ fn text_values_share_their_storage() {
     // A cell value stays small: a sheet holds millions.
     assert!(std::mem::size_of::<Value>() <= 24);
 }
+
+#[test]
+fn text_collation_ranks_every_arabic_mark_and_skips_format_characters() {
+    // Lowest first. Each mark sits on the same letter (beh), so only the mark decides.
+    const MARKS: [u32; 48] = [
+        0x06EC, 0x0611, 0x0612, 0x0613, 0x0614, 0x06DB, 0x0656, 0x0657, 0x0610, 0x06EB, 0x0615, 0x06D9, 0x06E4, 0x06E1, 0x06DA, 0x06DC, 0x06EA,
+        0x06E3, 0x06D8, 0x0655, 0x065F, 0x0654, 0x06E7, 0x0653, 0x06E8, 0x06ED, 0x06E2, 0x0658, 0x064B, 0x064C, 0x064D, 0x064E, 0x064F, 0x0650,
+        0x0652, 0x0651, 0x0670, 0x0659, 0x065A, 0x065B, 0x065C, 0x065D, 0x065E, 0x0616, 0x0617, 0x0618, 0x0619, 0x061A,
+    ];
+    let marked: Vec<String> = MARKS.iter().filter_map(|&c| char::from_u32(c)).map(|m| format!("\u{628}{m}")).collect();
+    assert_eq!(marked.len(), MARKS.len());
+    for (word, mark) in marked.iter().zip(MARKS) {
+        assert_eq!(compare_text("\u{628}", word), Ordering::Less, "unmarked before {mark:04X}");
+        // A mark never outweighs a following letter.
+        assert_eq!(compare_text(word, "\u{628}\u{627}"), Ordering::Less, "{mark:04X} is not a letter");
+    }
+    for (pair, marks) in marked.windows(2).zip(MARKS.windows(2)) {
+        if let ([a, b], [x, y]) = (pair, marks) {
+            assert_eq!(compare_text(a, b), Ordering::Less, "{x:04X} < {y:04X}");
+            assert_eq!(compare_text(b, a), Ordering::Greater, "{y:04X} > {x:04X}");
+        }
+    }
+    // Not among the marks: they weigh as letters.
+    for letter in ['\u{6d6}', '\u{6d7}', '\u{200b}'] {
+        assert_eq!(compare_text(&format!("a{letter}"), "az"), Ordering::Greater, "{letter:?}");
+    }
+    let skipped = [0x00AD, 0x034F, 0x061C, 0x0640, 0xFEFF, 0x2060].into_iter().chain(0x200C..=0x200F).chain(0x202A..=0x202E).chain(0x2066..=0x2069);
+    for c in skipped.filter_map(char::from_u32) {
+        let word = format!("a{c}b");
+        assert_eq!(compare_text(&word, "ac"), Ordering::Less, "{c:?} is skipped");
+        assert_ne!(compare_text(&word, "ab"), Ordering::Equal, "{c:?} still breaks the tie");
+    }
+}
