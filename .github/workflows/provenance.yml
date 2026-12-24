@@ -1,0 +1,19 @@
+name: Inherited code
+
+# The share of inherited code must not grow (the goal is 0 %).
+# How it is measured: status/provenance.md in getnodalia/foundation.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: provenance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  provenance:
+    uses: getnodalia/foundation/.github/workflows/provenance.yml@ac07d31b4a15e967a8e9cd9e67fe66f3786ec9fd
+    with:
+      app: celdas
