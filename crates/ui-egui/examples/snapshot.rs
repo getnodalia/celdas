@@ -1,8 +1,11 @@
 //! Renders the whole Celdas window offscreen (wgpu, no window) to a PNG.
 //!
 //! `cargo run --release -p celdas-ui-egui --example snapshot -- [--sample sales] [--in file.xlsx]
-//!  [--size 1440x900] [--scale 2] [--cmd 'id={json}']... [--tab Insert] [--dark] [--window-controls] [--file-page options] [--region es-ES] [--language en|es|zh|ja|ko|ru|pt|de|cs|fr|tr]
-//!  [--assistant] [--pane name] [--object id] [--dialog 'name={json}'] [--refedit key=A1:B2] [--hf-edit header|footer] out.png`
+//!  [--size 1440x900] [--scale 2] [--cmd 'id={json}']... [--tab Insert] [--dark] [--window-controls] [--file-page options[:pane]] [--region es-ES] [--language en|es|zh|ja|ko|ru|pt|de|cs|fr|tr]
+//!  [--assistant] [--pane name] [--object id] [--dialog 'name={json}'] [--refedit key=A1:B2] [--hf-edit header|footer] [--filter A1] [--menu A1] [--then 'id={json}'] out.png`
+//!
+//! `--filter cell` opens the filter menu of the heading in that cell, and `--menu cell` the menu of
+//! that cell. `--then` runs a command once the window is there, for what only the window does.
 //!
 //! `--refedit key=range` collapses the open dialog to its reference box `key`, then selects
 //! `range` on the grid, as a person picking a range for that box does.
@@ -32,6 +35,9 @@ fn main() {
     let mut recent: Vec<String> = vec![];
     let mut hf_edit: Option<String> = None;
     let mut refedit: Option<String> = None;
+    let mut filter: Option<String> = None;
+    let mut menu: Option<String> = None;
+    let mut then: Option<String> = None;
     let mut out = "snapshot.png".to_string();
     let mut i = 0;
     while i < args.len() {
@@ -100,6 +106,18 @@ fn main() {
                 i += 1;
                 hf_edit = args.get(i).cloned();
             }
+            "--menu" => {
+                i += 1;
+                menu = args.get(i).cloned();
+            }
+            "--then" => {
+                i += 1;
+                then = args.get(i).cloned();
+            }
+            "--filter" => {
+                i += 1;
+                filter = args.get(i).cloned();
+            }
             "--region" => {
                 i += 1;
                 region = args.get(i).cloned();
@@ -148,8 +166,12 @@ fn main() {
                 app.ui.dark = dark;
                 app.linux_desktop = window_controls;
                 app.ndl_window_controls = window_controls;
-                if let Some(page) = file_page.as_deref().and_then(celdas_ui_egui::backstage::Page::parse) {
+                let (page, options_pane) = file_page.as_deref().map(|p| p.split_once(':').unwrap_or((p, ""))).unwrap_or_default();
+                if let Some(page) = celdas_ui_egui::backstage::Page::parse(page) {
                     app.open_backstage(page);
+                    if let Some(backstage) = &mut app.backstage {
+                        backstage.set_options_pane(options_pane);
+                    }
                 }
                 if let Some(code) = &language
                     && let Some(l) = celdas_ui_egui::i18n::Language::parse(code)
@@ -193,6 +215,33 @@ fn main() {
         // The main (hamburger) menu, open.
         egui_kittest::kittest::Queryable::get_by_label(&harness, "Main menu").click();
         harness.run_steps(4);
+    }
+    if let Some(cell) = filter {
+        harness.state_mut().session.execute("selection.set", json!({"cell": cell})).expect("select");
+        harness.run_steps(4);
+        harness.key_press_modifiers(egui::Modifiers::ALT, egui::Key::ArrowDown);
+        harness.run_steps(8);
+    }
+    if let Some(c) = &then {
+        let (id, p) = c.split_once('=').unwrap_or((c, "{}"));
+        if let Err(e) = harness.state_mut().run(id, serde_json::from_str(p).unwrap_or(json!({}))) {
+            eprintln!("{id}: {e}");
+        }
+        harness.run_steps(8);
+    }
+    if let Some(cell) = menu.as_deref().and_then(celdas_engine::core::CellRef::parse) {
+        let app = harness.state();
+        let at = app.session.active().and_then(|d| d.wb.active()).zip(app.grid.rect).map(|(sh, r)| {
+            let geo = celdas_ui_egui::grid::Geo::new(sh, r, app.view().scroll);
+            geo.cell_rect(sh, cell).center()
+        });
+        let pos = at.expect("a sheet to click in");
+        let button = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Secondary, pressed, modifiers: egui::Modifiers::NONE };
+        for ev in [egui::Event::PointerMoved(pos), button(true), button(false)] {
+            harness.input_mut().events.push(ev);
+            harness.run_steps(2);
+        }
+        harness.run_steps(6);
     }
     if let Some((key, range)) = refedit.as_deref().and_then(|r| r.split_once('=')) {
         let app = harness.state_mut();

@@ -1,0 +1,522 @@
+# Japanese (ja) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+no styles part	スタイル部分がありません
+the workbook has no worksheets; added an empty sheet	ブックにワークシートがないため、空のシートを追加しました
+missing part {part}	欠落した部分 {part}
+skipped {part}: {error}	{part} をスキップしました: {error}
+sheet "{name}" has no part; skipped	シート「{name}」には部分がないためスキップしました
+sheet "{name}" could not be read: {error}	シート「{name}」を読み込めませんでした: {error}
+PivotTables on sheet "{name}" could not be read: {error}	シート「{name}」のピボットテーブルを読み込めませんでした: {error}
+a linked (not embedded) picture was skipped	リンク（埋め込みではない）画像をスキップしました
+missing picture {target}	画像が見つかりません {target}
+chart {target} has no supported plot and was skipped	グラフ {target} にはサポートされているプロットがないためスキップしました
+some cells refer to missing shared strings	一部のセルが存在しない共有文字列を参照しています
+some date cells could not be read	一部の日付セルを読み込めませんでした
+some numeric cells could not be read	一部の数値セルを読み込めませんでした
+what-if data tables are not supported; kept their values	what-if データテーブルはサポートされていないため、値を保持しました
+some Excel 2010 conditional format extensions were skipped	一部の Excel 2010 条件付き書式の拡張機能をスキップしました
+date filters in AutoFilters are not supported	オートフィルターの日付フィルターはサポートされていません
+a shared formula refers to a missing master cell; kept the cached value	共有数式が存在しないマスターセルを参照しています。キャッシュされた値を保持しました
+Record as:	記録形式:
+Steps	手順
+Saved as the procedure {name}	プロシージャ {name} として保存しました
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	「{name}」を {module} の Visual Basic として記録しました（{steps} 件のコマンド）
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	「{name}」を {module} の Visual Basic として記録しました（{steps} 件のコマンド）
+{count} could not be written as code and are comments	{count} 件はコードとして書き出せなかったため、コメントになりました
+Check VBA Code	VBA コードをチェック
+Complete VBA Code	VBA コードを補完
+Create VBA Project	VBA プロジェクトを作成
+Debug VBA Macro	VBA マクロをデバッグ
+Run Click Macros	クリックマクロを実行
+Turn On Automatic Macros	自動マクロを有効にする
+Describe VBA Name	VBA 名を説明
+Find VBA Name Uses	VBA 名の使用箇所を検索
+Format VBA Code	VBA コードを整形
+Run Immediate VBA	イミディエイトの VBA を実行
+Back to the workbook	ブックに戻る
+Format Module	モジュールを整形
+Start Debugging	デバッグ開始
+Step Over	ステップオーバー
+Step Out	ステップアウト
+Show or Hide the Panel	パネルの表示/非表示
+Add a watch: a variable or an expression	ウォッチを追加: 変数または式
+Class	クラス
+Close panel	パネルを閉じる
+Create Macro Project	マクロ プロジェクトを作成
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	シートを操作するプロシージャを作成するマクロ プロジェクトです。入力時の候補、ブレークポイント、ステップ実行によるデバッグに対応しています。
+Debugging stopped.	デバッグを停止しました。
+Formatted the module.	モジュールを整形しました。
+Module name	モジュール名
+Module-level variables	モジュール レベルの変数
+Next match	次を検索
+No definition found here.	ここに定義が見つかりません。
+No problems found.	問題は見つかりませんでした。
+No results	結果はありません
+Nothing printed yet. Debug.Print writes here.	まだ出力はありません。Debug.Print はここに出力されます。
+OUTLINE	アウトライン
+Open the macro in the editor	エディターでマクロを開く
+Open the macro in the editor and stop before its first step	エディターでマクロを開き、最初の手順の前で停止
+PROJECT	プロジェクト
+Paused at {module}, line {line}	{module} の {line} 行で一時停止
+Pick a module on the left to edit its code.	左側のモジュールを選んでコードを編集します。
+Previous match	前を検索
+Put the caret inside a Sub that takes no arguments to debug it.	引数のない Sub の内側にカーソルを置くとデバッグできます。
+Put the caret inside a Sub that takes no arguments to run it.	引数のない Sub の内側にカーソルを置くと実行できます。
+Ran “{name}” ({steps} steps)	「{name}」を実行しました（{steps} 手順）
+Read-only while debugging	デバッグ中は読み取り専用
+Record a Macro	マクロを記録
+Replace with	置換後の文字列
+Replaced {n} occurrences.	{n} 件を置換しました。
+Run-time error {number}: {message}	実行時エラー {number}: {message}
+Runs in the paused procedure	一時停止中のプロシージャで実行
+Runs in this workbook, with the project's names	このブックで、プロジェクトの名前を使って実行
+Show replace	置換を表示
+Start the macro with F8 to see its variables here.	F8 でマクロを開始すると、ここに変数が表示されます。
+Stop debugging and keep the changes	デバッグを停止して変更を保持
+The macro finished.	マクロが終了しました。
+The module is already formatted.	モジュールは既に整形されています。
+This procedure has no variables yet.	このプロシージャにはまだ変数がありません。
+Type a statement, or ? followed by an expression, and press Enter.	ステートメントを入力するか、? に続けて式を入力し、Enter を押します。
+Watches show the value of an expression at every step.	ウォッチには、各ステップでの式の値が表示されます。
+Whole word	完全一致
+Word	単語
+Write macros in Visual Basic	Visual Basic でマクロを作成
+{errors} errors, {warnings} warnings	エラー {errors} 件、警告 {warnings} 件
+{n} of {total}	{n} / {total}
+A module with that name exists.	その名前のモジュールは既に存在します。
+Call Stack	コール スタック
+Class Modules	クラス モジュール
+Immediate	イミディエイト
+Locals	ローカル
+New Module	新しいモジュール
+Problems	問題
+Standard Modules	標準モジュール
+Use letters, digits and _, starting with a letter.	文字で始まり、英字、数字、_ を使用します。
+Watch	ウォッチ
+Workbook and Sheets	ブックとシート
+New VBA Macro	新しい VBA マクロ
+Write a new macro in Visual Basic	Visual Basic で新しいマクロを作成
+Script · 1 step	スクリプト · 1 手順
+Script · {n} steps	スクリプト · {n} 手順
+Debug Macro	マクロをデバッグ
+Debug	デバッグ
+Block not closed: “{open}” needs “{close}”	ブロックが閉じていません: 「{open}」には「{close}」が必要です
+“{name}” is not defined	「{name}」は定義されていません
+Variable “{name}” is never used	変数「{name}」は使用されていません
+“{close}” without a matching “{open}”	対応する「{open}」のない「{close}」
+“{word}” without a matching “{block}”	対応する「{block}」のない「{word}」
+“{exit}” is not valid here	「{exit}」はここでは使用できません
+Unbalanced parentheses	括弧の対応が取れていません
+Missing closing quote	閉じ引用符がありません
+A procedure needs a name	プロシージャには名前が必要です
+Statements are not allowed outside a procedure	プロシージャの外ではステートメントを使用できません
+This operation is not allowed. The operation is attempting to merge cells in a table.	この操作は許可されていません。操作がテーブル内のセルを結合しようとしています。
+Syntax error: {message}	構文エラー: {message}
+Insert Table Row	テーブル行の挿入
+Insert Table Column	テーブル列の挿入
+Delete Table Row	テーブル行の削除
+Delete Table Column	テーブル列の削除
+Appearance	外観
+AI assistant	AI アシスタント
+Animate the selection outline	選択範囲の枠線をアニメーション表示
+The outline glides to a new selection. Off, it jumps.	枠線は新しい選択範囲へ滑らかに移動します。オフにすると瞬時に移動します。
+Stay on the cell	セルに留まる
+After pressing Enter, move selection	Enter を押した後、選択範囲を移動
+Move selection after pressing Enter	Enter を押した後に選択範囲を移動
+Shift+Enter moves the other way.	Shift+Enter では逆方向に移動します。
+Open a workbook to change how it calculates.	計算方法を変更するにはブックを開いてください。
+The assistant is part of the desktop app.	アシスタントはデスクトップ アプリの一部です。
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	TRANSLATE、DETECTLANGUAGE、COPILOT で AI モデルに問い合わせることを許可（セルのテキストがプロバイダーに送信されます）
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	WEBSERVICE で Web アドレスを取得することを許可（アドレスはそのサーバーに送信されます）
+VBA macros in this workbook	このブックの VBA マクロ
+Let this workbook's scripts run for the rest of this session	このセッションの残りの間、このブックのスクリプトの実行を許可
+Open the macro in the step editor and stop before its first step	ステップ エディターでマクロを開き、最初の手順の前で停止
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	このブックには VBA プロジェクトもあります。Celdas はマクロを（実行前に確認して）実行し、保存時にプロジェクトを保持します。
+No comments on this sheet yet. Select a cell and choose New Comment.	このシートにはまだコメントがありません。セルを選択して「新しいコメント」を選んでください。
+Available for column, bar, line, area and compatible combo charts.	縦棒、横棒、折れ線、面、互換性のある複合グラフで利用できます。
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	このマクロは「{title}」にあります。編集、確認、実行するにはそちらに切り替えてください。
+Keep the changes the macro has made so far? They are one undo step either way.	マクロがここまでに行った変更を保持しますか？どちらの場合も元に戻す操作は 1 回分です。
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	確認では、マクロが読み書きする内容をグリッド上に表示します。手順の左側の余白をクリックするとブレークポイントを設定できます。
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	まだ手順がありません。「手順を追加」でコマンドを選ぶか、「自動化 › マクロの記録」で記録してください。
+Steps here run when the If is {state}. Add Step puts a step in this branch.	ここの手順は If が {state} のときに実行されます。「手順を追加」でこの分岐に手順を追加します。
+The ranges the macro works on. Each is checked before the macro runs.	マクロが対象とする範囲です。マクロの実行前に、それぞれ確認されます。
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	出力を使用する手順がない場合は空のままにします。Input.right のようなトークンを指定すると、データの横に保持されます。
+Agents and other programs that run the macro get an error instead of the question.	マクロを実行するエージェントや他のプログラムには、質問の代わりにエラーが返されます。
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	Celdas はエージェントから完全に操作できます。すべてのメニュー項目、ボタン、ジェスチャーはコマンドです:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	{count} 件のエンジン コマンドを利用できます。docs/mcp.md と docs/control-protocol.md を参照してください。
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	このブックの VBA コードを表示・編集します (Alt+F11)
+Modules	モジュール
+Module	モジュール
+Class module	クラス モジュール
+The code behind a sheet or the workbook	シートまたはブックの背後にあるコード
+Remove Module	モジュールを削除
+New module name	新しいモジュール名
+Add Module	モジュールを追加
+Add Class	クラスを追加
+Revert	元に戻す
+Procedure	プロシージャ
+Remove module “{name}”?	モジュール「{name}」を削除しますか？
+This can be undone with Undo until the workbook is closed.	ブックを閉じるまでは、元に戻すで取り消せます。
+Save changes to the VBA code?	VBA コードへの変更を保存しますか？
+The active workbook has no VBA project.	アクティブなブックには VBA プロジェクトがありません。
+The project has no modules.	プロジェクトにモジュールがありません。
+Module added.	モジュールを追加しました。
+Module removed.	モジュールを削除しました。
+Saved the code of {n} module(s). The rest of the project was kept as it was.	{n} 個のモジュールのコードを保存しました。プロジェクトの残りの部分はそのまま保持されています。
+All done. We made {n} replacements.	完了しました。{n} 件を置換しました。
+Current value must be a whole number from 0 to {max}.	現在の値は 0 から {max} までの整数である必要があります。
+Current value must be between {min} and {max}.	現在の値は {min} から {max} の間である必要があります。
+Do you want to delete macro “{name}”?	マクロ「{name}」を削除しますか？
+Do you want to delete script “{name}”?	スクリプト「{name}」を削除しますか？
+Run macro '{name}'? It came with a workbook you opened.	マクロ '{name}' を実行しますか？ 開いたブックに含まれていたマクロです。
+{what}. Overwrite them, or move the data out of the way?	{what}。上書きしますか、それともデータを移動しますか？
+Ranges that stay editable when the sheet is protected:\n{summary}	シートを保護しても編集できる範囲:\n{summary}
+The model was saved to {range}.	モデルを {range} に保存しました。
+The parameters aren't valid JSON: {error}	パラメーターは有効な JSON ではありません: {error}
+The picture on the clipboard can't be pasted: {error}	クリップボードの画像を貼り付けできません: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	質問は「{book}」に関するものでしたが、そのブックはもうアクティブではないため、何も行いませんでした。
+{label} must be a whole number from 0 to {max}.	{label} は 0 から {max} までの整数である必要があります。
+ · at a breakpoint	· ブレークポイントで
+ · pass {at} of {of}	· {of} 回中 {at} 回目
+, over no data	、データなし
+, {n} of them hold data (red)	、そのうち {n} 件がデータを含みます（赤）
+. Later steps can't be previewed.	。後続の手順はプレビューできません。
+Accent {n}	アクセント {n}
+Assign Action: {name}	操作の割り当て: {name}
+Breakpoint {n}	ブレークポイント {n}
+Choose the cell to test.	テストするセルを選択してください。
+Choose the range to repeat over.	繰り返す範囲を選択してください。
+Column {n}	列 {n}
+Height	高さ
+Width	幅
+If	If
+Repeat	繰り返し
+If {cell} is empty	{cell} が空の場合
+If {cell} isn't empty	{cell} が空でない場合
+If {cell} {op} {value}	{cell} {op} {value} の場合
+Insert {symbol}	{symbol} を挿入
+Needs approval before it can run: it {asks}.	実行するには承認が必要です: {asks}。
+Paused before step {step} · {what}	手順 {step} の前で一時停止 · {what}
+Select {range}	{range} を選択
+Series {n}	系列 {n}
+Set {cell} to {value}	{cell} を {value} に設定
+Show Data Table	データテーブルを表示
+Step {n}: {text}	手順 {n}: {text}
+Stop: {message}	停止: {message}
+Stopped: {message}	停止しました: {message}
+Stopped; the changes were undone.	停止しました。変更は元に戻されました。
+The macro failed; nothing was changed.	マクロが失敗しました。何も変更されていません。
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	マクロ「{name}」は「{book}」にあります。保存、確認、実行するにはそちらに切り替えてください。
+There is no command “{id}”.	コマンド「{id}」はありません。
+{id} can't run in a macro: {why}.	{id} はマクロで実行できません: {why}。
+{id} {what}: the macro must list it in its permissions.	{id} {what}: マクロのアクセス許可にこれを記載する必要があります。
+Repeat for each row of {range}	{range} の各行について繰り返す
+Repeat for each column of {range}	{range} の各列について繰り返す
+Check passed: writes {n} cell	確認に合格: {n} 個のセルに書き込みます
+Check passed: writes {n} cells	確認に合格: {n} 個のセルに書き込みます
+Ran {n} step.	{n} 手順を実行しました。
+Ran {n} steps.	{n} 手順を実行しました。
+Finished: {n} step ran, one undo step.	完了: {n} 手順を実行しました（元に戻す 1 回分）。
+Finished: {n} steps ran, one undo step.	完了: {n} 手順を実行しました（元に戻す 1 回分）。
+Stopped after {n} step; the changes were kept.	{n} 手順の後で停止しました。変更は保持されています。
+Stopped after {n} steps; the changes were kept.	{n} 手順の後で停止しました。変更は保持されています。
+Change the command	コマンドを変更
+Add a step	手順を追加
+{name} options	{name} のオプション
+Actions	アクション
+Activate Sheet	シートをアクティブ化
+Active Field	アクティブなフィールド
+Add Field	フィールドの追加
+Add Scenario	シナリオの追加
+Add-ins	アドイン
+Advanced…	詳細設定…
+Align	整列
+All Scripts	すべての文字
+Allow Edit Ranges…	編集範囲の許可…
+Analysis	分析
+Arrange	整列
+Arrange All	整列
+Assign Action	操作の割り当て
+AutoFill	オートフィル
+Background	背景
+Banded Columns	縞模様（列）
+Banded Rows	縞模様（行）
+Calculated Field	計算フィールド
+Calculations	演算
+Cell Controls	セル コントロール
+Cells	セル
+Change Chart Type…	グラフの種類の変更…
+Change Colors	色の変更
+Change Control Value	コントロールの値を変更
+Change Data Source	データソースの変更
+Chart Layouts	グラフのレイアウト
+Chart Properties	グラフのプロパティ
+Chart Recommendations	おすすめグラフ
+Chart Styles	グラフ スタイル
+Charts	グラフ
+Check Macro	マクロを確認
+Check Value Against Validation	データの入力規則で値を確認
+Clear Slicer Filter	スライサーのフィルターをクリア
+Clipboard	クリップボード
+Close Window	ウィンドウを閉じる
+Colors	配色
+Consolidate…	統合…
+Controls	コントロール
+Convert	変換
+Current Selection	現在の選択範囲
+Custom Views…	ユーザー設定ビュー…
+Customize Status Bar	ステータス バーのカスタマイズ
+Data Analysis…	データ分析…
+Data Tools	データ ツール
+Defined Names	定義された名前
+Delete Chart	グラフを削除
+Delete Macro	マクロを削除
+Delete Name	名前の削除
+Delete Object	オブジェクトを削除
+Delete PivotTable	ピボットテーブルを削除
+Delete Scenario	シナリオの削除
+Delete Script	スクリプトを削除
+Delete Slicer	スライサーを削除
+Drag and Drop	ドラッグ アンド ドロップ
+Draw Border	罫線の作成
+Edit Cell	セルの編集
+Edit Equation	数式の編集
+Edit Text Box	テキスト ボックスの編集
+Editing	編集
+Effects	効果
+Encode Workbook	ブックの暗号化
+Enter Cell	セル入力
+Evaluate	式の評価
+Expand/Collapse Field	フィールドの展開/折りたたみ
+Export as CSV	CSV として書き出し
+Export as PDF	PDF として書き出し
+Field List	フィールド リスト
+Fill Down	下方向に書き込み
+Fill Left	左方向に書き込み
+Fill Range With Input	入力で範囲を埋める
+Fill Right	右方向に書き込み
+Fill Up	上方向に書き込み
+Filter Column	列のフィルター
+Filter Items	項目のフィルター
+First Column	最初の列
+Fonts	フォント
+Forecast	予測
+Form Controls	フォーム コントロール
+Format Control	コントロールの書式設定
+Format Painter	書式のコピー/貼り付け
+Format Selection	選択範囲の書式設定
+Formula Auditing	数式の検討
+From Table/Range	テーブル/範囲から
+From Text/CSV	テキスト/CSV から
+Function Library	関数ライブラリ
+Get & Transform Data	データの取得と変換
+Get Cell	セルを取得
+Get Data	データの取得
+Get Macro	マクロを取得
+Grand Totals	総計
+Group Field	フィールドのグループ化
+Header Row	タイトル行
+Hide & Unhide	非表示/再表示
+Illustrations	図
+Ink Stroke	インク ストローク
+Ink to Shape	インクを図形に変換
+Inspect Workbook	ブックの検査
+Lasso Select	なげなわ選択
+Last Column	最後の列
+Layout	レイアウト
+Links	リンク
+List Commands	コマンドを一覧表示
+List Functions	関数を一覧表示
+List Macros	マクロを一覧表示
+List VBA Procedures	VBA プロシージャを一覧表示
+Load Model	モデルの読み込み
+Move Chart…	グラフの移動…
+Move Columns	列の移動
+Move Field	フィールドの移動
+Move Object	オブジェクトの移動
+Move Selection	選択範囲の移動
+New Cell Style…	新規セルスタイル…
+New Script	新しいスクリプト
+New Window	新しいウィンドウ
+Next Cell in Selection	選択範囲内の次のセル
+Next Corner of Selection	選択範囲の次の角
+Next Sheet	次のシート
+Object Properties	オブジェクトのプロパティ
+Outline Settings	アウトラインの設定
+Pen	ペン
+Picture	画像
+PivotChart	ピボットグラフ
+PivotTable Analyze	ピボットテーブル分析
+PivotTable Design	ピボットテーブル デザイン
+PivotTable Layout	ピボットテーブル レイアウト
+PivotTable Options	ピボットテーブルのオプション
+PivotTable Styles	ピボットテーブル スタイル
+PivotTables	ピボットテーブル
+Press Button	ボタンを押す
+Previous Sheet	前のシート
+Print Gridlines	枠線の印刷
+Print Headings	見出しの印刷
+Print Preview	プリントプレビュー
+Proofing	文章校正
+Protect	保護
+Python Output	Python 出力
+Queries & Connections	クエリと接続
+Quick Layout	クイック レイアウト
+Read Range	範囲を読み取り
+Recommended PivotTables	おすすめのピボットテーブル
+Record Actions	操作を記録
+Refresh All	すべて更新
+Remove VBA Module	VBA モジュールを削除
+Rename Macro	マクロの名前変更
+Reply	返信
+Resize Table	テーブルのサイズ変更
+Resolve Thread	スレッドを解決
+Rotate	回転
+Run Macro	マクロの実行
+Run Script	スクリプトを実行
+Run VBA Macro	VBA マクロを実行
+Save Macro	マクロの保存
+Save Model	モデルの保存
+Save VBA Module	VBA モジュールを保存
+Save as Web Page	Web ページとして保存
+Scale to Fit	倍率を合わせる
+Scenario Summary	シナリオの概要
+Scripting Tools	スクリプト ツール
+Select All	すべて選択
+Select Current Region	現在の領域を選択
+Select Dependents	依存セルを選択
+Select Entire Column	列全体を選択
+Select Entire Row	行全体を選択
+Select Precedents	参照元セルを選択
+Selection Pane	オブジェクトの選択と表示
+Selection Statistics	選択範囲の統計
+Set Python Code	Python コードを設定
+Set Values	値の設定
+Shape Fill	図形の塗りつぶし
+Shape Outline	図形の枠線
+Shape Styles	図形のスタイル
+Sheet Options	シートのオプション
+Show Comments	コメントの表示
+Show Details	詳細を表示
+Show Horizontal Scroll Bar	水平スクロール バーを表示
+Show Objects	オブジェクトを表示
+Show Outline Levels	アウトラインのレベルを表示
+Show Outline Symbols	アウトライン記号を表示
+Show Scenario	シナリオの表示
+Show Sheet Tabs	シート見出しを表示
+Show VBA Source	VBA ソースを表示
+Show Vertical Scroll Bar	垂直スクロール バーを表示
+Show Zeros	ゼロ値を表示
+Shrink to Fit	縮小して全体を表示
+Solver Reports	ソルバーのレポート
+Solver…	ソルバー…
+Sort Field	フィールドの並べ替え
+Sort…	並べ替え…
+Split	分割
+Stop Action	操作を停止
+Styles	スタイル
+Subtotals	小計
+Summarize with PivotTable	ピボットテーブルで要約
+Switch Window	ウィンドウの切り替え
+Switch Windows	ウィンドウの切り替え
+Symbols	記号
+Table Name	テーブル名
+Table Style Options	表スタイルのオプション
+Tables	表
+Thesaurus	類義語辞典
+Toggle Checkbox	チェックボックスの切り替え
+Toggle Slicer Value	スライサーの値の切り替え
+Tools	ツール
+Total Row	集計行
+Totals Function	集計関数
+Undo History	元に戻す履歴
+Value Field Settings	値フィールドの設定
+Window	ウィンドウ
+Windows	Windows
+Workbook Views	ブックの表示
+Add Step	手順を追加
+Advanced	詳細
+Advanced Filter	フィルターオプションの設定
+Anova: Two-Factor With Replication	分散分析: 繰り返しのある二元配置
+Anova: Two-Factor Without Replication	分散分析: 繰り返しのない二元配置
+Arrange Windows	ウィンドウの整列
+Cascade	重ねて表示
+Check	チェック
+Check for Updates…	アップデートを確認…
+Code Editor	コード エディター
+Constraint Cell Reference	制約条件のセル参照
+Constraint Value	制約値
+Continue	続行
+Copy matching rows elsewhere	一致する行を別の場所にコピー
+Criteria range (optional):	検索条件範囲 (省略可):
+Delete columns	列を削除
+Details	詳細
+Fourier Analysis	フーリエ解析
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG 非線形: 滑らかなモデルの局所最適解を、現在の値から求めます。
+Insert Equation	数式の挿入
+Insert columns	列の挿入
+List range:	リストの範囲:
+Most Recently Used	最近使用したもの
+New range for the table:	テーブルの新しい範囲:
+No dictionary is available on this system (Celdas uses the system word list).	このシステムでは辞書を利用できません（Celdas はシステムの単語リストを使用します）。
+Paste Name	名前の貼り付け
+Random Number Generation	乱数の生成
+Range:	範囲:
+Row height (points):	行の高さ (ポイント):
+Run to Here	ここまで実行
+Sampling	標本抽出
+Select data for the chart first.	先にグラフ用のデータを選択してください。
+Select locked cells	ロックされたセルを選択
+Select unlocked cells	ロックされていないセルを選択
+Settings	設定
+Show matching rows in place	一致する行をその場に表示
+Step	段
+Summary columns to right of detail	詳細の右側に集計列
+Summary rows below detail	詳細の下に集計行
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	このブックは以下のアドレスを開こうとしています。リンクは有害なサイトに誘導したり、他のプログラムを起動したりすることがあります。ブックを信頼する場合のみ開いてください。\n\n{url}
+Tiled	並べて表示
+Unique rows only	重複しない行のみ
+Windows of active workbook	アクティブなブックのウィンドウ
+z-Test: Two Sample for Means	z 検定: 平均の 2 標本
+Expense Report	経費レポート
+Invoice	請求書
+Loan Calculator	ローン計算
+Project Tracker	プロジェクト管理
+Savings Goal	貯蓄目標
+Stock Inventory	在庫管理
+Weekly Planner	週間プランナー
+Weekly Timesheet	週間タイムシート
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	このブックには VBA プロジェクトがありません。マクロを表示・編集するには .xlsm（または .xltm）ブックを開いてください。
+Arrange\nAll	整列
+New\nWindow	新しいウィンドウ
+Check for\nUpdates…	更新を\nチェック…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	単体法 (LP): 線形モデル向け。整数制約と 2 値制約は分枝限定法で扱います。
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	進化的手法: 滑らかでないモデル向けの遺伝的探索です。すべての変数セルに境界が必要です。
+Agent Control (MCP)…	エージェント制御 (MCP)…
+Celdas on getnodalia.com	getnodalia.com の Celdas
+Cells…	セル…
+Collapse Ribbon	リボンを折りたたむ
+Command Palette…	コマンド パレット…
+Conditional Formatting…	条件付き書式…
+Error Checking…	エラー チェック…
+Evaluate Formula…	数式の評価…
+Function…	関数…
+Help	ヘルプ
+Name…	名前…
+New from Sample…	サンプルから新規作成…
+Picture…	画像…
+Preferences…	環境設定…
+Properties…	プロパティ…
+Remove Duplicates…	重複の削除…
+Rename Sheet…	シート名の変更…
+Save as Web Page…	Web ページとして保存…
+Sheet	シート
+Sparklines…	スパークライン…
+Spelling…	スペルチェック…
+Subtotal…	小計…
+Text to Columns…	区切り位置…
+Settings…	設定…
+Quit Celdas	Celdas を終了

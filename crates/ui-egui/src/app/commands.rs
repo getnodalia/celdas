@@ -160,6 +160,10 @@ impl SheetApp {
     pub(super) fn alert(&mut self, e: String) {
         // Shown in the window the user ends up in, also after a command that switched windows.
         self.follow_active_window();
+        // The macro's box says it all, and the command goes on once it is answered.
+        if e == celdas_engine::EngineError::Asking.to_string() {
+            return;
+        }
         if e.contains("is not available right now") {
             self.toast = Some((e, now_ms()));
         } else {
@@ -261,6 +265,55 @@ impl SheetApp {
                 }
                 self.session.prefs.enter_direction = value.to_string();
                 Ok(json!({"value": value}))
+            }
+            "options.set" => {
+                // `{"userName", "fontName", "fontSize", "sheets", "undoLevels", "recentLimit",
+                // "wheelSpeed", "statusBar"}`, each optional; numbers are kept in range.
+                let whole = |key: &str, min: usize, max: usize| {
+                    p.get(key).and_then(Json::as_f64).filter(|v| v.is_finite()).map(|v| (v.round().max(0.0) as usize).clamp(min, max))
+                };
+                let prefs = &mut self.session.prefs;
+                if let Some(name) = p.get("userName").and_then(Json::as_str) {
+                    prefs.user_name = name.chars().filter(|c| !c.is_control()).take(80).collect();
+                }
+                if let Some(font) = p.get("fontName").and_then(Json::as_str).map(str::trim).filter(|f| !f.is_empty()) {
+                    prefs.default_font = font.chars().filter(|c| !c.is_control()).take(120).collect();
+                }
+                if let Some(size) = p.get("fontSize").and_then(Json::as_f64).filter(|v| v.is_finite()) {
+                    prefs.default_font_size = size.clamp(1.0, 409.0) as f32;
+                }
+                if let Some(n) = whole("sheets", 1, celdas_engine::Prefs::MAX_NEW_SHEETS) {
+                    prefs.sheets_in_new_workbook = n;
+                }
+                if let Some(n) = whole("undoLevels", celdas_engine::Prefs::MIN_UNDO, celdas_engine::Prefs::MAX_UNDO) {
+                    prefs.undo_limit = n;
+                }
+                if let Some(n) = whole("recentLimit", *crate::RECENT_RANGE.start(), *crate::RECENT_RANGE.end()) {
+                    self.ui.recent_limit = n;
+                    self.ui.recent.truncate(n);
+                }
+                if let Some(n) = whole("wheelSpeed", usize::from(*crate::WHEEL_RANGE.start()), usize::from(*crate::WHEEL_RANGE.end())) {
+                    self.ui.wheel_speed = u16::try_from(n).unwrap_or(100);
+                }
+                if let Some(on) = p.get("statusBar").and_then(Json::as_bool) {
+                    self.ui.status_bar = on;
+                }
+                let prefs = &self.session.prefs;
+                Ok(json!({
+                    "userName": prefs.user_name,
+                    "fontName": prefs.default_font,
+                    "fontSize": prefs.default_font_size,
+                    "sheets": prefs.sheets_in_new_workbook,
+                    "undoLevels": prefs.undo_steps(),
+                    "recentLimit": self.ui.recent_limit,
+                    "wheelSpeed": self.ui.wheel_speed,
+                    "statusBar": self.ui.status_bar,
+                }))
+            }
+            "options.clearRecent" => {
+                let cleared = self.ui.recent.len();
+                self.ui.recent.clear();
+                Ok(json!({"cleared": cleared}))
             }
             "options.startScreen" => {
                 self.ui.start_screen = p.get("on").and_then(Json::as_bool).unwrap_or(!self.ui.start_screen);
@@ -396,6 +449,8 @@ impl SheetApp {
             match req {
                 UiRequest::Dialog(name, params) => self.open_dialog(&name, params),
                 UiRequest::Message(m) => self.message = Some(("Celdas".into(), m)),
+                UiRequest::Said(m) => crate::macro_ask::say(self, [m]),
+                UiRequest::MacroMenu(bar) => crate::macro_bars::open(self, bar),
                 UiRequest::EditCell(text) => {
                     let text = text.map(|text| {
                         self.session
@@ -466,7 +521,7 @@ impl SheetApp {
                 } else if let Some(pick) = &self.services.pick_open
                     && let Some(path) = pick()
                 {
-                    self.open_path(&path);
+                    self.open_path_in_background(&path);
                 }
             }
             "saveAs" => {

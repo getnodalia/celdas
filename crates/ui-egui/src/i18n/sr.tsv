@@ -1,0 +1,524 @@
+# Serbian (Cyrillic script) (sr) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+no styles part	nema dela za stilove
+the workbook has no worksheets; added an empty sheet	radna sveska nema listova; dodat je prazan list
+missing part {part}	nedostaje deo {part}
+skipped {part}: {error}	preskočen deo {part}: {error}
+sheet "{name}" has no part; skipped	list „{name}“ nema deo; preskočeno
+sheet "{name}" could not be read: {error}	list „{name}“ ne može da se pročita: {error}
+PivotTables on sheet "{name}" could not be read: {error}	izvedene tabele na listu „{name}“ ne mogu da se pročitaju: {error}
+a linked (not embedded) picture was skipped	povezana (ne ugrađena) slika je preskočena
+missing picture {target}	nedostaje slika {target}
+chart {target} has no supported plot and was skipped	grafikon {target} nema podržan prikaz i preskočen je
+some cells refer to missing shared strings	neke ćelije upućuju na nedostajuće deljene stringove
+some date cells could not be read	neke ćelije sa datumom ne mogu da se pročitaju
+some numeric cells could not be read	neke numeričke ćelije ne mogu da se pročitaju
+what-if data tables are not supported; kept their values	tabele podataka za analizu „šta ako“ nisu podržane; vrednosti su zadržane
+some Excel 2010 conditional format extensions were skipped	neka proširenja uslovnog oblikovanja iz Excel 2010 su preskočena
+date filters in AutoFilters are not supported	filteri datuma u autofilterima nisu podržani
+a shared formula refers to a missing master cell; kept the cached value	deljena formula upućuje na nedostajuću matičnu ćeliju; zadržana je sačuvana vrednost
+Record as:	Snimi kao:
+Steps	Koraci
+Saved as the procedure {name}	Sačuvano kao procedura {name}
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	Snimljeno „{name}“ kao Visual Basic u modulu {module} ({steps} komanda)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	Snimljeno „{name}“ kao Visual Basic u modulu {module} ({steps} komandi)
+{count} could not be written as code and are comments	{count} nije moglo da se zapiše kao kod i pretvoreno je u komentare
+Check VBA Code	Proveri VBA kod
+Complete VBA Code	Završi VBA kod
+Create VBA Project	Napravi VBA projekat
+Debug VBA Macro	Otkloni greške u VBA makrou
+Run Click Macros	Pokreni makroe za klik
+Turn On Automatic Macros	Uključi automatske makroe
+Describe VBA Name	Opiši VBA naziv
+Find VBA Name Uses	Pronađi upotrebe VBA naziva
+Format VBA Code	Oblikuj VBA kod
+Run Immediate VBA	Pokreni VBA u trenutnom prozoru
+Back to the workbook	Nazad na radnu svesku
+Format Module	Oblikuj modul
+Start Debugging	Počni otklanjanje grešaka
+Step Over	Preskoči korak
+Step Out	Izađi iz procedure
+Show or Hide the Panel	Prikaži ili sakrij panel
+Add a watch: a variable or an expression	Dodaj praćenje: promenljivu ili izraz
+Class	Klasa
+Close panel	Zatvori panel
+Create Macro Project	Napravi projekat makroa
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	Napravite projekat makroa za pisanje procedura koje rade sa listovima, uz predloge pri kucanju, prekidne tačke i otklanjanje grešaka korak po korak.
+Debugging stopped.	Otklanjanje grešaka je zaustavljeno.
+Formatted the module.	Modul je oblikovan.
+Module name	Naziv modula
+Module-level variables	Promenljive na nivou modula
+Next match	Sledeće podudaranje
+No definition found here.	Ovde nije pronađena definicija.
+No problems found.	Nema pronađenih problema.
+No results	Nema rezultata
+Nothing printed yet. Debug.Print writes here.	Ništa još nije ispisano. Debug.Print piše ovde.
+OUTLINE	OBRIS
+Open the macro in the editor	Otvori makro u uređivaču
+Open the macro in the editor and stop before its first step	Otvori makro u uređivaču i zaustavi se pre prvog koraka
+PROJECT	PROJEKAT
+Paused at {module}, line {line}	Pauzirano u {module}, red {line}
+Pick a module on the left to edit its code.	Izaberite modul s leve strane da biste uredili njegov kod.
+Previous match	Prethodno podudaranje
+Put the caret inside a Sub that takes no arguments to debug it.	Postavite kursor unutar Sub procedure bez argumenata da biste je otklonili.
+Put the caret inside a Sub that takes no arguments to run it.	Postavite kursor unutar Sub procedure bez argumenata da biste je pokrenuli.
+Ran “{name}” ({steps} steps)	Pokrenuto „{name}“ ({steps} koraka)
+Read-only while debugging	Samo za čitanje tokom otklanjanja grešaka
+Record a Macro	Snimi makro
+Replace with	Zameni sa
+Replaced {n} occurrences.	Zamenjeno je {n} pojava.
+Run-time error {number}: {message}	Greška u izvršavanju {number}: {message}
+Runs in the paused procedure	Izvršava se u pauziranoj proceduri
+Runs in this workbook, with the project's names	Izvršava se u ovoj radnoj svesci, sa nazivima projekta
+Show replace	Prikaži zamenu
+Start the macro with F8 to see its variables here.	Pokrenite makro tasterom F8 da biste ovde videli njegove promenljive.
+Stop debugging and keep the changes	Zaustavi otklanjanje grešaka i zadrži izmene
+The macro finished.	Makro je završen.
+The module is already formatted.	Modul je već oblikovan.
+This procedure has no variables yet.	Ova procedura još nema promenljivih.
+Type a statement, or ? followed by an expression, and press Enter.	Ukucajte naredbu ili ? i izraz, pa pritisnite Enter.
+Watches show the value of an expression at every step.	Praćenja prikazuju vrednost izraza na svakom koraku.
+Whole word	Cela reč
+Word	Reč
+Write macros in Visual Basic	Pišite makroe u Visual Basic-u
+{errors} errors, {warnings} warnings	{errors} grešaka, {warnings} upozorenja
+{n} of {total}	{n} od {total}
+A module with that name exists.	Modul sa tim nazivom već postoji.
+Call Stack	Stek poziva
+Class Modules	Klasni moduli
+Immediate	Trenutni prozor
+Locals	Lokalne
+New Module	Novi modul
+Problems	Problemi
+Standard Modules	Standardni moduli
+Use letters, digits and _, starting with a letter.	Koristite slova, cifre i _, počevši slovom.
+Watch	Praćenje
+Workbook and Sheets	Radna sveska i listovi
+New VBA Macro	Novi VBA makro
+Write a new macro in Visual Basic	Napišite novi makro u Visual Basic-u
+Script · 1 step	Skripta · 1 korak
+Script · {n} steps	Skripta · {n} koraka
+Debug Macro	Otkloni greške u makrou
+Debug	Otkloni greške
+Block not closed: “{open}” needs “{close}”	Blok nije zatvoren: „{open}“ zahteva „{close}“
+“{name}” is not defined	„{name}“ nije definisano
+Variable “{name}” is never used	Promenljiva „{name}“ se nikada ne koristi
+“{close}” without a matching “{open}”	„{close}“ bez odgovarajućeg „{open}“
+“{word}” without a matching “{block}”	„{word}“ bez odgovarajućeg „{block}“
+“{exit}” is not valid here	„{exit}“ ovde nije ispravno
+Unbalanced parentheses	Neuravnotežene zagrade
+Missing closing quote	Nedostaje zatvoreni navod
+A procedure needs a name	Procedura mora imati naziv
+Statements are not allowed outside a procedure	Naredbe nisu dozvoljene van procedure
+This operation is not allowed. The operation is attempting to merge cells in a table.	Ova radnja nije dozvoljena. Radnja pokušava da spoji ćelije u tabeli.
+Syntax error: {message}	Sintaksna greška: {message}
+Insert Table Row	Umetni red tabele
+Insert Table Column	Umetni kolonu tabele
+Delete Table Row	Izbriši red tabele
+Delete Table Column	Izbriši kolonu tabele
+Appearance	Izgled
+AI assistant	AI asistent
+Animate the selection outline	Animiraj okvir izbora
+The outline glides to a new selection. Off, it jumps.	Okvir klizi do novog izbora. Kada je isključen, skoči.
+Stay on the cell	Ostani na ćeliji
+After pressing Enter, move selection	Nakon pritiska na Enter, pomeri izbor
+Move selection after pressing Enter	Pomeri izbor nakon pritiska na Enter
+Shift+Enter moves the other way.	Shift+Enter kreće se u suprotnom smeru.
+Open a workbook to change how it calculates.	Otvorite radnu svesku da biste promenili način izračunavanja.
+The assistant is part of the desktop app.	Asistent je deo aplikacije za radnu površinu.
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	Dozvoli funkcijama TRANSLATE, DETECTLANGUAGE i COPILOT da pitaju AI model (tekst ćelije se šalje njegovom dobavljaču)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	Dozvoli WEBSERVICE da preuzima veb adrese (adresa se šalje tom serveru)
+VBA macros in this workbook	VBA makroi u ovoj radnoj svesci
+Let this workbook's scripts run for the rest of this session	Dozvoli skriptama ove radne sveske da se izvršavaju do kraja ove sesije
+Open the macro in the step editor and stop before its first step	Otvori makro u uređivaču koraka i zaustavi se pre prvog koraka
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	Ova radna sveska ima i VBA projekat. Celdas pokreće njegove makroe (prvo pita) i zadržava projekat pri čuvanju.
+No comments on this sheet yet. Select a cell and choose New Comment.	Na ovom listu još nema komentara. Izaberite ćeliju i izaberite Novi komentar.
+Available for column, bar, line, area and compatible combo charts.	Dostupno za stubičaste, trakaste, linijske, površinske i kompatibilne kombinovane grafikone.
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	Ovaj makro je u „{title}“. Prebacite se na njega da biste ga uredili, proverili ili pokrenuli.
+Keep the changes the macro has made so far? They are one undo step either way.	Zadržati izmene koje je makro do sada napravio? U svakom slučaju, to je jedan korak poništavanja.
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	Provera na mreži prikazuje šta makro čita i upisuje. Kliknite na marginu koraka da postavite prekidnu tačku.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	Još nema koraka. Dodaj korak bira naredbu, ili snimite jednu pomoću Automatizacija › Snimi makro.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	Koraci ovde se izvršavaju kada je If {state}. Dodaj korak postavlja korak u ovu granu.
+The ranges the macro works on. Each is checked before the macro runs.	Opsezi na kojima makro radi. Svaki se proverava pre pokretanja makroa.
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	Ostavite prazno ako nijedan korak ne koristi izlaz. Token poput Input.right drži ga uz podatke.
+Agents and other programs that run the macro get an error instead of the question.	Agenti i drugi programi koji pokreću makro dobijaju grešku umesto pitanja.
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	Celdas se u potpunosti može kontrolisati agentima. Svaka stavka menija, dugme i pokret je komanda:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	Dostupno je {count} komandi mašine. Pogledajte docs/mcp.md i docs/control-protocol.md.
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	Pregledajte i uređujte VBA kod ove radne sveske (Alt+F11)
+Modules	Moduli
+Module	Modul
+Class module	Klasni modul
+The code behind a sheet or the workbook	Kod iza lista ili radne sveske
+Remove Module	Ukloni modul
+New module name	Naziv novog modula
+Add Module	Dodaj modul
+Add Class	Dodaj klasu
+Revert	Vrati
+Procedure	Procedura
+Remove module “{name}”?	Ukloniti modul „{name}“?
+This can be undone with Undo until the workbook is closed.	Ovo se može poništiti komandom Poništi sve dok se radna sveska ne zatvori.
+Save changes to the VBA code?	Sačuvati izmene VBA koda?
+The active workbook has no VBA project.	Aktivna radna sveska nema VBA projekat.
+The project has no modules.	Projekat nema modula.
+Module added.	Modul je dodat.
+Module removed.	Modul je uklonjen.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	Sačuvan je kod {n} modula. Ostatak projekta je zadržan nepromenjen.
+All done. We made {n} replacements.	Gotovo. Napravljeno je {n} zamena.
+Current value must be a whole number from 0 to {max}.	Trenutna vrednost mora biti ceo broj od 0 do {max}.
+Current value must be between {min} and {max}.	Trenutna vrednost mora biti između {min} i {max}.
+Do you want to delete macro “{name}”?	Želite li da izbrišete makro „{name}“?
+Do you want to delete script “{name}”?	Želite li da izbrišete skriptu „{name}“?
+Run macro '{name}'? It came with a workbook you opened.	Pokrenuti makro „{name}“? Došao je uz radnu svesku koju ste otvorili.
+{what}. Overwrite them, or move the data out of the way?	{what}. Prepisati ih ili pomeriti podatke na stranu?
+Ranges that stay editable when the sheet is protected:\n{summary}	Opsezi koji ostaju uređivi kada je list zaštićen:\n{summary}
+The model was saved to {range}.	Model je sačuvan u {range}.
+The parameters aren't valid JSON: {error}	Parametri nisu ispravan JSON: {error}
+The picture on the clipboard can't be pasted: {error}	Slika u ostavi ne može da se nalepi: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	Pitanje se odnosilo na „{book}“, koja više nije aktivna radna sveska, pa ništa nije urađeno.
+{label} must be a whole number from 0 to {max}.	{label} mora biti ceo broj od 0 do {max}.
+ · at a breakpoint	· na prekidnoj tački
+ · pass {at} of {of}	· prolaz {at} od {of}
+, over no data	, bez podataka
+, {n} of them hold data (red)	, {n} od njih sadrži podatke (crveno)
+. Later steps can't be previewed.	. Kasniji koraci ne mogu da se pregledaju.
+Accent {n}	Akcenat {n}
+Assign Action: {name}	Dodeli radnju: {name}
+Breakpoint {n}	Prekidna tačka {n}
+Choose the cell to test.	Izaberite ćeliju za proveru.
+Choose the range to repeat over.	Izaberite opseg za ponavljanje.
+Column {n}	Kolona {n}
+Height	Visina
+Width	Širina
+If	Ako
+Repeat	Ponovi
+If {cell} is empty	Ako je {cell} prazna
+If {cell} isn't empty	Ako {cell} nije prazna
+If {cell} {op} {value}	Ako {cell} {op} {value}
+Insert {symbol}	Umetni {symbol}
+Needs approval before it can run: it {asks}.	Potrebno je odobrenje pre pokretanja: ono {asks}.
+Paused before step {step} · {what}	Pauzirano pre koraka {step} · {what}
+Select {range}	Izaberi {range}
+Series {n}	Serija {n}
+Set {cell} to {value}	Postavi {cell} na {value}
+Show Data Table	Prikaži tabelu podataka
+Step {n}: {text}	Korak {n}: {text}
+Stop: {message}	Zaustavljanje: {message}
+Stopped: {message}	Zaustavljeno: {message}
+Stopped; the changes were undone.	Zaustavljeno; izmene su poništene.
+The macro failed; nothing was changed.	Makro nije uspeo; ništa nije promenjeno.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	Makro „{name}“ je u „{book}“. Prebacite se na njega da biste ga sačuvali, proverili ili pokrenuli.
+There is no command “{id}”.	Nema naredbe „{id}“.
+{id} can't run in a macro: {why}.	{id} ne može da se pokrene u makrou: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: makro mora da ga navede u svojim dozvolama.
+Repeat for each row of {range}	Ponovi za svaki red u {range}
+Repeat for each column of {range}	Ponovi za svaku kolonu u {range}
+Check passed: writes {n} cell	Provera je prošla: upisuje {n} ćeliju
+Check passed: writes {n} cells	Provera je prošla: upisuje {n} ćelija
+Ran {n} step.	Pokrenut je {n} korak.
+Ran {n} steps.	Pokrenuto je {n} koraka.
+Finished: {n} step ran, one undo step.	Završeno: pokrenut je {n} korak, jedan korak poništavanja.
+Finished: {n} steps ran, one undo step.	Završeno: pokrenuto je {n} koraka, jedan korak poništavanja.
+Stopped after {n} step; the changes were kept.	Zaustavljeno nakon {n} koraka; izmene su zadržane.
+Stopped after {n} steps; the changes were kept.	Zaustavljeno nakon {n} koraka; izmene su zadržane.
+Change the command	Promeni naredbu
+Add a step	Dodaj korak
+{name} options	Opcije: {name}
+Actions	Radnje
+Activate Sheet	Aktiviraj list
+Active Field	Aktivno polje
+Add Field	Dodaj polje
+Add Scenario	Dodaj scenario
+Add-ins	Dodaci
+Advanced…	Napredno…
+Align	Poravnaj
+All Scripts	Sve skripte
+Allow Edit Ranges…	Dozvoli opsege za uređivanje…
+Analysis	Analiza
+Arrange	Rasporedi
+Arrange All	Rasporedi sve
+Assign Action	Dodeli radnju
+AutoFill	Automatsko popunjavanje
+Background	Pozadina
+Banded Columns	Trakaste kolone
+Banded Rows	Trakasti redovi
+Calculated Field	Izračunato polje
+Calculations	Izračunavanja
+Cell Controls	Kontrole ćelija
+Cells	Ćelije
+Change Chart Type…	Promeni tip grafikona…
+Change Colors	Promeni boje
+Change Control Value	Promeni vrednost kontrole
+Change Data Source	Promeni izvor podataka
+Chart Layouts	Rasporedi grafikona
+Chart Properties	Svojstva grafikona
+Chart Recommendations	Preporučeni grafikoni
+Chart Styles	Stilovi grafikona
+Charts	Grafikoni
+Check Macro	Proveri makro
+Check Value Against Validation	Proveri vrednost prema validaciji
+Clear Slicer Filter	Obriši filter segmentatora
+Clipboard	Ostava
+Close Window	Zatvori prozor
+Colors	Boje
+Consolidate…	Konsoliduj…
+Controls	Kontrole
+Convert	Pretvori
+Current Selection	Trenutni izbor
+Custom Views…	Prilagođeni prikazi…
+Customize Status Bar	Prilagodi statusnu traku
+Data Analysis…	Analiza podataka…
+Data Tools	Alati za podatke
+Defined Names	Definisani nazivi
+Delete Chart	Izbriši grafikon
+Delete Macro	Izbriši makro
+Delete Name	Izbriši naziv
+Delete Object	Izbriši objekat
+Delete PivotTable	Izbriši izvedenu tabelu
+Delete Scenario	Izbriši scenario
+Delete Script	Izbriši skriptu
+Delete Slicer	Izbriši segmentator
+Drag and Drop	Prevuci i otpusti
+Draw Border	Nacrtaj ivicu
+Edit Cell	Uredi ćeliju
+Edit Equation	Uredi formulu
+Edit Text Box	Uredi tekstualni okvir
+Editing	Uređivanje
+Effects	Efekti
+Encode Workbook	Šifruj radnu svesku
+Enter Cell	Unesi ćeliju
+Evaluate	Proceni
+Expand/Collapse Field	Proširi/sažmi polje
+Export as CSV	Izvezi kao CSV
+Export as PDF	Izvezi kao PDF
+Field List	Lista polja
+Fill Down	Popuni nadole
+Fill Left	Popuni ulevo
+Fill Range With Input	Popuni opseg unosom
+Fill Right	Popuni udesno
+Fill Up	Popuni nagore
+Filter Column	Filtriraj kolonu
+Filter Items	Filtriraj stavke
+First Column	Prva kolona
+Fonts	Fontovi
+Forecast	Prognoza
+Form Controls	Kontrole obrasca
+Format Control	Oblikuj kontrolu
+Format Painter	Kopiranje formata
+Format Selection	Oblikuj izbor
+Formula Auditing	Revizija formula
+From Table/Range	Iz tabele/opsega
+From Text/CSV	Iz teksta/CSV
+Function Library	Biblioteka funkcija
+Get & Transform Data	Preuzmi i transformiši podatke
+Get Cell	Dobij ćeliju
+Get Data	Preuzmi podatke
+Get Macro	Preuzmi makro
+Grand Totals	Ukupni zbirovi
+Group Field	Grupiši polje
+Header Row	Red zaglavlja
+Hide & Unhide	Sakrij i otkrij
+Illustrations	Ilustracije
+Ink Stroke	Potez mastilom
+Ink to Shape	Rukopis u oblik
+Inspect Workbook	Pregledaj radnu svesku
+Lasso Select	Izbor lasom
+Last Column	Zadnja kolona
+Layout	Raspored
+Links	Veze
+List Commands	Lista naredbi
+List Functions	Lista funkcija
+List Macros	Lista makroa
+List VBA Procedures	Lista VBA procedura
+Load Model	Učitaj model
+Move Chart…	Premesti grafikon…
+Move Columns	Premesti kolone
+Move Field	Premesti polje
+Move Object	Premesti objekat
+Move Selection	Premesti izbor
+New Cell Style…	Novi stil ćelije…
+New Script	Nova skripta
+New Window	Novi prozor
+Next Cell in Selection	Sledeća ćelija u izboru
+Next Corner of Selection	Sledeći ugao izbora
+Next Sheet	Sledeći list
+Object Properties	Svojstva objekta
+Outline Settings	Postavke obrisa
+Pen	Pero
+Picture	Slika
+PivotChart	Izvedeni grafikon
+PivotTable Analyze	Analiza izvedene tabele
+PivotTable Design	Dizajn izvedene tabele
+PivotTable Layout	Raspored izvedene tabele
+PivotTable Options	Opcije izvedene tabele
+PivotTable Styles	Stilovi izvedene tabele
+PivotTables	Izvedene tabele
+Press Button	Pritisni dugme
+Previous Sheet	Prethodni list
+Print Gridlines	Štampaj mreže
+Print Headings	Štampaj naslove
+Print Preview	Pregled štampanja
+Proofing	Provera pisanja
+Protect	Zaštiti
+Python Output	Python izlaz
+Queries & Connections	Upiti i veze
+Quick Layout	Brzi raspored
+Read Range	Pročitaj opseg
+Recommended PivotTables	Preporučene izvedene tabele
+Record Actions	Snimi radnje
+Refresh All	Osveži sve
+Remove VBA Module	Ukloni VBA modul
+Rename Macro	Preimenuj makro
+Reply	Odgovori
+Resize Table	Promeni veličinu tabele
+Resolve Thread	Reši nit
+Rotate	Rotiraj
+Run Macro	Pokreni makro
+Run Script	Pokreni skriptu
+Run VBA Macro	Pokreni VBA makro
+Save Macro	Sačuvaj makro
+Save Model	Sačuvaj model
+Save VBA Module	Sačuvaj VBA modul
+Save as Web Page	Sačuvaj kao veb stranicu
+Scale to Fit	Skaliraj da stane
+Scenario Summary	Rezime scenarija
+Scripting Tools	Alati za skriptovanje
+Select All	Izaberi sve
+Select Current Region	Izaberi trenutni region
+Select Dependents	Izaberi zavisne
+Select Entire Column	Izaberi celu kolonu
+Select Entire Row	Izaberi ceo red
+Select Precedents	Izaberi prethodnike
+Selection Pane	Okno izbora
+Selection Statistics	Statistika izbora
+Set Python Code	Postavi Python kod
+Set Values	Postavi vrednosti
+Shape Fill	Popuna oblika
+Shape Outline	Kontura oblika
+Shape Styles	Stilovi oblika
+Sheet Options	Opcije lista
+Show Comments	Prikaži komentare
+Show Details	Prikaži detalje
+Show Horizontal Scroll Bar	Prikaži horizontalnu kliznu traku
+Show Objects	Prikaži objekte
+Show Outline Levels	Prikaži nivoe obrisa
+Show Outline Symbols	Prikaži simbole obrisa
+Show Scenario	Prikaži scenario
+Show Sheet Tabs	Prikaži kartice listova
+Show VBA Source	Prikaži VBA izvor
+Show Vertical Scroll Bar	Prikaži vertikalnu kliznu traku
+Show Zeros	Prikaži nule
+Shrink to Fit	Smanji da stane
+Solver Reports	Izveštaji rešavača
+Solver…	Rešavač…
+Sort Field	Sortiraj polje
+Sort…	Sortiraj…
+Split	Podeli
+Stop Action	Zaustavi radnju
+Styles	Stilovi
+Subtotals	Međuzbirovi
+Summarize with PivotTable	Rezimiraj izvedenom tabelom
+Switch Window	Prebaci prozor
+Switch Windows	Promeni prozor
+Symbols	Simboli
+Table Name	Naziv tabele
+Table Style Options	Opcije stila tabele
+Tables	Tabele
+Thesaurus	Rečnik sinonima
+Toggle Checkbox	Uključi/isključi polje za potvrdu
+Toggle Slicer Value	Uključi/isključi vrednost segmentatora
+Tools	Alatke
+Total Row	Red ukupno
+Totals Function	Funkcija zbira
+Undo History	Istorija opozivanja
+Value Field Settings	Postavke polja vrednosti
+Window	Prozor
+Windows	Prozori
+Workbook Views	Prikaze radne sveske
+Add Step	Dodaj korak
+Advanced	Napredno
+Advanced Filter	Napredni filter
+Anova: Two-Factor With Replication	Anova: dvofaktorska sa ponavljanjem
+Anova: Two-Factor Without Replication	Anova: dvofaktorska bez ponavljanja
+Arrange Windows	Rasporedi prozore
+Cascade	Kaskadno
+Check	Proveri
+Check for Updates…	Proveri ažuriranja…
+Code Editor	Uređivač koda
+Constraint Cell Reference	Referenca ćelije ograničenja
+Constraint Value	Vrednost ograničenja
+Continue	Nastavi
+Copy matching rows elsewhere	Kopiraj podudarne redove na drugo mesto
+Criteria range (optional):	Opseg kriterijuma (neobavezno):
+Delete columns	Izbriši kolone
+Details	Detalji
+Fourier Analysis	Furijeova analiza
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG nelinearni: lokalni optimum glatkog modela, od trenutnih vrednosti.
+Insert Equation	Umetni jednačinu
+Insert columns	Umetni kolone
+List range:	Opseg liste:
+Most Recently Used	Najskorije korišćeno
+New range for the table:	Novi opseg za tabelu:
+No dictionary is available on this system (Celdas uses the system word list).	Ovaj sistem nema dostupan rečnik (Celdas koristi sistemsku listu reči).
+Paste Name	Nalepi naziv
+Random Number Generation	Generisanje slučajnih brojeva
+Range:	Opseg:
+Row height (points):	Visina reda (tačke):
+Run to Here	Pokreni do ovde
+Sampling	Uzorkovanje
+Select data for the chart first.	Prvo izaberite podatke za grafikon.
+Select locked cells	Izaberi zaključane ćelije
+Select unlocked cells	Izaberi otključane ćelije
+Settings	Podešavanja
+Show matching rows in place	Prikaži podudarne redove na mestu
+Step	Korak
+Summary columns to right of detail	Kolone sa zbirom desno od detalja
+Summary rows below detail	Redovi sa zbirom ispod detalja
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	Ova radna sveska traži da se otvori adresa ispod. Veze mogu voditi do štetnih sajtova ili pokrenuti druge programe: otvorite je samo ako verujete radnoj svesci.\n\n{url}
+Tiled	Popločano
+Unique rows only	Samo jedinstveni redovi
+Windows of active workbook	Prozori aktivne radne sveske
+z-Test: Two Sample for Means	z-test: dva uzorka za srednje vrednosti
+Expense Report	Izveštaj o troškovima
+Invoice	Faktura
+Loan Calculator	Kalkulator kredita
+Project Tracker	Praćenje projekata
+Savings Goal	Cilj štednje
+Stock Inventory	Inventar zaliha
+Weekly Planner	Nedeljni planer
+Weekly Timesheet	Nedeljna evidencija vremena
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	Ova radna sveska nema VBA projekat. Otvorite .xlsm (ili .xltm) radnu svesku da biste videli i uredili njene makroe.
+Arrange\nAll	Rasporedi\nsve
+New\nWindow	Novi\nprozor
+Check for\nUpdates…	Proveri\nažuriranja…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Simpleks LP: za linearne modele; celobrojna i binarna ograničenja metodom grananja i ograničavanja.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	Evolutivni: genetička pretraga za modele koji nisu glatki; svaka promenljiva ćelija mora imati granice.
+Agent Control (MCP)…	Kontrola agenta (MCP)…
+Celdas on getnodalia.com	Celdas na getnodalia.com
+Cells…	Ćelije…
+Collapse Ribbon	Sakrij traku
+Command Palette…	Paleta naredbi…
+Conditional Formatting…	Uslovno oblikovanje…
+Error Checking…	Provera grešaka…
+Evaluate Formula…	Proceni formulu…
+Function…	Funkcija…
+Help	Pomoć
+Name…	Naziv…
+New from Sample…	Novo iz uzorka…
+Picture…	Slika…
+Preferences…	Podešavanja…
+Properties…	Svojstva…
+Remove Duplicates…	Ukloni duplikate…
+Rename Sheet…	Preimenuj list…
+Save as Web Page…	Sačuvaj kao veb stranicu…
+Sheet	List
+Sparklines…	Sparklajnovi…
+Spelling…	Pravopis…
+Subtotal…	Međuzbir…
+Text to Columns…	Tekst u kolone…
+Settings…	Podešavanja…
+Quit Celdas	Zatvori Celdas
+blank translation for {english:?}	prazan prevod za {english:?}
+empty translation for {english:?}	prazan prevod za {english:?}

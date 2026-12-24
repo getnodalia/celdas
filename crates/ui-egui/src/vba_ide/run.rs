@@ -201,6 +201,8 @@ impl Ide {
                     }
                 }
             }
+            // Its box is over the editor; the lines it printed so far show meanwhile.
+            Some("asking") => self.output = lines(&v["output"]),
             Some("finished") => {
                 self.debug = None;
                 self.failure = None;
@@ -252,15 +254,9 @@ impl Ide {
     }
 }
 
-/// What the macro's `MsgBox` calls said, as the message box of the window.
+/// What the macro's `MsgBox` calls said, in the message box of the window, one at a time.
 fn show_messages(app: &mut SheetApp, messages: &Json) {
-    let list: Vec<&Json> = messages.as_array().map(|m| m.iter().collect()).unwrap_or_default();
-    if list.is_empty() {
-        return;
-    }
-    let title = list.iter().filter_map(|m| m["title"].as_str()).find(|t| !t.is_empty()).unwrap_or("Celdas");
-    let text = list.iter().filter_map(|m| m["text"].as_str()).collect::<Vec<_>>().join("\n\n");
-    app.message = Some((title.to_string(), text));
+    crate::macro_ask::say(app, messages.as_array().cloned().unwrap_or_default());
 }
 
 /// With the editor closed, an answer nobody takes in: a failure is a message.

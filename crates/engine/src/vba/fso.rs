@@ -11,6 +11,7 @@ use celdas_vba::{CallArg, Value, VbError, arg};
 use super::files::{MAX_FILE_BYTES, allowed, environ, glob, norm, text_of};
 use super::host::{ExcelHost, text_arg};
 use super::objects::{X, XObj};
+use super::tape::Tape;
 
 type Result<T> = std::result::Result<T, VbError>;
 
@@ -69,7 +70,7 @@ fn flag(args: &[CallArg], i: usize, name: &str, default: bool) -> Result<bool> {
 }
 
 /// `path` without `.`, `..` or a trailing separator, from the current folder when it is relative.
-fn absolute(path: &str) -> String {
+pub(super) fn absolute(path: &str) -> String {
     let whole = std::path::absolute(path).unwrap_or_else(|_| PathBuf::from(path));
     let mut out = PathBuf::new();
     for c in whole.components() {
@@ -165,14 +166,14 @@ pub(super) fn delete_folder(path: &str) -> Result<()> {
     if link { std::fs::remove_file(path) } else { std::fs::remove_dir_all(path) }.map_err(|e| denied(&e))
 }
 
-fn delete_file(path: &str, force: bool) -> Result<()> {
+pub(super) fn delete_file(path: &str, force: bool) -> Result<()> {
     if !force && std::fs::metadata(path).is_ok_and(|m| m.permissions().readonly()) {
         return Err(VbError::new(70, "Permission denied"));
     }
     std::fs::remove_file(path).map_err(|e| denied(&e))
 }
 
-fn copy_file(from: &str, to: &str, overwrite: bool) -> Result<()> {
+pub(super) fn copy_file(from: &str, to: &str, overwrite: bool) -> Result<()> {
     if !is_file(from) {
         return Err(no_file());
     }
@@ -220,7 +221,7 @@ fn copy_folder(from: &str, to: &str, overwrite: bool) -> Result<()> {
     copy_tree(Path::new(from), Path::new(to), overwrite, 0, &mut MAX_TREE_ENTRIES.clone())
 }
 
-fn move_to(from: &str, to: &str, folder: bool) -> Result<()> {
+pub(super) fn move_to(from: &str, to: &str, folder: bool) -> Result<()> {
     if folder && is_vital(from) {
         return Err(VbError::new(70, format!("Permission denied: a macro can't delete or move '{from}'")));
     }
@@ -259,11 +260,11 @@ fn tree_size(folder: &Path, depth: usize, left: &mut usize) -> u64 {
     n
 }
 
-fn size_value(n: u64) -> Value {
+pub(super) fn size_value(n: u64) -> Value {
     i32::try_from(n).map_or(Value::Double(n as f64), Value::Long)
 }
 
-fn date_value(t: std::io::Result<std::time::SystemTime>) -> Result<Value> {
+pub(super) fn date_value(t: std::io::Result<std::time::SystemTime>) -> Result<Value> {
     let ms = match t.map_err(|e| denied(&e))?.duration_since(std::time::UNIX_EPOCH) {
         Ok(d) => d.as_millis() as f64,
         Err(before) => -(before.duration().as_millis() as f64),
@@ -272,8 +273,13 @@ fn date_value(t: std::io::Result<std::time::SystemTime>) -> Result<Value> {
     Ok(Value::Date(celdas_core::date::local_serial_from_unix_ms((ms / 1000.0).floor() * 1000.0)))
 }
 
+/// What the system says of a file or a folder.
+pub(super) fn meta(path: &str) -> Result<std::fs::Metadata> {
+    std::fs::metadata(path).map_err(|e| if e.kind() == std::io::ErrorKind::NotFound { no_file() } else { denied(&e) })
+}
+
 /// `GetFile(...).Attributes`: read-only, hidden, folder.
-fn attributes(path: &str, m: &std::fs::Metadata) -> i32 {
+pub(super) fn attributes(path: &str, m: &std::fs::Metadata) -> i32 {
     i32::from(m.permissions().readonly()) | if file_name(path).starts_with('.') { 2 } else { 0 } | if m.is_dir() { 16 } else { 32 }
 }
 
@@ -293,7 +299,8 @@ struct Stream {
 #[derive(Default)]
 pub struct Streams {
     open: BTreeMap<u32, Stream>,
-    next: u32,
+    /// The number of the last one opened.
+    pub(super) next: u32,
 }
 
 /// The text of a file and whether it is UTF-16: its byte order mark says so, or `Format` does.
@@ -368,7 +375,7 @@ impl ExcelHost<'_> {
     fn close_stream(&mut self, id: u32) -> Result<()> {
         let Some(s) = self.streams.open.remove(&id) else { return Ok(()) };
         if s.writing.is_some() {
-            crate::io::write_file(&s.path, &s.encoded()).map_err(|e| VbError::new(70, e.to_string()))?;
+            self.tape.write_file(&s.path, &s.encoded()).map_err(|e| VbError::new(70, e))?;
             self.written.push(s.path);
         }
         Ok(())
@@ -379,24 +386,25 @@ impl ExcelHost<'_> {
         if self.streams.open.len() >= MAX_STREAMS {
             return Err(VbError::new(67, "Too many files"));
         }
-        let there = is_file(path);
+        let there = self.tape.fact("is file", || is_file(path));
         if !there && (mode == 1 || !create) {
             return Err(no_file());
         }
-        let read = || -> Result<(String, bool)> {
-            let bytes = crate::io::read_file(path).map_err(|e| VbError::new(70, e.to_string()))?;
+        let tape = &mut self.tape;
+        let read = |tape: &mut Tape| -> Result<(String, bool)> {
+            let bytes = tape.read_file(path).map_err(|e| VbError::new(70, e))?;
             Ok(decode(&bytes, utf16))
         };
         let stream = match mode {
             1 => {
-                let (text, utf16) = read()?;
+                let (text, utf16) = read(tape)?;
                 Stream { path: path.into(), text: text.chars().collect(), at: 0, writing: None, utf16 }
             }
             2 | 8 => {
-                let (text, utf16) = if mode == 8 && there { read()? } else { (String::new(), utf16) };
+                let (text, utf16) = if mode == 8 && there { read(tape)? } else { (String::new(), utf16) };
                 if text.is_empty() {
                     // A write that can't land fails here, not when the macro ends.
-                    crate::io::write_file(path, b"")
+                    tape.write_file(path, b"")
                         .map_err(|_| if is_dir(parent(&absolute(path))) { VbError::new(70, "Permission denied") } else { no_path() })?;
                 }
                 let text: Vec<char> = text.chars().collect();
@@ -510,7 +518,7 @@ impl ExcelHost<'_> {
             }
             "createtextfile" => {
                 let p = path_arg(args, 0, &["filename"])?;
-                if !flag(args, 1, "overwrite", true)? && Path::new(&p).exists() {
+                if !flag(args, 1, "overwrite", true)? && self.tape.fact("exists", || Path::new(&p).exists()) {
                     return Err(exists_already());
                 }
                 self.open_stream(&p, 2, true, flag(args, 2, "unicode", false)?)
@@ -599,7 +607,7 @@ impl ExcelHost<'_> {
             "subfolders" if folder => Ok(X::value(XObj::Entries(path.clone(), true))),
             "createtextfile" if folder => {
                 let p = join(path, &path_arg(args, 0, &["filename"])?);
-                if !flag(args, 1, "overwrite", true)? && Path::new(&p).exists() {
+                if !flag(args, 1, "overwrite", true)? && self.tape.fact("exists", || Path::new(&p).exists()) {
                     return Err(exists_already());
                 }
                 self.open_stream(&p, 2, true, flag(args, 2, "unicode", false)?)

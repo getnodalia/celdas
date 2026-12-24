@@ -1,0 +1,524 @@
+# Korean (ko) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+no styles part	스타일 부분이 없습니다
+the workbook has no worksheets; added an empty sheet	통합 문서에 워크시트가 없어 빈 시트를 추가했습니다
+missing part {part}	누락된 부분 {part}
+skipped {part}: {error}	{part}을(를) 건너뜀: {error}
+sheet "{name}" has no part; skipped	시트 “{name}”에 부분이 없어 건너뜀
+sheet "{name}" could not be read: {error}	시트 “{name}”을(를) 읽을 수 없습니다: {error}
+PivotTables on sheet "{name}" could not be read: {error}	시트 “{name}”의 피벗 테이블을 읽을 수 없습니다: {error}
+a linked (not embedded) picture was skipped	연결된(포함되지 않은) 그림을 건너뛰었습니다
+missing picture {target}	그림 {target}이(가) 없습니다
+chart {target} has no supported plot and was skipped	차트 {target}에 지원되는 플롯이 없어 건너뛰었습니다
+some cells refer to missing shared strings	일부 셀이 없는 공유 문자열을 참조합니다
+some date cells could not be read	일부 날짜 셀을 읽을 수 없습니다
+some numeric cells could not be read	일부 숫자 셀을 읽을 수 없습니다
+what-if data tables are not supported; kept their values	가정 분석 데이터 표는 지원되지 않아 값을 유지했습니다
+some Excel 2010 conditional format extensions were skipped	일부 Excel 2010 조건부 서식 확장을 건너뛰었습니다
+date filters in AutoFilters are not supported	자동 필터의 날짜 필터는 지원되지 않습니다
+a shared formula refers to a missing master cell; kept the cached value	공유 수식이 없는 마스터 셀을 참조하여 캐시된 값을 유지했습니다
+Record as:	다음으로 기록:
+Steps	단계
+Saved as the procedure {name}	프로시저 {name}(으)로 저장했습니다
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	“{name}”을(를) {module}의 Visual Basic으로 기록했습니다 ({steps}개 명령)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	“{name}”을(를) {module}의 Visual Basic으로 기록했습니다 ({steps}개 명령)
+{count} could not be written as code and are comments	{count}개는 코드로 쓸 수 없어 주석으로 처리했습니다
+Check VBA Code	VBA 코드 검사
+Complete VBA Code	VBA 코드 완성
+Create VBA Project	VBA 프로젝트 만들기
+Debug VBA Macro	VBA 매크로 디버그
+Run Click Macros	클릭 매크로 실행
+Turn On Automatic Macros	자동 매크로 켜기
+Describe VBA Name	VBA 이름 설명
+Find VBA Name Uses	VBA 이름 사용 찾기
+Format VBA Code	VBA 코드 서식 지정
+Run Immediate VBA	즉시 실행 VBA 실행
+Back to the workbook	통합 문서로 돌아가기
+Format Module	모듈 서식 지정
+Start Debugging	디버그 시작
+Step Over	한 단계 실행
+Step Out	나가기
+Show or Hide the Panel	패널 표시 또는 숨기기
+Add a watch: a variable or an expression	식 추가: 변수 또는 식
+Class	클래스
+Close panel	패널 닫기
+Create Macro Project	매크로 프로젝트 만들기
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	시트를 다루는 프로시저를 작성하기 위한 매크로 프로젝트를 만듭니다. 입력하는 동안 제안, 중단점, 단계별 디버깅을 지원합니다.
+Debugging stopped.	디버깅이 중지되었습니다.
+Formatted the module.	모듈 서식을 지정했습니다.
+Module name	모듈 이름
+Module-level variables	모듈 수준 변수
+Next match	다음 일치 항목
+No definition found here.	여기에서 정의를 찾을 수 없습니다.
+No problems found.	문제가 없습니다.
+No results	결과 없음
+Nothing printed yet. Debug.Print writes here.	아직 출력된 내용이 없습니다. Debug.Print가 여기에 씁니다.
+OUTLINE	개요
+Open the macro in the editor	편집기에서 매크로 열기
+Open the macro in the editor and stop before its first step	편집기에서 매크로를 열고 첫 단계 전에 멈춤
+PROJECT	프로젝트
+Paused at {module}, line {line}	{module}, {line}행에서 일시 중지됨
+Pick a module on the left to edit its code.	왼쪽에서 모듈을 선택하여 코드를 편집하세요.
+Previous match	이전 일치 항목
+Put the caret inside a Sub that takes no arguments to debug it.	인수가 없는 Sub 안에 커서를 놓아 디버그하세요.
+Put the caret inside a Sub that takes no arguments to run it.	인수가 없는 Sub 안에 커서를 놓아 실행하세요.
+Ran “{name}” ({steps} steps)	“{name}” 실행됨 ({steps}단계)
+Read-only while debugging	디버깅 중에는 읽기 전용
+Record a Macro	매크로 기록
+Replace with	바꿀 내용
+Replaced {n} occurrences.	{n}개 항목을 바꿨습니다.
+Run-time error {number}: {message}	런타임 오류 {number}: {message}
+Runs in the paused procedure	일시 중지된 프로시저에서 실행
+Runs in this workbook, with the project's names	프로젝트 이름을 사용하여 이 통합 문서에서 실행
+Show replace	바꾸기 표시
+Start the macro with F8 to see its variables here.	F8로 매크로를 시작하면 여기에 변수가 표시됩니다.
+Stop debugging and keep the changes	디버깅을 중지하고 변경 내용 유지
+The macro finished.	매크로가 완료되었습니다.
+The module is already formatted.	모듈은 이미 서식이 지정되어 있습니다.
+This procedure has no variables yet.	이 프로시저에는 아직 변수가 없습니다.
+Type a statement, or ? followed by an expression, and press Enter.	문을 입력하거나 ? 뒤에 식을 입력한 후 Enter를 누르세요.
+Watches show the value of an expression at every step.	감시 식은 각 단계에서 식의 값을 보여 줍니다.
+Whole word	단어 단위
+Word	단어
+Write macros in Visual Basic	Visual Basic으로 매크로 작성
+{errors} errors, {warnings} warnings	오류 {errors}개, 경고 {warnings}개
+{n} of {total}	{n} / {total}
+A module with that name exists.	같은 이름의 모듈이 이미 있습니다.
+Call Stack	호출 스택
+Class Modules	클래스 모듈
+Immediate	즉시 실행
+Locals	로컬
+New Module	새 모듈
+Problems	문제
+Standard Modules	표준 모듈
+Use letters, digits and _, starting with a letter.	문자로 시작하고 문자, 숫자, _를 사용하세요.
+Watch	감시
+Workbook and Sheets	통합 문서 및 시트
+New VBA Macro	새 VBA 매크로
+Write a new macro in Visual Basic	Visual Basic으로 새 매크로 작성
+Script · 1 step	스크립트 · 1단계
+Script · {n} steps	스크립트 · {n}단계
+Debug Macro	매크로 디버그
+Debug	디버그
+Block not closed: “{open}” needs “{close}”	블록이 닫히지 않음: “{open}”에는 “{close}”가 필요합니다
+“{name}” is not defined	“{name}”이(가) 정의되지 않았습니다
+Variable “{name}” is never used	변수 “{name}”을(를) 사용하지 않습니다
+“{close}” without a matching “{open}”	짝이 되는 “{open}” 없이 “{close}”가 있습니다
+“{word}” without a matching “{block}”	짝이 되는 “{block}” 없이 “{word}”가 있습니다
+“{exit}” is not valid here	여기에서는 “{exit}”을(를) 사용할 수 없습니다
+Unbalanced parentheses	괄호의 짝이 맞지 않습니다
+Missing closing quote	닫는 따옴표가 없습니다
+A procedure needs a name	프로시저에는 이름이 필요합니다
+Statements are not allowed outside a procedure	프로시저 밖에서는 문을 사용할 수 없습니다
+This operation is not allowed. The operation is attempting to merge cells in a table.	이 작업은 허용되지 않습니다. 표에서 셀을 병합하려고 합니다.
+Syntax error: {message}	구문 오류: {message}
+Insert Table Row	표 행 삽입
+Insert Table Column	표 열 삽입
+Delete Table Row	표 행 삭제
+Delete Table Column	표 열 삭제
+Appearance	모양
+AI assistant	AI 도우미
+Animate the selection outline	선택 영역 윤곽선 애니메이션
+The outline glides to a new selection. Off, it jumps.	윤곽선이 새 선택 영역으로 부드럽게 이동합니다. 끄면 바로 이동합니다.
+Stay on the cell	셀에 머무르기
+After pressing Enter, move selection	Enter를 누른 후 선택 영역 이동
+Move selection after pressing Enter	Enter를 누른 후 선택 영역 이동
+Shift+Enter moves the other way.	Shift+Enter는 반대 방향으로 이동합니다.
+Open a workbook to change how it calculates.	계산 방식을 바꾸려면 통합 문서를 여세요.
+The assistant is part of the desktop app.	도우미는 데스크톱 앱의 일부입니다.
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	TRANSLATE, DETECTLANGUAGE, COPILOT이 AI 모델에 요청하도록 허용(셀 텍스트가 해당 제공업체로 전송됨)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	WEBSERVICE가 웹 주소를 가져오도록 허용(주소가 해당 서버로 전송됨)
+VBA macros in this workbook	이 통합 문서의 VBA 매크로
+Let this workbook's scripts run for the rest of this session	이번 세션 동안 이 통합 문서의 스크립트 실행 허용
+Open the macro in the step editor and stop before its first step	단계 편집기에서 매크로를 열고 첫 단계 전에 멈춤
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	이 통합 문서에는 VBA 프로젝트도 있습니다. Celdas는 매크로를 실행하기 전에 확인하며, 저장할 때 프로젝트를 유지합니다.
+No comments on this sheet yet. Select a cell and choose New Comment.	이 시트에는 아직 메모가 없습니다. 셀을 선택하고 새 메모를 선택하세요.
+Available for column, bar, line, area and compatible combo charts.	세로 막대형, 가로 막대형, 꺾은선형, 영역형 및 호환되는 콤보 차트에서 사용할 수 있습니다.
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	이 매크로는 “{title}”에 있습니다. 편집, 확인 또는 실행하려면 그쪽으로 전환하세요.
+Keep the changes the macro has made so far? They are one undo step either way.	매크로가 지금까지 한 변경 내용을 유지할까요? 어느 쪽이든 실행 취소는 한 번입니다.
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	검사에서는 매크로가 읽고 쓰는 내용을 격자에 표시합니다. 단계의 여백을 클릭하면 중단점을 설정합니다.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	아직 단계가 없습니다. 단계 추가에서 명령을 고르거나 자동화 › 매크로 기록으로 기록하세요.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	여기의 단계는 If가 {state}일 때 실행됩니다. 단계 추가는 이 분기에 단계를 넣습니다.
+The ranges the macro works on. Each is checked before the macro runs.	매크로가 작업하는 범위입니다. 매크로를 실행하기 전에 각 범위를 확인합니다.
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	출력을 사용하는 단계가 없으면 비워 두세요. Input.right 같은 토큰을 쓰면 데이터 옆에 유지됩니다.
+Agents and other programs that run the macro get an error instead of the question.	매크로를 실행하는 에이전트와 다른 프로그램은 질문 대신 오류를 받습니다.
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	Celdas는 에이전트가 완전히 제어할 수 있습니다. 모든 메뉴 항목, 버튼, 제스처는 명령입니다:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	엔진 명령 {count}개를 사용할 수 있습니다. docs/mcp.md 및 docs/control-protocol.md를 참조하세요.
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	이 통합 문서의 VBA 코드를 보고 편집합니다 (Alt+F11)
+Modules	모듈
+Module	모듈
+Class module	클래스 모듈
+The code behind a sheet or the workbook	시트 또는 통합 문서에 연결된 코드
+Remove Module	모듈 제거
+New module name	새 모듈 이름
+Add Module	모듈 추가
+Add Class	클래스 추가
+Revert	되돌리기
+Procedure	프로시저
+Remove module “{name}”?	모듈 “{name}”을(를) 제거하시겠습니까?
+This can be undone with Undo until the workbook is closed.	통합 문서를 닫을 때까지 실행 취소로 되돌릴 수 있습니다.
+Save changes to the VBA code?	VBA 코드의 변경 내용을 저장하시겠습니까?
+The active workbook has no VBA project.	활성 통합 문서에 VBA 프로젝트가 없습니다.
+The project has no modules.	프로젝트에 모듈이 없습니다.
+Module added.	모듈을 추가했습니다.
+Module removed.	모듈을 제거했습니다.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	모듈 {n}개의 코드를 저장했습니다. 프로젝트의 나머지 부분은 그대로 유지되었습니다.
+All done. We made {n} replacements.	완료되었습니다. {n}개 항목을 바꿨습니다.
+Current value must be a whole number from 0 to {max}.	현재 값은 0에서 {max} 사이의 정수여야 합니다.
+Current value must be between {min} and {max}.	현재 값은 {min}에서 {max} 사이여야 합니다.
+Do you want to delete macro “{name}”?	매크로 “{name}”을(를) 삭제하시겠습니까?
+Do you want to delete script “{name}”?	스크립트 “{name}”을(를) 삭제하시겠습니까?
+Run macro '{name}'? It came with a workbook you opened.	매크로 '{name}'을(를) 실행하시겠습니까? 열려 있던 통합 문서에 포함되어 있었습니다.
+{what}. Overwrite them, or move the data out of the way?	{what}. 덮어쓰시겠습니까, 아니면 데이터를 옮기시겠습니까?
+Ranges that stay editable when the sheet is protected:\n{summary}	시트를 보호해도 편집할 수 있는 범위:\n{summary}
+The model was saved to {range}.	모델을 {range}에 저장했습니다.
+The parameters aren't valid JSON: {error}	매개변수가 올바른 JSON이 아닙니다: {error}
+The picture on the clipboard can't be pasted: {error}	클립보드의 그림을 붙여 넣을 수 없습니다: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	질문은 “{book}”에 관한 것이었지만 더 이상 활성 통합 문서가 아니므로 아무 작업도 하지 않았습니다.
+{label} must be a whole number from 0 to {max}.	{label}은(는) 0에서 {max} 사이의 정수여야 합니다.
+ · at a breakpoint	· 중단점에서
+ · pass {at} of {of}	· {of}회 중 {at}번째 통과
+, over no data	, 데이터 없음
+, {n} of them hold data (red)	, 그중 {n}개에 데이터가 있음(빨간색)
+. Later steps can't be previewed.	. 이후 단계는 미리 볼 수 없습니다.
+Accent {n}	강조 {n}
+Assign Action: {name}	작업 할당: {name}
+Breakpoint {n}	중단점 {n}
+Choose the cell to test.	테스트할 셀을 선택하세요.
+Choose the range to repeat over.	반복할 범위를 선택하세요.
+Column {n}	열 {n}
+Height	높이
+Width	너비
+If	조건
+Repeat	반복
+If {cell} is empty	{cell}이(가) 비어 있으면
+If {cell} isn't empty	{cell}이(가) 비어 있지 않으면
+If {cell} {op} {value}	{cell} {op} {value}이면
+Insert {symbol}	{symbol} 삽입
+Needs approval before it can run: it {asks}.	실행하려면 승인이 필요합니다: {asks}.
+Paused before step {step} · {what}	{step} 단계 전에 일시 중지됨 · {what}
+Select {range}	{range} 선택
+Series {n}	계열 {n}
+Set {cell} to {value}	{cell}을(를) {value}(으)로 설정
+Show Data Table	데이터 표 표시
+Step {n}: {text}	{n}단계: {text}
+Stop: {message}	중지: {message}
+Stopped: {message}	중지됨: {message}
+Stopped; the changes were undone.	중지됨. 변경 내용을 실행 취소했습니다.
+The macro failed; nothing was changed.	매크로가 실패했습니다. 아무것도 변경되지 않았습니다.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	매크로 “{name}”은(는) “{book}”에 있습니다. 저장, 확인 또는 실행하려면 그쪽으로 전환하세요.
+There is no command “{id}”.	“{id}” 명령이 없습니다.
+{id} can't run in a macro: {why}.	{id}은(는) 매크로에서 실행할 수 없습니다: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: 매크로는 권한 목록에 이것을 포함해야 합니다.
+Repeat for each row of {range}	{range}의 각 행에 대해 반복
+Repeat for each column of {range}	{range}의 각 열에 대해 반복
+Check passed: writes {n} cell	검사 통과: 셀 {n}개에 씁니다
+Check passed: writes {n} cells	검사 통과: 셀 {n}개에 씁니다
+Ran {n} step.	{n}단계를 실행했습니다.
+Ran {n} steps.	{n}단계를 실행했습니다.
+Finished: {n} step ran, one undo step.	완료: {n}단계 실행, 실행 취소 한 번.
+Finished: {n} steps ran, one undo step.	완료: {n}단계 실행, 실행 취소 한 번.
+Stopped after {n} step; the changes were kept.	{n}단계 후 중지됨. 변경 내용을 유지했습니다.
+Stopped after {n} steps; the changes were kept.	{n}단계 후 중지됨. 변경 내용을 유지했습니다.
+Change the command	명령 변경
+Add a step	단계 추가
+{name} options	{name} 옵션
+Actions	액션
+Activate Sheet	시트 활성화
+Active Field	활성 필드
+Add Field	필드 추가
+Add Scenario	시나리오 추가
+Add-ins	추가 기능
+Advanced…	고급…
+Align	정렬
+All Scripts	모든 스크립트
+Allow Edit Ranges…	편집 범위 허용…
+Analysis	분석
+Arrange	정렬
+Arrange All	모두 정렬
+Assign Action	작업 할당
+AutoFill	자동 채우기
+Background	배경
+Banded Columns	줄무늬 열
+Banded Rows	줄무늬 행
+Calculated Field	계산 필드
+Calculations	연산
+Cell Controls	셀 컨트롤
+Cells	셀
+Change Chart Type…	차트 종류 변경…
+Change Colors	색 변경
+Change Control Value	컨트롤 값 변경
+Change Data Source	데이터 원본 변경
+Chart Layouts	차트 레이아웃
+Chart Properties	차트 속성
+Chart Recommendations	추천 차트
+Chart Styles	차트 스타일
+Charts	차트
+Check Macro	매크로 검사
+Check Value Against Validation	데이터 유효성 검사로 값 확인
+Clear Slicer Filter	슬라이서 필터 지우기
+Clipboard	클립보드
+Close Window	창 닫기
+Colors	색
+Consolidate…	통합…
+Controls	컨트롤
+Convert	변환
+Current Selection	현재 선택 영역
+Custom Views…	사용자 지정 보기…
+Customize Status Bar	상태 표시줄 사용자 지정
+Data Analysis…	데이터 분석…
+Data Tools	데이터 도구
+Defined Names	정의된 이름
+Delete Chart	차트 삭제
+Delete Macro	매크로 삭제
+Delete Name	이름 삭제
+Delete Object	개체 삭제
+Delete PivotTable	피벗 테이블 삭제
+Delete Scenario	시나리오 삭제
+Delete Script	스크립트 삭제
+Delete Slicer	슬라이서 삭제
+Drag and Drop	끌어서 놓기
+Draw Border	테두리 그리기
+Edit Cell	셀 편집
+Edit Equation	수식 편집
+Edit Text Box	텍스트 상자 편집
+Editing	편집
+Effects	효과
+Encode Workbook	통합 문서 암호화
+Enter Cell	셀 입력
+Evaluate	계산
+Expand/Collapse Field	필드 펼치기/접기
+Export as CSV	CSV로 내보내기
+Export as PDF	PDF로 내보내기
+Field List	필드 목록
+Fill Down	아래로 채우기
+Fill Left	왼쪽으로 채우기
+Fill Range With Input	입력값으로 범위 채우기
+Fill Right	오른쪽으로 채우기
+Fill Up	위로 채우기
+Filter Column	열 필터
+Filter Items	항목 필터
+First Column	첫 번째 열
+Fonts	글꼴
+Forecast	예측
+Form Controls	양식 컨트롤
+Format Control	컨트롤 서식
+Format Painter	서식 복사
+Format Selection	선택 영역 서식
+Formula Auditing	수식 분석
+From Table/Range	표/범위에서
+From Text/CSV	텍스트/CSV에서
+Function Library	함수 라이브러리
+Get & Transform Data	데이터 가져오기 및 변환
+Get Cell	셀 가져오기
+Get Data	데이터 가져오기
+Get Macro	매크로 가져오기
+Grand Totals	총합계
+Group Field	필드 그룹화
+Header Row	머리글 행
+Hide & Unhide	숨기기 및 숨기기 취소
+Illustrations	일러스트레이션
+Ink Stroke	잉크 획
+Ink to Shape	잉크를 도형으로 변환
+Inspect Workbook	통합 문서 검사
+Lasso Select	올가미 선택
+Last Column	마지막 열
+Layout	레이아웃
+Links	링크
+List Commands	명령 나열
+List Functions	함수 나열
+List Macros	매크로 나열
+List VBA Procedures	VBA 프로시저 나열
+Load Model	모델 불러오기
+Move Chart…	차트 이동…
+Move Columns	열 이동
+Move Field	필드 이동
+Move Object	개체 이동
+Move Selection	선택 영역 이동
+New Cell Style…	새 셀 스타일…
+New Script	새 스크립트
+New Window	새 창
+Next Cell in Selection	선택 영역의 다음 셀
+Next Corner of Selection	선택 영역의 다음 모서리
+Next Sheet	다음 시트
+Object Properties	개체 속성
+Outline Settings	개요 설정
+Pen	펜
+Picture	그림
+PivotChart	피벗 차트
+PivotTable Analyze	피벗 테이블 분석
+PivotTable Design	피벗 테이블 디자인
+PivotTable Layout	피벗 테이블 레이아웃
+PivotTable Options	피벗 테이블 옵션
+PivotTable Styles	피벗 테이블 스타일
+PivotTables	피벗 테이블
+Press Button	단추 누르기
+Previous Sheet	이전 시트
+Print Gridlines	눈금선 인쇄
+Print Headings	제목 인쇄
+Print Preview	인쇄 미리 보기
+Proofing	교정
+Protect	보호
+Python Output	Python 출력
+Queries & Connections	쿼리 및 연결
+Quick Layout	빠른 레이아웃
+Read Range	범위 읽기
+Recommended PivotTables	추천 피벗 테이블
+Record Actions	작업 기록
+Refresh All	모두 새로 고침
+Remove VBA Module	VBA 모듈 제거
+Rename Macro	매크로 이름 바꾸기
+Reply	답글
+Resize Table	표 크기 조정
+Resolve Thread	스레드 해결
+Rotate	회전
+Run Macro	매크로 실행
+Run Script	스크립트 실행
+Run VBA Macro	VBA 매크로 실행
+Save Macro	매크로 저장
+Save Model	모델 저장
+Save VBA Module	VBA 모듈 저장
+Save as Web Page	웹 페이지로 저장
+Scale to Fit	맞춤 배율
+Scenario Summary	시나리오 요약
+Scripting Tools	스크립팅 도구
+Select All	모두 선택
+Select Current Region	현재 영역 선택
+Select Dependents	종속 셀 선택
+Select Entire Column	열 전체 선택
+Select Entire Row	행 전체 선택
+Select Precedents	선행 셀 선택
+Selection Pane	선택 창
+Selection Statistics	선택 영역 통계
+Set Python Code	Python 코드 설정
+Set Values	값 설정
+Shape Fill	도형 채우기
+Shape Outline	도형 윤곽선
+Shape Styles	도형 스타일
+Sheet Options	시트 옵션
+Show Comments	메모 표시
+Show Details	세부 정보 표시
+Show Horizontal Scroll Bar	가로 스크롤 막대 표시
+Show Objects	개체 표시
+Show Outline Levels	개요 수준 표시
+Show Outline Symbols	개요 기호 표시
+Show Scenario	시나리오 표시
+Show Sheet Tabs	시트 탭 표시
+Show VBA Source	VBA 원본 표시
+Show Vertical Scroll Bar	세로 스크롤 막대 표시
+Show Zeros	0 값 표시
+Shrink to Fit	셀에 맞춤
+Solver Reports	해 찾기 보고서
+Solver…	해 찾기…
+Sort Field	필드 정렬
+Sort…	정렬…
+Split	분할
+Stop Action	작업 중지
+Styles	스타일
+Subtotals	부분합
+Summarize with PivotTable	피벗 테이블로 요약
+Switch Window	창 전환
+Switch Windows	창 전환
+Symbols	기호
+Table Name	표 이름
+Table Style Options	표 스타일 옵션
+Tables	표
+Thesaurus	유의어 사전
+Toggle Checkbox	확인란 전환
+Toggle Slicer Value	슬라이서 값 전환
+Tools	도구
+Total Row	요약 행
+Totals Function	합계 함수
+Undo History	실행 취소 기록
+Value Field Settings	값 필드 설정
+Window	창
+Windows	Windows
+Workbook Views	통합 문서 보기
+Add Step	단계 추가
+Advanced	고급
+Advanced Filter	고급 필터
+Anova: Two-Factor With Replication	분산 분석: 반복이 있는 이원 배치
+Anova: Two-Factor Without Replication	분산 분석: 반복이 없는 이원 배치
+Arrange Windows	창 정렬
+Cascade	계단식 배열
+Check	검사
+Check for Updates…	업데이트 확인…
+Code Editor	코드 편집기
+Constraint Cell Reference	제약 조건 셀 참조
+Constraint Value	제약 조건 값
+Continue	계속
+Copy matching rows elsewhere	일치하는 행을 다른 위치에 복사
+Criteria range (optional):	조건 범위(선택 사항):
+Delete columns	열 삭제
+Details	세부 정보
+Fourier Analysis	푸리에 분석
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG 비선형: 부드러운 모델의 국소 최적해로, 현재 값에서 시작합니다.
+Insert Equation	수식 삽입
+Insert columns	열 삽입
+List range:	목록 범위:
+Most Recently Used	최근에 사용한 항목
+New range for the table:	표의 새 범위:
+No dictionary is available on this system (Celdas uses the system word list).	이 시스템에서 사용할 수 있는 사전이 없습니다(Celdas는 시스템 단어 목록을 사용합니다).
+Paste Name	이름 붙여넣기
+Random Number Generation	난수 생성
+Range:	범위:
+Row height (points):	행 높이(포인트):
+Run to Here	여기까지 실행
+Sampling	샘플링
+Select data for the chart first.	먼저 차트에 사용할 데이터를 선택하세요.
+Select locked cells	잠긴 셀 선택
+Select unlocked cells	잠기지 않은 셀 선택
+Settings	설정
+Show matching rows in place	일치하는 행을 제자리에 표시
+Step	계단
+Summary columns to right of detail	세부 정보 오른쪽에 요약 열
+Summary rows below detail	세부 정보 아래에 요약 행
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	이 통합 문서가 아래 주소를 열려고 합니다. 링크는 유해한 사이트로 이어지거나 다른 프로그램을 실행할 수 있습니다. 통합 문서를 신뢰하는 경우에만 여세요.\n\n{url}
+Tiled	바둑판식 배열
+Unique rows only	고유한 행만
+Windows of active workbook	활성 통합 문서의 창
+z-Test: Two Sample for Means	z-검정: 두 표본 평균
+Expense Report	경비 보고서
+Invoice	청구서
+Loan Calculator	대출 계산기
+Project Tracker	프로젝트 추적기
+Savings Goal	저축 목표
+Stock Inventory	재고 목록
+Weekly Planner	주간 계획표
+Weekly Timesheet	주간 근무표
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	이 통합 문서에는 VBA 프로젝트가 없습니다. 매크로를 보고 편집하려면 .xlsm(또는 .xltm) 통합 문서를 여세요.
+Arrange\nAll	모두\n정렬
+New\nWindow	새\n창
+Check for\nUpdates…	업데이트\n확인…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	단체법 LP: 선형 모델용이며, 정수 및 이진 제약 조건은 분기 한정법으로 처리합니다.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	진화 알고리즘: 부드럽지 않은 모델을 위한 유전 탐색입니다. 모든 변수 셀에 경계가 필요합니다.
+Agent Control (MCP)…	에이전트 제어(MCP)…
+Celdas on getnodalia.com	getnodalia.com의 Celdas
+Cells…	셀…
+Collapse Ribbon	리본 접기
+Command Palette…	명령 팔레트…
+Conditional Formatting…	조건부 서식…
+Error Checking…	오류 검사…
+Evaluate Formula…	수식 계산…
+Function…	함수…
+Help	도움말
+Name…	이름…
+New from Sample…	샘플에서 새로 만들기…
+Picture…	그림…
+Preferences…	환경 설정…
+Properties…	속성…
+Remove Duplicates…	중복 항목 제거…
+Rename Sheet…	시트 이름 바꾸기…
+Save as Web Page…	웹 페이지로 저장…
+Sheet	시트
+Sparklines…	스파크라인…
+Spelling…	맞춤법 검사…
+Subtotal…	부분합…
+Text to Columns…	텍스트 나누기…
+Settings…	설정…
+Quit Celdas	Celdas 종료
+blank translation for {english:?}	{english:?}의 빈 번역
+empty translation for {english:?}	{english:?}의 빈 번역

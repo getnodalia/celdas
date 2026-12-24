@@ -6,6 +6,7 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
 
+mod background;
 pub mod catalog;
 pub mod cf;
 mod chart_svg;
@@ -18,6 +19,7 @@ pub mod links;
 pub mod macros;
 pub mod outline;
 pub mod paper;
+mod parallel;
 pub mod pivot;
 pub mod pivot_calc;
 pub mod recent;
@@ -36,6 +38,8 @@ use celdas_model::Workbook;
 use serde::Serialize;
 use serde_json::Value as Json;
 
+#[cfg(not(target_arch = "wasm32"))]
+pub use background::WORKER_STACK;
 pub use celdas_calc as calc;
 pub use celdas_core as core;
 pub use celdas_formula as formula;
@@ -64,6 +68,10 @@ pub enum EngineError {
     /// Active content (a macro) asks to run; run it again with `approve: true` to allow it.
     #[error("approve: {0} (run again with `approve: true`)")]
     Approve(String),
+    /// A macro that comes before the command asks something first: once `vba.answer` answered it,
+    /// the command can be run again.
+    #[error("A macro is waiting for an answer (vba.answer)")]
+    Asking,
     #[error("internal error in `{0}` (the workbook was kept as it was): {1}")]
     Internal(String, String),
 }
@@ -77,6 +85,9 @@ pub struct HistoryEntry {
     pub selection: Selection,
     /// Estimate of storage this snapshot retains beyond the next workbook version.
     pub retained_bytes: usize,
+    /// Whether VBA code made changes in this step. Taking it back or doing it again then sets off
+    /// no `Worksheet_Change`: what the procedures did comes and goes with the step.
+    pub by_macro: bool,
 }
 
 /// An undo group opened with [`Session::group_begin`]. Hand it back to [`Session::group_end`]
@@ -277,10 +288,13 @@ fn history_retained_bytes(older: &Workbook, newer: &Workbook) -> usize {
     bytes
 }
 
-fn push_history(history: &mut Vec<HistoryEntry>, label: String, wb: Arc<Workbook>, next: &Workbook, selection: Selection) {
-    push_history_with_budget(history, label, wb, next, selection, UNDO_BYTES_LIMIT);
+/// Adds a step to `history`, which keeps at most `limit` of them ([`Prefs::undo_steps`]).
+fn push_history(history: &mut Vec<HistoryEntry>, label: String, wb: Arc<Workbook>, next: &Workbook, selection: Selection, limit: usize) {
+    push_entry(history, label, wb, next, selection);
+    trim_to_budget(history, limit, UNDO_BYTES_LIMIT);
 }
 
+#[cfg(test)]
 fn push_history_with_budget(
     history: &mut Vec<HistoryEntry>,
     label: String,
@@ -290,21 +304,28 @@ fn push_history_with_budget(
     byte_budget: usize,
 ) {
     push_entry(history, label, wb, next, selection);
-    trim_to_budget(history, byte_budget);
+    trim_to_budget(history, UNDO_LIMIT, byte_budget);
 }
 
 /// Adds a step without applying the limits: inside a command they wait for the outermost
 /// command to collapse its steps (see [`Session::trim_history`]).
 fn push_entry(history: &mut Vec<HistoryEntry>, label: String, wb: Arc<Workbook>, next: &Workbook, selection: Selection) {
     let retained_bytes = history_retained_bytes(&wb, next);
-    history.push(HistoryEntry { label, wb, selection, retained_bytes });
+    history.push(HistoryEntry { label, wb, selection, retained_bytes, by_macro: false });
 }
 
-/// Drops the oldest steps past [`UNDO_LIMIT`] or `byte_budget`, always keeping the latest one
+/// Says of the latest step whether VBA code made its changes.
+fn mark_by_macro(history: &mut [HistoryEntry], by_macro: bool) {
+    if let Some(e) = history.last_mut() {
+        e.by_macro = by_macro;
+    }
+}
+
+/// Drops the oldest steps past `limit` or `byte_budget`, always keeping the latest one
 /// (even if that one edit exceeds the budget).
-fn trim_to_budget(history: &mut Vec<HistoryEntry>, byte_budget: usize) {
+fn trim_to_budget(history: &mut Vec<HistoryEntry>, limit: usize, byte_budget: usize) {
     let mut total = history.iter().fold(0usize, |sum, entry| sum.saturating_add(entry.retained_bytes));
-    while history.len() > 1 && (history.len() > UNDO_LIMIT || total > byte_budget) {
+    while history.len() > 1 && (history.len() > limit || total > byte_budget) {
         total = total.saturating_sub(history.remove(0).retained_bytes);
     }
 }
@@ -423,6 +444,8 @@ pub struct Prefs {
     pub default_font: String,
     pub default_font_size: f32,
     pub sheets_in_new_workbook: usize,
+    /// How many steps Undo remembers for each workbook (see [`Prefs::undo_steps`]).
+    pub undo_limit: usize,
     pub r1c1: bool,
     /// Words added with Add to Dictionary.
     pub user_dictionary: Vec<String>,
@@ -434,6 +457,33 @@ pub struct Prefs {
     /// (at most [`recent::MAX`]; see [`recent`]). An application list, as in Excel.
     #[serde(deserialize_with = "recent::lenient")]
     pub recent_functions: Vec<String>,
+}
+
+impl Prefs {
+    /// The most sheets a new workbook may start with, as in Excel.
+    pub const MAX_NEW_SHEETS: usize = 255;
+    pub const MIN_UNDO: usize = 10;
+    pub const MAX_UNDO: usize = 500;
+
+    /// The undo steps kept per workbook, whatever a hand-edited preferences file says.
+    pub fn undo_steps(&self) -> usize {
+        self.undo_limit.clamp(Self::MIN_UNDO, Self::MAX_UNDO)
+    }
+
+    /// The Normal style of a new workbook: the default font, following the theme's body font only
+    /// while it is the default one.
+    fn new_workbook_styles(&self) -> celdas_model::style::StyleTable {
+        let mut normal = celdas_model::style::Style::default();
+        let name = self.default_font.trim();
+        if !name.is_empty() && name != normal.font.name {
+            normal.font.name = name.into();
+            normal.font.minor = false;
+        }
+        if self.default_font_size.is_finite() {
+            normal.font.size = self.default_font_size.clamp(1.0, 409.0);
+        }
+        celdas_model::style::StyleTable::with_default(normal)
+    }
 }
 
 /// The selection statistics shown on the status bar, set with `view.statusBar`. Excel turns on
@@ -464,6 +514,7 @@ impl Default for Prefs {
             default_font: celdas_model::DEFAULT_FONT.into(),
             default_font_size: celdas_model::DEFAULT_FONT_SIZE,
             sheets_in_new_workbook: 1,
+            undo_limit: UNDO_LIMIT,
             r1c1: false,
             user_dictionary: vec![],
             formula_bar: true,
@@ -478,8 +529,12 @@ impl Default for Prefs {
 pub enum UiRequest {
     Dialog(String, Json),
     Message(String),
+    /// What a VBA macro said with `MsgBox`: `{title, text, icon}`, `icon` as in its answers.
+    Said(Json),
     /// Start editing the active cell (F2) with optional initial text.
     EditCell(Option<String>),
+    /// Open a menu a macro made (`CommandBars(name).ShowPopup`) at the pointer.
+    MacroMenu(String),
     /// Put a defined name at the caret of the cell being edited, in place of selected text; with
     /// no edit under way, start editing the active cell with `=` and the name.
     InsertName(String),
@@ -548,6 +603,21 @@ pub struct Session {
     pub(crate) vba_events_off: bool,
     /// Workbooks whose `Workbook_BeforeClose` already ran for the close that is being asked about.
     pub(crate) vba_closing: std::collections::HashSet<u64>,
+    /// Somebody answers what a VBA macro asks (the desktop and web apps set it). Otherwise every
+    /// question takes its default answer.
+    pub vba_interactive: bool,
+    /// A VBA macro that waits for an answer.
+    pub vba_asking: Option<vba::ask::Asking>,
+    /// The variables each workbook's VBA project keeps between macros, by document uid.
+    vba_kept: std::collections::HashMap<u64, vba::ask::Kept>,
+    /// A command whose `Before…` macro asked something and let it go on, and its next run, which
+    /// doesn't run that macro again.
+    vba_goes_on: Option<(String, Json)>,
+    /// What macros left to be run later: at a time, on a key, from a button.
+    pub(crate) vba_hooks: vba::hooks::Hooks,
+    vba_pass: Option<String>,
+    /// The last Undo or Redo moved over a step a macro had a part in.
+    pub(crate) moved_macro_step: bool,
     /// Where the macro recorder started (beside `recorder`, its buffer).
     pub macro_recording: Option<macros::recorder::RecordingStart>,
     /// Draw tab tool: "" (select), "pen" or "eraser"; pen colour and width.
@@ -576,6 +646,11 @@ pub struct Session {
     /// Measures cell text for AutoFit Column Width. Without it (CLI, MCP) AutoFit uses
     /// [`cmd::format::approx_text_width`].
     pub text_width: Option<TextWidth>,
+    /// Workbooks read on another thread, waiting for `file.adopt` ([`Session::stage_loaded`]).
+    loaded: Vec<(u64, cmd::file::LoadedFile)>,
+    next_loaded: u64,
+    /// The AutoSave being written ([`Session::save_in_background`]).
+    background_save: Option<background::BackgroundSave>,
 }
 
 impl Session {
@@ -688,6 +763,7 @@ impl Session {
     /// Closes a workbook and its windows; the most recently active remaining window comes forward.
     pub fn close_document(&mut self, i: usize) {
         if i < self.docs.len() {
+            self.finish_background_save();
             let d = self.docs.remove(i);
             self.groups.retain(|g| g.doc != d.uid);
             self.vba_closing.remove(&d.uid);
@@ -698,6 +774,11 @@ impl Session {
             if self.vba_debug.as_ref().is_some_and(|m| m.doc == d.uid) {
                 self.vba_debug = None;
             }
+            if self.vba_asking.as_ref().is_some_and(|a| a.doc == d.uid) {
+                self.vba_asking = None;
+            }
+            self.vba_kept.remove(&d.uid);
+            self.vba_hooks.forget(d.uid);
             self.windows.retain(|w| w.doc_uid != d.uid);
             if self.active_window.is_some_and(|w| self.window(w).is_none()) {
                 self.activate_recent();
@@ -711,7 +792,8 @@ impl Session {
         let n = (1..).find(|n| !self.docs.iter().any(|d| d.title == format!("Book{n}") && d.path.is_none())).unwrap_or(1);
         let mut wb = Workbook::new();
         wb.props.author = self.prefs.user_name.clone();
-        for _ in 1..self.prefs.sheets_in_new_workbook.clamp(1, 255) {
+        wb.styles = self.prefs.new_workbook_styles();
+        for _ in 1..self.prefs.sheets_in_new_workbook.clamp(1, Prefs::MAX_NEW_SHEETS) {
             let name = wb.next_sheet_name();
             wb.sheets.push(Arc::new(celdas_model::Sheet::new(name)));
         }
@@ -773,7 +855,7 @@ impl Session {
     /// Runs the `Workbook_BeforeClose` macro of an open workbook that is about to close with the
     /// app, once per round. An error (`Cancel = True`, or the macro failed) keeps it open.
     pub fn before_close(&mut self, doc: u64) -> Result<()> {
-        vba::events::before_close(self, doc)
+        vba::events::before_close(self, doc, None)
     }
 
     /// Whether the active workbook has a macro for a double click (or a right click) on a cell
@@ -803,8 +885,10 @@ impl Session {
         if let Some(params) = saving {
             vba::events::after_save(self, id, &params, result.is_ok());
         }
-        if let (Some(watch), Ok(answer)) = (watch, &mut result) {
-            vba::events::after(self, watch, answer);
+        match (watch, &mut result) {
+            (Some(watch), Ok(answer)) => vba::events::after(self, watch, answer),
+            (Some(watch), Err(_)) => vba::events::drop_watch(self, watch),
+            (None, _) => {}
         }
         result
     }
@@ -822,6 +906,7 @@ impl Session {
         if id != "vba.debug" {
             vba::debug::drop_if_ended(self);
         }
+        vba::ask::drop_if_ended(self);
         let query = !spec.journal && !spec.undoable;
         // While a macro is being debugged its undo group is open, and its workbook is locked:
         // between steps only the debugger, queries and commands that look around run there
@@ -835,6 +920,10 @@ impl Session {
         let vba_locked = self.active().is_some_and(|d| self.vba_debug.as_ref().is_some_and(|m| m.locks(d.uid) && !m.running()));
         if vba_locked && !vba::debug::runs_while_locked(id, query) {
             return Err(EngineError::Disabled(id.to_string(), macros::debug::BUSY.into()));
+        }
+        let asked = self.active().is_some_and(|d| self.vba_asking.as_ref().is_some_and(|a| a.doc == d.uid));
+        if asked && !vba::ask::runs_while_asking(id, query) {
+            return Err(EngineError::Disabled(id.to_string(), "Answer the macro first".into()));
         }
         let before = self.active().map(|d| (d.uid, d.wb.clone(), d.selection.clone()));
         // A dry run inside this command that a panic cuts short leaves journaling paused and its
@@ -1023,6 +1112,7 @@ impl Session {
                     d.undo.truncate(len);
                 }
                 push_entry(&mut d.undo, label, wb, &d.wb, sel);
+                mark_by_macro(&mut d.undo, id.starts_with("vba."));
                 d.redo.clear();
             }
             // Inside a group the redo history waits for the group: `group_end` clears it when the
@@ -1142,28 +1232,30 @@ impl Session {
     }
 
     /// Bounds the undo steps pushed while a command runs (a script of many steps, a subtotal per
-    /// group): at most [`UNDO_LIMIT`] of them within [`UNDO_BYTES_LIMIT`], dropping the oldest.
+    /// group): at most [`Prefs::undo_steps`] of them within [`UNDO_BYTES_LIMIT`], dropping the oldest.
     /// Only steps after the latest mark go: a running command's start, an open group's start and
     /// the end of the last group are positions the command or group collapses its steps by when
     /// it finishes, so what is before them stays as it is until [`Session::trim_history`].
     fn bound_tail(&mut self, uid: u64) {
+        let limit = self.prefs.undo_steps();
         let Some(d) = self.docs.iter_mut().find(|d| d.uid == uid) else { return };
         let marks = self.marks.iter().filter(|(doc, _)| *doc == uid).map(|(_, len)| *len);
         let groups = self.groups.iter().filter(|g| g.doc == uid).map(|g| g.start);
         let step = self.group_step.as_ref().filter(|g| g.doc == uid).map(|g| g.len);
         let mark = marks.chain(groups).chain(step).max().unwrap_or(0).min(d.undo.len());
         let mut bytes = d.undo.iter().skip(mark).fold(0usize, |sum, e| sum.saturating_add(e.retained_bytes));
-        while d.undo.len() > mark + 1 && (d.undo.len() - mark > UNDO_LIMIT || bytes > UNDO_BYTES_LIMIT) {
+        while d.undo.len() > mark + 1 && (d.undo.len() - mark > limit || bytes > UNDO_BYTES_LIMIT) {
             bytes = bytes.saturating_sub(d.undo.remove(mark).retained_bytes);
         }
     }
 
-    /// Drops the oldest undo steps past [`UNDO_LIMIT`] or [`UNDO_BYTES_LIMIT`]. A document with
+    /// Drops the oldest undo steps past [`Prefs::undo_steps`] or [`UNDO_BYTES_LIMIT`]. A document with
     /// an open group waits for the group to end, because the group remembers where its steps start.
     fn trim_history(&mut self) {
+        let limit = self.prefs.undo_steps();
         let groups = &self.groups;
         for d in self.docs.iter_mut().filter(|d| !groups.iter().any(|g| g.doc == d.uid)) {
-            trim_to_budget(&mut d.undo, UNDO_BYTES_LIMIT);
+            trim_to_budget(&mut d.undo, limit, UNDO_BYTES_LIMIT);
         }
     }
 

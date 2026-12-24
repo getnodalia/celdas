@@ -800,6 +800,43 @@ pub struct Shape {
     /// file writes (`[0]!`). Empty when the shape runs nothing.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub macro_name: String,
+    /// The XML the shape came from, for a save that leaves an unedited shape as it was.
+    #[serde(skip)]
+    pub source: ShapeSource,
+}
+
+/// The XML of a shape read from a file, beside the shape as it was read. It lets a save write back
+/// what the model doesn't hold (each paragraph's alignment, effects, locks…) while nobody edited
+/// the shape. Never saved in the JSON format, and ignored when shapes are compared.
+#[derive(Clone, Debug, Default)]
+pub struct ShapeSource(Option<std::sync::Arc<(String, Shape)>>);
+
+impl PartialEq for ShapeSource {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+impl Shape {
+    /// Remembers `xml` as what this shape was read from.
+    pub fn keep_source(&mut self, xml: String) {
+        let read = Shape { source: ShapeSource::default(), math: EquationCache::default(), ..self.clone() };
+        self.source = ShapeSource(Some(std::sync::Arc::new((xml, read))));
+    }
+
+    /// The XML the shape was read from, while the shape is still as it was read. Its place, size and
+    /// number may have changed: those are written around the XML.
+    pub fn unedited_source(&self) -> Option<&str> {
+        let (xml, read) = &**self.source.0.as_ref()?;
+        let same = self.kind == read.kind
+            && self.fill == read.fill
+            && self.line == read.line
+            && self.text == read.text
+            && self.format == read.format
+            && self.name == read.name
+            && self.macro_name == read.macro_name;
+        same.then_some(xml.as_str())
+    }
 }
 
 /// The laid-out form of an equation's LaTeX source. It is derived data: rebuilt by
@@ -1218,11 +1255,63 @@ pub enum FilterCriterion {
     FillColor(Color),
     FontColor(Color),
     /// Rows whose cell shows icon `id` (0-based; `None` = no icon) of conditional-format icon set
-    /// `set` (`iconFilter`). Kept from files; re-applying the filter leaves those rows as they are.
+    /// `set` (`iconFilter`).
     Icon {
         set: String,
         id: Option<u32>,
     },
+    /// Dates in a period: one of [`DATE_PERIODS`].
+    Period(String),
+    /// Dates in one of these groups (the year, then the month, the day, the hour, the minute and
+    /// the second, as far as it goes), and what [`FilterCriterion::Values`] shows.
+    Dates {
+        groups: Vec<Vec<u32>>,
+        values: Vec<String>,
+        blanks: bool,
+    },
+}
+
+/// The periods of a date filter, as files name them, in the order of `XlDynamicFilterCriteria`
+/// (from 1). `Q1` and `M1` are the first quarter and January of any year.
+pub const DATE_PERIODS: [&str; 32] = [
+    "today",
+    "yesterday",
+    "tomorrow",
+    "thisWeek",
+    "lastWeek",
+    "nextWeek",
+    "thisMonth",
+    "lastMonth",
+    "nextMonth",
+    "thisQuarter",
+    "lastQuarter",
+    "nextQuarter",
+    "thisYear",
+    "lastYear",
+    "nextYear",
+    "yearToDate",
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4",
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "M9",
+    "M10",
+    "M11",
+    "M12",
+];
+
+/// Whether `parts` can be a group of dates of [`FilterCriterion::Dates`].
+pub fn is_date_group(parts: &[u32]) -> bool {
+    const RANGES: [(u32, u32); 6] = [(1900, 9999), (1, 12), (1, 31), (0, 23), (0, 59), (0, 59)];
+    (1..=RANGES.len()).contains(&parts.len()) && parts.iter().zip(RANGES).all(|(n, (low, high))| (low..=high).contains(n))
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

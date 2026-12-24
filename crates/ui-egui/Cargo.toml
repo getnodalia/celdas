@@ -19,6 +19,7 @@ celdas-chart = { workspace = true }
 # harness (and a host with no symbol font) renders them as tofu.
 egui = { workspace = true, features = ["default_fonts", "monochrome_emoji_fonts"] }
 egui_extras = { workspace = true }
+nodalia-caption = { workspace = true }
 nodalia-theme = { workspace = true }
 nodalia-typography = { workspace = true }
 serde = { workspace = true }

@@ -1,0 +1,2081 @@
+# Indonesian (id) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+macros (VBA project) were kept	makro (proyek VBA) dipertahankan
+macros (VBA project) reference a missing part and were dropped	makro (proyek VBA) merujuk ke bagian yang hilang dan dibuang
+macros (VBA project) could not be read and were dropped: {error}	makro (proyek VBA) tidak dapat dibaca dan dibuang: {error}
+This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm.	Buku kerja ini berisi makro VBA. Celdas meminta konfirmasi sebelum menjalankannya dari Makro, dan menyimpannya saat Anda menyimpan sebagai .xlsm.
+This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file.	Makro VBA buku kerja ini tidak dapat dimuat dan dibuang, sehingga tidak akan ada dalam berkas yang disimpan. Simpan berkas asli.
+What this means	Artinya
+Run VBA macro '{name}'? It can change this workbook and read and write files on this computer.	Jalankan makro VBA '{name}'? Makro ini dapat mengubah buku kerja ini serta membaca dan menulis berkas di komputer ini.
+Turn on the macros of '{name}' that run on their own? They can change this workbook and read and write files on this computer.	Aktifkan makro '{name}' yang berjalan otomatis? Makro ini dapat mengubah buku kerja ini serta membaca dan menulis berkas di komputer ini.
+Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer.	Jalankan baris ini? Baris ini dapat memanggil makro buku kerja ini, yang dapat mengubahnya serta membaca dan menulis berkas di komputer ini.
+Run macro '{name}'? It {asks}.	Jalankan makro '{name}'? Makro ini {asks}.
+Run {command} from '{name}'? It {why}.	Jalankan {command} dari '{name}'? Perintah ini {why}.
+{list} and {last}	{list} dan {last}
+came with a workbook you opened	datang bersama buku kerja yang Anda buka
+writes a file	menulis berkas
+reads a file	membaca berkas
+runs {command}, which {what}	menjalankan {command}, yang {what}
+{n} items in this file were handled differently. First: {first}	{n} item dalam berkas ini ditangani secara berbeda. Pertama: {first}
+links to external workbooks were kept; they are not followed or refreshed	tautan ke buku kerja eksternal dipertahankan; tautan tersebut tidak diikuti atau disegarkan
+no styles part	tidak ada bagian gaya
+the workbook has no worksheets; added an empty sheet	buku kerja tidak memiliki lembar kerja; lembar kosong ditambahkan
+missing part {part}	bagian {part} hilang
+skipped {part}: {error}	{part} dilewati: {error}
+sheet "{name}" has no part; skipped	lembar "{name}" tidak memiliki bagian; dilewati
+sheet "{name}" could not be read: {error}	lembar "{name}" tidak dapat dibaca: {error}
+PivotTables on sheet "{name}" could not be read: {error}	PivotTable pada lembar "{name}" tidak dapat dibaca: {error}
+a linked (not embedded) picture was skipped	gambar tertaut (bukan tertanam) dilewati
+missing picture {target}	gambar {target} hilang
+chart {target} has no supported plot and was skipped	bagan {target} tidak memiliki plot yang didukung dan dilewati
+some cells refer to missing shared strings	beberapa sel merujuk ke string bersama yang hilang
+some date cells could not be read	beberapa sel tanggal tidak dapat dibaca
+some numeric cells could not be read	beberapa sel numerik tidak dapat dibaca
+what-if data tables are not supported; kept their values	tabel data what-if tidak didukung; nilainya dipertahankan
+some Excel 2010 conditional format extensions were skipped	beberapa ekstensi format bersyarat Excel 2010 dilewati
+date filters in AutoFilters are not supported	filter tanggal di AutoFilter tidak didukung
+a shared formula refers to a missing master cell; kept the cached value	rumus bersama merujuk ke sel induk yang hilang; nilai tersimpan dipertahankan
+Record as:	Rekam sebagai:
+Steps	Langkah
+Saved as the procedure {name}	Disimpan sebagai prosedur {name}
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	Direkam “{name}” sebagai Visual Basic di {module} ({steps} perintah)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	Direkam “{name}” sebagai Visual Basic di {module} ({steps} perintah)
+{count} could not be written as code and are comments	{count} tidak dapat ditulis sebagai kode dan menjadi komentar
+Check VBA Code	Periksa Kode VBA
+Complete VBA Code	Lengkapi Kode VBA
+Create VBA Project	Buat Proyek VBA
+Debug VBA Macro	Debug Makro VBA
+Run Click Macros	Jalankan Makro Klik
+Turn On Automatic Macros	Aktifkan Makro Otomatis
+Describe VBA Name	Jelaskan Nama VBA
+Find VBA Name Uses	Cari Penggunaan Nama VBA
+Format VBA Code	Format Kode VBA
+Run Immediate VBA	Jalankan VBA Langsung
+Back to the workbook	Kembali ke buku kerja
+Format Module	Format Modul
+Start Debugging	Mulai Debug
+Step Over	Langkahi
+Step Out	Keluar
+Show or Hide the Panel	Tampilkan atau Sembunyikan Panel
+Add a watch: a variable or an expression	Tambahkan pantauan: variabel atau ekspresi
+Class	Kelas
+Close panel	Tutup panel
+Create Macro Project	Buat Proyek Makro
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	Buat proyek makro untuk menulis prosedur yang bekerja pada lembar Anda, dengan saran saat mengetik, titik henti, dan debug langkah demi langkah.
+Debugging stopped.	Debug dihentikan.
+Formatted the module.	Modul telah diformat.
+Module name	Nama modul
+Module-level variables	Variabel tingkat modul
+Next match	Hasil berikutnya
+No definition found here.	Tidak ada definisi di sini.
+No problems found.	Tidak ditemukan masalah.
+No results	Tidak ada hasil
+Nothing printed yet. Debug.Print writes here.	Belum ada yang dicetak. Debug.Print menulis di sini.
+OUTLINE	GARIS BESAR
+Open the macro in the editor	Buka makro di editor
+Open the macro in the editor and stop before its first step	Buka makro di editor dan berhenti sebelum langkah pertama
+PROJECT	PROYEK
+Paused at {module}, line {line}	Dijeda di {module}, baris {line}
+Pick a module on the left to edit its code.	Pilih modul di sebelah kiri untuk mengedit kodenya.
+Previous match	Hasil sebelumnya
+Put the caret inside a Sub that takes no arguments to debug it.	Letakkan kursor di dalam Sub tanpa argumen untuk men-debug-nya.
+Put the caret inside a Sub that takes no arguments to run it.	Letakkan kursor di dalam Sub tanpa argumen untuk menjalankannya.
+Ran “{name}” ({steps} steps)	“{name}” dijalankan ({steps} langkah)
+Read-only while debugging	Hanya-baca saat debug
+Record a Macro	Rekam Makro
+Replace with	Ganti dengan
+Replaced {n} occurrences.	{n} kejadian diganti.
+Run-time error {number}: {message}	Kesalahan run-time {number}: {message}
+Runs in the paused procedure	Berjalan di prosedur yang dijeda
+Runs in this workbook, with the project's names	Berjalan di buku kerja ini, dengan nama proyek
+Show replace	Tampilkan ganti
+Start the macro with F8 to see its variables here.	Mulai makro dengan F8 untuk melihat variabelnya di sini.
+Stop debugging and keep the changes	Hentikan debug dan simpan perubahan
+The macro finished.	Makro selesai.
+The module is already formatted.	Modul sudah diformat.
+This procedure has no variables yet.	Prosedur ini belum memiliki variabel.
+Type a statement, or ? followed by an expression, and press Enter.	Ketik pernyataan, atau ? diikuti ekspresi, lalu tekan Enter.
+Watches show the value of an expression at every step.	Pantauan menampilkan nilai ekspresi di setiap langkah.
+Whole word	Seluruh kata
+Word	Kata
+Write macros in Visual Basic	Tulis makro dalam Visual Basic
+{errors} errors, {warnings} warnings	{errors} kesalahan, {warnings} peringatan
+{n} of {total}	{n} dari {total}
+A module with that name exists.	Sudah ada modul dengan nama tersebut.
+Call Stack	Tumpukan Panggilan
+Class Modules	Modul Kelas
+Immediate	Langsung
+Locals	Lokal
+New Module	Modul Baru
+Problems	Masalah
+Standard Modules	Modul Standar
+Use letters, digits and _, starting with a letter.	Gunakan huruf, angka, dan _, dimulai dengan huruf.
+Watch	Pantau
+Workbook and Sheets	Buku Kerja dan Lembar
+New VBA Macro	Makro VBA Baru
+Write a new macro in Visual Basic	Tulis makro baru dalam Visual Basic
+Script · 1 step	Skrip · 1 langkah
+Script · {n} steps	Skrip · {n} langkah
+Debug Macro	Debug Makro
+Debug	Debug
+Block not closed: “{open}” needs “{close}”	Blok tidak tertutup: “{open}” memerlukan “{close}”
+“{name}” is not defined	“{name}” tidak didefinisikan
+Variable “{name}” is never used	Variabel “{name}” tidak pernah digunakan
+“{close}” without a matching “{open}”	“{close}” tanpa pasangan “{open}”
+“{word}” without a matching “{block}”	“{word}” tanpa pasangan “{block}”
+“{exit}” is not valid here	“{exit}” tidak valid di sini
+Unbalanced parentheses	Tanda kurung tidak seimbang
+Missing closing quote	Tanda kutip penutup hilang
+A procedure needs a name	Prosedur memerlukan nama
+Statements are not allowed outside a procedure	Pernyataan tidak diizinkan di luar prosedur
+This operation is not allowed. The operation is attempting to merge cells in a table.	Operasi ini tidak diizinkan. Operasi mencoba menggabungkan sel dalam tabel.
+Syntax error: {message}	Kesalahan sintaks: {message}
+This workbook contains VBA. Save as .xlsm or .xltm to keep it.	Buku kerja ini berisi VBA. Simpan sebagai .xlsm atau .xltm agar tetap tersimpan.
+Diagram	Diagram
+Main menu	Menu utama
+Preferences	Preferensi
+Keyboard shortcuts	Pintasan keyboard
+Keyboard Shortcuts	Pintasan Keyboard
+Check for updates…	Periksa pembaruan…
+Quit	Keluar
+Window controls	Kontrol jendela
+Use the desktop's	Gunakan milik desktop
+Minimize	Minimalkan
+Maximize	Maksimalkan
+Restore	Pulihkan
+Decorative Text	Teks Dekoratif
+Paste	Tempel
+Paste Values	Tempel Nilai
+Paste Formulas	Tempel Rumus
+Paste Formatting	Tempel Format
+Transpose	Transpos
+Paste Link	Tempel Tautan
+Paste Special…	Tempel Khusus…
+Cut	Potong
+Copy	Salin
+Format Painter (double-click to keep it on)	Kuas Format (klik dua kali untuk tetap aktif)
+Bold	Tebal
+Italic	Miring
+Double Underline	Garis Bawah Ganda
+Strikethrough	Coret
+Underline	Garis Bawah
+Increase Font Size	Perbesar ukuran font
+Decrease Font Size	Perkecil ukuran font
+Wrap Text	Bungkus Teks
+Merge & Center	Gabung & Tengah
+Merge Cells	Gabungkan Sel
+Merge Across	Gabung Lintas
+Unmerge Cells	Pisahkan Sel
+Fill Color	Warna Isi
+Font Color	Warna Font
+Borders	Batas
+Top\nAlign	Rata\nAtas
+Middle\nAlign	Rata\nTengah
+Bottom\nAlign	Rata\nBawah
+Left	Kiri
+Right	Kanan
+Center	Tengah
+Horizontal	Horizontal
+Vertical Text	Teks Vertikal
+Decrease Indent	Kurangi Indentasi
+Increase Indent	Tambah Indentasi
+Orientation	Orientasi
+Angle Counterclockwise	Sudut Berlawanan Jarum Jam
+Angle Clockwise	Sudut Searah Jarum Jam
+Rotate Text Up	Putar Teks ke Atas
+Rotate Text Down	Putar Teks ke Bawah
+Accounting Number Format	Format Angka Akuntansi
+Percent Style	Gaya Persen
+Comma Style	Gaya Koma
+Increase Decimal	Tambah Desimal
+Decrease Decimal	Kurangi Desimal
+More Accounting Formats…	Format Akuntansi Lainnya…
+Conditional\nFormatting	Pemformatan\nBersyarat
+Conditional Formatting	Pemformatan Bersyarat
+Format\nas Table	Format\nsebagai Tabel
+Cell\nStyles	Gaya\nSel
+Format Cells…	Format Sel…
+Format Cell Alignment…	Format Perataan Sel…
+Format\nPane	Panel\nFormat
+Format	Format
+Insert	Sisipkan
+Header Menu|Insert	Sisipkan
+Insert Cells…	Sisipkan Sel…
+Delete	Hapus
+Delete Cells…	Hapus Sel…
+Insert Sheet Rows	Sisipkan Baris Lembar
+Insert Sheet Columns	Sisipkan Kolom Lembar
+Delete Sheet Rows	Hapus Baris Lembar
+Delete Sheet Columns	Hapus Kolom Lembar
+Row Height…	Tinggi Baris…
+AutoFit Row Height	Sesuaikan Tinggi Baris Otomatis
+Column Width…	Lebar Kolom…
+AutoFit Column Width	Sesuaikan Lebar Kolom Otomatis
+Default Width…	Lebar Standar…
+Hide Rows	Sembunyikan Baris
+Unhide Rows	Tampilkan Baris
+Hide Columns	Sembunyikan Kolom
+Unhide Columns	Tampilkan Kolom
+Lock Cell	Kunci Sel
+Clear	Hapus
+Clear All	Hapus Semua
+Clear Formats	Hapus Format
+Clear Contents	Hapus Isi
+Clear Comments and Notes	Hapus Komentar dan Catatan
+Clear Hyperlinks	Hapus Hiperlink
+AutoSum	AutoJumlah
+Flash\nFill	Isi\nCepat
+Flash Fill	Isi Cepat
+Fill	Isi
+Clear Print Area	Hapus Area Cetak
+Find &\nSelect	Temukan &\nPilih
+Find…	Cari…
+Replace…	Ganti…
+Go To…	Pergi ke…
+Go To Special…	Pergi ke Khusus…
+PivotTable	PivotTable
+Recommended\nCharts	Bagan\nRekomendasi
+Table	Tabel
+Pictures	Gambar
+Shapes	Bentuk
+Icons	Ikon
+Text\nBox	Kotak\nTeks
+Comment	Komentar
+New\nComment	Komentar\nBaru
+New Note	Catatan Baru
+Show/Hide Note	Tampilkan/Sembunyikan Catatan
+Header &\nFooter	Kepala &\nKaki
+Text to\nColumns	Teks ke\nKolom
+Link	Tautan
+Symbol	Simbol
+Equation	Persamaan
+Insert New Equation...	Sisipkan Persamaan Baru...
+Sparklines	Sparkline
+Header & Footer	Header dan Footer
+Draw with ink	Gambar dengan tinta
+Eraser	Penghapus
+Ink to\nShape	Tinta ke\nBentuk
+Select\nObjects	Pilih\nObjek
+Themes	Tema
+Margins	Margin
+Left Margin	Margin Kiri
+Right Margin	Margin Kanan
+Top Margin	Margin Atas
+Bottom Margin	Margin Bawah
+Header Margin	Margin Kepala
+Footer Margin	Margin Kaki
+Size	Ukuran
+Print\nArea	Area\nCetak
+Set Print Area	Atur Area Cetak
+Breaks	Pemisah
+Insert Page Break	Sisipkan Pemisah Halaman
+Remove Page Break	Hapus Pemisah Halaman
+Reset All Page Breaks	Atur Ulang Semua Pemisah Halaman
+Print\nTitles	Judul\nCetak
+Narrow	Sempit
+Wide	Lebar
+Normal	Normal
+Portrait	Potret
+Landscape	Lanskap
+Custom Margins…	Margin Kustom…
+Insert\nFunction	Sisipkan\nFungsi
+Name\nManager	Pengelola\nNama
+Define Name	Tentukan Nama
+Use in Formula	Gunakan dalam Rumus
+Create from Selection	Buat dari seleksi
+Trace Precedents	Telusuri Preseden
+Trace Dependents	Telusuri Dependen
+Remove Arrows	Hapus Panah
+Show Formulas	Tampilkan Rumus
+Error Checking	Pemeriksaan Kesalahan
+Trace Error	Telusuri Kesalahan
+Circular References	Referensi Sirkular
+Python Mode	Mode Python
+Evaluate Formula	Evaluasi Rumus
+Watch Window	Jendela Pantau
+Calculation\nOptions	Opsi\nHitung
+Calculate Now	Hitung Sekarang
+Calculate Sheet	Hitung Lembar
+Automatic	Otomatis
+Automatic Except for Data Tables	Otomatis Kecuali Tabel Data
+Manual	Manual
+Sort &\nFilter	Urutkan &\nFilter
+Sort	Urutkan
+Sort A to Z	Urutkan A ke Z
+Sort Z to A	Urutkan Z ke A
+Custom Sort…	Pengurutan Khusus…
+Filter	Filter
+Reapply	Terapkan Ulang
+Get Data\n(Text/CSV)	Ambil Data\n(Teks/CSV)
+Remove\nDuplicates	Hapus\nDuplikat
+Data\nValidation	Validasi\nData
+Data Validation	Validasi Data
+Data Validation…	Validasi Data…
+Circle Invalid Data	Lingkari Data Tidak Valid
+Clear Validation	Hapus Validasi
+Group	Kelompokkan
+Ungroup	Batalkan Pengelompokan
+Show Detail	Tampilkan Detail
+Hide Detail	Sembunyikan Detail
+Subtotal	Subtotal
+What-If\nAnalysis	Analisis\nWhat-If
+Data Table…	Tabel Data…
+Scenario Manager…	Pengelola Skenario…
+Goal Seek…	Pencarian Tujuan…
+Spelling	Ejaan
+Check\nAccessibility	Periksa\nAksesibilitas
+Threaded Comments	Komentar Berulir
+Show\nComments	Tampilkan\nKomentar
+Protect\nWorkbook	Lindungi\nBuku Kerja
+Unprotect\nSheet	Lepas Proteksi\nLembar
+Protect Sheet…	Lindungi Lembar…
+Unprotect Sheet…	Lepas Proteksi Lembar…
+Comments	Komentar
+Notes	Catatan
+Page Break\nPreview	Pratinjau\nPemisah Halaman
+Page\nLayout	Tata Letak\nHalaman
+Formula Bar	Bilah Rumus
+Name Box	Kotak Nama
+Cell Editor	Editor Sel
+Font Size	Ukuran Huruf
+Gridlines	Garis Kisi
+Headings	Judul
+Zoom	Zoom
+Magnification	Pembesaran
+Fit selection	Sesuaikan pilihan
+Forecast\nSheet	Lembar\nPrakiraan
+Add footer	Tambahkan kaki
+Add header	Tambahkan kepala
+Click to add data	Klik untuk menambahkan data
+Current Date	Tanggal Saat Ini
+Current\nDate	Tanggal\nSaat Ini
+Current\nTime	Waktu\nSaat Ini
+Current Time	Waktu Saat Ini
+File Name	Nama Berkas
+File\nName	Nama\nBerkas
+File\nPath	Jalur\nBerkas
+File Path	Jalur Berkas
+Footer	Footer
+Different First Page	Halaman Pertama Berbeda
+Different Odd & Even Pages	Halaman Ganjil dan Genap Berbeda
+Scale with Document	Skalakan dengan Dokumen
+Align with Page Margins	Sejajarkan dengan Margin Halaman
+Go to Footer	Pergi ke Kaki
+Go to Header	Pergi ke Kepala
+Go to\nFooter	Pergi ke\nKaki
+Go to\nHeader	Pergi ke\nKepala
+Header	Header
+(none)	(tidak ada)
+Number\nof Pages	Jumlah\nHalaman
+Number of Pages	Jumlah Halaman
+Page\nNumber	Nomor\nHalaman
+Page Number	Nomor Halaman
+Ruler	Penggaris
+Sheet Name	Nama Lembar
+Sheet\nName	Nama\nLembar
+Animations	Animasi
+Glide the selection outline to the cell you move to instead of jumping there	Luncurkan garis pilihan ke sel tujuan alih-alih melompat langsung
+Insert Table Row	Sisipkan Baris Tabel
+Insert Table Column	Sisipkan Kolom Tabel
+Delete Table Row	Hapus Baris Tabel
+Delete Table Column	Hapus Kolom Tabel
+Insert Copied Cells	Sisipkan Sel yang Disalin
+Insert Copied Cells…	Sisipkan Sel yang Disalin…
+Insert Cut Cells	Sisipkan Sel yang Dipotong
+Insert Paste	Sisipkan Tempel
+Previous	Sebelumnya
+Next	Berikutnya
+Previous Comment	Komentar Sebelumnya
+Next Comment	Komentar Berikutnya
+Show All Notes	Tampilkan Semua Catatan
+Convert to Comments	Ubah ke Komentar
+Checkbox	Kotak Centang
+Insert checkboxes in the selected cells	Sisipkan kotak centang di sel yang dipilih
+Button	Tombol
+Slider	Penggeser
+Spin Button	Tombol Putar
+Draw a button that runs a macro or a command	Gambar tombol yang menjalankan makro atau perintah
+Draw a slider that sets a whole number in a linked cell	Gambar penggeser yang mengatur bilangan bulat di sel tertaut
+Draw a spin button that steps a whole number in a linked cell	Gambar tombol putar yang mengubah bilangan bulat di sel tertaut
+Edit Text	Edit Teks
+Assign Action…	Tetapkan Aksi…
+Format Control…	Format Kontrol…
+Sheet\nRight-to-Left	Lembar\nKanan-ke-Kiri
+Sheet Right-to-Left	Lembar Kanan-ke-Kiri
+Data\nAnalysis	Analisis\nData
+Data Analysis	Analisis Data
+Solver	Solver
+Allow Edit\nRanges	Izinkan Edit\nRentang
+Allow Edit Ranges	Izinkan Edit Rentang
+Drag to freeze columns	Seret untuk membekukan kolom
+Drag to freeze rows	Seret untuk membekukan baris
+Select\nData	Pilih\nData
+File	Berkas
+Back	Kembali
+New	Baru
+Open	Buka
+Info	Info
+Save	Simpan
+Save As	Simpan sebagai
+Export	Ekspor
+Close	Tutup
+Options	Opsi
+Account	Akun
+Product Information	Informasi Produk
+About Celdas	Tentang Celdas
+Version	Versi
+The spreadsheet of Nodalia's office apps.	Lembar kerja dari aplikasi perkantoran Nodalia.
+Part of Nodalia	Bagian dari Nodalia
+Website	Situs web
+Licence: MIT or Apache-2.0	Lisensi: MIT atau Apache-2.0
+Includes work by the ArtCraft Team and other open-source authors (see NOTICE).	Mencakup karya Tim ArtCraft dan penulis sumber terbuka lainnya (lihat NOTICE).
+Platform	Platform
+Licence	Lisensi
+Version, website and licence	Versi, situs web, dan lisensi
+Blank workbook	Buku kerja kosong
+Recent	Terbaru
+No recent workbooks yet.	Belum ada buku kerja terbaru.
+More templates	Templat lainnya
+More workbooks	Buku kerja lainnya
+Modified	Diubah
+Not available	Tidak tersedia
+Just now	Baru saja
+Yesterday	Kemarin
+{n} min ago	{n} mnt lalu
+{n} h ago	{n} jam lalu
+{n} days ago	{n} hari yang lalu
+{n} weeks ago	{n} minggu yang lalu
+{n} months ago	{n} bulan yang lalu
+{n} years ago	{n} tahun yang lalu
+Browse…	Telusuri…
+Not saved yet	Belum disimpan
+Location	Lokasi
+Sheets	Lembar
+Protect Workbook	Lindungi Buku Kerja
+Sheet structure is locked: sheets can't be added, moved, renamed or deleted.	Struktur lembar terkunci: lembar tidak dapat ditambah, dipindah, diganti nama, atau dihapus.
+Lock the sheet structure so sheets can't be added, moved, renamed or deleted.	Kunci struktur lembar agar lembar tidak dapat ditambah, dipindah, diganti nama, atau dihapus.
+Properties	Properti
+Title	Judul
+Subject	Subjek
+Author	Penulis
+Company	Perusahaan
+Keywords	Kata kunci
+Description	Deskripsi
+No workbook is open.	Tidak ada buku kerja yang terbuka.
+Save as type	Simpan sebagai jenis
+Excel Workbook (*.xlsx)	Buku Kerja Excel (*.xlsx)
+CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (dipisahkan koma) (*.csv)
+Web Page (*.html)	Halaman Web (*.html)
+PDF (*.pdf)	PDF (*.pdf)
+Download	Unduh
+A CSV file, web page or PDF is a copy: the workbook keeps its own file.	Berkas CSV, halaman web, atau PDF adalah salinan: buku kerja tetap menyimpan berkasnya sendiri.
+Save the workbook under another name or in another folder.	Simpan buku kerja dengan nama lain atau di folder lain.
+Print Active Sheets	Cetak Lembar Aktif
+Print Entire Workbook	Cetak Seluruh Buku Kerja
+Fit Sheet on One Page	Sesuaikan Lembar dalam Satu Halaman
+Page Setup…	Pengaturan Halaman…
+Page {page} of {pages}	Halaman {page} dari {pages}
+Nothing to print.	Tidak ada yang dapat dicetak.
+Previous page	Halaman sebelumnya
+Next page	Halaman berikutnya
+Create PDF	Buat PDF
+Save the sheet as a PDF document that keeps its page layout.	Simpan lembar sebagai dokumen PDF yang mempertahankan tata letak halamannya.
+Change File Type	Ubah Jenis Berkas
+CSV (Comma delimited)	CSV (dipisahkan koma)
+Save the active sheet as comma-separated text.	Simpan lembar aktif sebagai teks yang dipisahkan koma.
+Web Page (.html)	Halaman Web (.html)
+Save the workbook as a web page.	Simpan buku kerja sebagai halaman web.
+Appearance	Tampilan
+AI assistant	Asisten AI
+Animate the selection outline	Animasikan garis pilihan
+The outline glides to a new selection. Off, it jumps.	Garis meluncur ke pilihan baru. Jika mati, garis melompat.
+Stay on the cell	Tetap di sel
+After pressing Enter, move selection	Setelah menekan Enter, pindahkan pilihan
+Move selection after pressing Enter	Pindahkan pilihan setelah menekan Enter
+Shift+Enter moves the other way.	Shift+Enter bergerak ke arah sebaliknya.
+Open a workbook to change how it calculates.	Buka buku kerja untuk mengubah cara penghitungannya.
+The assistant is part of the desktop app.	Asisten ini merupakan bagian dari aplikasi desktop.
+Options|General	Umum
+Options|Save	Simpan
+Options|Editing	Pengeditan
+Cancel Copy	Batalkan Salin
+Show formula bar	Tampilkan bilah rumus
+Highlight the active cell's row	Sorot baris sel aktif
+Show the Start screen when Celdas starts	Tampilkan layar Mulai saat Celdas dibuka
+Show thumbnails of recent files	Tampilkan miniatur berkas terbaru
+Clear thumbnail cache	Hapus cache miniatur
+Display options for this workbook	Opsi tampilan untuk buku kerja ini
+Show horizontal scroll bar	Tampilkan bilah gulir horizontal
+Show vertical scroll bar	Tampilkan bilah gulir vertikal
+Show sheet tabs	Tampilkan tab lembar
+Edit Hyperlink…	Edit Hiperlink…
+Edit Hyperlink	Edit Hiperlink
+Open Hyperlink	Buka Hiperlink
+Remove Hyperlink	Hapus Tautan
+Resize formula bar	Ubah ukuran bilah rumus
+Enable AutoComplete for cell values	Aktifkan Pelengkapan Otomatis untuk nilai sel
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	Biarkan TRANSLATE, DETECTLANGUAGE, dan COPILOT meminta model AI (mengirim teks sel ke penyedianya)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	Biarkan WEBSERVICE mengambil alamat web (alamat dikirim ke server tersebut)
+Save .xlsx workbooks automatically after every change	Simpan buku kerja .xlsx secara otomatis setelah setiap perubahan
+Workbook calculation	Penghitungan buku kerja
+Enable iterative calculation	Aktifkan penghitungan iteratif
+Maximum Iterations:	Iterasi Maksimum:
+Maximum Change:	Perubahan Maksimum:
+Maximum Iterations must be a whole number from 1 to 32767.	Iterasi Maksimum harus berupa bilangan bulat dari 1 sampai 32767.
+Maximum Change must be a number of 0 or more.	Perubahan Maksimum harus berupa angka 0 atau lebih.
+Calculation settings are saved with the workbook.	Pengaturan penghitungan disimpan bersama buku kerja.
+Interface size	Ukuran antarmuka
+Auto	Otomatis
+100%	100%
+Zoom to\nSelection	Zoom ke\nPilihan
+Freeze\nPanes	Bekukan\nPanel
+Freeze Panes	Bekukan Panel
+Freeze Top Row	Bekukan Baris Atas
+Freeze First Column	Bekukan Kolom Pertama
+Unfreeze Panes	Lepas Pembekuan Panel
+Dark Mode	Mode Gelap
+Interface language	Bahasa antarmuka
+Command\nPalette	Palet\nPerintah
+Agent\nControl	Kontrol\nAgen
+Action\nJournal	Jurnal\nAksi
+About\nCeldas	Tentang\nCeldas
+Share	Bagikan
+Add Chart\nElement	Tambah Elemen\nBagan
+Change\nChart Type	Ubah Jenis\nBagan
+Switch\nRow/Column	Tukar\nBaris/Kolom
+Data Labels: None	Label Data: Tidak Ada
+Data Labels: Show	Label Data: Tampilkan
+Legend: None	Legenda: Tidak Ada
+Legend: Bottom	Legenda: Bawah
+Legend: Top	Legenda: Atas
+Legend: Right	Legenda: Kanan
+First slice angle	Sudut irisan pertama
+Doughnut hole size	Ukuran lubang donat
+Axis Options	Opsi Sumbu
+Horizontal (X) axis	Sumbu horizontal (X)
+Value (Y) axis	Sumbu nilai (Y)
+Axis minimum:	Minimum sumbu:
+Axis maximum:	Maksimum sumbu:
+Axis major unit:	Satuan utama sumbu:
+Axis number format:	Format angka sumbu:
+Logarithmic scale	Skala logaritmik
+Reset axis to automatic	Atur ulang sumbu ke otomatis
+Error Bars	Bilah Kesalahan
+Show error bars	Tampilkan bilah kesalahan
+Error bar type:	Jenis bilah kesalahan:
+Fixed value	Nilai tetap
+Percent of value	Persen dari nilai
+Standard deviations	Simpangan baku
+Standard error	Galat baku
+Error amount:	Besar kesalahan:
+Error bar direction:	Arah bilah kesalahan:
+Both directions	Kedua arah
+Plus only	Hanya plus
+Minus only	Hanya minus
+Draw end caps	Gambar ujung
+Custom ranges	Rentang kustom
+Gridlines: None	Garis kisi: Tidak Ada
+Gridlines: Show	Garis kisi: Tampilkan
+Chart\nTitle	Judul\nBagan
+Delete\nChart	Hapus\nBagan
+Convert\nto Range	Ubah\nke Rentang
+Table\nStyles	Gaya\nTabel
+Top 10 Items	10 Item Teratas
+Top 10%	10% Teratas
+Bottom 10 Items	10 Item Terbawah
+Bottom 10%	10% Terbawah
+Above Average	Di Atas Rata-rata
+Below Average	Di Bawah Rata-rata
+Clear Rules from Entire Sheet	Hapus Aturan dari Seluruh Lembar
+Clear Rules from Selected Cells	Hapus Aturan dari Sel yang Dipilih
+Constants	Konstanta
+Data Bars	Bilah Data
+Color Scales	Skala Warna
+Icon Sets	Set Ikon
+Home	Beranda
+Draw	Gambar
+Page Layout	Tata Letak Halaman
+Formulas	Rumus
+Data	Data
+Review	Tinjauan
+View	Tampilan
+Automate	Otomatisasi
+Table Design	Desain Tabel
+Chart Design	Desain Bagan
+Ready	Siap
+Enter	Enter
+Edit	Edit
+Point	Titik
+Calculate	Hitung
+Select destination and press Enter or choose Paste	Pilih tujuan lalu tekan Enter atau pilih Tempel
+General	Umum
+Number	Angka
+Currency	Mata Uang
+Accounting	Akuntansi
+Date	Tanggal
+Time	Waktu
+Percentage	Persentase
+Fraction	Pecahan
+Scientific	Ilmiah
+Text	Teks
+Special	Khusus
+Custom	Kustom
+Short Date	Tanggal Singkat
+Long Date	Tanggal Panjang
+More Number Formats…	Format Angka Lainnya…
+Financial	Keuangan
+Recently Used	Baru Dipakai
+Logical	Logika
+Date & Time	Tanggal dan Waktu
+Lookup & Reference	Pencarian & Referensi
+Math & Trig	Matematika & Trigonometri
+More Functions	Fungsi Lainnya
+Page Layout|Orientation	Orientasi
+Display theme	Tema tampilan
+System	Sistem
+Light	Terang
+Dark	Gelap
+Sheet Options|View	Tampilan
+Print	Cetak
+Print What	Cetak Apa
+PivotTable Fields	Bidang PivotTable
+Choose fields to add to report:	Pilih bidang untuk ditambahkan ke laporan:
+Use a field's menu to move it between areas:	Gunakan menu bidang untuk memindahkannya antar area:
+Filters	Filter
+Columns	Kolom
+Rows	Baris
+Values	Nilai
+Move to Row Labels	Pindah ke Label Baris
+Move to Column Labels	Pindah ke Label Kolom
+Move to Report Filter	Pindah ke Filter Laporan
+Move to Values	Pindah ke Nilai
+Summarize by Sum	Ringkas dengan Jumlah
+Summarize by Count	Ringkas dengan Hitungan
+Summarize by Average	Ringkas dengan Rata-rata
+Summarize by Max	Ringkas dengan Maks
+Summarize by Min	Ringkas dengan Min
+Show as No Calculation	Tampilkan tanpa Penghitungan
+Show as % of Grand Total	Tampilkan sebagai % dari Total Keseluruhan
+Show as Running Total	Tampilkan sebagai Total Berjalan
+Show as Rank	Tampilkan sebagai Peringkat
+Group by Years	Kelompokkan menurut Tahun
+Group by Quarters	Kelompokkan menurut Kuartal
+Group by Months	Kelompokkan menurut Bulan
+Remove Field	Hapus Bidang
+Refresh	Segarkan
+Calculated Field…	Bidang Terhitung…
+Report Layout	Tata Letak Laporan
+Compact	Ringkas
+Outline	Garis luar
+Tabular	Tabular
+Insert Sheet	Sisipkan Lembar
+Rename	Ganti Nama
+Move or Copy…	Pindahkan atau Salin…
+Duplicate	Duplikat
+Tab Color	Warna Tab
+No Color	Tanpa Warna
+Hide	Sembunyikan
+Unhide…	Tampilkan…
+Select All Sheets	Pilih Semua Lembar
+AutoSave	Simpan Otomatis
+AutoSave: save after every change (workbooks saved to a file)	AutoSimpan: simpan setelah setiap perubahan (buku kerja yang disimpan ke berkas)
+Previous sheet	Lembar sebelumnya
+Next sheet	Lembar berikutnya
+All sheets	Semua lembar
+New sheet (⇧F11)	Lembar baru (⇧F11)
+Text Box	Kotak Teks
+Macros	Makro
+Record Macro	Rekam Makro
+Stop Recording	Hentikan Rekaman
+Use Relative References	Gunakan Referensi Relatif
+Run\nMacro	Jalankan\nMakro
+Macros…	Makro…
+Recording	Merekam
+Stop	Hentikan
+New Macro	Makro Baru
+Show	Tampilkan
+Collapse dialog	Ciutkan dialog
+Expand dialog	Perluas dialog
+OK	OK
+Cancel	Batal
+None	Tidak Ada
+Font	Font
+Sample	Contoh
+Color:	Warna:
+Background Color:	Warna latar belakang:
+Category:	Kategori:
+Type (custom format code):	Jenis (kode format kustom):
+Indent	Indentasi
+Vertical	Vertikal
+Wrap text	Bungkus teks
+Shrink to fit	Susutkan agar muat
+Reading direction	Arah baca
+Orientation (degrees)	Orientasi (derajat)
+Subscript	Subskrip
+Superscript	Superskrip
+Locked	Terkunci
+Hidden	Tersembunyi
+Locking cells or hiding formulas has no effect until you protect the worksheet (Review › Protect Sheet).	Mengunci sel atau menyembunyikan rumus tidak berpengaruh sampai Anda melindungi lembar kerja (Tinjau › Lindungi Lembar).
+Auto Fill Options	Opsi Isi Otomatis
+Convert to Number	Ubah ke Angka
+Number Stored as Text	Angka Tersimpan sebagai Teks
+Error checking options	Opsi pemeriksaan kesalahan
+Click to copy	Klik untuk menyalin
+Split tabs	Pisahkan tab
+Constraint Operator	Operator Batasan
+Select a Solving Method:	Pilih Metode Penyelesaian:
+Insert Function…	Sisipkan Fungsi…
+More Functions…	Fungsi Lainnya…
+No functions match.	Tidak ada fungsi yang cocok.
+Or select a category:	Atau pilih kategori:
+Search:	Cari:
+e.g. lookup, average, date	misalnya pencarian, rata-rata, tanggal
+No names defined	Tidak ada nama yang didefinisikan
+Paste List	Tempel Daftar
+Paste Names…	Tempel Nama…
+Paste name	Tempel nama
+Paste formulas that refer to the copied cells	Tempel rumus yang merujuk ke sel yang disalin
+Reference:	Referensi:
+Show password	Tampilkan sandi
+Sort On	Urutkan Berdasarkan
+ (password)	(sandi)
+ (password, unlocked)	(sandi, tidak terkunci)
+$ English (United States)	$ Inggris (Amerika Serikat)
+'{file}' is protected.	'{file}' dilindungi.
+(No suggestions)	(Tidak ada saran)
+(unnamed)	(tanpa nama)
+100% Stacked Area	Area Bertumpuk 100%
+100% Stacked Bar	Batang Bertumpuk 100%
+100% Stacked Column	Kolom Bertumpuk 100%
+20% - Accent1	20% - Aksen 1
+20% - Accent2	20% - Aksen 2
+20% - Accent3	20% - Aksen 3
+20% - Accent4	20% - Aksen 4
+20% - Accent5	20% - Aksen 5
+20% - Accent6	20% - Aksen 6
+3 Arrows	3 Panah
+3 Symbols	3 Simbol
+3 Traffic Lights	3 Lampu Lalu Lintas
+4 Ratings	4 Peringkat
+40% - Accent1	40% - Aksen 1
+40% - Accent2	40% - Aksen 2
+40% - Accent3	40% - Aksen 3
+40% - Accent4	40% - Aksen 4
+40% - Accent5	40% - Aksen 5
+40% - Accent6	40% - Aksen 6
+5 Arrows	5 Panah
+5 Quarters	5 Kuartal
+60% - Accent1	60% - Aksen 1
+60% - Accent2	60% - Aksen 2
+60% - Accent3	60% - Aksen 3
+60% - Accent4	60% - Aksen 4
+60% - Accent5	60% - Aksen 5
+60% - Accent6	60% - Aksen 6
+A Date Occurring…	Tanggal Terjadi…
+A to Z	A ke Z
+About	Tentang
+Accent1	Aksen 1
+Accent2	Aksen 2
+Accent3	Aksen 3
+Accent4	Aksen 4
+Accent5	Aksen 5
+Accent6	Aksen 6
+Accessibility	Aksesibilitas
+Action	Aksi
+Action Journal	Jurnal Aksi
+Add	Tambah
+Add Chart Element	Tambah Elemen Bagan
+Add subtotal to (columns, e.g. C,D):	Tambahkan subtotal ke (kolom, misalnya C,D):
+Add to Dictionary	Tambahkan ke Kamus
+Add-in and Automation	Add-in dan Otomatisasi
+Agent Control	Kontrol Agen
+Aggregate duplicates using	Gabungkan duplikat menggunakan
+Align Left	Ratakan Kiri
+Align Right	Ratakan Kanan
+Alignment	Perataan
+All	Semua
+All Borders	Semua Batas
+All Charts	Semua Bagan
+All done. We made {count} replacements.	Selesai. Kami membuat {count} penggantian.
+All except borders	Semua kecuali batas
+Allow	Izinkan
+Allow all users of this sheet to:	Izinkan semua pengguna lembar ini untuk:
+Alpha:	Alfa:
+Analysis Tools	Alat Analisis
+Anova: Single Factor	Anova: Faktor Tunggal
+Any value	Nilai apa pun
+Apply	Terapkan
+Area	Area
+Arrow	Panah
+At each change in (column letter):	Pada setiap perubahan dalam (huruf kolom):
+AutoSum (⌘⇧T)	AutoJumlah (⌘⇧T)
+Average	Rata-rata
+Bad	Buruk
+Bar	Batang
+Before sheet (position, 0 = first):	Sebelum lembar (posisi, 0 = pertama):
+Between…	Di antara…
+Bin Range (blank for automatic bins):	Rentang Bin (kosongkan untuk bin otomatis):
+Blanks	Kosong
+Blue	Biru
+Blue - White - Red	Biru - Putih - Merah
+Bold (⌘B)	Tebal (⌘B)
+Border	Batas
+Bottom	Bawah
+Bottom Align	Rata Bawah
+Bottom Border	Batas Bawah
+Bottom Double Border	Batas Ganda di Bawah
+Bottom margin (in):	Margin bawah (inci):
+Box & Whisker	Kotak & Garis Kumis
+Bubble	Gelembung
+By Changing Variable Cells:	Dengan Mengubah Sel Variabel:
+By changing cell:	Dengan mengubah sel:
+Calculate Now (F9)	Hitung Sekarang (F9)
+Calculate Sheet (⇧F9)	Hitung Lembar (⇧F9)
+Calculation	Penghitungan
+Calculation Options	Opsi Penghitungan
+Cell Color	Warna Sel
+Cell Styles	Gaya Sel
+Cell Values	Nilai Sel
+Center Across Selection	Pusatkan di Seluruh Pilihan
+Change	Ubah
+Change All	Ganti Semua
+Change Chart Type	Ubah Jenis Bagan
+Chart	Bagan
+Chart Title	Judul Bagan
+Chart data range:	Rentang data bagan:
+Check Accessibility	Periksa Aksesibilitas
+Check Workbook	Periksa Buku Kerja
+Check Cell	Periksa Sel
+Choose a PNG or JPEG no larger than 16 MB.	Pilih PNG atau JPEG berukuran tidak lebih dari 16 MB.
+Clear Filter	Hapus Filter
+Clear Rules	Hapus Aturan
+Clustered Bar	Batang Berkelompok
+Clustered Column	Kolom Berkelompok
+Column	Kolom
+Column Width	Lebar Kolom
+Column chart	Bagan kolom
+Column or Bar	Kolom atau Batang
+Column width (characters):	Lebar kolom (karakter):
+Column widths	Lebar kolom
+Columns (blank = all, e.g. A,C):	Kolom (kosong = semua, misalnya A,C):
+Combo	Kombinasi
+Comma	Koma
+Comma [0]	Koma [0]
+Comment:	Komentar:
+Comments and notes (C)	Komentar dan catatan (C)
+Comments pane	Panel komentar
+Compatibility	Kompatibilitas
+Conditional Formatting Rules Manager	Pengelola Aturan Pemformatan Bersyarat
+Conditional formats	Format bersyarat
+Confidence Level (%):	Tingkat Kepercayaan (%):
+Confidence Level for Mean (%), blank for none:	Tingkat Kepercayaan untuk Rata-rata (%), kosongkan jika tidak ada:
+Confidence interval	Interval kepercayaan
+Confidence level (%):	Tingkat kepercayaan (%):
+Constant is Zero	Konstanta Bernilai Nol
+Contributors	Kontributor
+Convert Text to Columns	Ubah Teks ke Kolom
+Convert the last ink stroke to a shape	Ubah goresan tinta terakhir menjadi bentuk
+Convert to Range	Ubah ke Rentang
+Copies	Salinan
+Copy (⌘C)	Salin (⌘C)
+Correlation	Korelasi
+Count	Hitung
+CountA	CountA
+Covariance	Kovarians
+Create Forecast Worksheet	Buat Lembar Prakiraan
+Create Sparklines	Buat Sparkline
+Create a copy	Buat salinan
+Cube	Kubus
+Cumulative Percentage	Persentase Kumulatif
+Currency [0]	Mata Uang [0]
+Current region	Wilayah saat ini
+Custom (%):	Kustom (%):
+Custom Sort	Pengurutan Khusus
+Cut (⌘X)	Potong (⌘X)
+Damping factor:	Faktor redaman:
+Data Range:	Rentang Data:
+Data and Model	Data dan Model
+Data validation	Validasi data
+Database	Basis Data
+Date unit	Satuan tanggal
+Day	Hari
+Decimal	Desimal
+Define Name…	Tentukan Nama…
+Delete Comment	Hapus Komentar
+Delete Sheet	Hapus Lembar
+Delete chart	Hapus bagan
+Delete rows	Hapus baris
+Delete…	Hapus…
+Description (optional):	Deskripsi (opsional):
+Descriptive Statistics	Statistik Deskriptif
+Destination:	Tujuan:
+Diagonal ↗	Diagonal ↗
+Diagonal ↘	Diagonal ↘
+Dismiss	Tutup
+Display:	Tampilkan:
+Distributed	Rata Lebar
+Divide	Bagi
+Do you want to save the changes you made to {title}?	Simpan perubahan yang Anda buat pada {title}?
+Don't Save	Jangan Simpan
+Double	Ganda
+Double Accounting	Akuntansi Ganda
+Doughnut	Donat
+Down	Bawah
+Down, then over	Ke bawah, lalu ke kanan
+Drag to fill cells. Drag from inside a cell to select a range.	Seret untuk mengisi sel. Seret dari dalam sel untuk memilih rentang.
+Duplicate Values…	Nilai Duplikat…
+Edit Name	Edit Nama
+Edit chart title	Edit judul bagan
+Edit…	Edit…
+End date:	Tanggal akhir:
+Engineering	Teknik
+Entire column	Seluruh kolom
+Entire row	Seluruh baris
+Equal To…	Sama Dengan…
+Erase ink strokes	Hapus goresan tinta
+Error message:	Pesan kesalahan:
+Error style	Gaya kesalahan
+Errors	Kesalahan
+Every command run in this session (replayable)	Setiap perintah yang dijalankan dalam sesi ini (dapat diputar ulang)
+Expand formula bar	Perluas bilah rumus
+Explanatory Text	Teks Penjelas
+Exponential Smoothing	Penghalusan Eksponensial
+Export as CSV…	Ekspor sebagai CSV…
+Export as PDF…	Ekspor sebagai PDF…
+Export as Web Page (.html)…	Ekspor sebagai Halaman Web (.html)…
+F-Test Two-Sample for Variances	Uji-F Dua Sampel untuk Varians
+Fill missing points using	Isi titik yang hilang dengan
+Filter (⌘⇧F)	Filter (⌘⇧F)
+Filter by Selected Cell's Value	Filter menurut Nilai Sel yang Dipilih
+Find	Temukan
+Find & Select	Temukan & Pilih
+Find All	Temukan Semua
+Find Next	Temukan Berikutnya
+Find and Replace	Cari dan Ganti
+Find what:	Temukan:
+Finding printers…	Mencari pencetak…
+Fits inside the selected cell and moves with its content.	Muat di dalam sel yang dipilih dan bergerak bersama isinya.
+Flash Fill (⌘E)	Isi Cepat (⌘E)
+Footer (in):	Kaki (inci):
+Footer:	Kaki:
+Forecast Sheet	Lembar Prakiraan
+Forecast end (date or number; blank: a third of the history):	Akhir prakiraan (tanggal atau angka; kosong: sepertiga riwayat):
+Format Cells	Format Sel
+Format Cells|Fill	Isian
+Format Chart Area…	Format Area Bagan…
+Format Chart pane	Panel Format Bagan
+Format as Table	Format sebagai Tabel
+Format cells	Format sel
+Format cells that are (value):	Format sel yang (nilai):
+Format cells that contain a date occurring:	Format sel yang berisi tanggal yang terjadi:
+Format cells that contain the text:	Format sel yang berisi teks:
+Format columns	Format kolom
+Format rows	Format baris
+Format values where this formula is true:	Format nilai jika rumus ini benar:
+Formats (T)	Format (T)
+Formula:	Rumus:
+Formulas (F)	Rumus (F)
+Formulas and number formats	Rumus dan format angka
+Funnel	Corong
+GRG Nonlinear	GRG Nonlinear
+Go To	Pergi ke
+Go To Special	Pergi ke Khusus
+Goal Seek	Pencarian Tujuan
+Goal Seeking found a solution: {value}	Pencarian Tujuan menemukan solusi: {value}
+Good	Baik
+Good, Bad and Neutral	Baik, Buruk, dan Netral
+Gradebook	Buku Nilai
+Grayscale	Skala Abu-abu
+Greater Than…	Lebih Besar Dari…
+Green	Hijau
+Green - White - Red	Hijau - Putih - Merah
+Green - Yellow - Red	Hijau - Kuning - Merah
+Green Fill with Dark Green Text	Isi hijau dengan teks hijau tua
+Grouped By:	Dikelompokkan menurut:
+Growth	Pertumbuhan
+Header (in):	Kepala (inci):
+Heading 1	Judul 1
+Heading 2	Judul 2
+Heading 3	Judul 3
+Heading 4	Judul 4
+Hex	Heks
+Hidden: {sheets}	Tersembunyi: {sheets}
+Hide Sheet	Sembunyikan Lembar
+Hierarchy & more	Hierarki & lainnya
+Highlight Cells Rules	Aturan Sorot Sel
+Highlighter	Penyorot
+Histogram	Histogram
+Horizontal (Category) Axis Labels:	Label sumbu horizontal (Kategori):
+Horizontal axis title:	Judul sumbu horizontal:
+Household Budget	Anggaran Rumah Tangga
+How agents drive Celdas (MCP / control channel)	Cara agen mengendalikan Celdas (MCP / saluran kontrol)
+Hypothesized Mean Difference:	Selisih Rata-rata Hipotesis:
+Ignore Once	Abaikan Sekali
+Ignore blank	Abaikan kosong
+Import a text or CSV file	Impor berkas teks atau CSV
+In the last 7 days	Dalam 7 hari terakhir
+In-cell dropdown	Daftar dropdown dalam sel
+Include forecast statistics	Sertakan statistik prakiraan
+Information	Informasi
+Input	Masukan
+Input Range:	Rentang Masukan:
+Input X Range:	Rentang Masukan X:
+Input Y Range:	Rentang Masukan Y:
+Input message:	Pesan masukan:
+Insert Calculated Field	Sisipkan Bidang Terhitung
+Insert Chart	Sisipkan Bagan
+Insert Function	Sisipkan Fungsi
+Insert Function (⇧F3)	Sisipkan Fungsi (⇧F3)
+Insert Hyperlink	Sisipkan Tautan
+Insert Link	Sisipkan Tautan
+Insert Link (⌘K)	Sisipkan Tautan (⌘K)
+Insert Slicer	Sisipkan Pengiris
+Insert a picture	Sisipkan gambar
+Insert a slicer to filter a table	Sisipkan pengiris untuk menyaring tabel
+Insert an icon	Sisipkan ikon
+Insert rows	Sisipkan baris
+Insert\nSlicer	Sisipkan\nPengiris
+Insert…	Sisipkan…
+Inside Borders	Batas Dalam
+Interpolation	Interpolasi
+Interval:	Interval:
+Italic (⌘I)	Miring (⌘I)
+Justify	Rata Kiri-Kanan
+Keep	Pertahankan
+Keep Solver Solution	Pertahankan Solusi Solver
+Kth Largest (blank for none):	Ke-k Terbesar (kosong jika tidak ada):
+Kth Smallest (blank for none):	Ke-k Terkecil (kosong jika tidak ada):
+Labels in first row	Label di baris pertama
+Last cell	Sel terakhir
+Last month	Bulan lalu
+Last week	Minggu lalu
+Left Border	Batas Kiri
+Left margin (in):	Margin kiri (inci):
+Legend Entries (Series)	Entri Legenda (Seri)
+Less Than…	Lebih Kecil Dari…
+Light Blue	Biru Muda
+Light Red Fill	Isi Merah Muda
+Light Red Fill with Dark Red Text	Isi merah muda dengan teks merah tua
+Line	Garis
+Line chart	Bagan garis
+Line or Area	Garis atau Area
+Line with Markers	Garis dengan Penanda
+Linear	Linear
+Link to (web address, e-mail or Sheet!A1):	Tautkan ke (alamat web, surel, atau Lembar!A1):
+Linked Cell	Sel Tertaut
+Link…	Tautan…
+List	Daftar
+Location Range:	Rentang Lokasi:
+Macros and scripts in this workbook (Alt+F8)	Makro dan skrip di buku kerja ini (Alt+F8)
+Make Unconstrained Variables Non-Negative	Jadikan Variabel Tanpa Batasan Non-Negatif
+Manage Rules…	Kelola Aturan…
+Markers	Penanda
+Match case	Cocokkan huruf besar/kecil
+Match entire cell contents	Cocokkan seluruh isi sel
+Max	Maks
+Maximum:	Maksimum:
+Median	Median
+Middle Align	Rata Tengah
+Min	Min
+Minimum / Source / Formula:	Minimum / Sumber / Rumus:
+Models	Model
+Modify	Ubah
+Month	Bulan
+More Borders…	Batas Lainnya…
+More Colors…	Warna Lainnya…
+More commands	Perintah lainnya
+Move or Copy	Pindahkan atau Salin
+Move or Copy Sheet…	Pindahkan atau Salin Lembar…
+Moving Average	Rata-rata Bergerak
+Multiply	Kalikan
+My data has headers	Data saya memiliki header
+My list has headers	Daftar saya memiliki header
+Name	Nama
+Name Manager	Pengelola Nama
+Name:	Nama:
+Neutral	Netral
+New Comment	Komentar Baru
+New Name	Nama baru
+New Rule…	Aturan Baru…
+New Workbook	Buku Kerja Baru
+New Worksheet Ply:	Jumlah Lembar Kerja Baru:
+New title (Modify):	Judul baru (Ubah):
+New…	Baru…
+Next month	Bulan depan
+Next week	Minggu depan
+No Border	Tanpa Batas
+No Fill	Tanpa Isian
+No picture selected	Tidak ada gambar yang dipilih
+No ranges yet.	Belum ada rentang.
+Normal Probability	Probabilitas Normal
+Not in Dictionary ({cell}):	Tidak ada di kamus ({cell}):
+Note	Catatan
+Note:	Catatan:
+Number Format	Format Angka
+Numbers	Angka
+One-sided	Satu sisi
+Open…	Buka…
+Operation	Operasi
+Orange	Oranye
+Other:	Lainnya:
+Output	Keluaran
+Output Range:	Rentang Keluaran:
+Output options	Opsi keluaran
+Outside Borders	Batas Luar
+Oval	Oval
+Over, then down	Ke kanan, lalu ke bawah
+Page Break Preview	Pratinjau Pemisah Halaman
+Page Breaks	Pemisah Halaman
+Page Setup	Pengaturan Halaman
+Page order	Urutan halaman
+Paper Size	Ukuran Kertas
+Pareto (sorted histogram)	Pareto (histogram terurut)
+Password	Kata sandi
+Password (optional):	Sandi (opsional):
+Password:	Kata sandi:
+Paste (⌘V)	Tempel (⌘V)
+Paste Special	Tempel Khusus
+Pen\nBlack	Pena\nHitam
+Pen\nBlue	Pena\nBiru
+Pen\nRed	Pena\nMerah
+Percent	Persen
+Pick From Drop-down List…	Pilih dari Daftar Dropdown…
+Pick From List	Pilih dari Daftar
+Picture file path (PNG or JPEG):	Jalur berkas gambar (PNG atau JPEG):
+Pie	Pai
+Pie or Doughnut	Pai atau Donat
+Place Picture in Cell	Tempatkan Gambar di Sel
+Place Picture over Cells	Tempatkan Gambar di Atas Sel
+Place in Cell	Tempatkan di Sel
+Place over Cells	Tempatkan di Atas Sel
+Print Area	Area Cetak
+Print Titles	Judul Cetak
+Print failed: the printing worker stopped.	Pencetakan gagal: proses pencetakan berhenti.
+Print failed: {error}	Pencetakan gagal: {error}
+Print job submitted.	Tugas cetak terkirim.
+Print job submitted: {receipt}	Tugas cetak terkirim: {receipt}
+Printer	Printer
+Printer default	Bawaan printer
+Printer discovery failed.	Pencarian pencetak gagal.
+Print…	Cetak…
+Product	Produk
+Protect Sheet	Lindungi Lembar
+Protect Structure and Windows	Lindungi Struktur dan Jendela
+Protect Workbook structure	Lindungi struktur Buku Kerja
+Protect\nSheet	Lindungi\nLembar
+Protection	Proteksi
+Purple	Ungu
+Quarterly Sales Dashboard	Dasbor Penjualan Kuartalan
+Radar	Radar
+Range password:	Sandi rentang:
+Ranges that stay editable when the sheet is protected:	Rentang yang tetap dapat diedit saat lembar dilindungi:
+Rank and Percentile	Peringkat dan Persentil
+Recent Colors	Warna terbaru
+Recommended Charts	Bagan Rekomendasi
+Rectangle	Persegi Panjang
+Red	Merah
+Red - Yellow - Green	Merah - Kuning - Hijau
+Red Border	Batas Merah
+Red Text	Teks Merah
+Redo	Ulangi
+Redo (⌘Y)	Ulangi (⌘Y)
+Refers To	Merujuk Ke
+Refers to cells:	Merujuk ke sel:
+Refers to:	Merujuk ke:
+Refresh printers	Segarkan pencetak
+Regression	Regresi
+Remove	Hapus
+Remove Duplicates	Hapus Duplikat
+Remove the password (Modify)	Hapus sandi (Ubah)
+Rename Sheet	Ganti Nama Lembar
+Replace	Ganti
+Replace All	Ganti Semua
+Replace with:	Ganti dengan:
+Residuals	Residu
+Restore Original Values	Pulihkan Nilai Asli
+Right Border	Batas Kanan
+Right margin (in):	Margin kanan (inci):
+Rounded Rectangle	Persegi panjang bulat
+Row Height	Tinggi Baris
+Row height (pixels):	Tinggi baris (piksel):
+Save (⌘S)	Simpan (⌘S)
+Save As…	Simpan Sebagai…
+Save Changes?	Simpan Perubahan?
+Save a Copy	Simpan salinan
+Save a Copy as Excel Workbook (.xlsx)…	Simpan Salinan sebagai Buku Kerja Excel (.xlsx)…
+Save a copy as .{format}	Simpan salinan sebagai .{format}
+Scatter	Sebaran
+Scatter or Bubble	Sebaran atau Gelembung
+Scatter with Lines	Sebaran dengan Garis
+Scope	Cakupan
+Scope (Workbook or sheet name):	Cakupan (Buku Kerja atau nama lembar):
+ScreenTip:	Tip Layar:
+Search	Cari
+Search Commands	Cari Perintah
+Search and run any command	Cari dan jalankan perintah apa pun
+Search commands	Cari perintah
+Search commands (⌘⇧Space)	Cari perintah (⌘⇧Space)
+Seasonality (auto, 0 for none, or a season length):	Musiman (otomatis, 0 untuk tidak ada, atau panjang musim):
+Select	Pilih
+Select Data	Pilih Data
+Select Data Source	Pilih Sumber Data
+Select Data…	Pilih Data…
+Select a chart first.	Pilih bagan terlebih dahulu.
+Select a printer	Pilih pencetak
+Select and move ink and shapes	Pilih dan pindahkan tinta dan bentuk
+Semicolon	Titik koma
+Series	Seri
+Series in	Seri dalam
+Series{n}	Seri{n}
+Series…	Seri…
+Set Objective:	Tetapkan Tujuan:
+Set cell:	Tetapkan sel:
+Share: export or save a copy	Bagikan: ekspor atau simpan salinan
+Sheets: {sheets}	Lembar: {sheets}
+Shift cells down	Geser sel ke bawah
+Shift cells left	Geser sel ke kiri
+Shift cells right	Geser sel ke kanan
+Shift cells up	Geser sel ke atas
+Show Formulas (⌃`)	Tampilkan Rumus (⌃`)
+Single	Tunggal
+Single Accounting	Akuntansi Tunggal
+Skip blanks	Lewati kosong
+Slicer	Pengiris
+Solve	Selesaikan
+Solver Parameters	Parameter Solver
+Solver Results	Hasil Solver
+Sort & Filter	Urutkan & Filter
+Sort Ascending	Urutkan Naik
+Sort Descending	Urutkan Turun
+Sort by	Urutkan menurut
+Source:	Sumber:
+Space	Spasi
+Special…	Khusus…
+Spelling (F7)	Ejaan (F7)
+Stacked Area	Area Bertumpuk
+Stacked Bar	Batang Bertumpuk
+Stacked Column	Kolom Bertumpuk
+Stacked Line	Garis Bertumpuk
+Standard Colors	Warna Standar
+Standard Errors	Galat Baku
+Standard Width	Lebar Standar
+Standard column width (pixels):	Lebar kolom standar (piksel):
+Standardized Residuals	Residu Terstandar
+Start a conversation:	Mulai percakapan:
+Start a new workbook	Mulai buku kerja baru
+Statistic	Statistik
+Statistical	Statistik
+Step value:	Nilai langkah:
+Stock	Saham
+Stop value:	Nilai henti:
+Subject to the Constraints:	Tunduk pada Batasan:
+Submitting print job…	Mengirim tugas cetak…
+Subtract	Kurangi
+Suggestions:	Saran:
+Sum	Jumlah
+Summary statistics	Statistik ringkasan
+Sunburst	Sunburst
+Switch Row/Column	Tukar Baris/Kolom
+Tab	Tab
+Table (⌘T)	Tabel (⌘T)
+Table Styles	Gaya Tabel
+Tab|Insert	Sisipkan
+Text length	Panjang teks
+Text that Contains…	Teks yang Berisi…
+Text to Columns	Teks ke Kolom
+The output range already holds data. Replace it with the report?	Rentang keluaran sudah berisi data. Ganti dengan laporan?
+The spelling check is complete for the entire sheet.	Pemeriksaan ejaan untuk seluruh lembar telah selesai.
+Theme Colors	Warna Tema
+Themed Cell Styles	Gaya Sel Bertema
+Then by	Lalu menurut
+There are no conditional formatting rules on this sheet.	Tidak ada aturan pemformatan bersyarat di lembar ini.
+Thick Bottom Border	Batas Tebal di Bawah
+Thick Outside Borders	Batas Luar Tebal
+This month	Bulan ini
+This week	Minggu ini
+This workbook	Buku kerja ini
+This workbook has no scripts or macros.	Buku kerja ini tidak memiliki skrip atau makro.
+Timeline range (blank: first column of the selection):	Rentang linimasa (kosong: kolom pertama pilihan):
+Title:	Judul:
+Titles and Headings	Judul dan Heading
+To value:	Ke nilai:
+To:	Ke:
+Today	Hari ini
+Tomorrow	Besok
+Top	Atas
+Top Align	Rata Atas
+Top Border	Batas Atas
+Top and Bottom Border	Batas Atas dan Bawah
+Top and Double Bottom Border	Batas Atas dan Ganda di Bawah
+Top and Thick Bottom Border	Batas Atas dan Tebal di Bawah
+Top margin (in):	Margin atas (inci):
+Top/Bottom Rules	Aturan Atas/Bawah
+Total	Total
+Transpose (E)	Transpos (E)
+Treat consecutive delimiters as one	Perlakukan pemisah berurutan sebagai satu
+Treemap	Peta Pohon
+Triangle	Segitiga
+Two-sided printing	Pencetakan dua sisi
+Two-sided: long edge	Dua sisi: tepi panjang
+Two-sided: short edge	Dua sisi: tepi pendek
+Type	Jenis
+Type a command, e.g. freeze, chart, bold…	Ketik perintah, misalnya bekukan, bagan, tebal…
+Type to filter…	Ketik untuk menyaring…
+Underline (⌘U)	Garis Bawah (⌘U)
+Undo	Urungkan
+Undo (⌘Z)	Batalkan (⌘Z)
+Undo list	Daftar pembatalan
+Unhide	Tampilkan
+Unhide Sheet…	Tampilkan Lembar…
+Unhide sheet:	Tampilkan lembar:
+Unlock with password	Buka kunci dengan sandi
+Unprotect Sheet	Lepas Proteksi Lembar
+Unprotect Workbook	Lepas Proteksi Buku Kerja
+Up	Atas
+Use AutoFilter	Gunakan AutoFilter
+Use function	Gunakan fungsi
+Validation	Validasi
+Value	Nilai
+Value Of:	Nilai Dari:
+Values (V)	Nilai (V)
+Values and number formats	Nilai dan format angka
+Values range (blank: second column of the selection):	Rentang nilai (kosong: kolom kedua pilihan):
+Variable 1 Range:	Rentang Variabel 1:
+Variable 2 Range:	Rentang Variabel 2:
+Version {version}	Versi {version}
+Vertical axis title:	Judul sumbu vertikal:
+Visible cells only	Hanya sel yang terlihat
+Warning	Peringatan
+Warning Text	Teks Peringatan
+Watch\nWindow	Jendela\nPantau
+Waterfall	Air Terjun
+Web	Web
+Weekday	Hari kerja
+What-If Analysis	Analisis What-If
+White - Green	Putih - Hijau
+White - Red	Putih - Merah
+Whole number	Bilangan bulat
+Win/Loss	Menang/Kalah
+Within workbook	Dalam buku kerja
+Workbook	Buku Kerja
+Workbook Statistics	Statistik Buku Kerja
+Workbook\nStatistics	Statistik\nBuku Kerja
+Year	Tahun
+Yellow Fill with Dark Yellow Text	Isi kuning dengan teks kuning tua
+Z to A	Z ke A
+Zeros	Nol
+Zoom In	Perbesar
+Zoom Out	Perkecil
+Zoom to 100%	Zoom ke 100%
+Zoom to Selection	Zum ke seleksi
+Zoom…	Zoom…
+and:	dan:
+applies to	berlaku untuk
+between	di antara
+dashed	putus-putus
+dotted	titik-titik
+double	ganda
+equal to	sama dengan
+greater than	lebih besar dari
+greater than or equal to	lebih besar dari atau sama dengan
+less than	lebih kecil dari
+less than or equal to	lebih kecil dari atau sama dengan
+medium	sedang
+none	tidak ada
+not between	tidak di antara
+not equal to	tidak sama dengan
+t-Test: Paired Two Sample for Means	Uji-t: Dua Sampel Berpasangan untuk Rata-rata
+t-Test: Two-Sample Assuming Equal Variances	Uji-t: Dua Sampel dengan Varians Sama
+t-Test: Two-Sample Assuming Unequal Variances	Uji-t: Dua Sampel dengan Varians Tidak Sama
+thick	tebal
+thin	tipis
+this workbook	buku kerja ini
+with	dengan
+{count} cell(s) found	{count} sel ditemukan
+£ English (United Kingdom)	£ Inggris (Britania Raya)
+¥ Japanese	¥ Jepang
+— 1 step	— 1 langkah
+— VBA project (preserved, not run)	— proyek VBA (dipertahankan, tidak dijalankan)
+— {steps} steps	— {steps} langkah
+€ Euro	€ Euro
+No printers found. Configure a system printer or export a PDF.	Pencetak tidak ditemukan. Konfigurasikan pencetak sistem atau ekspor PDF.
+Protect workbook for: Structure (sheets can't be added, moved, renamed, hidden or deleted).	Lindungi buku kerja untuk: Struktur (lembar tidak dapat ditambah, dipindah, diganti nama, disembunyikan, atau dihapus).
+Forecast start (a date or number in the history; blank: after the last point):	Awal prakiraan (tanggal atau angka dalam riwayat; kosong: setelah titik terakhir):
+Header (&L left, &C center, &R right; &P page, &N pages, &D date, &A sheet):	Kepala (&L kiri, &C tengah, &R kanan; &P halaman, &N jumlah halaman, &D tanggal, &A lembar):
+Restore Down	Pulihkan ke Bawah
+Add Level	Tambahkan Tingkat
+Delete Level	Hapus Tingkat
+Copy Level	Salin Tingkat
+Move Up	Pindah ke Atas
+Move Down	Pindah ke Bawah
+Order	Urutan
+Sort|Column	Kolom
+Column {letters}	Kolom {letters}
+Smallest to Largest	Terkecil ke Terbesar
+Largest to Smallest	Terbesar ke Terkecil
+Close the Sort dialog before switching or changing worksheets.	Tutup dialog Urutkan sebelum berpindah atau mengubah lembar kerja.
+Return to the original worksheet to sort, or cancel.	Kembali ke lembar kerja asli untuk mengurutkan, atau batalkan.
+Numerical Count	Hitungan Numerik
+Minimum	Minimum
+Maximum	Maksimum
+Circular References: {cell}	Referensi Sirkular: {cell}
+Width: {chars} ({pixels} pixels)	Lebar: {chars} ({pixels} piksel)
+Height: {points} ({pixels} pixels)	Tinggi: {points} ({pixels} piksel)
+Picture in cell	Gambar dalam sel
+Picture: {alt}	Gambar: {alt}
+Format Control: {name}	Format Kontrol: {name}
+Error at character {position}: {message}	Kesalahan pada karakter {position}: {message}
+Macro definitions are not supported in equations.	Definisi makro tidak didukung dalam persamaan.
+A % can't be combined with a link in an equation.	Simbol % tidak dapat digabungkan dengan tautan dalam persamaan.
+Equations can nest at most 32 levels deep.	Persamaan dapat bersarang paling dalam 32 tingkat.
+An equation can be at most 4096 bytes long.	Persamaan dapat memiliki panjang paling banyak 4096 byte.
+An equation can have at most 2500 matrix cells (rows times the widest row).	Persamaan dapat memiliki paling banyak 2500 sel matriks (jumlah baris dikali baris terlebar).
+This equation is too large to draw.	Persamaan ini terlalu besar untuk digambar.
+This equation could not be laid out.	Persamaan ini tidak dapat ditata.
+Saved macro “{name}” ({steps} step)	Makro tersimpan “{name}” ({steps} langkah)
+Saved macro “{name}” ({steps} steps)	Makro tersimpan “{name}” ({steps} langkah)
+without {key}: another macro took it while recording	tanpa {key}: makro lain mengambilnya saat merekam
+Recording stopped	Perekaman dihentikan
+Macro “{name}” stopped: {message}	Makro “{name}” dihentikan: {message}
+Ran macro “{name}” ({steps} step)	Makro “{name}” dijalankan ({steps} langkah)
+Ran macro “{name}” ({steps} steps)	Makro “{name}” dijalankan ({steps} langkah)
+Double superscript	Superskrip ganda
+Double subscript	Subskrip ganda
+Extra }	} berlebih
+Unexpected end of input in a macro argument	Akhir masukan tak terduga dalam argumen makro
+Expected \\right after \\left	\\right diharapkan setelah \\left
+\\middle must be within \\left and \\right	\\middle harus berada di dalam \\left dan \\right
+Invalid environment name	Nama lingkungan tidak valid
+Expected \\end after environment body	\\end diharapkan setelah isi lingkungan
+Expected URL	URL diharapkan
+\\tag requires an argument	\\tag memerlukan argumen
+only one infix operator per group	hanya satu operator infiks per grup
+Expected color token	Token warna diharapkan
+Expected size for \\raisebox	Ukuran untuk \\raisebox diharapkan
+Expected size for \\rule width	Ukuran lebar \\rule diharapkan
+Expected size for \\rule height	Ukuran tinggi \\rule diharapkan
+Cannot use both \\tag and \\nonumber in the same row	\\tag dan \\nonumber tidak dapat digunakan bersamaan dalam satu baris
+Multiple \\tag in a row	Beberapa \\tag dalam satu baris
+\\tag must appear at the end of the row after the equation body	\\tag harus berada di akhir baris setelah isi persamaan
+Multiple \\nonumber in a row	Beberapa \\nonumber dalam satu baris
+\\nonumber must appear at the end of the row	\\nonumber harus berada di akhir baris
+Too many tab characters: &	Terlalu banyak karakter tab: &
+Invalid column alignment for array	Perataan kolom tidak valid untuk array
+Expected column alignment character	Karakter perataan kolom diharapkan
+Expected l or c or r	l, c, atau r diharapkan
+Expected ]	] diharapkan
+Unexpected end of CD row after @	Akhir baris CD tak terduga setelah @
+Invalid column alignment for subarray	Perataan kolom tidak valid untuk subarray
+{subarray} can contain only one column	{subarray} hanya dapat berisi satu kolom
+prooftree has a \\LeftLabel or \\RightLabel without a following inference command	prooftree memiliki \\LeftLabel atau \\RightLabel tanpa perintah inferensi setelahnya
+Recursion limit exceeded	Batas rekursi terlampaui
+Too many expansions: infinite loop or need to increase maxExpand setting	Terlalu banyak ekspansi: loop tak terhingga, atau pengaturan maxExpand perlu ditingkatkan
+Expected raw style for \\htmlStyle	Gaya mentah untuk \\htmlStyle diharapkan
+\\verb assertion failed	Asersi \\verb gagal
+Undefined control sequence: {name}	Urutan kontrol tidak terdefinisi: {name}
+Expected '{expected}', got '{got}'	'{expected}' diharapkan, tetapi '{got}' ditemukan
+Expected group after '{symbol}'	Grup diharapkan setelah '{symbol}'
+Expected delimiter as argument to '{function}'	Pembatas diharapkan sebagai argumen '{function}'
+Expected group as argument to '{function}'	Grup diharapkan sebagai argumen '{function}'
+Got function '{function}' with no arguments as superscript	Fungsi '{function}' tanpa argumen ditemukan sebagai superskrip
+Got function '{function}' with no arguments as subscript	Fungsi '{function}' tanpa argumen ditemukan sebagai subskrip
+Got function '{function}' with no arguments as argument to '{parent}'	Fungsi '{function}' tanpa argumen ditemukan sebagai argumen '{parent}'
+Got function '{function}' with no arguments as \\tag	Fungsi '{function}' tanpa argumen ditemukan sebagai \\tag
+Can't use function '{function}' in text mode	Fungsi '{function}' tidak dapat digunakan dalam mode teks
+Can't use function '{function}' in math mode	Fungsi '{function}' tidak dapat digunakan dalam mode matematika
+Invalid color: '{color}'	Warna tidak valid: '{color}'
+Invalid size: '{size}'	Ukuran tidak valid: '{size}'
+Invalid unit: '{unit}'	Satuan tidak valid: '{unit}'
+Invalid delimiter '{delimiter}' after '{function}'	Pembatas tidak valid '{delimiter}' setelah '{function}'
+Invalid delimiter type '{type}' after '{function}'	Jenis pembatas tidak valid '{type}' setelah '{function}'
+Invalid delimiter type '{type}'	Jenis pembatas tidak valid '{type}'
+No such environment: {name}	Lingkungan tidak ditemukan: {name}
+Expected argument to \\begin{{name}}	Argumen untuk \\begin{{name}} diharapkan
+Mismatch: \\begin{{begin}} matched by \\end{{end}}	Tidak cocok: \\begin{{begin}} dipasangkan dengan \\end{{end}}
+{command} valid only within array environment	{command} hanya valid dalam lingkungan array
+Mismatched {command}	{command} tidak cocok
+Expected & or \\\\ or \\cr or \\end, got '{got}'	& atau \\\\ atau \\cr atau \\end diharapkan, tetapi '{got}' ditemukan
+Unknown column alignment: {alignment}	Perataan kolom tidak dikenal: {alignment}
+Too many math in a row: expected {expected}, but got {got}	Terlalu banyak matematika dalam satu baris: diharapkan {expected}, tetapi {got} ditemukan
+Unknown CD directive: @{directive}	Direktif CD tidak dikenal: @{directive}
+Expected argument for {command}	Argumen untuk {command} diharapkan
+{command} needs {count} premise(s), but only {available} available	{command} memerlukan {count} premis, tetapi hanya {available} tersedia
+{command} valid only as a supported bussproofs command within prooftree	{command} hanya valid sebagai perintah bussproofs yang didukung dalam prooftree
+prooftree ended with {count} proof stack item(s), expected 1	prooftree berakhir dengan {count} item tumpukan bukti, diharapkan 1
+\\@char has non-numeric argument {argument}	\\@char memiliki argumen non-numerik {argument}
+\\@char with invalid code point {code}	\\@char dengan kode titik tidak valid {code}
+Invalid environment name character: {character}	Karakter nama lingkungan tidak valid: {character}
+VBA macros in this workbook	Makro VBA dalam buku kerja ini
+Reverse the order	Balik urutan
+Grab bag	Kantong campuran
+No contributor data was built into this copy.	Tidak ada data kontributor yang disertakan dalam salinan ini.
+No model credits were built into this copy.	Tidak ada kredit model yang disertakan dalam salinan ini.
+Run a macro	Jalankan makro
+Run a command	Jalankan perintah
+Macro name:	Nama makro:
+This workbook has no macros yet.	Buku kerja ini belum memiliki makro.
+Run it on:	Jalankan pada:
+The selection when the button is pressed	Pilihan saat tombol ditekan
+Always this range:	Selalu rentang ini:
+Output to (optional):	Keluaran ke (opsional):
+Command:	Perintah:
+Parameters (JSON):	Parameter (JSON):
+Text:	Teks:
+Orientation:	Orientasi:
+Debugging “{name}”	Men-debug “{name}”
+Open the macro in the step editor	Buka makro di editor langkah
+Stop recording and save the macro	Hentikan perekaman dan simpan makro
+Scripts in this workbook came from a file and are disabled.	Skrip dalam buku kerja ini berasal dari berkas dan dinonaktifkan.
+Trust Scripts	Percayai Skrip
+Let this workbook's scripts run for the rest of this session	Biarkan skrip buku kerja ini berjalan hingga sesi ini berakhir
+Run	Jalankan
+Step Into	Masuk ke Langkah
+Open the macro in the step editor and stop before its first step	Buka makro di editor langkah dan berhenti sebelum langkah pertama
+Create	Buat
+Write a new macro with this name	Tulis makro baru dengan nama ini
+Options…	Opsi…
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	Buku kerja ini juga memiliki proyek VBA. Celdas menjalankan makronya (meminta izin dulu) dan menyimpan proyek saat Anda menyimpan.
+Macro name: {name}	Nama makro: {name}
+Shortcut key:	Tombol pintas:
+Description:	Deskripsi:
+Preview	Pratinjau
+No comments on this sheet yet. Select a cell and choose New Comment.	Belum ada komentar di lembar ini. Pilih sel lalu pilih Komentar Baru.
+Resolved	Terselesaikan
+Send	Kirim
+Reply…	Balas…
+Add Watch (active cell)	Tambah Pantauan (sel aktif)
+Cell	Sel
+Formula	Rumus
+There are no shapes, pictures or charts on this sheet.	Tidak ada bentuk, gambar, atau bagan di lembar ini.
+Bring Forward	Bawa ke Depan
+Send Backward	Kirim ke Belakang
+Select a chart to format it.	Pilih bagan untuk memformatnya.
+The chart no longer exists.	Bagan ini tidak ada lagi.
+Chart Type	Jenis Bagan
+Legend	Legenda
+Elements	Elemen
+Data Labels	Label Data
+Data Table	Tabel Data
+Available for column, bar, line, area and compatible combo charts.	Tersedia untuk bagan kolom, batang, garis, area, dan kombinasi yang kompatibel.
+Fill…	Isi…
+Colors & Layout	Warna & Tata Letak
+Layout {n}	Tata Letak {n}
+LaTeX:	LaTeX:
+⌘/Ctrl+Enter to {verb}	⌘/Ctrl+Enter untuk {verb}
+Macro: {name}{dirty}	Makro: {name}{dirty}
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	Makro ini ada di “{title}”. Beralih kembali ke sana untuk mengedit, memeriksa, atau menjalankan makro.
+Stop debugging	Hentikan debug
+Keep the changes the macro has made so far? They are one undo step either way.	Pertahankan perubahan yang telah dibuat makro sejauh ini? Keduanya tetap merupakan satu langkah pembatalan.
+Undo Changes	Batalkan Perubahan
+Keep Changes	Pertahankan Perubahan
+Save changes to macro “{name}”?	Simpan perubahan pada makro “{name}”?
+Runs with:	Dijalankan dengan:
+Changed so far: {changes}	Berubah sejauh ini: {changes}
+nothing	tidak ada
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	Periksa menampilkan pada kisi apa yang dibaca dan ditulis makro. Klik margin langkah untuk memasang titik henti.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	Belum ada langkah. Tambah Langkah memilih perintah, atau rekam satu dengan Otomatisasi › Rekam Makro.
+Breakpoint: the debugger stops before this step	Titik henti: debugger berhenti sebelum langkah ini
+Run this step (a disabled step is skipped)	Jalankan langkah ini (langkah yang dinonaktifkan dilewati)
+Search commands, e.g. bold, sort, set…	Cari perintah, mis. tebal, urutkan, atur…
+No command matches.	Tidak ada perintah yang cocok.
+Rel	Lps
+Relative: a token that follows the input the macro runs on	Relatif: token yang mengikuti masukan tempat makro berjalan
+Absolute: always these cells	Absolut: selalu sel-sel ini
+Tokens	Token
+= {cell} on the example	= {cell} pada contoh
+Select a step to see its settings.	Pilih langkah untuk melihat pengaturannya.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	Langkah di sini dijalankan saat Jika {state}. Tambah Langkah menempatkan langkah di cabang ini.
+Step {path} · {title}	Langkah {path} · {title}
+Change…	Ubah…
+Enabled	Aktif
+Breakpoint	Titik henti
+For each	Untuk setiap
+row	baris
+column	kolom
+of:	dari:
+At most	Paling banyak
+times	kali
+Inside, Row (or Column) stands for the current one, e.g. Row.right.	Di dalam, Baris (atau Kolom) mewakili yang sedang berjalan, mis. Baris.kanan.
+If cell	Jika sel
+value	nilai
+Message:	Pesan:
+Undo what the macro did before stopping	Batalkan yang dilakukan makro sebelum berhenti
+parameter	parameter
+The ranges the macro works on. Each is checked before the macro runs.	Rentang yang diproses makro. Masing-masing diperiksa sebelum makro dijalankan.
+No inputs: the macro works on fixed cells only.	Tanpa masukan: makro hanya bekerja pada sel tetap.
+Shape:	Bentuk:
+range	rentang
+single cell	satu sel
+Data rows:	Baris data:
+Columns:	Kolom:
+First row holds column names	Baris pertama berisi nama kolom
+Every cell must hold something	Setiap sel harus berisi sesuatu
+Each column must hold:	Setiap kolom harus berisi:
+Example (what Check, Run and Debug use here):	Contoh (yang digunakan Periksa, Jalankan, dan Debug di sini):
+Use current selection as example	Gunakan pilihan saat ini sebagai contoh
+Always run on this range	Selalu jalankan pada rentang ini
+Otherwise the macro runs on the selection	Jika tidak, makro dijalankan pada pilihan
+Output anchor (what the Output token stands for):	Jangkar keluaran (yang diwakili token Keluaran):
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	Biarkan kosong jika tidak ada langkah yang memakai Keluaran. Token seperti Masukan.kanan menempatkannya di samping data.
+When results would land on cells that hold data:	Jika hasil akan jatuh pada sel yang berisi data:
+Agents and other programs that run the macro get an error instead of the question.	Agen dan program lain yang menjalankan makro mendapat galat, bukan pertanyaan.
+May use files through: {list}	Dapat menggunakan berkas melalui: {list}
+No macros in this workbook	Tidak ada makro dalam buku kerja ini
+Table Name:	Nama Tabel:
+Can't Undo	Tidak Dapat Dibatalkan
+Undo {label}	Batalkan {label}
+Require Bounds on Variables	Wajibkan Batas pada Variabel
+Reset All	Atur Ulang Semua
+Load/Save	Muat/Simpan
+Model Range:	Rentang Model:
+Load	Muat
+{range} already holds data. Replace it with the model?	{range} sudah berisi data. Ganti dengan modelnya?
+Don't Replace	Jangan Ganti
+Reports:	Laporan:
+{n}. {kind}  applies to {ranges}	{n}. {kind}  berlaku untuk {ranges}
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	Celdas sepenuhnya dapat dikendalikan agen. Setiap item menu, tombol, dan gerakan adalah perintah:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	{count} perintah mesin tersedia. Lihat docs/mcp.md dan docs/control-protocol.md.
+↑  Sort Ascending	↑  Urutkan Naik
+↓  Sort Descending	↓  Urutkan Turun
+apply	terapkan
+insert	sisipkan
+true	benar
+false	salah
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	Lihat dan edit kode VBA buku kerja ini (Alt+F11)
+Modules	Modul
+Module	Modul
+Class module	Modul kelas
+The code behind a sheet or the workbook	Kode di balik lembar atau buku kerja
+Remove Module	Hapus Modul
+New module name	Nama modul baru
+Add Module	Tambah Modul
+Add Class	Tambah Kelas
+Revert	Kembalikan
+Procedure	Prosedur
+Remove module “{name}”?	Hapus modul “{name}”?
+This can be undone with Undo until the workbook is closed.	Ini dapat dibatalkan dengan Batalkan sampai buku kerja ditutup.
+Save changes to the VBA code?	Simpan perubahan pada kode VBA?
+The active workbook has no VBA project.	Buku kerja aktif tidak memiliki proyek VBA.
+The project has no modules.	Proyek tidak memiliki modul.
+Module added.	Modul ditambahkan.
+Module removed.	Modul dihapus.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	Kode {n} modul disimpan. Sisa proyek dibiarkan seperti semula.
+All done. We made {n} replacements.	Selesai. Kami membuat {n} penggantian.
+Current value must be a whole number from 0 to {max}.	Nilai saat ini harus berupa bilangan bulat dari 0 sampai {max}.
+Current value must be between {min} and {max}.	Nilai saat ini harus di antara {min} dan {max}.
+Do you want to delete macro “{name}”?	Hapus makro “{name}”?
+Do you want to delete script “{name}”?	Hapus skrip “{name}”?
+Run macro '{name}'? It came with a workbook you opened.	Jalankan makro '{name}'? Makro ini datang bersama buku kerja yang Anda buka.
+{what}. Overwrite them, or move the data out of the way?	{what}. Timpa, atau pindahkan data agar tidak menghalangi?
+Ranges that stay editable when the sheet is protected:\n{summary}	Rentang yang tetap dapat diedit saat lembar dilindungi:\n{summary}
+The model was saved to {range}.	Model disimpan ke {range}.
+The parameters aren't valid JSON: {error}	Parameter bukan JSON yang valid: {error}
+The picture on the clipboard can't be pasted: {error}	Gambar di papan klip tidak dapat ditempel: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	Pertanyaan itu tentang “{book}”, yang tidak lagi menjadi buku kerja aktif, sehingga tidak ada yang dilakukan.
+{label} must be a whole number from 0 to {max}.	{label} harus berupa bilangan bulat dari 0 sampai {max}.
+ · at a breakpoint	· di titik henti
+ · pass {at} of {of}	· lintasan {at} dari {of}
+, over no data	, tanpa data
+, {n} of them hold data (red)	, {n} di antaranya berisi data (merah)
+. Later steps can't be previewed.	. Langkah berikutnya tidak dapat dipratinjau.
+Accent {n}	Aksen {n}
+Assign Action: {name}	Tetapkan Aksi: {name}
+Breakpoint {n}	Titik henti {n}
+Choose the cell to test.	Pilih sel yang akan diuji.
+Choose the range to repeat over.	Pilih rentang yang akan diulang.
+Column {n}	Kolom {n}
+Height	Tinggi
+Width	Lebar
+If	Jika
+Repeat	Ulangi
+If {cell} is empty	Jika {cell} kosong
+If {cell} isn't empty	Jika {cell} tidak kosong
+If {cell} {op} {value}	Jika {cell} {op} {value}
+contains	berisi
+Insert {symbol}	Sisipkan {symbol}
+Needs approval before it can run: it {asks}.	Perlu persetujuan sebelum dapat dijalankan: {asks}.
+Paused before step {step} · {what}	Dijeda sebelum langkah {step} · {what}
+Select {range}	Pilih {range}
+Series {n}	Seri {n}
+Set {cell} to {value}	Atur {cell} menjadi {value}
+Show Data Table	Tampilkan Tabel Data
+Step {n}: {text}	Langkah {n}: {text}
+Stop: {message}	Henti: {message}
+Stopped: {message}	Dihentikan: {message}
+Stopped; the changes were undone.	Dihentikan; perubahan dibatalkan.
+The macro failed; nothing was changed.	Makro gagal; tidak ada yang berubah.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	Makro “{name}” ada di “{book}”. Beralih kembali ke sana untuk menyimpan, memeriksa, atau menjalankan makro.
+There is no command “{id}”.	Tidak ada perintah “{id}”.
+{id} can't run in a macro: {why}.	{id} tidak dapat dijalankan dalam makro: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: makro harus mencantumkannya dalam izinnya.
+Repeat for each row of {range}	Ulangi untuk setiap baris {range}
+Repeat for each column of {range}	Ulangi untuk setiap kolom {range}
+Check passed: writes {n} cell	Pemeriksaan lolos: menulis {n} sel
+Check passed: writes {n} cells	Pemeriksaan lolos: menulis {n} sel
+Ran {n} step.	{n} langkah dijalankan.
+Ran {n} steps.	{n} langkah dijalankan.
+Finished: {n} step ran, one undo step.	Selesai: {n} langkah dijalankan, satu langkah pembatalan.
+Finished: {n} steps ran, one undo step.	Selesai: {n} langkah dijalankan, satu langkah pembatalan.
+Stopped after {n} step; the changes were kept.	Dihentikan setelah {n} langkah; perubahan dipertahankan.
+Stopped after {n} steps; the changes were kept.	Dihentikan setelah {n} langkah; perubahan dipertahankan.
+Change the command	Ubah perintah
+Add a step	Tambah langkah
+{name} options	Opsi {name}
+Actions	Tindakan
+Activate Sheet	Aktifkan Lembar
+Active Field	Bidang Aktif
+Add Field	Tambah Medan
+Add Scenario	Tambah Skenario
+Add-ins	Add-in
+Advanced…	Lanjutan…
+Align	Ratakan
+All Scripts	Semua skrip
+Allow Edit Ranges…	Izinkan Edit Rentang…
+Analysis	Analisis
+Arrange	Susun
+Arrange All	Atur Semua
+Assign Action	Tetapkan Aksi
+AutoFill	Isi Otomatis
+Background	Latar Belakang
+Banded Columns	Kolom Selang-seling
+Banded Rows	Baris Selang-seling
+Calculated Field	Bidang Terhitung
+Calculations	Penghitungan
+Cell Controls	Kontrol Sel
+Cells	Sel
+Change Chart Type…	Ubah Jenis Bagan…
+Change Colors	Ubah Warna
+Change Control Value	Ubah Nilai Kontrol
+Change Data Source	Ubah Sumber Data
+Chart Layouts	Tata Letak Bagan
+Chart Properties	Properti Bagan
+Chart Recommendations	Rekomendasi Bagan
+Chart Styles	Gaya Bagan
+Charts	Bagan
+Check Macro	Periksa Makro
+Check Value Against Validation	Periksa Nilai terhadap Validasi
+Clear Slicer Filter	Hapus Filter Pengiris
+Clipboard	Clipboard
+Close Window	Tutup Jendela
+Colors	Warna
+Consolidate…	Konsolidasi…
+Controls	Kontrol
+Convert	Konversi
+Current Selection	Pilihan Saat Ini
+Custom Views…	Tampilan Kustom…
+Customize Status Bar	Sesuaikan Bilah Status
+Data Analysis…	Analisis Data…
+Data Tools	Alat Data
+Defined Names	Nama yang Didefinisikan
+Delete Chart	Hapus Bagan
+Delete Macro	Hapus Makro
+Delete Name	Hapus Nama
+Delete Object	Hapus Objek
+Delete PivotTable	Hapus PivotTable
+Delete Scenario	Hapus Skenario
+Delete Script	Hapus Skrip
+Delete Slicer	Hapus Pengiris
+Drag and Drop	Seret dan Lepas
+Draw Border	Gambar Batas
+Edit Cell	Edit Sel
+Edit Equation	Edit Persamaan
+Edit Text Box	Edit Kotak Teks
+Editing	Penyuntingan
+Effects	Efek
+Encode Workbook	Enkode Buku Kerja
+Enter Cell	Masukkan Sel
+Evaluate	Evaluasi
+Expand/Collapse Field	Perluas/Ciutkan Bidang
+Export as CSV	Ekspor sebagai CSV
+Export as PDF	Ekspor sebagai PDF
+Field List	Daftar Bidang
+Fill Down	Isi ke Bawah
+Fill Left	Isi ke Kiri
+Fill Range With Input	Isi Rentang dengan Masukan
+Fill Right	Isi ke Kanan
+Fill Up	Isi ke Atas
+Filter Column	Filter Kolom
+Filter Items	Filter Item
+First Column	Kolom Pertama
+Fonts	Font
+Forecast	Prakiraan
+Form Controls	Kontrol Formulir
+Format Control	Format Kontrol
+Format Painter	Kuas Format
+Format Selection	Format Pilihan
+Formula Auditing	Audit Rumus
+From Table/Range	Dari Tabel/Rentang
+From Text/CSV	Dari Teks/CSV
+Function Library	Pustaka Fungsi
+Get & Transform Data	Ambil & Transformasi Data
+Get Cell	Ambil Sel
+Get Data	Ambil Data
+Get Macro	Ambil Makro
+Grand Totals	Total Keseluruhan
+Group Field	Kelompokkan Bidang
+Header Row	Baris Header
+Hide & Unhide	Sembunyikan & Tampilkan
+Illustrations	Ilustrasi
+Ink Stroke	Goresan Tinta
+Ink to Shape	Tinta ke Bentuk
+Inspect Workbook	Periksa Buku Kerja
+Lasso Select	Pilih dengan Lasso
+Last Column	Kolom Terakhir
+Layout	Tata Letak
+Links	Tautan
+List Commands	Daftar Perintah
+List Functions	Daftar Fungsi
+List Macros	Daftar Makro
+List VBA Procedures	Daftar Prosedur VBA
+Load Model	Muat Model
+Move Chart…	Pindahkan Bagan…
+Move Columns	Pindahkan Kolom
+Move Field	Pindahkan Bidang
+Move Object	Pindahkan Objek
+Move Selection	Pindahkan Pilihan
+New Cell Style…	Gaya Sel Baru…
+New Script	Skrip Baru
+New Window	Jendela Baru
+Next Cell in Selection	Sel Berikutnya dalam Pilihan
+Next Corner of Selection	Sudut Berikutnya dari Pilihan
+Next Sheet	Lembar Berikutnya
+Object Properties	Properti objek
+Outline Settings	Pengaturan Garis Besar
+Pen	Pena
+Picture	Gambar
+PivotChart	PivotChart
+PivotTable Analyze	Analisis PivotTable
+PivotTable Design	Desain PivotTable
+PivotTable Layout	Tata Letak PivotTable
+PivotTable Options	Opsi PivotTable
+PivotTable Styles	Gaya PivotTable
+PivotTables	PivotTable
+Press Button	Tekan Tombol
+Previous Sheet	Lembar Sebelumnya
+Print Gridlines	Cetak Garis Kisi
+Print Headings	Cetak Judul Baris dan Kolom
+Print Preview	Pratinjau cetak
+Proofing	Pemeriksaan
+Protect	Lindungi
+Python Output	Keluaran Python
+Queries & Connections	Kueri & Koneksi
+Quick Layout	Tata Letak Cepat
+Read Range	Baca Rentang
+Recommended PivotTables	PivotTable yang Direkomendasikan
+Record Actions	Rekam Tindakan
+Refresh All	Segarkan Semua
+Remove VBA Module	Hapus Modul VBA
+Rename Macro	Ganti Nama Makro
+Reply	Balas
+Resize Table	Ubah Ukuran Tabel
+Resolve Thread	Selesaikan Utas
+Rotate	Putar
+Run Macro	Jalankan Makro
+Run Script	Jalankan Skrip
+Run VBA Macro	Jalankan Makro VBA
+Save Macro	Simpan Makro
+Save Model	Simpan Model
+Save VBA Module	Simpan Modul VBA
+Save as Web Page	Simpan sebagai Halaman Web
+Scale to Fit	Skala agar Muat
+Scenario Summary	Ringkasan Skenario
+Scripting Tools	Alat Skrip
+Select All	Pilih Semua
+Select Current Region	Pilih Wilayah Saat Ini
+Select Dependents	Pilih Dependen
+Select Entire Column	Pilih Seluruh Kolom
+Select Entire Row	Pilih Seluruh Baris
+Select Precedents	Pilih Preseden
+Selection Pane	Panel Seleksi
+Selection Statistics	Statistik Pilihan
+Set Python Code	Atur Kode Python
+Set Values	Atur Nilai
+Shape Fill	Isian Bentuk
+Shape Outline	Kontur Bentuk
+Shape Styles	Gaya Bentuk
+Sheet Options	Opsi Lembar
+Show Comments	Tampilkan Komentar
+Show Details	Tampilkan Detail
+Show Horizontal Scroll Bar	Tampilkan Bilah Gulir Horizontal
+Show Objects	Tampilkan Objek
+Show Outline Levels	Tampilkan Tingkat Garis Besar
+Show Outline Symbols	Tampilkan Simbol Garis Besar
+Show Scenario	Tampilkan Skenario
+Show Sheet Tabs	Tampilkan Tab Lembar
+Show VBA Source	Tampilkan Sumber VBA
+Show Vertical Scroll Bar	Tampilkan Bilah Gulir Vertikal
+Show Zeros	Tampilkan Nol
+Shrink to Fit	Susutkan agar Muat
+Solver Reports	Laporan Solver
+Solver…	Solver…
+Sort Field	Bidang Urutkan
+Sort…	Urutkan…
+Split	Belah
+Stop Action	Hentikan Tindakan
+Styles	Gaya
+Subtotals	Subtotal
+Summarize with PivotTable	Ringkas dengan PivotTable
+Switch Window	Pindah Jendela
+Switch Windows	Pindah Jendela
+Symbols	Simbol
+Table Name	Nama Tabel
+Table Style Options	Opsi Gaya Tabel
+Tables	Tabel
+Thesaurus	Tesaurus
+Toggle Checkbox	Alihkan Kotak Centang
+Toggle Slicer Value	Alihkan Nilai Pengiris
+Tools	Alat
+Total Row	Baris Total
+Totals Function	Fungsi Total
+Undo History	Riwayat Pembatalan
+Value Field Settings	Pengaturan Bidang Nilai
+Window	Jendela
+Windows	Jendela
+Workbook Views	Tampilan Buku Kerja
+Add Step	Tambah Langkah
+Advanced	Lanjutan
+Advanced Filter	Filter Lanjutan
+Anova: Two-Factor With Replication	Anova: Dua Faktor dengan Replikasi
+Anova: Two-Factor Without Replication	Anova: Dua Faktor tanpa Replikasi
+Arrange Windows	Atur Jendela
+Cascade	Kaskade
+Check	Periksa
+Check for Updates…	Periksa Pembaruan…
+Code Editor	Editor Kode
+Constraint Cell Reference	Referensi Sel Batasan
+Constraint Value	Nilai Batasan
+Continue	Lanjutkan
+Copy matching rows elsewhere	Salin baris yang cocok ke tempat lain
+Criteria range (optional):	Rentang kriteria (opsional):
+Delete columns	Hapus kolom
+Details	Detail
+Fourier Analysis	Analisis Fourier
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG Nonlinear: optimum lokal dari model halus, dari nilai saat ini.
+Inputs	Masukan
+Insert Equation	Sisipkan Persamaan
+Insert columns	Sisipkan kolom
+List range:	Rentang daftar:
+Most Recently Used	Terakhir Digunakan
+New range for the table:	Rentang baru untuk tabel:
+No dictionary is available on this system (Celdas uses the system word list).	Tidak ada kamus yang tersedia di sistem ini (Celdas menggunakan daftar kata sistem).
+Paste Name	Tempel Nama
+Random Number Generation	Pembangkitan Bilangan Acak
+Range:	Rentang:
+Row height (points):	Tinggi baris (poin):
+Run to Here	Jalankan sampai Sini
+Sampling	Pengambilan Sampel
+Select data for the chart first.	Pilih data untuk bagan terlebih dahulu.
+Select locked cells	Pilih sel terkunci
+Select unlocked cells	Pilih sel tidak terkunci
+Settings	Pengaturan
+Show matching rows in place	Tampilkan baris yang cocok di tempatnya
+Step	Langkah
+Summary columns to right of detail	Kolom ringkasan di sebelah kanan detail
+Summary rows below detail	Baris ringkasan di bawah detail
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	Buku kerja ini meminta membuka alamat di bawah. Tautan dapat mengarah ke situs berbahaya atau menjalankan program lain: buka hanya jika Anda memercayai buku kerja ini.\n\n{url}
+Tiled	Ubin
+Unique rows only	Hanya baris unik
+Windows of active workbook	Jendela buku kerja aktif
+z-Test: Two Sample for Means	Uji-z: Dua Sampel untuk Rata-rata
+Expense Report	Laporan Pengeluaran
+Invoice	Faktur
+Loan Calculator	Kalkulator Pinjaman
+Project Tracker	Pelacak Proyek
+Savings Goal	Target Tabungan
+Stock Inventory	Inventaris Stok
+Weekly Planner	Perencana Mingguan
+Weekly Timesheet	Lembar Waktu Mingguan
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	Buku kerja ini tidak memiliki proyek VBA. Buka buku kerja .xlsm (atau .xltm) untuk melihat dan mengedit makronya.
+Arrange\nAll	Atur\nSemua
+New\nWindow	Jendela\nBaru
+Check for\nUpdates…	Periksa\nPembaruan…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Simplex LP: untuk model linear; batasan bilangan bulat dan biner dengan branch and bound.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	Evolusioner: pencarian genetik untuk model yang tidak halus; setiap sel variabel memerlukan batas.
+Agent Control (MCP)…	Kontrol Agen (MCP)…
+Celdas on getnodalia.com	Celdas di getnodalia.com
+Cells…	Sel…
+Collapse Ribbon	Ciutkan Pita
+Command Palette…	Palet Perintah…
+Conditional Formatting…	Pemformatan Bersyarat…
+Error Checking…	Pemeriksaan Kesalahan…
+Evaluate Formula…	Evaluasi Rumus…
+Function…	Fungsi…
+Help	Bantuan
+Name…	Nama…
+New from Sample…	Baru dari Contoh…
+Picture…	Gambar…
+Preferences…	Preferensi…
+Properties…	Properti…
+Remove Duplicates…	Hapus Duplikat…
+Rename Sheet…	Ganti Nama Lembar…
+Save as Web Page…	Simpan sebagai Halaman Web…
+Sheet	Lembar
+Sparklines…	Sparkline…
+Spelling…	Ejaan…
+Subtotal…	Subtotal…
+Text to Columns…	Teks ke Kolom…
+Settings…	Pengaturan…
+Quit Celdas	Keluar dari Celdas
+All Methods	Semua Metode
+Answer	Jawaban
+Ask (overwrite, shift down or shift right)	Tanya (timpa, geser ke bawah, atau geser ke kanan)
+Convergence:	Konvergensi:
+Current step	Langkah saat ini
+Don't run	Jangan jalankan
+Evolutionary	Evolusioner
+Integer Optimality (%):	Optimalitas Bilangan Bulat (%):
+Limits	Batas
+Max Evaluations:	Evaluasi Maks:
+Maximum Generations without Improvement:	Generasi Maksimum tanpa Perbaikan:
+Mutation Rate:	Laju Mutasi:
+Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints.	Memerlukan Simplex LP atau GRG Nonlinear, tujuan Maks atau Min, dan tanpa batasan bilangan bulat.
+Needs an optimal or converged solution: Solver stopped before reaching one.	Memerlukan solusi optimal atau konvergen: Solver berhenti sebelum mencapainya.
+Overwrite the data	Timpa data
+Population Size:	Ukuran Populasi:
+Random Seed:	Seed Acak:
+Sensitivity	Sensitivitas
+Shift the data down	Geser data ke bawah
+Shift the data right	Geser data ke kanan
+Writes	Menulis
+Writes over data	Menimpa data
+any	apa pun
+at least 	setidaknya
+at most 	paling banyak
+doesn't equal	tidak sama dengan
+equals	sama dengan
+is at least	setidaknya
+is at most	paling banyak
+is empty	kosong
+is greater than	lebih besar dari
+is less than	lebih kecil dari
+isn't empty	tidak kosong
+Macros preserved (not executed)	Makro dipertahankan (tidak dijalankan)
+blank translation for {english:?}	terjemahan kosong untuk {english:?}
+empty translation for {english:?}	terjemahan kosong untuk {english:?}
+Sort Smallest to Largest	Urutkan Terkecil ke Terbesar
+Sort Largest to Smallest	Urutkan Terbesar ke Terkecil
+Repeat All Item Labels	Ulangi Semua Label Item
+Date Filters	Filter Tanggal
+(Select All)	(Pilih Semua)
+(Select All Search Results)	(Pilih Semua Hasil Pencarian)
+This quarter	Kuartal ini
+Last quarter	Kuartal lalu
+Next quarter	Kuartal depan
+This year	Tahun ini
+Last year	Tahun lalu
+Next year	Tahun depan
+Year to date	Sejak awal tahun
+Yes	Ya
+No	Tidak
+Retry	Coba Lagi
+Abort	Batalkan
+Ignore	Abaikan
+Stop Macro	Hentikan Makro
+The macro was stopped.	Makro dihentikan.
+File name:	Nama file:
+The number is not valid.	Angka tidak valid.
+The reference is not valid.	Referensi tidak valid.
+The entry is not valid.	Entri tidak valid.

@@ -41,6 +41,12 @@ pub struct Collection {
 }
 
 impl Collection {
+    /// Puts a copy of every item in `into`, which is empty.
+    pub(crate) fn copy_into(&self, into: &Collection, mut copy: impl FnMut(&Value) -> Value) {
+        let items = self.items.borrow().iter().map(|(k, v)| (k.clone(), copy(v))).collect();
+        *into.items.borrow_mut() = items;
+    }
+
     pub fn items(&self) -> Vec<Value> {
         self.items.borrow().iter().map(|(_, v)| v.clone()).collect()
     }
@@ -131,6 +137,13 @@ pub struct Dictionary {
 }
 
 impl Dictionary {
+    /// Puts a copy of every entry in `into`, which is empty.
+    pub(crate) fn copy_into(&self, into: &Dictionary, mut copy: impl FnMut(&Value) -> Value) {
+        let entries = self.entries.borrow().iter().map(|(k, v)| (copy(k), copy(v))).collect();
+        *into.entries.borrow_mut() = entries;
+        *into.text_compare.borrow_mut() = *self.text_compare.borrow();
+    }
+
     pub fn keys(&self) -> Vec<Value> {
         self.entries.borrow().iter().map(|(k, _)| k.clone()).collect()
     }

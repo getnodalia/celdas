@@ -26,6 +26,8 @@ impl SheetApp {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             return;
         }
+        // What an AutoSave is writing counts as saved once it is written.
+        let _ = self.session.finish_background_save();
         if !self.session.documents().iter().any(|d| d.is_dirty()) {
             return;
         }
@@ -45,6 +47,9 @@ impl SheetApp {
         let open: Vec<u64> = self.session.documents().iter().map(|d| d.uid).collect();
         for doc in open {
             if let Err(e) = self.session.before_close(doc) {
+                if matches!(e, celdas_engine::EngineError::Asking) {
+                    self.macros.asks.then = Some(crate::macro_ask::Then::Quit);
+                }
                 self.follow_active_window();
                 self.after_engine();
                 self.alert(e.to_string());
@@ -55,12 +60,22 @@ impl SheetApp {
         true
     }
 
+    /// Goes on quitting, once a macro that asks something meanwhile has its answers.
+    fn quit_or_wait(&mut self, ctx: &egui::Context) {
+        if crate::macro_ask::asking(self) {
+            self.macros.asks.then = Some(crate::macro_ask::Then::Quit);
+        } else {
+            self.continue_quit(ctx);
+        }
+    }
+
     /// Asks about the next unsaved workbook before quitting, in its window, or closes the app
     /// once none is left.
     pub(crate) fn continue_quit(&mut self, ctx: &egui::Context) {
         if !self.closing_macros() {
             return;
         }
+        let _ = self.session.finish_background_save();
         let dirty = self.session.documents().iter().find(|d| d.is_dirty()).map(|d| d.uid);
         match dirty.and_then(|uid| self.session.doc_window(uid)) {
             Some(window) => {
@@ -87,7 +102,7 @@ impl SheetApp {
             SaveAnswer::DontSave => {
                 self.run_or_alert("file.close", json!({"force": true, "document": true}));
                 if quitting {
-                    self.continue_quit(ctx);
+                    self.quit_or_wait(ctx);
                 }
             }
             SaveAnswer::Save => {
@@ -96,10 +111,13 @@ impl SheetApp {
                     return false;
                 }
                 self.run_or_alert("file.save", json!({}));
-                if self.session.active().is_some_and(|x| !x.is_dirty()) {
+                if crate::macro_ask::asking(self) {
+                    // Its BeforeSave macro asks something: the rest comes after the answer.
+                    self.macros.asks.then = Some(if quitting { crate::macro_ask::Then::Quit } else { crate::macro_ask::Then::Close });
+                } else if self.session.active().is_some_and(|x| !x.is_dirty()) {
                     self.run_or_alert("file.close", json!({"force": true, "document": true}));
                     if quitting {
-                        self.continue_quit(ctx);
+                        self.quit_or_wait(ctx);
                     }
                 }
             }

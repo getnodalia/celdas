@@ -20,7 +20,7 @@ pub(super) const TITLE_BAR_H: f32 = if MAC { MAC_TITLE_BAR } else { 44.0 };
 pub(super) const TITLE_CONTROL_H: f32 = if MAC { 22.0 } else { 28.0 };
 
 /// Draws the title bar: the main menu, AutoSave toggle, Home/Save/Undo/Redo/More, search, share and comments, a centred
-/// title, and Nodalia's window controls on Linux; its free stretch drags the window and a double-click maximizes it.
+/// title, and the window controls on Linux and Windows; its free stretch drags the window and a double-click maximizes it.
 pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     let ch = TITLE_CONTROL_H;
@@ -39,8 +39,11 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
         let fullscreen = ui.ctx().input(|i| i.viewport().fullscreen.unwrap_or(false));
         // What the window buttons take from each end, with the gap to the first control: the lights
         // under a macOS title bar, or Nodalia's buttons on the desktop's side.
-        let insets = placement.insets(MAC && !fullscreen);
-        let rect = placement.content_rect(full, MAC && !fullscreen);
+        let insets = crate::window_controls::insets(&placement, MAC && !fullscreen);
+        let rect = Rect::from_min_max(
+            pos2(full.left() + insets.left, full.top()),
+            pos2((full.right() - insets.right).max(full.left() + insets.left), full.bottom()),
+        );
         ui.horizontal_centered(|ui| {
             ui.add_space(insets.left.max(TITLE_PAD));
             app_menu(app, ui, ch);

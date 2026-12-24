@@ -1,7 +1,7 @@
 //! What the interpreter needs from the program around it: the application's object model, dialogs
 //! and files. A host implements [`Host`]; everything else about VBA lives in this crate.
 
-use crate::ast::FileMode;
+use crate::forms::{FormAction, FormView};
 use crate::value::{Obj, Result, Value, VbError};
 
 /// One argument of a call into the host: positional, or `Name:=value` (the name in lower case).
@@ -25,12 +25,20 @@ pub fn arg<'a>(args: &'a [CallArg], index: usize, name: &str) -> Option<&'a Valu
     args.iter().filter(|a| a.name.is_none()).nth(index).map(|a| &a.value).filter(|v| !matches!(v, Value::Missing))
 }
 
-/// An event procedure the host asks to run: `Module.Procedure` and what it is given.
+/// An event the host asks to answer: the procedures to run and what they are given.
 #[derive(Clone, Debug)]
 pub struct EventCall {
+    /// The object it happened to, when it is for the `WithEvents` variables that hold it.
+    pub source: Option<Obj>,
+    /// `Module.Procedure`; with a `source`, the name of the event, in lower case.
     pub procedure: String,
     pub args: Vec<Value>,
 }
+
+/// The error number a host answers with to hold the run: it unwinds every procedure and no
+/// `On Error` catches it. The host ran out of answers to what the macro asks (a `MsgBox` nobody
+/// has seen yet) and will run it again once it has one.
+pub const HOLD_SIGNAL: i32 = i32::MIN + 3;
 
 fn unsupported(what: &str) -> VbError {
     VbError::new(70, format!("{what} is not available here"))
@@ -78,59 +86,49 @@ pub trait Host {
     }
 
     /// `MsgBox`: the button pressed (`vbOK` is 1).
-    fn msg_box(&mut self, prompt: &str, buttons: i32, title: &str) -> i32 {
+    fn msg_box(&mut self, prompt: &str, buttons: i32, title: &str) -> Result<i32> {
         let _ = (prompt, buttons, title);
-        1
+        Ok(1)
     }
 
     /// `InputBox`: the text typed, or `None` when it was cancelled.
-    fn input_box(&mut self, prompt: &str, title: &str, default: &str) -> Option<String> {
+    fn input_box(&mut self, prompt: &str, title: &str, default: &str) -> Result<Option<String>> {
         let _ = (prompt, title);
-        Some(default.to_string())
+        Ok(Some(default.to_string()))
     }
 
-    fn file_open(&mut self, path: &str, mode: FileMode, number: i32) -> Result<()> {
-        let _ = (path, mode, number);
+    /// Whether somebody can answer to a form.
+    fn shows_forms(&self) -> bool {
+        false
+    }
+
+    /// Shows a UserForm: what the person did in it, in order. Asked again until the form closes.
+    fn show_form(&mut self, form: &FormView) -> Result<Vec<FormAction>> {
+        Err(VbError::new(1004, format!("The form {} needs somebody to answer it, and this macro runs unattended", form.name)))
+    }
+
+    /// The bytes of a file; error 53 when there is none.
+    fn read_file(&mut self, path: &str) -> Result<Vec<u8>> {
+        let _ = path;
         Err(unsupported("File access"))
     }
 
-    /// Appends `text` to the file open as `number`.
-    fn file_write(&mut self, number: i32, text: &str) -> Result<()> {
-        let _ = (number, text);
+    /// Writes a file whole. Not `done`: the macro only opened it, and will write it again when it
+    /// closes it.
+    fn write_file(&mut self, path: &str, bytes: &[u8], done: bool) -> Result<()> {
+        let _ = (path, bytes, done);
         Err(unsupported("File access"))
     }
 
-    /// The next line of the file, or `None` at its end.
-    fn file_read_line(&mut self, number: i32) -> Result<Option<String>> {
-        let _ = number;
+    /// Everything else that is done with the disk.
+    fn disk(&mut self, what: Disk<'_>) -> Result<Value> {
+        let _ = what;
         Err(unsupported("File access"))
-    }
-
-    /// `EOF(number)`: whether the file open for input has nothing left to read.
-    fn file_eof(&mut self, number: i32) -> Result<bool> {
-        let _ = number;
-        Err(unsupported("File access"))
-    }
-
-    /// Closes file `number`, or every open file with `None`.
-    fn file_close(&mut self, number: Option<i32>) -> Result<()> {
-        let _ = number;
-        Ok(())
     }
 
     /// `Dir(pattern, attributes)`; an empty pattern continues the previous search.
     fn dir(&mut self, pattern: &str, attributes: i32) -> Result<String> {
         let _ = (pattern, attributes);
-        Err(unsupported("File access"))
-    }
-
-    fn make_dir(&mut self, path: &str) -> Result<()> {
-        let _ = path;
-        Err(unsupported("File access"))
-    }
-
-    fn remove_file(&mut self, path: &str) -> Result<()> {
-        let _ = path;
         Err(unsupported("File access"))
     }
 
@@ -145,10 +143,39 @@ pub trait Host {
         Ok(())
     }
 
+    /// A debugged run is about to pause: what it runs from here on (the watches) is not part of it.
+    fn pausing(&mut self) {}
+
     /// The current local time as a serial number (the 1900 date system).
     fn now(&mut self) -> f64 {
         celdas_core::date::unix_now_ms().map_or(0.0, celdas_core::date::local_serial_from_unix_ms)
     }
+}
+
+/// What a macro does with the disk besides reading and writing files.
+#[derive(Clone, Copy, Debug)]
+pub enum Disk<'p> {
+    /// `Kill`, which takes `*` and `?`.
+    Delete(&'p str),
+    /// `FileCopy from, to`
+    Copy(&'p str, &'p str),
+    /// `Name from As to`
+    Rename(&'p str, &'p str),
+    /// `FileLen`
+    Length(&'p str),
+    /// `FileDateTime`
+    Changed(&'p str),
+    /// `GetAttr`
+    Attributes(&'p str),
+    /// `SetAttr`
+    SetAttributes(&'p str, i32),
+    MakeFolder(&'p str),
+    /// `RmDir`: only an empty one.
+    RemoveFolder(&'p str),
+    /// `CurDir`
+    Folder,
+    /// `ChDir`
+    GoTo(&'p str),
 }
 
 /// A host that knows nothing: for running pure VBA code (and the tests of it).

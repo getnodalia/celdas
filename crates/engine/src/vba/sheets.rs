@@ -98,6 +98,9 @@ impl ExcelHost<'_> {
             "type" => Ok(Value::Long(-4167)),
             "application" => Ok(X::value(XObj::Application)),
             "tab" => Ok(X::value(XObj::Tab(book, sheet.clone()))),
+            "pivottables" if args.is_empty() => Ok(X::value(XObj::PivotTables(book, sheet.clone()))),
+            "pivottables" => self.pivot_tables_member(book, sheet, "item", args),
+            "pivottablewizard" => self.pivot_wizard(book, args),
             "listobjects" if args.is_empty() => Ok(X::value(XObj::ListObjects(book, sheet.clone()))),
             "listobjects" => self.list_objects_member(book, sheet, "item", args),
             "protect" => self.protect(book, sheet, args),
@@ -197,9 +200,7 @@ impl ExcelHost<'_> {
             (None, None) => return self.sheet_to_new_book(book, sheet, copy),
         };
         if target.0 != book {
-            return Err(VbError::app(
-                "Celdas can't copy or move a sheet to another open workbook yet. Without Before or After it goes to a new one.",
-            ));
+            return self.sheet_to_other_book(book, sheet, copy, target, after);
         }
         let names = self.sheet_names(book)?;
         let from = names.iter().position(|n| *n == **sheet).ok_or_else(VbError::subscript)?;
@@ -215,6 +216,28 @@ impl ExcelHost<'_> {
     /// The sheet as the only one of a new workbook, which becomes the active one. Excel links the
     /// formulas that read other sheets to the workbook they came from; here they keep their value.
     fn sheet_to_new_book(&mut self, book: usize, sheet: &Rc<str>, copy: bool) -> Result<()> {
+        let sub = self.take_sheet(book, sheet, copy)?;
+        self.books.push(Some(sub));
+        self.active_book = self.books.len();
+        Ok(())
+    }
+
+    /// The sheet next to `target`, a sheet of another open workbook, which becomes the active one.
+    fn sheet_to_other_book(&mut self, book: usize, sheet: &Rc<str>, copy: bool, target: (usize, Rc<str>), after: bool) -> Result<()> {
+        let (other, next_to) = target;
+        let at = self.sheet_names(other)?.iter().position(|n| *n == *next_to).ok_or_else(VbError::subscript)? + usize::from(after);
+        // Refused before the sheet leaves its workbook.
+        if self.session(other)?.doc().map_err(engine_err)?.wb.protected_structure {
+            return Err(VbError::app("The workbook is protected and cannot be changed."));
+        }
+        let mut sub = self.take_sheet(book, sheet, copy)?;
+        crate::cmd::sheet::adopt_sheet(self.session(other)?, &mut sub, at).map_err(engine_err)?;
+        self.active_book = other;
+        Ok(())
+    }
+
+    /// A workbook with the sheet alone, which leaves the one it was in unless it is a `copy`.
+    fn take_sheet(&mut self, book: usize, sheet: &Rc<str>, copy: bool) -> Result<Session> {
         self.flush()?;
         if !copy {
             // Refused before the new workbook exists.
@@ -270,8 +293,6 @@ impl ExcelHost<'_> {
         if !copy {
             self.run(book, "home.deleteSheet", json!({"sheet": &**sheet}))?;
         }
-        self.books.push(Some(sub));
-        self.active_book = self.books.len();
-        Ok(())
+        Ok(sub)
     }
 }

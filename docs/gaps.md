@@ -1,6 +1,6 @@
 # Gaps
 
-> **Last reviewed:** 2026-10-11 · **Last updated:** 2026-12-23 · **Change:** minor (§11: regional formats; earlier: §21: VBA rules, validation, sorting, charts and more events; earlier: §21: VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: §21: VBA events, defined names, multi-area ranges, R1C1; earlier: §21: VBA recording and document modules; earlier: §21: the VBA editor writes modules back into the project; earlier: §21: VBA macros run; earlier: §5: Arabic PDF output preserves cell direction, joined glyphs and RTL sheet geometry; earlier: §17: equations; earlier: §13: Solver Sensitivity report; earlier: §4: chart resizing is no longer a gap; earlier: §13: Analysis ToolPak has all 19 tools; earlier: §4: chart data tables implemented with XLSX round-trip and print/PDF; earlier: §13: Solver Options; earlier: §13: Solver Load/Save Model and Reset All) · **Target:** Microsoft Excel (Microsoft 365)
+> **Last reviewed:** 2026-10-11 · **Last updated:** 2026-12-23 · **Change:** minor (§2: big workbooks open and save in the background; earlier: §21: `OnTime`, `OnKey` and `CommandBars` from VBA, values given to cells without `.Value`; earlier: §8, §21: PivotTables from VBA, sorting by a value, subtotals per field, repeated labels; earlier: VBA files, `WithEvents` on Excel objects, date and icon filters, sheets between workbooks; earlier: §21: the VBA language and class modules; earlier: §21: VBA macros that ask, variables that stay, change events on undo and insert or delete; earlier: §21: VBA rules, validation, sorting, charts and more events; earlier: §21: VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: §21: VBA events, defined names, multi-area ranges, R1C1; earlier: §21: VBA recording and document modules; earlier: §21: the VBA editor writes modules back into the project; earlier: §21: VBA macros run; earlier: §5: Arabic PDF output preserves cell direction, joined glyphs and RTL sheet geometry; earlier: §17: equations; earlier: §13: Solver Sensitivity report; earlier: §4: chart resizing is no longer a gap; earlier: §13: Analysis ToolPak has all 19 tools; earlier: §4: chart data tables implemented with XLSX round-trip and print/PDF; earlier: §13: Solver Options; earlier: §13: Solver Load/Save Model and Reset All) · **Target:** Microsoft Excel (Microsoft 365; also from main: §11: regional formats; earlier: §21: VBA rules, validation, sorting, charts and more events; earlier: §21: VBA tables, filters with criteria, SpecialCells, sheets, RegExp and files; earlier: §21: VBA events, defined names, multi-area ranges, R1C1; earlier: §21: VBA recording and document modules; earlier: §21: the VBA editor writes modules back into the project; earlier: §21: VBA macros run; earlier: §5: Arabic PDF output preserves cell direction, joined glyphs and RTL sheet geometry; earlier: §17: equations; earlier: §13: Solver Sensitivity report; earlier: §4: chart resizing is no longer a gap; earlier: §13: Analysis ToolPak has all 19 tools; earlier: §4: chart data tables implemented with XLSX round-trip and print/PDF; earlier: §13: Solver Options; earlier: §13: Solver Load/Save Model and Reset All) · **Target:** Microsoft Excel (Microsoft 365)
 
 Every known shortfall against Excel, one entry each, ranked by user impact (what blocks someone
 using Celdas for real work first). This is the work list: pick from the top, check the open
@@ -33,10 +33,14 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
 - **Merged cells inside a table** are no longer written (Excel repairs them) and the merge command
   refuses them (2026-12-10).
 
-### 2. Large workbooks don't open; recalc is single-threaded (P, H)
-- **Missing:** streaming read for ~100 MB XLSX; multi-threaded recalc; 100k-dependent edit under
-  100 ms (was ~0.4 s); whole-sheet operations bounded.
-- **Evidence:** #175; no threading in `crates/calc`; PR #152 (whole-sheet Fill/Remove Duplicates
+### 2. Large workbooks open slowly; recalc is single-threaded (P, H)
+- **Done in the next release:** a 77 MB workbook (8 million cells) opens in about 13 s on 4 cores, in the
+  background; AutoSave writes in the background; a frame takes 8 ms idle and 17 ms scrolling with it; Find,
+  Replace and the status bar's statistics read on every core.
+- **Missing:** a faster XLSX reader (one thread per sheet today); multi-threaded recalc;
+  100k-dependent edit under 100 ms (was ~0.4 s); undo and insert row on millions of cells
+  (0.3-0.8 s and about 1.8 s on that workbook); whole-sheet operations bounded.
+- **Evidence:** #175; `cargo run --release -p celdas-ui-egui --example frame_bench -- FILE`; no threading in `crates/calc`; PR #152 (whole-sheet Fill/Remove Duplicates
   out of memory), PR #151 (current region past 10,000 rows).
 - **Impact:** finance and data users routinely have big workbooks.
 - **Estimate:** 25–40 h. [target-app-parity.md](target-app-parity.md#performance), [hardware-parity.md](hardware-parity.md)
@@ -107,7 +111,9 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
   (Excel ignores it and, on refresh, shows a plain count; cached values keep the distinct numbers until then). Show Details (double-click a value, subtotal or grand total cell) lists
   its source records on a new sheet. The "Enable show details" option (`pivot.options`
   `enableShowDetails`, saved as `enableDrill`) turns it off; it has no PivotTable Options dialog
-  yet (command only).
+  yet (command only). Sorting a field by a value, subtotals per field and repeated item labels are done
+  (field menu, Report Layout, XLSX). Missing: value and label filters, top 10, captions of row and
+  column fields, subtotals with another function.
 - **Impact:** pivots are the analyst's main tool.
 - **Estimate:** 20–30 h for beta (25–40 h full).
 
@@ -167,6 +173,8 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
 ### 17. Insert objects (F)
 - Ink strokes now survive XLSX save/reopen as editable polylines. Inserted icons still lose their
   identity/artwork on save (#551); native Office InkML import is not implemented.
+- Shapes from Excel keep their formatting on save while unedited; grouped shapes, cell links (`textlink`)
+  and the extra formatting of shapes with hyperlinks or picture fills are still lost.
 - SmartArt, signature line, objects, 3-D models, screenshot; 8 shape kinds vs ~170;
   pictures in cells (#61, PR #105). Equations exist (LaTeX source with a live preview, Office Math in xlsx); there is
   no structured (WYSIWYG) equation editing and no ink equations. **Estimate:** 25–40 h.
@@ -187,7 +195,7 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
   [hardware-parity.md](hardware-parity.md)
 
 ### 21. Automation and add-ins (F)
-- VBA projects run (`vba.run`; [macros.md](macros.md#vba-macros)) for the common Excel object model: ranges, sheets, shapes, charts, `WorksheetFunction`, text files. Done: recording a macro as VBA, the code behind ThisWorkbook and sheets (`Me`, sheet code names), the editor's help and errors in Spanish. Done in 0.22.0: workbook and sheet events (open, before save, change, selection, activate, new sheet) behind their own approval, `Names`, `Union`/`Intersect`/`Areas`, R1C1 formulas. Done in 0.25.0: tables (`ListObjects` with their rows, columns and totals), `Range.AutoFilter` with criteria and `Worksheet.AutoFilter`, `SpecialCells`, hiding, copying, moving and protecting sheets, `CreateObject` for RegExp and FileSystemObject, `Print` zones. Done in 0.26.0: colours and patterns, `FormatConditions`, `Validation`, `GoalSeek`, the `Sort` object, `ChartObjects` with axes, legend and series, and the before close, before print, after save, double click, right click and calculate events. Still missing: UserForms, ActiveX/form-control events, change on undo and on inserting or deleting rows, module variables that live between events, copying or moving a sheet into another open workbook, date-period and icon filters, `CommandBars`, `PivotCaches`, class-module `Property` procedures over host objects, pivot tables and most Application dialogs; no Office
+- VBA projects run (`vba.run`; [macros.md](macros.md#vba-macros)) for the common Excel object model: ranges, sheets, shapes, charts, `WorksheetFunction`, text files. Done: recording a macro as VBA, the code behind ThisWorkbook and sheets (`Me`, sheet code names), the editor's help and errors in Spanish. Done in 0.22.0: workbook and sheet events (open, before save, change, selection, activate, new sheet) behind their own approval, `Names`, `Union`/`Intersect`/`Areas`, R1C1 formulas. Done in 0.25.0: tables (`ListObjects` with their rows, columns and totals), `Range.AutoFilter` with criteria and `Worksheet.AutoFilter`, `SpecialCells`, hiding, copying, moving and protecting sheets, `CreateObject` for RegExp and FileSystemObject, `Print` zones. Done in 0.26.0: colours and patterns, `FormatConditions`, `Validation`, `GoalSeek`, the `Sort` object, `ChartObjects` with axes, legend and series, and the before close, before print, after save, double click, right click and calculate events. Done in 0.31.0: `MsgBox`, `InputBox`, `Application.InputBox` and the file dialogs ask in the window and the macro goes on with the answer, module and `Static` variables live between runs and events, and change events run on undo, redo and inserting or deleting. Also in 0.31.0: the rest of the language ([macros.md](macros.md#vba-macros)): class modules with events, interfaces and `Property` procedures, `Type`, `GoSub`, `Resume`, line numbers, arguments by reference, integer overflow, financial functions; and UserForms: their design is read from the file, shown in a window and run with their events. Done in 0.31.0: every file statement (`Input #`, `Get`, `Put`, `Seek`, records), `WithEvents` on the application, workbooks and sheets, date-period, date-group and icon filters with `AutoFilter.Filters`, and copying or moving a sheet into another open workbook. Done in 0.31.0: PivotTables ([macros.md](macros.md#pivottables)): caches, fields, items, calculated fields, sorting by a value, layout, refresh and `GetPivotData`; `Application.Match` and the like give their error back. Done in 0.31.0: `Application.OnTime`, `OnKey` and `CommandBars` (buttons in the context menus and an Add-ins tab), and `Range("A1") = 1` without `.Value`, which did nothing before. Still missing: a form designer, ActiveX/form-control events, a true `Decimal`, custom ribbon XML (`customUI`), `PivotFilters` and top-10 filters, `Range.Group` on a PivotTable and most Application dialogs; no Office
   Scripts compatibility; no plugin or custom function API. **Estimate:** 20–30 h.
 
 ### 22. AI features (F)
@@ -205,7 +213,14 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-23 | minor | §21: `OnTime`, `OnKey`, `CommandBars` and values given to cells without `.Value` done; custom ribbon XML listed as missing |
+| 2026-12-23 | minor | §8, §21: PivotTables from VBA; sorting by a value, subtotals per field and repeated labels done; what is left listed |
+| 2026-12-23 | minor | §21: VBA files, `WithEvents` on Excel objects, date and icon filters and sheets between open workbooks done |
+| 2026-12-22 | minor | §17: formatting of unedited shapes and text boxes kept on save; what is still lost listed |
+| 2026-12-22 | minor | §21: VBA class modules and the rest of the language done; what is left of it listed |
+| 2026-12-22 | minor | §21: VBA questions in the window, lasting variables and change events on undo, redo, insert and delete done; class modules listed |
 | 2026-12-23 | minor | §11: number, date and money formats and CSV separators follow the region |
+| 2026-12-23 | minor | §2: big workbooks open and AutoSave in the background, Find and statistics on every core; what is left measured |
 | 2026-12-22 | minor | §21: VBA conditional formats, validation, sorting, chart objects, goal seek and the remaining events done |
 | 2026-12-22 | minor | §21: VBA tables, filters with criteria, `SpecialCells`, sheet visibility, copy, move and protection, RegExp and FileSystemObject done; what is left listed |
 | 2026-12-21 | minor | §21: VBA events run (own approval), `Names`, `Union`/`Intersect`/`Areas` and R1C1 formulas done; the events and objects still missing listed |

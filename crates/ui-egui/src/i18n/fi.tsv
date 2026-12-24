@@ -1,0 +1,2081 @@
+# Finnish (fi) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+macros (VBA project) were kept	makrot (VBA-projekti) säilytettiin
+macros (VBA project) reference a missing part and were dropped	makrot (VBA-projekti) viittaavat puuttuvaan osaan, ja ne poistettiin
+macros (VBA project) could not be read and were dropped: {error}	makroja (VBA-projekti) ei voitu lukea, ja ne poistettiin: {error}
+This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm.	Tämä työkirja sisältää VBA-makroja. Celdas kysyy ennen niiden suorittamista Makrot-valikosta ja säilyttää ne, kun tallennat .xlsm-tiedostona.
+This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file.	Tämän työkirjan VBA-makroja ei voitu ladata, ja ne poistettiin, joten ne eivät ole tallennetussa tiedostossa. Säilytä alkuperäinen tiedosto.
+What this means	Mitä tämä tarkoittaa
+Run VBA macro '{name}'? It can change this workbook and read and write files on this computer.	Suoritetaanko VBA-makro ”{name}”? Se voi muuttaa tätä työkirjaa sekä lukea ja kirjoittaa tiedostoja tällä tietokoneella.
+Turn on the macros of '{name}' that run on their own? They can change this workbook and read and write files on this computer.	Otetaanko käyttöön ”{name}”-makrot, jotka suoritetaan itsestään? Ne voivat muuttaa tätä työkirjaa sekä lukea ja kirjoittaa tiedostoja tällä tietokoneella.
+Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer.	Suoritetaanko tämä rivi? Se voi kutsua tämän työkirjan makroja, jotka voivat muuttaa sitä sekä lukea ja kirjoittaa tiedostoja tällä tietokoneella.
+Run macro '{name}'? It {asks}.	Suoritetaanko makro ”{name}”? Se {asks}.
+Run {command} from '{name}'? It {why}.	Suoritetaanko {command} kohteesta ”{name}”? Se {why}.
+{list} and {last}	{list} ja {last}
+came with a workbook you opened	tuli avattuun työkirjaan mukana
+writes a file	kirjoittaa tiedoston
+reads a file	lukee tiedoston
+runs {command}, which {what}	suorittaa komennon {command}, joka {what}
+{n} items in this file were handled differently. First: {first}	{n} kohdetta tässä tiedostossa käsiteltiin eri tavalla. Ensimmäinen: {first}
+links to external workbooks were kept; they are not followed or refreshed	linkit ulkoisiin työkirjoihin säilytettiin; niitä ei seurata eikä päivitetä
+no styles part	ei tyyliosaa
+the workbook has no worksheets; added an empty sheet	työkirjassa ei ole laskentataulukoita; lisättiin tyhjä taulukko
+missing part {part}	puuttuva osa {part}
+skipped {part}: {error}	ohitettiin {part}: {error}
+sheet "{name}" has no part; skipped	taulukolla ”{name}” ei ole osaa; ohitettiin
+sheet "{name}" could not be read: {error}	taulukkoa ”{name}” ei voitu lukea: {error}
+PivotTables on sheet "{name}" could not be read: {error}	taulukon ”{name}” pivot-taulukoita ei voitu lukea: {error}
+a linked (not embedded) picture was skipped	linkitettyä (ei upotettua) kuvaa ohitettiin
+missing picture {target}	puuttuva kuva {target}
+chart {target} has no supported plot and was skipped	kaaviolla {target} ei ole tuettua piirrosta, ja se ohitettiin
+some cells refer to missing shared strings	osa soluista viittaa puuttuviin jaettuihin merkkijonoihin
+some date cells could not be read	osaa päivämääräsoluista ei voitu lukea
+some numeric cells could not be read	osaa numerosoluista ei voitu lukea
+what-if data tables are not supported; kept their values	mitä-jos-analyysin tietotaulukot eivät ole tuettuja; niiden arvot säilytettiin
+some Excel 2010 conditional format extensions were skipped	joitain Excel 2010:n ehdollisen muotoilun laajennuksia ohitettiin
+date filters in AutoFilters are not supported	päivämääräsuodattimia automaattisuodattimissa ei tueta
+a shared formula refers to a missing master cell; kept the cached value	jaettu kaava viittaa puuttuvaan pääsoluun; välimuistissa oleva arvo säilytettiin
+Record as:	Tallenna nimellä:
+Steps	Vaiheet
+Saved as the procedure {name}	Tallennettu menettelynä {name}
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	Tallennettu ”{name}” Visual Basicina moduulissa {module} ({steps} komento)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	Tallennettu ”{name}” Visual Basicina moduulissa {module} ({steps} komentoa)
+{count} could not be written as code and are comments	{count} ei voitu kirjoittaa koodiksi, ja ne ovat kommentteja
+Check VBA Code	Tarkista VBA-koodi
+Complete VBA Code	Täydennä VBA-koodi
+Create VBA Project	Luo VBA-projekti
+Debug VBA Macro	Vianjäljitä VBA-makro
+Run Click Macros	Suorita napsautusmakrot
+Turn On Automatic Macros	Ota automaattiset makrot käyttöön
+Describe VBA Name	Kuvaa VBA-nimi
+Find VBA Name Uses	Etsi VBA-nimen käytöt
+Format VBA Code	Muotoile VBA-koodi
+Run Immediate VBA	Suorita välitön VBA
+Back to the workbook	Takaisin työkirjaan
+Format Module	Muotoile moduuli
+Start Debugging	Aloita vianjäljitys
+Step Over	Ohita vaihe
+Step Out	Poistu vaiheesta
+Show or Hide the Panel	Näytä tai piilota paneeli
+Add a watch: a variable or an expression	Lisää tarkkailu: muuttuja tai lauseke
+Class	Luokka
+Close panel	Sulje paneeli
+Create Macro Project	Luo makroprojekti
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	Luo makroprojekti, jolla kirjoitat taulukoita käsitteleviä menettelyjä. Saat ehdotuksia kirjoittaessasi, sekä keskeytyskohdat ja vaiheittaisen vianjäljityksen.
+Debugging stopped.	Vianjäljitys pysäytettiin.
+Formatted the module.	Moduuli muotoiltiin.
+Module name	Moduulin nimi
+Module-level variables	Moduulitason muuttujat
+Next match	Seuraava osuma
+No definition found here.	Määritystä ei löytynyt täältä.
+No problems found.	Ongelmia ei löytynyt.
+No results	Ei tuloksia
+Nothing printed yet. Debug.Print writes here.	Ei vielä tulostettua. Debug.Print kirjoittaa tänne.
+OUTLINE	RAKENNE
+Open the macro in the editor	Avaa makro editorissa
+Open the macro in the editor and stop before its first step	Avaa makro editorissa ja pysähdy ennen ensimmäistä vaihetta
+PROJECT	PROJEKTI
+Paused at {module}, line {line}	Keskeytetty kohdassa {module}, rivi {line}
+Pick a module on the left to edit its code.	Valitse vasemmalta moduuli, jonka koodia haluat muokata.
+Previous match	Edellinen osuma
+Put the caret inside a Sub that takes no arguments to debug it.	Aseta kursori argumentittoman Sub-menettelyn sisään, jotta voit vianjäljittää sen.
+Put the caret inside a Sub that takes no arguments to run it.	Aseta kursori argumentittoman Sub-menettelyn sisään, jotta voit suorittaa sen.
+Ran “{name}” ({steps} steps)	Suoritettiin ”{name}” ({steps} vaihetta)
+Read-only while debugging	Vain luku vianjäljityksen aikana
+Record a Macro	Tallenna makro
+Replace with	Korvaa tekstillä
+Replaced {n} occurrences.	Korvattiin {n} esiintymää.
+Run-time error {number}: {message}	Suoritusaikainen virhe {number}: {message}
+Runs in the paused procedure	Suoritetaan keskeytetyssä menettelyssä
+Runs in this workbook, with the project's names	Suoritetaan tässä työkirjassa projektin nimillä
+Show replace	Näytä korvaus
+Start the macro with F8 to see its variables here.	Aloita makro F8-näppäimellä nähdäksesi sen muuttujat tässä.
+Stop debugging and keep the changes	Lopeta vianjäljitys ja säilytä muutokset
+The macro finished.	Makro päättyi.
+The module is already formatted.	Moduuli on jo muotoiltu.
+This procedure has no variables yet.	Tällä menettelyllä ei ole vielä muuttujia.
+Type a statement, or ? followed by an expression, and press Enter.	Kirjoita lause tai ? ja lauseke, ja paina Enter.
+Watches show the value of an expression at every step.	Tarkkailut näyttävät lausekkeen arvon jokaisessa vaiheessa.
+Whole word	Kokonainen sana
+Word	Sana
+Write macros in Visual Basic	Kirjoita makroja Visual Basicilla
+{errors} errors, {warnings} warnings	{errors} virhettä, {warnings} varoitusta
+{n} of {total}	{n} / {total}
+A module with that name exists.	Moduuli tällä nimellä on jo olemassa.
+Call Stack	Kutsupino
+Class Modules	Luokkamoduulit
+Immediate	Välitön
+Locals	Paikalliset
+New Module	Uusi moduuli
+Problems	Ongelmat
+Standard Modules	Vakiomoduulit
+Use letters, digits and _, starting with a letter.	Käytä kirjaimia, numeroita ja _-merkkiä, aloita kirjaimella.
+Watch	Tarkkailu
+Workbook and Sheets	Työkirja ja taulukot
+New VBA Macro	Uusi VBA-makro
+Write a new macro in Visual Basic	Kirjoita uusi makro Visual Basicilla
+Script · 1 step	Komentosarja · 1 vaihe
+Script · {n} steps	Komentosarja · {n} vaihetta
+Debug Macro	Vianjäljitysmakro
+Debug	Vianjäljitys
+Block not closed: “{open}” needs “{close}”	Lohkoa ei suljettu: ”{open}” vaatii ”{close}”
+“{name}” is not defined	”{name}” ei ole määritelty
+Variable “{name}” is never used	Muuttujaa ”{name}” ei käytetä koskaan
+“{close}” without a matching “{open}”	”{close}” ilman vastaavaa ”{open}”
+“{word}” without a matching “{block}”	”{word}” ilman vastaavaa ”{block}”
+“{exit}” is not valid here	”{exit}” ei ole sallittu tässä
+Unbalanced parentheses	Sulut eivät täsmää
+Missing closing quote	Lainausmerkin lopetus puuttuu
+A procedure needs a name	Menettelyllä on oltava nimi
+Statements are not allowed outside a procedure	Lauseet eivät ole sallittuja menettelyn ulkopuolella
+This operation is not allowed. The operation is attempting to merge cells in a table.	Tätä toimintoa ei sallita. Toiminto yrittää yhdistää taulukon soluja.
+Syntax error: {message}	Syntaksivirhe: {message}
+This workbook contains VBA. Save as .xlsm or .xltm to keep it.	Tämä työkirja sisältää VBA-koodia. Tallenna .xlsm- tai .xltm-muodossa, jotta se säilyy.
+Diagram	Kuvio
+Main menu	Päävalikko
+Preferences	Asetukset
+Keyboard shortcuts	Pikanäppäimet
+Keyboard Shortcuts	Pikanäppäimet
+Check for updates…	Tarkista päivitykset…
+Quit	Lopeta
+Window controls	Ikkunan ohjaimet
+Use the desktop's	Käytä työpöydän
+Minimize	Pienennä
+Maximize	Suurenna
+Restore	Palauta
+Decorative Text	Koristeteksti
+Paste	Liitä
+Paste Values	Liitä arvot
+Paste Formulas	Liitä kaavat
+Paste Formatting	Liitä muotoilu
+Transpose	Transponoi
+Paste Link	Liitä linkki
+Paste Special…	Liitä erikoisesti…
+Cut	Leikkaa
+Copy	Kopioi
+Format Painter (double-click to keep it on)	Muotoilusivellin (kaksoisnapsauta pitääksesi käytössä)
+Bold	Lihavoitu
+Italic	Kursivoitu
+Double Underline	Kaksoisalleviivaus
+Strikethrough	Yliviivaus
+Underline	Alleviivaus
+Increase Font Size	Suurenna fonttikokoa
+Decrease Font Size	Pienennä fonttikokoa
+Wrap Text	Rivitä teksti
+Merge & Center	Yhdistä ja keskitä
+Merge Cells	Yhdistä solut
+Merge Across	Yhdistä yli
+Unmerge Cells	Kumoa solujen yhdistäminen
+Fill Color	Täyttöväri
+Font Color	Fontin väri
+Borders	Reunat
+Top\nAlign	Ylös\nkohdistus
+Middle\nAlign	Keskelle\nkohdistus
+Bottom\nAlign	Alas\nkohdistus
+Left	Vasen
+Right	Oikea
+Center	Keskitä
+Horizontal	Vaakasuunnassa
+Vertical Text	Pystysuora teksti
+Decrease Indent	Pienennä sisennystä
+Increase Indent	Lisää sisennystä
+Orientation	Suunta
+Angle Counterclockwise	Kulma vastapäivään
+Angle Clockwise	Kulma myötäpäivään
+Rotate Text Up	Kierrä teksti ylös
+Rotate Text Down	Kierrä teksti alas
+Accounting Number Format	Kirjanpitomuoto
+Percent Style	Prosenttityyli
+Comma Style	Pilkkutyyli
+Increase Decimal	Lisää desimaalia
+Decrease Decimal	Vähennä desimaalia
+More Accounting Formats…	Lisää kirjanpitomuotoja…
+Conditional\nFormatting	Ehdollinen\nmuotoilu
+Conditional Formatting	Ehdollinen muotoilu
+Format\nas Table	Muotoile\ntaulukkona
+Cell\nStyles	Solu\ntyylit
+Format Cells…	Muotoile solut…
+Format Cell Alignment…	Muotoile solujen tasaus…
+Format\nPane	Muotoilu\nruutu
+Format	Muoto
+Insert	Lisää
+Header Menu|Insert	Lisää
+Insert Cells…	Lisää soluja…
+Delete	Poista
+Delete Cells…	Poista soluja…
+Insert Sheet Rows	Lisää taulukon rivejä
+Insert Sheet Columns	Lisää taulukon sarakkeita
+Delete Sheet Rows	Poista taulukon rivejä
+Delete Sheet Columns	Poista taulukon sarakkeita
+Row Height…	Rivin korkeus…
+AutoFit Row Height	Sovita rivin korkeus
+Column Width…	Sarakkeen leveys…
+AutoFit Column Width	Sovita sarakkeen leveys
+Default Width…	Oletusleveys…
+Hide Rows	Piilota rivit
+Unhide Rows	Näytä rivit
+Hide Columns	Piilota sarakkeet
+Unhide Columns	Näytä sarakkeet
+Lock Cell	Lukitse solu
+Clear	Tyhjennä
+Clear All	Tyhjennä kaikki
+Clear Formats	Tyhjennä muodot
+Clear Contents	Tyhjennä sisältö
+Clear Comments and Notes	Tyhjennä kommentit ja muistiinpanot
+Clear Hyperlinks	Tyhjennä linkit
+AutoSum	Automaattinen summa
+Flash\nFill	Pika-\ntäyttö
+Flash Fill	Pikatäyttö
+Fill	Täyttö
+Clear Print Area	Tyhjennä tulostusalue
+Find &\nSelect	Etsi ja\nvalitse
+Find…	Etsi…
+Replace…	Korvaa…
+Go To…	Siirry…
+Go To Special…	Siirry erikoiseen…
+PivotTable	Pivot-taulukko
+Recommended\nCharts	Suositellut\nkaaviot
+Table	Taulukko
+Pictures	Kuvat
+Shapes	Muodot
+Icons	Kuvakkeet
+Text\nBox	Tekstiruutu
+Comment	Kommentti
+New\nComment	Uusi\nkommentti
+New Note	Uusi muistiinpano
+Show/Hide Note	Näytä/piilota muistiinpano
+Header &\nFooter	Ylä- ja\nalatunniste
+Text to\nColumns	Teksti\nsarakkeisiin
+Link	Linkki
+Symbol	Symboli
+Equation	Yhtälö
+Insert New Equation...	Lisää uusi yhtälö...
+Sparklines	Sparklines
+Header & Footer	Ylä- ja alatunniste
+Draw with ink	Piirrä musteella
+Eraser	Pyyhekumi
+Ink to\nShape	Muste\nmuodoksi
+Select\nObjects	Valitse\nobjektit
+Themes	Teemat
+Margins	Marginaalit
+Left Margin	Vasen marginaali
+Right Margin	Oikea marginaali
+Top Margin	Yläreunan marginaali
+Bottom Margin	Alareunan marginaali
+Header Margin	Ylätunnisteen marginaali
+Footer Margin	Alatunnisteen marginaali
+Size	Koko
+Print\nArea	Tulostus-\nalue
+Set Print Area	Määritä tulostusalue
+Breaks	Sivunvaihdot
+Insert Page Break	Lisää sivunvaihto
+Remove Page Break	Poista sivunvaihto
+Reset All Page Breaks	Nollaa kaikki sivunvaihdot
+Print\nTitles	Tulosta\notsikot
+Narrow	Kapea
+Wide	Leveä
+Normal	Normaali
+Portrait	Pysty
+Landscape	Vaaka
+Custom Margins…	Mukautetut marginaalit…
+Insert\nFunction	Lisää\nfunktio
+Name\nManager	Nimien\nhallinta
+Define Name	Määritä nimi
+Use in Formula	Käytä kaavassa
+Create from Selection	Luo valinnasta
+Trace Precedents	Jäljitä lähtevät
+Trace Dependents	Jäljitä saapuvat
+Remove Arrows	Poista nuolet
+Show Formulas	Näytä kaavat
+Error Checking	Virheentarkistus
+Trace Error	Jäljitä virhe
+Circular References	Kiertävät viittaukset
+Python Mode	Python-tila
+Evaluate Formula	Arvioi kaava
+Watch Window	Tarkkailuikkuna
+Calculation\nOptions	Laskennan\nasetukset
+Calculate Now	Laske nyt
+Calculate Sheet	Laske taulukko
+Automatic	Automaattinen
+Automatic Except for Data Tables	Automaattinen paitsi tietotaulukot
+Manual	Manuaalinen
+Sort &\nFilter	Lajittele ja\nsuodata
+Sort	Lajittele
+Sort A to Z	Lajittele A–Ö
+Sort Z to A	Lajittele Ö–A
+Custom Sort…	Mukautettu lajittelu…
+Filter	Suodatin
+Reapply	Käytä uudelleen
+Get Data\n(Text/CSV)	Hae tiedot\n(teksti/CSV)
+Remove\nDuplicates	Poista\nkaksoiskappaleet
+Data\nValidation	Tietojen\nvahvistus
+Data Validation	Tietojen vahvistus
+Data Validation…	Tietojen vahvistus…
+Circle Invalid Data	Merkitse virheelliset tiedot
+Clear Validation	Tyhjennä vahvistus
+Group	Ryhmitä
+Ungroup	Pura ryhmitys
+Show Detail	Näytä yksityiskohdat
+Hide Detail	Piilota yksityiskohdat
+Subtotal	Välisumma
+What-If\nAnalysis	Mitä-jos-\nanalyysi
+Data Table…	Tietotaulukko…
+Scenario Manager…	Skenaariohallinta…
+Goal Seek…	Tavoitteen etsintä…
+Spelling	Oikeinkirjoitus
+Check\nAccessibility	Tarkista saavutettavuus
+Threaded Comments	Ketjutetut kommentit
+Show\nComments	Näytä\nkommentit
+Protect\nWorkbook	Suojaa\ntyökirja
+Unprotect\nSheet	Poista suojaus\ntaulukolta
+Protect Sheet…	Suojaa taulukko…
+Unprotect Sheet…	Poista taulukon suojaus…
+Comments	Kommentit
+Notes	Muistiinpanot
+Page Break\nPreview	Sivunvaihto-\nesikatselu
+Page\nLayout	Sivun\nasettelu
+Formula Bar	Kaavapalkki
+Name Box	Nimiruutu
+Cell Editor	Solueditori
+Font Size	Fonttikoko
+Gridlines	Ruudukko
+Headings	Otsikot
+Zoom	Zoomaus
+Magnification	Suurennus
+Fit selection	Sovita valintaan
+Forecast\nSheet	Ennustetaulukko
+Add footer	Lisää alatunniste
+Add header	Lisää ylätunniste
+Click to add data	Napsauta lisätäksesi tietoja
+Current Date	Nykyinen päivämäärä
+Current\nDate	Nykyinen\npäivämäärä
+Current\nTime	Nykyinen\nkellonaika
+Current Time	Nykyinen aika
+File Name	Tiedostonimi
+File\nName	Tiedoston\nnimi
+File\nPath	Tiedoston\npolku
+File Path	Tiedostopolku
+Footer	Alatunniste
+Different First Page	Eri ensimmäinen sivu
+Different Odd & Even Pages	Eri parittomat ja parilliset sivut
+Scale with Document	Skaalaa asiakirjan mukaan
+Align with Page Margins	Tasaa sivun marginaaleihin
+Go to Footer	Siirry alatunnisteeseen
+Go to Header	Siirry ylätunnisteeseen
+Go to\nFooter	Siirry\nalatunnisteeseen
+Go to\nHeader	Siirry\nylätunnisteeseen
+Header	Ylätunniste
+(none)	(ei mitään)
+Number\nof Pages	Sivujen\nmäärä
+Number of Pages	Sivujen määrä
+Page\nNumber	Sivun\nnumero
+Page Number	Sivunumero
+Ruler	Viivain
+Sheet Name	Taulukon nimi
+Sheet\nName	Taulukon\nnimi
+Animations	Animaatiot
+Glide the selection outline to the cell you move to instead of jumping there	Liu'uta valinnan ääriviivaa siirtyessäsi soluun hyppäämisen sijaan
+Insert Table Row	Lisää taulukon rivi
+Insert Table Column	Lisää taulukon sarake
+Delete Table Row	Poista taulukon rivi
+Delete Table Column	Poista taulukon sarake
+Insert Copied Cells	Lisää kopioidut solut
+Insert Copied Cells…	Lisää kopioidut solut…
+Insert Cut Cells	Lisää leikatut solut
+Insert Paste	Lisää liitä
+Previous	Edellinen
+Next	Seuraava
+Previous Comment	Edellinen kommentti
+Next Comment	Seuraava kommentti
+Show All Notes	Näytä kaikki muistiinpanot
+Convert to Comments	Muunna kommenteiksi
+Checkbox	Valintaruutu
+Insert checkboxes in the selected cells	Lisää valintaruudut valittuihin soluihin
+Button	Painike
+Slider	Liukusäädin
+Spin Button	Kääntönappi
+Draw a button that runs a macro or a command	Piirrä painike, joka suorittaa makron tai komennon
+Draw a slider that sets a whole number in a linked cell	Piirrä liukusäädin, joka asettaa kokonaisluvun linkitettyyn soluun
+Draw a spin button that steps a whole number in a linked cell	Piirrä kääntönappi, joka muuttaa kokonaislukua linkitetyssä solussa askel kerrallaan
+Edit Text	Muokkaa tekstiä
+Assign Action…	Määritä toiminto…
+Format Control…	Muotoile ohjain…
+Sheet\nRight-to-Left	Taulukko\noikealta vasemmalle
+Sheet Right-to-Left	Taulukko oikealta vasemmalle
+Data\nAnalysis	Data-\nanalyysi
+Data Analysis	Data-analyysi
+Solver	Ratkaisija
+Allow Edit\nRanges	Salli muokkausalueet
+Allow Edit Ranges	Salli muokkausalueet
+Drag to freeze columns	Vedä jäädyttääksesi sarakkeet
+Drag to freeze rows	Vedä jäädyttääksesi rivit
+Select\nData	Valitse\ndata
+File	Tiedosto
+Back	Takaisin
+New	Uusi
+Open	Avaa
+Info	Tiedot
+Save	Tallenna
+Save As	Tallenna nimellä
+Export	Vie
+Close	Sulje
+Options	Asetukset
+Account	Tili
+Product Information	Tuotetiedot
+About Celdas	Tietoja Celdasista
+Version	Versio
+The spreadsheet of Nodalia's office apps.	Nodalian toimistosovellusten laskentataulukko.
+Part of Nodalia	Osa Nodaliaa
+Website	Verkkosivusto
+Licence: MIT or Apache-2.0	Lisenssi: MIT tai Apache-2.0
+Includes work by the ArtCraft Team and other open-source authors (see NOTICE).	Sisältää ArtCraft-tiimin ja muiden avoimen lähdekoodin tekijöiden työtä (katso NOTICE).
+Platform	Alusta
+Licence	Lisenssi
+Version, website and licence	Versio, verkkosivusto ja lisenssi
+Blank workbook	Tyhjä työkirja
+Recent	Viimeisimmät
+No recent workbooks yet.	Ei vielä äskettäisiä työkirjoja.
+More templates	Lisää malleja
+More workbooks	Lisää työkirjoja
+Modified	Muokattu
+Not available	Ei saatavilla
+Just now	Juuri äsken
+Yesterday	Eilen
+{n} min ago	{n} min sitten
+{n} h ago	{n} h sitten
+{n} days ago	{n} päivää sitten
+{n} weeks ago	{n} viikkoa sitten
+{n} months ago	{n} kuukautta sitten
+{n} years ago	{n} vuotta sitten
+Browse…	Selaa…
+Not saved yet	Ei vielä tallennettu
+Location	Sijainti
+Sheets	Taulukot
+Protect Workbook	Suojaa työkirja
+Sheet structure is locked: sheets can't be added, moved, renamed or deleted.	Taulukkorakenne on lukittu: taulukoita ei voi lisätä, siirtää, nimetä uudelleen eikä poistaa.
+Lock the sheet structure so sheets can't be added, moved, renamed or deleted.	Lukitse taulukkorakenne, jotta taulukoita ei voi lisätä, siirtää, nimetä uudelleen eikä poistaa.
+Properties	Ominaisuudet
+Title	Otsikko
+Subject	Kohde
+Author	Tekijä
+Company	Yritys
+Keywords	Avainsanat
+Description	Kuvaus
+No workbook is open.	Mitään työkirjaa ei ole avattu.
+Save as type	Tallennusmuoto
+Excel Workbook (*.xlsx)	Excel-työkirja (*.xlsx)
+CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (pilkuilla erotettu) (*.csv)
+Web Page (*.html)	Verkkosivu (*.html)
+PDF (*.pdf)	PDF (*.pdf)
+Download	Lataa
+A CSV file, web page or PDF is a copy: the workbook keeps its own file.	CSV-tiedosto, verkkosivu tai PDF on kopio: työkirja säilyttää oman tiedostonsa.
+Save the workbook under another name or in another folder.	Tallenna työkirja toisella nimellä tai toiseen kansioon.
+Print Active Sheets	Tulosta aktiiviset taulukot
+Print Entire Workbook	Tulosta koko työkirja
+Fit Sheet on One Page	Sovita taulukko yhdelle sivulle
+Page Setup…	Sivun asetukset…
+Page {page} of {pages}	Sivu {page}/{pages}
+Nothing to print.	Ei tulostettavaa.
+Previous page	Edellinen sivu
+Next page	Seuraava sivu
+Create PDF	Luo PDF
+Save the sheet as a PDF document that keeps its page layout.	Tallenna taulukko PDF-asiakirjana, joka säilyttää sivuasettelun.
+Change File Type	Vaihda tiedostotyyppi
+CSV (Comma delimited)	CSV (pilkuilla erotettu)
+Save the active sheet as comma-separated text.	Tallenna aktiivinen taulukko pilkuilla erotettuna tekstinä.
+Web Page (.html)	Verkkosivu (.html)
+Save the workbook as a web page.	Tallenna työkirja verkkosivuna.
+Appearance	Ulkoasu
+AI assistant	Tekoälyavustaja
+Animate the selection outline	Animoi valinnan ääriviiva
+The outline glides to a new selection. Off, it jumps.	Ääriviiva liukuu uuteen valintaan. Pois päältä se hyppää.
+Stay on the cell	Pysy solussa
+After pressing Enter, move selection	Enterin painamisen jälkeen siirrä valintaa
+Move selection after pressing Enter	Siirrä valintaa Enterin painamisen jälkeen
+Shift+Enter moves the other way.	Shift+Enter siirtää toiseen suuntaan.
+Open a workbook to change how it calculates.	Avaa työkirja muuttaaksesi sen laskentatapaa.
+The assistant is part of the desktop app.	Avustaja on osa työpöytäsovellusta.
+Options|General	Yleiset
+Options|Save	Tallennus
+Options|Editing	Muokkaus
+Cancel Copy	Peruuta kopiointi
+Show formula bar	Näytä kaavapalkki
+Highlight the active cell's row	Korosta aktiivisen solun rivi
+Show the Start screen when Celdas starts	Näytä aloitusnäyttö Celdasin käynnistyessä
+Show thumbnails of recent files	Näytä äskettäisten tiedostojen esikatselukuvat
+Clear thumbnail cache	Tyhjennä esikatselukuvien välimuisti
+Display options for this workbook	Työkirjan näyttöasetukset
+Show horizontal scroll bar	Näytä vaakasuuntainen vierityspalkki
+Show vertical scroll bar	Näytä pystysuuntainen vierityspalkki
+Show sheet tabs	Näytä taulukkovälilehdet
+Edit Hyperlink…	Muokkaa hyperlinkkiä…
+Edit Hyperlink	Muokkaa hyperlinkkiä
+Open Hyperlink	Avaa hyperlinkki
+Remove Hyperlink	Poista hyperlinkki
+Resize formula bar	Muuta kaavapalkin kokoa
+Enable AutoComplete for cell values	Ota solujen arvojen automaattinen täydennys käyttöön
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	Salli TRANSLATE-, DETECTLANGUAGE- ja COPILOT-funktioiden kysyä tekoälymallilta (lähettää solun tekstin palveluntarjoajalle)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	Salli WEBSERVICE-funktion noutaa verkko-osoitteita (osoite lähetetään kyseiselle palvelimelle)
+Save .xlsx workbooks automatically after every change	Tallenna .xlsx-työkirjat automaattisesti jokaisen muutoksen jälkeen
+Workbook calculation	Työkirjan laskenta
+Enable iterative calculation	Ota iteratiivinen laskenta käyttöön
+Maximum Iterations:	Iteraatioiden enimmäismäärä:
+Maximum Change:	Suurin muutos:
+Maximum Iterations must be a whole number from 1 to 32767.	Iteraatioiden enimmäismäärän on oltava kokonaisluku väliltä 1–32767.
+Maximum Change must be a number of 0 or more.	Suurimman muutoksen on oltava luku, joka on 0 tai suurempi.
+Calculation settings are saved with the workbook.	Laskennan asetukset tallennetaan työkirjan mukana.
+Interface size	Käyttöliittymän koko
+Auto	Automaattinen
+100%	100 %
+Zoom to\nSelection	Zoomaa\nvalintaan
+Freeze\nPanes	Jäädytä\nruudut
+Freeze Panes	Jäädytä ruudut
+Freeze Top Row	Jäädytä yläin rivi
+Freeze First Column	Jäädytä ensimmäinen sarake
+Unfreeze Panes	Poista ruutujen jäädytys
+Dark Mode	Tumma tila
+Interface language	Käyttöliittymän kieli
+Command\nPalette	Komentopaletti
+Agent\nControl	Agentin\nohjaus
+Action\nJournal	Toimintoloki
+About\nCeldas	Tietoja\nCeldasista
+Share	Jaa
+Add Chart\nElement	Lisää kaavioelementti
+Change\nChart Type	Vaihda\nkaaviotyyppi
+Switch\nRow/Column	Vaihda rivi/sarake
+Data Labels: None	Tietotunnisteet: ei mitään
+Data Labels: Show	Tietotunnisteet: näytä
+Legend: None	Selite: ei mitään
+Legend: Bottom	Selite: alhaalla
+Legend: Top	Selite: ylhäällä
+Legend: Right	Selite: oikealla
+First slice angle	Ensimmäisen sektorin kulma
+Doughnut hole size	Rengaskaavion reiän koko
+Axis Options	Akselin asetukset
+Horizontal (X) axis	Vaaka-akseli (X)
+Value (Y) axis	Arvoakseli (Y)
+Axis minimum:	Akselin vähimmäisarvo:
+Axis maximum:	Akselin enimmäisarvo:
+Axis major unit:	Akselin pääjako:
+Axis number format:	Akselin lukumuoto:
+Logarithmic scale	Logaritminen asteikko
+Reset axis to automatic	Palauta akseli automaattiseksi
+Error Bars	Virhepalkit
+Show error bars	Näytä virhepalkit
+Error bar type:	Virhepalkin tyyppi:
+Fixed value	Kiinteä arvo
+Percent of value	Prosentti arvosta
+Standard deviations	Keskihajonnat
+Standard error	Keskivirhe
+Error amount:	Virhemäärä:
+Error bar direction:	Virhepalkin suunta:
+Both directions	Molemmat suunnat
+Plus only	Vain plus
+Minus only	Vain miinus
+Draw end caps	Piirrä päätteet
+Custom ranges	Mukautetut alueet
+Gridlines: None	Ruudukko: ei mitään
+Gridlines: Show	Ruudukko: näytä
+Chart\nTitle	Kaavion\notsikko
+Delete\nChart	Poista\nkaavio
+Convert\nto Range	Muunna\nalueeksi
+Table\nStyles	Taulukon\ntyylit
+Top 10 Items	Ylimmät 10 kohdetta
+Top 10%	Ylimmät 10 %
+Bottom 10 Items	Alimmat 10 kohdetta
+Bottom 10%	Alimmat 10 %
+Above Average	Keskiarvon yläpuolella
+Below Average	Keskiarvon alapuolella
+Clear Rules from Entire Sheet	Tyhjennä säännöt koko taulukosta
+Clear Rules from Selected Cells	Tyhjennä säännöt valituista soluista
+Constants	Vakiot
+Data Bars	Datapalkit
+Color Scales	Väriasteikot
+Icon Sets	Kuvakesarjat
+Home	Aloitus
+Draw	Piirrä
+Page Layout	Sivun asettelu
+Formulas	Kaavat
+Data	Tiedot
+Review	Tarkistus
+View	Näytä
+Automate	Automatisoi
+Table Design	Taulukon suunnittelu
+Chart Design	Kaavion suunnittelu
+Ready	Valmis
+Enter	Enter
+Edit	Muokkaa
+Point	Piste
+Calculate	Laske
+Select destination and press Enter or choose Paste	Valitse kohde ja paina Enter tai valitse Liitä
+General	Yleiset
+Number	Luku
+Currency	Valuutta
+Accounting	Kirjanpito
+Date	Päivämäärä
+Time	Aika
+Percentage	Prosenttiosuus
+Fraction	Murtoluku
+Scientific	Tieteellinen
+Text	Teksti
+Special	Erikois
+Custom	Mukautettu
+Short Date	Lyhyt päivämäärä
+Long Date	Pitkä päivämäärä
+More Number Formats…	Lisää lukumuotoja…
+Financial	Taloudellinen
+Recently Used	Viimeksi käytetyt
+Logical	Looginen
+Date & Time	Päivämäärä ja aika
+Lookup & Reference	Haku ja viittaus
+Math & Trig	Matematiikka ja trigonometria
+More Functions	Lisää funktioita
+Page Layout|Orientation	Suunta
+Display theme	Näytön teema
+System	Järjestelmä
+Light	Vaalea
+Dark	Tumma
+Sheet Options|View	Näytä
+Print	Tulosta
+Print What	Tulosta mitä
+PivotTable Fields	Pivot-taulukon kentät
+Choose fields to add to report:	Valitse raporttiin lisättävät kentät:
+Use a field's menu to move it between areas:	Siirrä kenttä alueiden välillä kentän valikon avulla:
+Filters	Suodattimet
+Columns	Sarakkeet
+Rows	Rivit
+Values	Arvot
+Move to Row Labels	Siirrä riviotsikoihin
+Move to Column Labels	Siirrä sarakeotsikoihin
+Move to Report Filter	Siirrä raporttisuodattimeen
+Move to Values	Siirrä arvoihin
+Summarize by Sum	Yhteenveto: summa
+Summarize by Count	Yhteenveto: lukumäärä
+Summarize by Average	Yhteenveto: keskiarvo
+Summarize by Max	Yhteenveto: enimmäisarvo
+Summarize by Min	Yhteenveto: vähimmäisarvo
+Show as No Calculation	Näytä ilman laskentaa
+Show as % of Grand Total	Näytä osuutena kokonaissummasta
+Show as Running Total	Näytä juoksevana summana
+Show as Rank	Näytä sijoituksena
+Group by Years	Ryhmittele vuosittain
+Group by Quarters	Ryhmittele neljänneksittäin
+Group by Months	Ryhmittele kuukausittain
+Remove Field	Poista kenttä
+Refresh	Päivitä
+Calculated Field…	Laskennallinen kenttä…
+Report Layout	Raportin asettelu
+Compact	Tiivis
+Outline	Ääriviiva
+Tabular	Taulukkomainen
+Insert Sheet	Lisää taulukko
+Rename	Nimeä uudelleen
+Move or Copy…	Siirrä tai kopioi…
+Duplicate	Monista
+Tab Color	Välilehden väri
+No Color	Ei väriä
+Hide	Piilota
+Unhide…	Näytä…
+Select All Sheets	Valitse kaikki taulukot
+AutoSave	Automaattitallennus
+AutoSave: save after every change (workbooks saved to a file)	Automaattitallennus: tallenna jokaisen muutoksen jälkeen (tiedostoon tallennetut työkirjat)
+Previous sheet	Edellinen arkki
+Next sheet	Seuraava taulukko
+All sheets	Kaikki taulukot
+New sheet (⇧F11)	Uusi taulukko (⇧F11)
+Text Box	Tekstikenttä
+Macros	Makrot
+Record Macro	Tallenna makro
+Stop Recording	Lopeta nauhoitus
+Use Relative References	Käytä suhteellisia viittauksia
+Run\nMacro	Suorita\nmakro
+Macros…	Makrot…
+Recording	Tallennus käynnissä
+Stop	Pysäytä
+New Macro	Uusi makro
+Show	Näytä
+Collapse dialog	Tiivistä valintaikkuna
+Expand dialog	Laajenna valintaikkuna
+OK	OK
+Cancel	Peruuta
+None	Ei mitään
+Font	Fontti
+Sample	Näyte
+Color:	Väri:
+Background Color:	Taustaväri:
+Category:	Luokka:
+Type (custom format code):	Tyyppi (mukautettu muotoilukoodi):
+Indent	Sisennys
+Vertical	Pystysuunnassa
+Wrap text	Rivitä teksti
+Shrink to fit	Pienennä tekstin kokoa sopimaan
+Reading direction	Lukusuunta
+Orientation (degrees)	Suunta (asteina)
+Subscript	Alaindeksi
+Superscript	Yläindeksi
+Locked	Lukittu
+Hidden	Piilotettu
+Locking cells or hiding formulas has no effect until you protect the worksheet (Review › Protect Sheet).	Solujen lukitseminen tai kaavojen piilottaminen ei vaikuta ennen kuin suojaat taulukon (Tarkistus › Suojaa taulukko).
+Auto Fill Options	Automaattitäytön asetukset
+Convert to Number	Muunna luvuksi
+Number Stored as Text	Numero tallennettu tekstinä
+Error checking options	Virheentarkistuksen asetukset
+Click to copy	Napsauta kopioidaksesi
+Split tabs	Jaa välilehdet
+Constraint Operator	Rajoitusoperaattori
+Select a Solving Method:	Valitse ratkaisumenetelmä:
+Insert Function…	Lisää funktio…
+More Functions…	Lisää funktioita…
+No functions match.	Yksikään funktio ei vastaa.
+Or select a category:	Tai valitse luokka:
+Search:	Hae:
+e.g. lookup, average, date	esim. haku, keskiarvo, päivämäärä
+No names defined	Nimiä ei ole määritetty
+Paste List	Liitä luettelo
+Paste Names…	Liitä nimet…
+Paste name	Liitä nimi
+Paste formulas that refer to the copied cells	Liitä kaavat, jotka viittaavat kopioituihin soluihin
+Reference:	Viittaus:
+Show password	Näytä salasana
+Sort On	Lajittelun perusta
+ (password)	(salasana)
+ (password, unlocked)	(salasana, lukitus avattu)
+$ English (United States)	$ englanti (Yhdysvallat)
+'{file}' is protected.	Tiedosto ”{file}” on suojattu.
+(No suggestions)	(Ei ehdotuksia)
+(unnamed)	(nimetön)
+100% Stacked Area	100 % pinottu alue
+100% Stacked Bar	100 % pinottu palkki
+100% Stacked Column	100 % pinottu pylväs
+20% - Accent1	20 % – Korostus 1
+20% - Accent2	20 % – Korostus 2
+20% - Accent3	20 % – Korostus 3
+20% - Accent4	20 % – Korostus 4
+20% - Accent5	20 % – Korostus 5
+20% - Accent6	20 % – Korostus 6
+3 Arrows	3 nuolta
+3 Symbols	3 symbolia
+3 Traffic Lights	3 liikennevaloa
+4 Ratings	4 tähteä
+40% - Accent1	40 % – Korostus 1
+40% - Accent2	40 % – Korostus 2
+40% - Accent3	40 % – Korostus 3
+40% - Accent4	40 % – Korostus 4
+40% - Accent5	40 % – Korostus 5
+40% - Accent6	40 % – Korostus 6
+5 Arrows	5 nuolta
+5 Quarters	5 neljännestä
+60% - Accent1	60 % – Korostus 1
+60% - Accent2	60 % – Korostus 2
+60% - Accent3	60 % – Korostus 3
+60% - Accent4	60 % – Korostus 4
+60% - Accent5	60 % – Korostus 5
+60% - Accent6	60 % – Korostus 6
+A Date Occurring…	Päivämäärä esiintyy…
+A to Z	A–Ö
+About	Tietoja
+Accent1	Korostus 1
+Accent2	Korostus 2
+Accent3	Korostus 3
+Accent4	Korostus 4
+Accent5	Korostus 5
+Accent6	Korostus 6
+Accessibility	Saavutettavuus
+Action	Toiminto
+Action Journal	Toimintahistoria
+Add	Lisää
+Add Chart Element	Lisää kaavioelementti
+Add subtotal to (columns, e.g. C,D):	Lisää välisumma (sarakkeisiin, esim. C,D):
+Add to Dictionary	Lisää sanakirjaan
+Add-in and Automation	Lisäosat ja automaatio
+Agent Control	Agentin ohjaus
+Aggregate duplicates using	Yhdistä kaksoiskappaleet käyttäen
+Align Left	Tasaa vasemmalle
+Align Right	Tasaa oikealle
+Alignment	Tasaus
+All	Kaikki
+All Borders	Kaikki reunat
+All Charts	Kaikki kaaviot
+All done. We made {count} replacements.	Valmista. Teimme {count} korvausta.
+All except borders	Kaikki paitsi reunat
+Allow	Salli
+Allow all users of this sheet to:	Salli tämän taulukon kaikille käyttäjille:
+Alpha:	Alfa:
+Analysis Tools	Analyysityökalut
+Anova: Single Factor	Anova: yksisuuntainen
+Any value	Mikä tahansa arvo
+Apply	Käytä
+Area	Pinta-ala
+Arrow	Nuoli
+At each change in (column letter):	Joka muutoksella sarakkeessa (sarakekirjain):
+AutoSum (⌘⇧T)	Automaattinen summa (⌘⇧T)
+Average	Keskiarvo
+Bad	Huono
+Bar	Palkki
+Before sheet (position, 0 = first):	Ennen taulukkoa (sijainti, 0 = ensimmäinen):
+Between…	Välillä…
+Bin Range (blank for automatic bins):	Luokkaväli (tyhjä automaattisille luokille):
+Blanks	Tyhjät
+Blue	Sininen
+Blue - White - Red	Sininen – valkoinen – punainen
+Bold (⌘B)	Lihavoitu (⌘B)
+Border	Reunus
+Bottom	Alareuna
+Bottom Align	Tasaa alareunaan
+Bottom Border	Alareuna
+Bottom Double Border	Alareunan kaksoisreuna
+Bottom margin (in):	Alamarginaali (tuumaa):
+Box & Whisker	Laatikko ja jana
+Bubble	Kupla
+By Changing Variable Cells:	Muutettavilla muuttujasoluilla:
+By changing cell:	Muuttamalla solua:
+Calculate Now (F9)	Laske nyt (F9)
+Calculate Sheet (⇧F9)	Laske taulukko (⇧F9)
+Calculation	Laskenta
+Calculation Options	Laskennan asetukset
+Cell Color	Solun väri
+Cell Styles	Solutyylit
+Cell Values	Solun arvot
+Center Across Selection	Keskitä valinnan yli
+Change	Muuta
+Change All	Muuta kaikki
+Change Chart Type	Muuta kaaviotyyppiä
+Chart	Kaavio
+Chart Title	Kaavion otsikko
+Chart data range:	Kaavion datan alue:
+Check Accessibility	Tarkista saavutettavuus
+Check Workbook	Tarkista työkirja
+Check Cell	Tarkista solu
+Choose a PNG or JPEG no larger than 16 MB.	Valitse PNG- tai JPEG-kuva, enintään 16 Mt.
+Clear Filter	Tyhjennä suodatin
+Clear Rules	Tyhjennä säännöt
+Clustered Bar	Ryhmitetty palkki
+Clustered Column	Ryhmitetty pylväs
+Column	Sarake
+Column Width	Sarakkeen leveys
+Column chart	Pylväskaavio
+Column or Bar	Pylväs tai palkki
+Column width (characters):	Sarakkeen leveys (merkkiä):
+Column widths	Sarakkeiden leveydet
+Columns (blank = all, e.g. A,C):	Sarakkeet (tyhjä = kaikki, esim. A,C):
+Combo	Yhdistelmä
+Comma	Pilkku
+Comma [0]	Pilkku [0]
+Comment:	Kommentti:
+Comments and notes (C)	Kommentit ja muistiinpanot (C)
+Comments pane	Kommenttiruutu
+Compatibility	Yhteensopivuus
+Conditional Formatting Rules Manager	Ehdollisen muotoilun sääntöjen hallinta
+Conditional formats	Ehdolliset muotoilut
+Confidence Level (%):	Luottamustaso (%):
+Confidence Level for Mean (%), blank for none:	Keskiarvon luottamustaso (%), tyhjä jos ei:
+Confidence interval	Luottamusväli
+Confidence level (%):	Luottamustaso (%):
+Constant is Zero	Vakio on nolla
+Contributors	Tekijät
+Convert Text to Columns	Muunna teksti sarakkeiksi
+Convert the last ink stroke to a shape	Muunna viimeisin piirtoviiva muodoksi
+Convert to Range	Muunna alueeksi
+Copies	Kopiot
+Copy (⌘C)	Kopioi (⌘C)
+Correlation	Korrelaatio
+Count	Laske
+CountA	LaskeA
+Covariance	Kovarianssi
+Create Forecast Worksheet	Luo ennustetaulukko
+Create Sparklines	Luo sparkline-kaaviot
+Create a copy	Luo kopio
+Cube	Kuutio
+Cumulative Percentage	Kumulatiivinen prosenttiosuus
+Currency [0]	Valuutta [0]
+Current region	Nykyinen alue
+Custom (%):	Mukautettu (%):
+Custom Sort	Mukautettu lajittelu
+Cut (⌘X)	Leikkaa (⌘X)
+Damping factor:	Vaimennuskerroin:
+Data Range:	Datan alue:
+Data and Model	Data ja malli
+Data validation	Tietojen validointi
+Database	Tietokanta
+Date unit	Päiväyksen yksikkö
+Day	Päivä
+Decimal	Desimaali
+Define Name…	Määritä nimi…
+Delete Comment	Poista kommentti
+Delete Sheet	Poista taulukko
+Delete chart	Poista kaavio
+Delete rows	Poista rivit
+Delete…	Poista…
+Description (optional):	Kuvaus (valinnainen):
+Descriptive Statistics	Kuvailevat tilastot
+Destination:	Kohde:
+Diagonal ↗	Vinosti ylös ↗
+Diagonal ↘	Vinosti alas ↘
+Dismiss	Hylkää
+Display:	Näyttö:
+Distributed	Tasaisesti jaettu
+Divide	Jaa
+Do you want to save the changes you made to {title}?	Haluatko tallentaa tekemäsi muutokset tiedostoon {title}?
+Don't Save	Älä tallenna
+Double	Kaksoisviiva
+Double Accounting	Kaksinkertainen kirjanpito
+Doughnut	Rengaskaavio
+Down	Alas
+Down, then over	Alas, sitten oikealle
+Drag to fill cells. Drag from inside a cell to select a range.	Vedä täyttääksesi soluja. Vedä solun sisältä valitaksesi alueen.
+Duplicate Values…	Kaksoisarvot…
+Edit Name	Muokkaa nimeä
+Edit chart title	Muokkaa kaavion otsikkoa
+Edit…	Muokkaa…
+End date:	Päättymispäivä:
+Engineering	Tekniikka
+Entire column	Koko sarake
+Entire row	Koko rivi
+Equal To…	Yhtä suuri kuin…
+Erase ink strokes	Poista piirtoviivat
+Error message:	Virheilmoitus:
+Error style	Virhetyyli
+Errors	Virheet
+Every command run in this session (replayable)	Jokainen tässä istunnossa suoritettu komento (toistettavissa)
+Expand formula bar	Laajenna kaavapalkki
+Explanatory Text	Selittävä teksti
+Exponential Smoothing	Eksponentiaalinen tasoitus
+Export as CSV…	Vie CSV-muodossa…
+Export as PDF…	Vie PDF-muodossa…
+Export as Web Page (.html)…	Vie verkkosivuna (.html)…
+F-Test Two-Sample for Variances	F-testi, kaksi otosta varianssille
+Fill missing points using	Täytä puuttuvat pisteet käyttäen
+Filter (⌘⇧F)	Suodatin (⌘⇧F)
+Filter by Selected Cell's Value	Suodata valitun solun arvon mukaan
+Find	Etsi
+Find & Select	Etsi ja valitse
+Find All	Etsi kaikki
+Find Next	Etsi seuraava
+Find and Replace	Etsi ja korvaa
+Find what:	Etsi:
+Finding printers…	Tulostimia etsitään…
+Fits inside the selected cell and moves with its content.	Mahtuu valittuun soluun ja liikkuu sen sisällön mukana.
+Flash Fill (⌘E)	Pikatäyttö (⌘E)
+Footer (in):	Alatunniste (tuumaa):
+Footer:	Alatunniste:
+Forecast Sheet	Ennustetaulukko
+Forecast end (date or number; blank: a third of the history):	Ennusteen loppu (päivämäärä tai luku; tyhjä: kolmasosa historiasta):
+Format Cells	Muotoile soluja
+Format Cells|Fill	Täyttö
+Format Chart Area…	Muotoile kaavion alue…
+Format Chart pane	Muotoile kaavioruutu
+Format as Table	Muotoile taulukoksi
+Format cells	Muotoile solut
+Format cells that are (value):	Muotoile solut, jotka ovat (arvo):
+Format cells that contain a date occurring:	Muotoile solut, joissa on päivämäärä, joka esiintyy:
+Format cells that contain the text:	Muotoile solut, jotka sisältävät tekstin:
+Format columns	Muotoile sarakkeet
+Format rows	Muotoile rivit
+Format values where this formula is true:	Muotoile arvot, joissa tämä kaava on tosi:
+Formats (T)	Muodot (T)
+Formula:	Kaava:
+Formulas (F)	Kaavat (F)
+Formulas and number formats	Kaavat ja lukumuodot
+Funnel	Suppilo
+GRG Nonlinear	GRG-epälineaarinen
+Go To	Siirry
+Go To Special	Siirry erikoiskohtiin
+Goal Seek	Tavoitteen etsintä
+Goal Seeking found a solution: {value}	Tavoitteen etsintä löysi ratkaisun: {value}
+Good	Hyvä
+Good, Bad and Neutral	Hyvä, huono ja neutraali
+Gradebook	Arvosanakirja
+Grayscale	Harmaasävy
+Greater Than…	Suurempi kuin…
+Green	Vihreä
+Green - White - Red	Vihreä – valkoinen – punainen
+Green - Yellow - Red	Vihreä – keltainen – punainen
+Green Fill with Dark Green Text	Vihreä täyttö tummanvihreällä tekstillä
+Grouped By:	Ryhmitelty:
+Growth	Kasvu
+Header (in):	Yläotsikko (tuumaa):
+Heading 1	Otsikko 1
+Heading 2	Otsikko 2
+Heading 3	Otsikko 3
+Heading 4	Otsikko 4
+Hex	Heksadesimaali
+Hidden: {sheets}	Piilotettu: {sheets}
+Hide Sheet	Piilota taulukko
+Hierarchy & more	Hierarkia ja lisää
+Highlight Cells Rules	Korostettujen solujen säännöt
+Highlighter	Korostuskynä
+Histogram	Histogrammi
+Horizontal (Category) Axis Labels:	Vaakasuuntaisen (luokka) akselin tunnisteet:
+Horizontal axis title:	Vaaka-akselin otsikko:
+Household Budget	Kotitalousbudjetti
+How agents drive Celdas (MCP / control channel)	Miten agentit ohjaavat Celdasia (MCP / ohjauskanava)
+Hypothesized Mean Difference:	Oletettu keskiarvoero:
+Ignore Once	Ohita kerran
+Ignore blank	Ohita tyhjät
+Import a text or CSV file	Tuo teksti- tai CSV-tiedosto
+In the last 7 days	Viimeisen 7 päivän aikana
+In-cell dropdown	Pudotusvalikko solussa
+Include forecast statistics	Sisällytä ennustetilastot
+Information	Tiedot
+Input	Tulo
+Input Range:	Syötealue:
+Input X Range:	Syötteen X-alue:
+Input Y Range:	Syötteen Y-alue:
+Input message:	Syötesanoma:
+Insert Calculated Field	Lisää laskettu kenttä
+Insert Chart	Lisää kaavio
+Insert Function	Lisää funktio
+Insert Function (⇧F3)	Lisää funktio (⇧F3)
+Insert Hyperlink	Lisää hyperlinkki
+Insert Link	Lisää linkki
+Insert Link (⌘K)	Lisää linkki (⌘K)
+Insert Slicer	Lisää viipalointi
+Insert a picture	Lisää kuva
+Insert a slicer to filter a table	Lisää viipalointi taulukon suodattamiseen
+Insert an icon	Lisää kuvake
+Insert rows	Lisää rivit
+Insert\nSlicer	Lisää\nviipalointi
+Insert…	Lisää…
+Inside Borders	Sisäreunat
+Interpolation	Interpolointi
+Interval:	Väli:
+Italic (⌘I)	Kursivointi (⌘I)
+Justify	Tasaa molemmat reunat
+Keep	Säilytä
+Keep Solver Solution	Säilytä ratkaisijan tulos
+Kth Largest (blank for none):	K:nneksi suurin (tyhjä: ei):
+Kth Smallest (blank for none):	K:nneksi pienin (tyhjä: ei):
+Labels in first row	Tunnisteet ensimmäisellä rivillä
+Last cell	Viimeinen solu
+Last month	Viime kuukausi
+Last week	Viime viikko
+Left Border	Vasen reuna
+Left margin (in):	Vasen marginaali (tuumaa):
+Legend Entries (Series)	Selitemerkinnät (sarjat)
+Less Than…	Pienempi kuin…
+Light Blue	Vaaleansininen
+Light Red Fill	Vaalean punainen täyttö
+Light Red Fill with Dark Red Text	Vaalean punainen täyttö tummanpunaisella tekstillä
+Line	Viiva
+Line chart	Viivakaavio
+Line or Area	Viiva tai alue
+Line with Markers	Viiva merkeillä
+Linear	Lineaarinen
+Link to (web address, e-mail or Sheet!A1):	Linkki (verkko-osoite, sähköposti tai Taulukko!A1):
+Linked Cell	Linkitetty solu
+Link…	Linkki…
+List	Luettelo
+Location Range:	Sijainnin alue:
+Macros and scripts in this workbook (Alt+F8)	Makrot ja skriptit tässä työkirjassa (Alt+F8)
+Make Unconstrained Variables Non-Negative	Tee rajoittamattomista muuttujista ei-negatiivisia
+Manage Rules…	Hallitse sääntöjä…
+Markers	Merkit
+Match case	Vastaa kirjainkokoa
+Match entire cell contents	Vastaa koko solun sisältöä
+Max	Suurin
+Maximum:	Enimmäisarvo:
+Median	Mediaani
+Middle Align	Keskitä pystysuunnassa
+Min	Pienin
+Minimum / Source / Formula:	Pienin / lähde / kaava:
+Models	Mallit
+Modify	Muokkaa
+Month	Kuukausi
+More Borders…	Lisää reunoja…
+More Colors…	Lisää värejä…
+More commands	Lisää komentoja
+Move or Copy	Siirrä tai kopioi
+Move or Copy Sheet…	Siirrä tai kopioi taulukko…
+Moving Average	Liukuva keskiarvo
+Multiply	Kerro
+My data has headers	Tiedoissani on otsikot
+My list has headers	Listassani on otsikot
+Name	Nimi
+Name Manager	Nimienhallinta
+Name:	Nimi:
+Neutral	Neutraali
+New Comment	Uusi kommentti
+New Name	Uusi nimi
+New Rule…	Uusi sääntö…
+New Workbook	Uusi työkirja
+New Worksheet Ply:	Uuden taulukon sijainti:
+New title (Modify):	Uusi otsikko (muokkaa):
+New…	Uusi…
+Next month	Seuraava kuukausi
+Next week	Seuraava viikko
+No Border	Ei reunaa
+No Fill	Ei täyttöä
+No picture selected	Kuvaa ei ole valittu
+No ranges yet.	Ei vielä alueita.
+Normal Probability	Normaali todennäköisyys
+Not in Dictionary ({cell}):	Ei sanakirjassa ({cell}):
+Note	Huomautus
+Note:	Huomautus:
+Number Format	Lukumuoto
+Numbers	Numerot
+One-sided	Yksipuolinen
+Open…	Avaa…
+Operation	Toiminto
+Orange	Oranssi
+Other:	Muu:
+Output	Tulos
+Output Range:	Tulosalue:
+Output options	Tulosvaihtoehdot
+Outside Borders	Ulkoreunat
+Oval	Soikio
+Over, then down	Oikealle, sitten alas
+Page Break Preview	Sivunvaihdon esikatselu
+Page Breaks	Sivunvaihdot
+Page Setup	Sivun asetukset
+Page order	Sivujärjestys
+Paper Size	Paperikoko
+Pareto (sorted histogram)	Pareto (lajiteltu histogrammi)
+Password	Salasana
+Password (optional):	Salasana (valinnainen):
+Password:	Salasana:
+Paste (⌘V)	Liitä (⌘V)
+Paste Special	Liitä määräten
+Pen\nBlack	Kynä\nMusta
+Pen\nBlue	Kynä\nSininen
+Pen\nRed	Kynä\nPunainen
+Percent	Prosentti
+Pick From Drop-down List…	Valitse pudotusvalikosta…
+Pick From List	Valitse luettelosta
+Picture file path (PNG or JPEG):	Kuvatiedoston polku (PNG tai JPEG):
+Pie	Piirakka
+Pie or Doughnut	Piirakka tai rengas
+Place Picture in Cell	Sijoita kuva soluun
+Place Picture over Cells	Sijoita kuva solujen päälle
+Place in Cell	Sijoita soluun
+Place over Cells	Sijoita solujen päälle
+Print Area	Tulostusalue
+Print Titles	Tulostettavat otsikot
+Print failed: the printing worker stopped.	Tulostus epäonnistui: tulostustyö pysähtyi.
+Print failed: {error}	Tulostus epäonnistui: {error}
+Print job submitted.	Tulostustyö lähetetty.
+Print job submitted: {receipt}	Tulostustyö lähetetty: {receipt}
+Printer	Tulostin
+Printer default	Printer default
+Printer discovery failed.	Tulostinten etsintä epäonnistui.
+Print…	Tulosta…
+Product	Tuote
+Protect Sheet	Suojaa taulukko
+Protect Structure and Windows	Suojaa rakenne ja ikkunat
+Protect Workbook structure	Suojaa työkirjan rakenne
+Protect\nSheet	Suojaa\ntaulukko
+Protection	Suojaus
+Purple	Violetti
+Quarterly Sales Dashboard	Neljännesvuosimyynnin hallintapaneeli
+Radar	Tutka
+Range password:	Alueen salasana:
+Ranges that stay editable when the sheet is protected:	Alueet, jotka pysyvät muokattavina taulukon ollessa suojattu:
+Rank and Percentile	Sijoitus ja prosenttipiste
+Recent Colors	Viimeisimmät värit
+Recommended Charts	Suositellut kaaviot
+Rectangle	Suorakulmio
+Red	Punainen
+Red - Yellow - Green	Punainen – keltainen – vihreä
+Red Border	Punainen reuna
+Red Text	Punainen teksti
+Redo	Tee uudelleen
+Redo (⌘Y)	Tee uudelleen (⌘Y)
+Refers To	Viittaa kohteeseen
+Refers to cells:	Viittaa soluihin:
+Refers to:	Viittaa:
+Refresh printers	Päivitä tulostimet
+Regression	Regressio
+Remove	Poista
+Remove Duplicates	Poista kaksoiskappaleet
+Remove the password (Modify)	Poista salasana (Muokkaa)
+Rename Sheet	Nimeä taulukko uudelleen
+Replace	Korvaa
+Replace All	Korvaa kaikki
+Replace with:	Korvaa:
+Residuals	Jäännökset
+Restore Original Values	Palauta alkuperäiset arvot
+Right Border	Oikea reuna
+Right margin (in):	Oikea marginaali (tuumaa):
+Rounded Rectangle	Pyöristetty suorakulmio
+Row Height	Rivin korkeus
+Row height (pixels):	Rivin korkeus (pikseliä):
+Save (⌘S)	Tallenna (⌘S)
+Save As…	Tallenna nimellä…
+Save Changes?	Tallennetaanko muutokset?
+Save a Copy	Tallenna kopio
+Save a Copy as Excel Workbook (.xlsx)…	Tallenna kopio Excel-työkirjana (.xlsx)…
+Save a copy as .{format}	Tallenna kopio muodossa .{format}
+Scatter	Sironta
+Scatter or Bubble	Hajontakaavio tai kupla
+Scatter with Lines	Hajontakaavio viivoilla
+Scope	Laajuus
+Scope (Workbook or sheet name):	Laajuus (työkirja tai taulukon nimi):
+ScreenTip:	Näyttövihje:
+Search	Haku
+Search Commands	Hae komentoja
+Search and run any command	Hae ja suorita mikä tahansa komento
+Search commands	Hae komentoja
+Search commands (⌘⇧Space)	Hae komentoja (⌘⇧Välilyönti)
+Seasonality (auto, 0 for none, or a season length):	Kausivaihtelu (automaattinen, 0 = ei, tai kauden pituus):
+Select	Valitse
+Select Data	Valitse tiedot
+Select Data Source	Valitse tietolähde
+Select Data…	Valitse tiedot…
+Select a chart first.	Valitse ensin kaavio.
+Select a printer	Valitse tulostin
+Select and move ink and shapes	Valitse ja siirrä piirrokset ja muodot
+Semicolon	Puolipiste
+Series	Sarja
+Series in	Sarjat sijainnissa
+Series{n}	Sarja{n}
+Series…	Sarjat…
+Set Objective:	Aseta tavoite:
+Set cell:	Aseta solu:
+Share: export or save a copy	Jaa: vie tai tallenna kopio
+Sheets: {sheets}	Taulukot: {sheets}
+Shift cells down	Siirrä solut alas
+Shift cells left	Siirrä solut vasemmalle
+Shift cells right	Siirrä solut oikealle
+Shift cells up	Siirrä solut ylös
+Show Formulas (⌃`)	Näytä kaavat (⌃`)
+Single	Yksittäinen
+Single Accounting	Yksinkertainen kirjanpito
+Skip blanks	Ohita tyhjät
+Slicer	Viipalointi
+Solve	Ratkaise
+Solver Parameters	Ratkaisijan parametrit
+Solver Results	Ratkaisijan tulokset
+Sort & Filter	Lajittelu ja suodatus
+Sort Ascending	Lajittele nousevasti
+Sort Descending	Lajittele laskevasti
+Sort by	Lajitteluperuste
+Source:	Lähde:
+Space	Välilyönti
+Special…	Erikoistoiminnot…
+Spelling (F7)	Oikeinkirjoitus (F7)
+Stacked Area	Pinottu alue
+Stacked Bar	Pinottu palkki
+Stacked Column	Pinottu pylväs
+Stacked Line	Pinottu viiva
+Standard Colors	Vakiovärit
+Standard Errors	Keskivirheet
+Standard Width	Vakioleveys
+Standard column width (pixels):	Sarakkeen vakioleveys (pikseliä):
+Standardized Residuals	Standardoidut jäännökset
+Start a conversation:	Aloita keskustelu:
+Start a new workbook	Aloita uusi työkirja
+Statistic	Tilasto
+Statistical	Tilastollinen
+Step value:	Askelarvo:
+Stock	Osake
+Stop value:	Lopetusarvo:
+Subject to the Constraints:	Rajoitusehtojen alaisena:
+Submitting print job…	Lähetetään tulostustyötä…
+Subtract	Vähennä
+Suggestions:	Ehdotukset:
+Sum	Summa
+Summary statistics	Tilastotiedot yhteenvetona
+Sunburst	Auringonpurkaus
+Switch Row/Column	Vaihda rivi/sarake
+Tab	Sarkain
+Table (⌘T)	Taulukko (⌘T)
+Table Styles	Taulukkotyylit
+Tab|Insert	Lisää
+Text length	Tekstin pituus
+Text that Contains…	Teksti, joka sisältää…
+Text to Columns	Teksti sarakkeiksi
+The output range already holds data. Replace it with the report?	Tulosalue sisältää jo tietoja. Korvataanko ne raportilla?
+The spelling check is complete for the entire sheet.	Oikeinkirjoituksen tarkistus on valmis koko taulukolle.
+Theme Colors	Teemavärit
+Themed Cell Styles	Teeman solutyylit
+Then by	Sitten
+There are no conditional formatting rules on this sheet.	Tässä taulukossa ei ole ehdollisen muotoilun sääntöjä.
+Thick Bottom Border	Paksu alareuna
+Thick Outside Borders	Paksut ulkoreunat
+This month	Tämä kuukausi
+This week	Tämä viikko
+This workbook	Tämä työkirja
+This workbook has no scripts or macros.	Tässä työkirjassa ei ole skriptejä tai makroja.
+Timeline range (blank: first column of the selection):	Aikajanan alue (tyhjä: valinnan ensimmäinen sarake):
+Title:	Otsikko:
+Titles and Headings	Otsikot ja nimikkeet
+To value:	Arvoon:
+To:	Loppuun:
+Today	Tänään
+Tomorrow	Huomenna
+Top	Ylhäällä
+Top Align	Tasaa ylös
+Top Border	Yläreuna
+Top and Bottom Border	Yläreuna ja alareunan kaksoisreuna
+Top and Double Bottom Border	Ylä- ja alareunan kaksoisreuna
+Top and Thick Bottom Border	Ylä- ja paksu alareuna
+Top margin (in):	Yläreunan marginaali (tuumaa):
+Top/Bottom Rules	Ylä-/alasäännöt
+Total	Yhteensä
+Transpose (E)	Transponoi (E)
+Treat consecutive delimiters as one	Käsittele peräkkäiset erottimet yhtenä
+Treemap	Puukartta
+Triangle	Kolmio
+Two-sided printing	Kaksipuolinen tulostus
+Two-sided: long edge	Kaksipuolinen: pitkä reuna
+Two-sided: short edge	Kaksipuolinen: lyhyt reuna
+Type	Teksti
+Type a command, e.g. freeze, chart, bold…	Kirjoita komento, esim. jäädytä, kaavio, lihavoi…
+Type to filter…	Kirjoita suodattaaksesi…
+Underline (⌘U)	Alleviivaus (⌘U)
+Undo	Kumoa
+Undo (⌘Z)	Kumoa (⌘Z)
+Undo list	Kumoushistoria
+Unhide	Näytä piilotettu
+Unhide Sheet…	Näytä piilotettu taulukko…
+Unhide sheet:	Näytä taulukko:
+Unlock with password	Avaa salasanalla
+Unprotect Sheet	Poista taulukon suojaus
+Unprotect Workbook	Poista työkirjan suojaus
+Up	Ylös
+Use AutoFilter	Käytä automaattisuodatinta
+Use function	Käytä funktiota
+Validation	Validointi
+Value	Arvo
+Value Of:	Arvo:
+Values (V)	Arvot (V)
+Values and number formats	Arvot ja lukumuodot
+Values range (blank: second column of the selection):	Arvoalue (tyhjä: valinnan toinen sarake):
+Variable 1 Range:	Muuttuja 1 -alue:
+Variable 2 Range:	Muuttuja 2 -alue:
+Version {version}	Versio {version}
+Vertical axis title:	Pystyakselin otsikko:
+Visible cells only	Vain näkyvät solut
+Warning	Varoitus
+Warning Text	Varoitusteksti
+Watch\nWindow	Seuraa-\nikkuna
+Waterfall	Vesiputous
+Web	Verkko
+Weekday	Viikonpäivä
+What-If Analysis	Mitä jos -analyysi
+White - Green	Valkoinen – vihreä
+White - Red	Valkoinen – punainen
+Whole number	Kokonaisluku
+Win/Loss	Voitto/tappio
+Within workbook	Työkirjan sisällä
+Workbook	Työkirja
+Workbook Statistics	Työkirjan tilastot
+Workbook\nStatistics	Työkirja\nTilastot
+Year	Vuosi
+Yellow Fill with Dark Yellow Text	Keltainen täyttö tummankeltaisella tekstillä
+Z to A	Z–A
+Zeros	Nollat
+Zoom In	Lähennä
+Zoom Out	Loitonna
+Zoom to 100%	Zoomaa 100 %:iin
+Zoom to Selection	Zoomaa valintaan
+Zoom…	Zoomaus…
+and:	ja:
+applies to	koskee
+between	välillä
+dashed	katkoviiva
+dotted	pisteviiva
+double	kaksinkertainen
+equal to	yhtä suuri kuin
+greater than	suurempi kuin
+greater than or equal to	suurempi tai yhtä suuri kuin
+less than	pienempi kuin
+less than or equal to	pienempi tai yhtä suuri kuin
+medium	keskivahva
+none	ei mitään
+not between	ei välillä
+not equal to	ei yhtä suuri kuin
+t-Test: Paired Two Sample for Means	t-testi: pariton kahden otoksen keskiarvoille
+t-Test: Two-Sample Assuming Equal Variances	t-testi: kaksi otosta, oletus yhtä suurista varianssista
+t-Test: Two-Sample Assuming Unequal Variances	t-testi: kaksi otosta, oletus eriävistä varianssista
+thick	paksu
+thin	ohut
+this workbook	tässä työkirjassa
+with	kanssa
+{count} cell(s) found	{count} solu(a) löytyi
+£ English (United Kingdom)	£ englanti (Yhdistynyt kuningaskunta)
+¥ Japanese	¥ japani
+— 1 step	— 1 vaihe
+— VBA project (preserved, not run)	— VBA-projekti (säilytetty, ei suoritettu)
+— {steps} steps	— {steps} vaihetta
+€ Euro	€ euro
+No printers found. Configure a system printer or export a PDF.	Tulostimia ei löytynyt. Määritä järjestelmän tulostin tai vie PDF.
+Protect workbook for: Structure (sheets can't be added, moved, renamed, hidden or deleted).	Suojaa työkirja: Rakenne (taulukkoja ei voi lisätä, siirtää, nimetä uudelleen, piilottaa tai poistaa).
+Forecast start (a date or number in the history; blank: after the last point):	Ennusteen alku (päivämäärä tai luku historiassa; tyhjä: viimeisen pisteen jälkeen):
+Header (&L left, &C center, &R right; &P page, &N pages, &D date, &A sheet):	Ylätunniste (&L vasen, &C keski, &R oikea; &P sivu, &N sivua, &D päivämäärä, &A taulukko):
+Restore Down	Palauta alas
+Add Level	Lisää taso
+Delete Level	Poista taso
+Copy Level	Kopioi taso
+Move Up	Siirrä ylös
+Move Down	Siirrä alas
+Order	Järjestys
+Sort|Column	Sarake
+Column {letters}	Sarake {letters}
+Smallest to Largest	Pienimmästä suurimpaan
+Largest to Smallest	Suurimmasta pienimpään
+Close the Sort dialog before switching or changing worksheets.	Sulje Lajittele-ikkuna ennen kuin vaihdat tai muutat taulukoita.
+Return to the original worksheet to sort, or cancel.	Palaa alkuperäiseen taulukkoon lajitellaksesi tai peruuta.
+Numerical Count	Numeerinen laskenta
+Minimum	Pienin
+Maximum	Suurin
+Circular References: {cell}	Kiertoviitteet: {cell}
+Width: {chars} ({pixels} pixels)	Leveys: {chars} ({pixels} pikseliä)
+Height: {points} ({pixels} pixels)	Korkeus: {points} ({pixels} pikseliä)
+Picture in cell	Kuva solussa
+Picture: {alt}	Kuva: {alt}
+Format Control: {name}	Muotoile säädin: {name}
+Error at character {position}: {message}	Virhe merkissä {position}: {message}
+Macro definitions are not supported in equations.	Makromäärittelyjä ei tueta yhtälöissä.
+A % can't be combined with a link in an equation.	% ei voi yhdistää linkkiin yhtälössä.
+Equations can nest at most 32 levels deep.	Yhtälöt voivat olla sisäkkäin enintään 32 tasoa syvyydeltään.
+An equation can be at most 4096 bytes long.	Yhtälö voi olla enintään 4096 tavua pitkä.
+An equation can have at most 2500 matrix cells (rows times the widest row).	Yhtälössä voi olla enintään 2500 matriisisolua (rivejä kerrottuna leveimmällä rivillä).
+This equation is too large to draw.	Tämä yhtälö on liian suuri piirrettäväksi.
+This equation could not be laid out.	Tätä yhtälöä ei voitu asetella.
+Saved macro “{name}” ({steps} step)	Tallennettu makro “{name}” ({steps} vaihe)
+Saved macro “{name}” ({steps} steps)	Tallennettu makro “{name}” ({steps} vaihetta)
+without {key}: another macro took it while recording	ilman {key}: toinen makro otti sen tallennuksen aikana
+Recording stopped	Tallennus pysäytettiin
+Macro “{name}” stopped: {message}	Makro “{name}” pysäytettiin: {message}
+Ran macro “{name}” ({steps} step)	Suoritettu makro “{name}” ({steps} vaihe)
+Ran macro “{name}” ({steps} steps)	Suoritettu makro “{name}” ({steps} vaihetta)
+Double superscript	Kaksinkertainen yläindeksi
+Double subscript	Kaksinkertainen alaindeksi
+Extra }	Ylimääräinen }
+Unexpected end of input in a macro argument	Syötteen odottamaton loppu makron argumentissa
+Expected \\right after \\left	Odotettiin \\right-komentoa \\left-komennon jälkeen
+\\middle must be within \\left and \\right	\\middle on oltava \\left- ja \\right-komentojen sisällä
+Invalid environment name	Virheellinen ympäristön nimi
+Expected \\end after environment body	Odotettiin \\end-komentoa ympäristön sisällön jälkeen
+Expected URL	Odotettiin URL-osoitetta
+\\tag requires an argument	\\tag vaatii argumentin
+only one infix operator per group	ryhmässä saa olla vain yksi infix-operaattori
+Expected color token	Odotettiin värimerkkiä
+Expected size for \\raisebox	Odotettiin kokoa \\raisebox-komennolle
+Expected size for \\rule width	Odotettiin \\rule-komennon leveyttä
+Expected size for \\rule height	Odotettiin \\rule-komennon korkeutta
+Cannot use both \\tag and \\nonumber in the same row	\\tag- ja \\nonumber-komentoja ei voi käyttää samalla rivillä
+Multiple \\tag in a row	Useita \\tag-komentoja rivillä
+\\tag must appear at the end of the row after the equation body	\\tag on oltava rivin lopussa yhtälön sisällön jälkeen
+Multiple \\nonumber in a row	Useita \\nonumber-komentoja rivillä
+\\nonumber must appear at the end of the row	\\nonumber on oltava rivin lopussa
+Too many tab characters: &	Liian monta sarkainmerkkiä: &
+Invalid column alignment for array	Virheellinen sarakkeen tasaus array-ympäristölle
+Expected column alignment character	Odotettiin sarakkeen tasausmerkkiä
+Expected l or c or r	Odotettiin l, c tai r
+Expected ]	Odotettiin ]
+Unexpected end of CD row after @	Odottamaton CD-rivin loppu merkin @ jälkeen
+Invalid column alignment for subarray	Virheellinen sarakkeen tasaus subarray-ympäristölle
+{subarray} can contain only one column	{subarray} voi sisältää vain yhden sarakkeen
+prooftree has a \\LeftLabel or \\RightLabel without a following inference command	prooftree-ympäristössä on \\LeftLabel tai \\RightLabel ilman seuraavaa päättelykomentoa
+Recursion limit exceeded	Rekursiorajoitus ylitetty
+Too many expansions: infinite loop or need to increase maxExpand setting	Liian monta laajennusta: ääretön silmukka tai maxExpand-asetusta on kasvatettava
+Expected raw style for \\htmlStyle	Odotettiin raakatyyliä \\htmlStyle-komennolle
+\\verb assertion failed	\\verb-väite epäonnistui
+Undefined control sequence: {name}	Määrittelemätön ohjaussekvenssi: {name}
+Expected '{expected}', got '{got}'	Odotettiin '{expected}', saatiin '{got}'
+Expected group after '{symbol}'	Odotettiin ryhmää merkin '{symbol}' jälkeen
+Expected delimiter as argument to '{function}'	Odotettiin erotinta funktion '{function}' argumentiksi
+Expected group as argument to '{function}'	Odotettiin ryhmää funktion '{function}' argumentiksi
+Got function '{function}' with no arguments as superscript	Funktio '{function}' ilman argumentteja yläindeksinä
+Got function '{function}' with no arguments as subscript	Funktio '{function}' ilman argumentteja alaindeksinä
+Got function '{function}' with no arguments as argument to '{parent}'	Funktio '{function}' ilman argumentteja funktion '{parent}' argumenttina
+Got function '{function}' with no arguments as \\tag	Funktio '{function}' ilman argumentteja \\tag-komennon sijasta
+Can't use function '{function}' in text mode	Funktiota '{function}' ei voi käyttää tekstitilassa
+Can't use function '{function}' in math mode	Funktiota '{function}' ei voi käyttää matematiikkatilassa
+Invalid color: '{color}'	Virheellinen väri: '{color}'
+Invalid size: '{size}'	Virheellinen koko: '{size}'
+Invalid unit: '{unit}'	Virheellinen yksikkö: '{unit}'
+Invalid delimiter '{delimiter}' after '{function}'	Virheellinen erotin '{delimiter}' funktion '{function}' jälkeen
+Invalid delimiter type '{type}' after '{function}'	Virheellinen erotintyyppi '{type}' funktion '{function}' jälkeen
+Invalid delimiter type '{type}'	Virheellinen erotintyyppi '{type}'
+No such environment: {name}	Ympäristöä ei ole: {name}
+Expected argument to \\begin{{name}}	Odotettiin argumenttia \\begin{{name}}-komennolle
+Mismatch: \\begin{{begin}} matched by \\end{{end}}	Epäsuhta: \\begin{{begin}} on suljettu \\end{{end}}-komennolla
+{command} valid only within array environment	{command} on sallittu vain array-ympäristössä
+Mismatched {command}	Epäsopiva {command}
+Expected & or \\\\ or \\cr or \\end, got '{got}'	Odotettiin & tai \\\\ tai \\cr tai \\end, saatiin '{got}'
+Unknown column alignment: {alignment}	Tuntematon sarakkeen tasaus: {alignment}
+Too many math in a row: expected {expected}, but got {got}	Liian monta matematiikkaosaa rivillä: odotettiin {expected}, saatiin {got}
+Unknown CD directive: @{directive}	Tuntematon CD-direktiivi: @{directive}
+Expected argument for {command}	Odotettiin argumenttia komennolle {command}
+{command} needs {count} premise(s), but only {available} available	{command} tarvitsee {count} premissin, mutta käytettävissä on vain {available}
+{command} valid only as a supported bussproofs command within prooftree	{command} on sallittu vain tuettuna bussproofs-komentona prooftree-ympäristössä
+prooftree ended with {count} proof stack item(s), expected 1	prooftree päättyi {count} todistuspinon kohteeseen, odotettiin 1
+\\@char has non-numeric argument {argument}	\\@char-argumentti ei ole numeerinen: {argument}
+\\@char with invalid code point {code}	\\@char virheellisellä koodipisteellä {code}
+Invalid environment name character: {character}	Virheellinen merkki ympäristön nimessä: {character}
+VBA macros in this workbook	VBA-makrot tässä työkirjassa
+Reverse the order	Käännä järjestys
+Grab bag	Sekalaiset
+No contributor data was built into this copy.	Tähän kopioon ei ole sisällytetty tekijätietoja.
+No model credits were built into this copy.	Tähän kopioon ei ole sisällytetty mallien tekijätietoja.
+Run a macro	Suorita makro
+Run a command	Suorita komento
+Macro name:	Makron nimi:
+This workbook has no macros yet.	Tässä työkirjassa ei ole vielä makroja.
+Run it on:	Suorita kohteessa:
+The selection when the button is pressed	Valinta, kun painiketta painetaan
+Always this range:	Aina tämä alue:
+Output to (optional):	Tulos (valinnainen):
+Command:	Komento:
+Parameters (JSON):	Parametrit (JSON):
+Text:	Teksti:
+Orientation:	Suunta:
+Debugging “{name}”	Virheenjäljitys: “{name}”
+Open the macro in the step editor	Avaa makro vaiheeditorissa
+Stop recording and save the macro	Lopeta tallennus ja tallenna makro
+Scripts in this workbook came from a file and are disabled.	Tämän työkirjan komentosarjat ovat peräisin tiedostosta ja ne on poistettu käytöstä.
+Trust Scripts	Luota komentosarjoihin
+Let this workbook's scripts run for the rest of this session	Salli tämän työkirjan komentosarjojen toiminta tämän istunnon loppuun asti
+Run	Suorita
+Step Into	Astu sisään
+Open the macro in the step editor and stop before its first step	Avaa makro vaiheeditorissa ja pysähdy ennen ensimmäistä vaihetta
+Create	Luo
+Write a new macro with this name	Kirjoita uusi makro tällä nimellä
+Options…	Asetukset…
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	Tässä työkirjassa on myös VBA-projekti. Celdas suorittaa sen makrot (kysyy ensin) ja säilyttää projektin tallennettaessa.
+Macro name: {name}	Makron nimi: {name}
+Shortcut key:	Pikanäppäin:
+Description:	Kuvaus:
+Preview	Esikatselu
+No comments on this sheet yet. Select a cell and choose New Comment.	Tällä taulukolla ei ole vielä kommentteja. Valitse solu ja valitse Uusi kommentti.
+Resolved	Ratkaistu
+Send	Lähetä
+Reply…	Vastaa…
+Add Watch (active cell)	Lisää seuranta (aktiivinen solu)
+Cell	Solu
+Formula	Kaava
+There are no shapes, pictures or charts on this sheet.	Tällä taulukolla ei ole muotoja, kuvia tai kaavioita.
+Bring Forward	Tuo eteen
+Send Backward	Vie taakse
+Select a chart to format it.	Valitse kaavio muotoillaksesi sen.
+The chart no longer exists.	Kaavio ei enää ole olemassa.
+Chart Type	Kaaviotyyppi
+Legend	Selite
+Elements	Elementit
+Data Labels	Tietotarrat
+Data Table	Datataulukko
+Available for column, bar, line, area and compatible combo charts.	Käytettävissä pylväs-, palkki-, viiva-, alue- ja yhteensopivissa yhdistelmäkaavioissa.
+Fill…	Täytä…
+Colors & Layout	Värit ja asettelu
+Layout {n}	Asettelu {n}
+LaTeX:	LaTeX:
+⌘/Ctrl+Enter to {verb}	⌘/Ctrl+Enter: {verb}
+Macro: {name}{dirty}	Makro: {name}{dirty}
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	Tämä makro on tiedostossa “{title}”. Vaihda sinne muokataksesi, tarkistaaksesi tai suorittaaksesi makron.
+Stop debugging	Lopeta virheenjäljitys
+Keep the changes the macro has made so far? They are one undo step either way.	Säilytetäänkö makron tähän mennessä tekemät muutokset? Ne ovat molemmissa tapauksissa yksi kumoamisvaihe.
+Undo Changes	Kumoa muutokset
+Keep Changes	Säilytä muutokset
+Save changes to macro “{name}”?	Tallennetaanko makron “{name}” muutokset?
+Runs with:	Suoritetaan:
+Changed so far: {changes}	Muutettu tähän mennessä: {changes}
+nothing	ei mitään
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	Tarkista näyttää ruudukossa, mitä makro lukee ja kirjoittaa. Napsauta vaiheen reunaa asettaaksesi keskeytyskohdan.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	Ei vielä vaiheita. Lisää vaihe valitsee komennon, tai tallenna se valinnalla Automatisointi › Tallenna makro.
+Breakpoint: the debugger stops before this step	Keskeytyskohta: virheenjäljitys pysähtyy ennen tätä vaihetta
+Run this step (a disabled step is skipped)	Suorita tämä vaihe (poistettu vaihe ohitetaan)
+Search commands, e.g. bold, sort, set…	Hae komentoja, esim. lihavoi, lajittele, aseta…
+No command matches.	Ei vastaavia komentoja.
+Rel	Suht
+Relative: a token that follows the input the macro runs on	Suhteellinen: merkki, joka seuraa syötettä, johon makro kohdistuu
+Absolute: always these cells	Absoluuttinen: aina nämä solut
+Tokens	Merkit
+= {cell} on the example	= {cell} esimerkissä
+Select a step to see its settings.	Valitse vaihe nähdäksesi sen asetukset.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	Tämän haaran vaiheet suoritetaan, kun Jos on {state}. Lisää vaihe lisää vaiheen tähän haaraan.
+Step {path} · {title}	Vaihe {path} · {title}
+Change…	Muuta…
+Enabled	Käytössä
+Breakpoint	Keskeytyskohta
+For each	Jokaiselle
+row	rivi
+column	sarake
+of:	alueelta:
+At most	Enintään
+times	kertaa
+Inside, Row (or Column) stands for the current one, e.g. Row.right.	Sisällä Row (tai Column) tarkoittaa nykyistä, esim. Row.right.
+If cell	Jos solu
+value	arvo
+Message:	Viesti:
+Undo what the macro did before stopping	Kumoa, mitä makro teki ennen pysäytystä
+parameter	parametri
+The ranges the macro works on. Each is checked before the macro runs.	Alueet, joilla makro toimii. Jokainen tarkistetaan ennen makron suorittamista.
+No inputs: the macro works on fixed cells only.	Ei syötteitä: makro toimii vain kiinteillä soluilla.
+Shape:	Muoto:
+range	alue
+single cell	yksi solu
+Data rows:	Datarivit:
+Columns:	Sarakkeet:
+First row holds column names	Ensimmäinen rivi sisältää sarakkeiden nimet
+Every cell must hold something	Jokaisessa solussa on oltava jotakin
+Each column must hold:	Jokaisen sarakkeen on sisällettävä:
+Example (what Check, Run and Debug use here):	Esimerkki (mitä Tarkista, Suorita ja Virheenjäljitys käyttävät tässä):
+Use current selection as example	Käytä nykyistä valintaa esimerkkinä
+Always run on this range	Suorita aina tällä alueella
+Otherwise the macro runs on the selection	Muutoin makro suoritetaan valinnalla
+Output anchor (what the Output token stands for):	Tuloksen ankkuri (mitä Tulos-merkki tarkoittaa):
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	Jätä tyhjäksi, jos mikään vaihe ei käytä Tulosta. Merkki kuten Input.right pitää sen datan vieressä.
+When results would land on cells that hold data:	Kun tulokset osuisivat soluihin, jotka sisältävät tietoja:
+Agents and other programs that run the macro get an error instead of the question.	Agentit ja muut makron suorittavat ohjelmat saavat virheen kysymyksen sijasta.
+May use files through: {list}	Voi käyttää tiedostoja kautta: {list}
+No macros in this workbook	Tässä työkirjassa ei ole makroja
+Table Name:	Taulukon nimi:
+Can't Undo	Ei voi kumota
+Undo {label}	Kumoa {label}
+Require Bounds on Variables	Vaadi rajat muuttujille
+Reset All	Nollaa kaikki
+Load/Save	Lataa/Tallenna
+Model Range:	Mallialue:
+Load	Lataa
+{range} already holds data. Replace it with the model?	{range} sisältää jo tietoja. Korvataanko ne mallilla?
+Don't Replace	Älä korvaa
+Reports:	Raportit:
+{n}. {kind}  applies to {ranges}	{n}. {kind} koskee aluetta {ranges}
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	Celdasia voi ohjata täysin agentit. Jokainen valikon kohta, painike ja ele on komento:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	Käytettävissä on {count} moottorin komentoa. Katso docs/mcp.md ja docs/control-protocol.md.
+↑  Sort Ascending	↑  Lajittele nousevasti
+↓  Sort Descending	↓  Lajittele laskevasti
+apply	käytä
+insert	lisää
+true	tosi
+false	epätosi
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	Näytä ja muokkaa tämän työkirjan VBA-koodia (Alt+F11)
+Modules	Moduulit
+Module	Moduuli
+Class module	Luokkamoduuli
+The code behind a sheet or the workbook	Taulukon tai työkirjan takana oleva koodi
+Remove Module	Poista moduuli
+New module name	Uuden moduulin nimi
+Add Module	Lisää moduuli
+Add Class	Lisää luokka
+Revert	Palauta
+Procedure	Menettely
+Remove module “{name}”?	Poistetaanko moduuli “{name}”?
+This can be undone with Undo until the workbook is closed.	Tämän voi kumota Kumoa-toiminnolla, kunnes työkirja suljetaan.
+Save changes to the VBA code?	Tallennetaanko VBA-koodin muutokset?
+The active workbook has no VBA project.	Aktiivisella työkirjalla ei ole VBA-projektia.
+The project has no modules.	Projektissa ei ole moduuleita.
+Module added.	Moduuli lisätty.
+Module removed.	Moduuli poistettu.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	Tallennettiin {n} moduulin koodi. Projektin muu osa säilytettiin ennallaan.
+All done. We made {n} replacements.	Valmista. Teimme {n} korvausta.
+Current value must be a whole number from 0 to {max}.	Nykyisen arvon on oltava kokonaisluku väliltä 0–{max}.
+Current value must be between {min} and {max}.	Nykyisen arvon on oltava väliltä {min}–{max}.
+Do you want to delete macro “{name}”?	Haluatko poistaa makron “{name}”?
+Do you want to delete script “{name}”?	Haluatko poistaa komentosarjan “{name}”?
+Run macro '{name}'? It came with a workbook you opened.	Suoritetaanko makro '{name}'? Se tuli avaamasi työkirjan mukana.
+{what}. Overwrite them, or move the data out of the way?	{what}. Korvataanko ne tai siirretäänkö tiedot pois tieltä?
+Ranges that stay editable when the sheet is protected:\n{summary}	Alueet, jotka pysyvät muokattavina taulukon ollessa suojattu:\n{summary}
+The model was saved to {range}.	Malli tallennettiin alueelle {range}.
+The parameters aren't valid JSON: {error}	Parametrit eivät ole kelvollista JSON-muotoa: {error}
+The picture on the clipboard can't be pasted: {error}	Leikepöydän kuvaa ei voi liittää: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	Kysymys koski työkirjaa “{book}”, joka ei ole enää aktiivinen työkirja, joten mitään ei tehty.
+{label} must be a whole number from 0 to {max}.	{label} on oltava kokonaisluku väliltä 0–{max}.
+ · at a breakpoint	· keskeytyskohdassa
+ · pass {at} of {of}	· kierros {at} / {of}
+, over no data	, tyhjien tietojen päällä
+, {n} of them hold data (red)	, {n} niistä sisältää tietoja (punaisella)
+. Later steps can't be previewed.	. Myöhempiä vaiheita ei voi esikatsella.
+Accent {n}	Korostus {n}
+Assign Action: {name}	Määritä toiminto: {name}
+Breakpoint {n}	Keskeytyskohta {n}
+Choose the cell to test.	Valitse testattava solu.
+Choose the range to repeat over.	Valitse alue, jonka yli toistetaan.
+Column {n}	Sarake {n}
+Height	Korkeus
+Width	Leveys
+If	Jos
+Repeat	Toista
+If {cell} is empty	Jos {cell} on tyhjä
+If {cell} isn't empty	Jos {cell} ei ole tyhjä
+If {cell} {op} {value}	Jos {cell} {op} {value}
+contains	sisältää
+Insert {symbol}	Lisää {symbol}
+Needs approval before it can run: it {asks}.	Vaatii hyväksynnän ennen suorittamista: se {asks}.
+Paused before step {step} · {what}	Keskeytetty ennen vaihetta {step} · {what}
+Select {range}	Valitse {range}
+Series {n}	Sarja {n}
+Set {cell} to {value}	Aseta {cell} arvoon {value}
+Show Data Table	Näytä datataulukko
+Step {n}: {text}	Vaihe {n}: {text}
+Stop: {message}	Pysäytys: {message}
+Stopped: {message}	Pysäytetty: {message}
+Stopped; the changes were undone.	Pysäytetty; muutokset kumottiin.
+The macro failed; nothing was changed.	Makro epäonnistui; mitään ei muutettu.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	Makro “{name}” on tiedostossa “{book}”. Vaihda sinne tallentaaksesi, tarkistaaksesi tai suorittaaksesi makron.
+There is no command “{id}”.	Komentoa “{id}” ei ole.
+{id} can't run in a macro: {why}.	{id} ei voi suorittaa makrossa: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: makron on mainittava se oikeuksissaan.
+Repeat for each row of {range}	Toista jokaiselle alueen {range} rivillä
+Repeat for each column of {range}	Toista jokaiselle alueen {range} sarakkeelle
+Check passed: writes {n} cell	Tarkistus onnistui: kirjoittaa {n} solun
+Check passed: writes {n} cells	Tarkistus onnistui: kirjoittaa {n} solua
+Ran {n} step.	Suoritettu {n} vaihe.
+Ran {n} steps.	Suoritettu {n} vaihetta.
+Finished: {n} step ran, one undo step.	Valmis: {n} vaihe suoritettu, yksi kumoamisvaihe.
+Finished: {n} steps ran, one undo step.	Valmis: {n} vaihetta suoritettu, yksi kumoamisvaihe.
+Stopped after {n} step; the changes were kept.	Pysäytetty {n} vaiheen jälkeen; muutokset säilytettiin.
+Stopped after {n} steps; the changes were kept.	Pysäytetty {n} vaiheen jälkeen; muutokset säilytettiin.
+Change the command	Muuta komentoa
+Add a step	Lisää vaihe
+{name} options	{name}: asetukset
+Actions	Toiminnot
+Activate Sheet	Aktivoi taulukko
+Active Field	Aktiivinen kenttä
+Add Field	Lisää kenttä
+Add Scenario	Lisää skenaario
+Add-ins	Lisäosat
+Advanced…	Lisäasetukset…
+Align	Tasaa
+All Scripts	Kaikki kirjoitusjärjestelmät
+Allow Edit Ranges…	Salli muokattavat alueet…
+Analysis	Analyysi
+Arrange	Järjestä
+Arrange All	Järjestä kaikki
+Assign Action	Määritä toiminto
+AutoFill	Automaattinen täyttö
+Background	Tausta
+Banded Columns	Vuorottelevat sarakkeet
+Banded Rows	Vuorottelevat rivit
+Calculated Field	Laskettu kenttä
+Calculations	Laskutoimitukset
+Cell Controls	Solujen säätimet
+Cells	Solut
+Change Chart Type…	Muuta kaaviotyyppiä…
+Change Colors	Muuta värejä
+Change Control Value	Muuta säätimen arvoa
+Change Data Source	Muuta tietolähdettä
+Chart Layouts	Kaavioasettelut
+Chart Properties	Kaavion ominaisuudet
+Chart Recommendations	Kaaviosuositukset
+Chart Styles	Kaavioiden tyylit
+Charts	Kaaviot
+Check Macro	Tarkista makro
+Check Value Against Validation	Tarkista arvo validoinnin mukaan
+Clear Slicer Filter	Tyhjennä viipaloinnin suodatin
+Clipboard	Leikepöytä
+Close Window	Sulje ikkuna
+Colors	Värit
+Consolidate…	Yhdistä…
+Controls	Säätimet
+Convert	Muunna
+Current Selection	Nykyinen valinta
+Custom Views…	Mukautetut näkymät…
+Customize Status Bar	Mukauta tilarivi
+Data Analysis…	Data-analyysi…
+Data Tools	Datatyökalut
+Defined Names	Määritellyt nimet
+Delete Chart	Poista kaavio
+Delete Macro	Poista makro
+Delete Name	Poista nimi
+Delete Object	Poista objekti
+Delete PivotTable	Poista pivot-taulukko
+Delete Scenario	Poista skenaario
+Delete Script	Poista komentosarja
+Delete Slicer	Poista viipalointi
+Drag and Drop	Vedä ja pudota
+Draw Border	Piirrä reuna
+Edit Cell	Muokkaa solua
+Edit Equation	Muokkaa yhtälöä
+Edit Text Box	Muokkaa tekstiruutua
+Editing	Muokkaus
+Effects	Tehosteet
+Encode Workbook	Salaa työkirja
+Enter Cell	Vahvista solu
+Evaluate	Laske
+Expand/Collapse Field	Laajenna/kutista kenttä
+Export as CSV	Vie CSV-muodossa
+Export as PDF	Vie PDF-muodossa
+Field List	Kenttäluettelo
+Fill Down	Täytä alas
+Fill Left	Täytä vasemmalle
+Fill Range With Input	Täytä alue syötteellä
+Fill Right	Täytä oikealle
+Fill Up	Täytä ylös
+Filter Column	Suodata sarake
+Filter Items	Suodata kohteet
+First Column	Ensimmäinen sarake
+Fonts	Fontit
+Forecast	Ennuste
+Form Controls	Lomakeohjaimet
+Format Control	Muotoile säädin
+Format Painter	Muotoilusivellin
+Format Selection	Muotoile valinta
+Formula Auditing	Kaavojen tarkastus
+From Table/Range	Taulukosta/alueesta
+From Text/CSV	Tekstistä/CSV:stä
+Function Library	Funktiokirjasto
+Get & Transform Data	Hae ja muunna tiedot
+Get Cell	Hae solu
+Get Data	Hae tiedot
+Get Macro	Hae makro
+Grand Totals	Kokonaissummat
+Group Field	Ryhmitä kenttä
+Header Row	Otsikkorivi
+Hide & Unhide	Piilota ja näytä
+Illustrations	Kuvitukset
+Ink Stroke	Tussiviiva
+Ink to Shape	Tussi muodoksi
+Inspect Workbook	Tarkista työkirja
+Lasso Select	Lasso-valinta
+Last Column	Viimeinen sarake
+Layout	Asettelu
+Links	Linkit
+List Commands	Komentoluettelo
+List Functions	Funktioluettelo
+List Macros	Makroluettelo
+List VBA Procedures	VBA-menettelyjen luettelo
+Load Model	Lataa malli
+Move Chart…	Siirrä kaaviota…
+Move Columns	Siirrä sarakkeet
+Move Field	Siirrä kenttä
+Move Object	Siirrä objekti
+Move Selection	Siirrä valintaa
+New Cell Style…	Uusi solutyyli…
+New Script	Uusi komentosarja
+New Window	Uusi ikkuna
+Next Cell in Selection	Seuraava solu valinnassa
+Next Corner of Selection	Seuraava valinnan kulma
+Next Sheet	Seuraava taulukko
+Object Properties	Objektin ominaisuudet
+Outline Settings	Ryhmittelyasetukset
+Pen	Kynä
+Picture	Kuva
+PivotChart	Pivot-kaavio
+PivotTable Analyze	Pivot-taulukon analyysi
+PivotTable Design	Pivot-taulukon suunnittelu
+PivotTable Layout	Pivot-taulukon asettelu
+PivotTable Options	Pivot-taulukon asetukset
+PivotTable Styles	Pivot-taulukon tyylit
+PivotTables	Pivot-taulukot
+Press Button	Paina painiketta
+Previous Sheet	Edellinen taulukko
+Print Gridlines	Tulosta ruudukkoviivat
+Print Headings	Tulosta otsikot
+Print Preview	Tulostuksen esikatselu
+Proofing	Oikolukeminen
+Protect	Suojaa
+Python Output	Python-tulos
+Queries & Connections	Kyselyt ja yhteydet
+Quick Layout	Pikaasettelu
+Read Range	Lue alue
+Recommended PivotTables	Suositellut pivot-taulukot
+Record Actions	Tallenna toiminnot
+Refresh All	Päivitä kaikki
+Remove VBA Module	Poista VBA-moduuli
+Rename Macro	Nimeä makro uudelleen
+Reply	Vastaa
+Resize Table	Muuta taulukon kokoa
+Resolve Thread	Ratkaise ketju
+Rotate	Kierrä
+Run Macro	Suorita makro
+Run Script	Suorita komentosarja
+Run VBA Macro	Suorita VBA-makro
+Save Macro	Tallenna makro
+Save Model	Tallenna malli
+Save VBA Module	Tallenna VBA-moduuli
+Save as Web Page	Tallenna verkkosivuna
+Scale to Fit	Mukauta sopimaan
+Scenario Summary	Skenaarioyhteenveto
+Scripting Tools	Komentosarjatyökalut
+Select All	Valitse kaikki
+Select Current Region	Valitse nykyinen alue
+Select Dependents	Valitse riippuvaiset
+Select Entire Column	Valitse koko sarake
+Select Entire Row	Valitse koko rivi
+Select Precedents	Valitse edeltäjät
+Selection Pane	Valintaruutu
+Selection Statistics	Valinnan tilastot
+Set Python Code	Aseta Python-koodi
+Set Values	Aseta arvot
+Shape Fill	Muodon täyttö
+Shape Outline	Muodon ääriviiva
+Shape Styles	Muodon tyylit
+Sheet Options	Taulukon asetukset
+Show Comments	Näytä kommentit
+Show Details	Näytä tiedot
+Show Horizontal Scroll Bar	Näytä vaakasuuntainen vierityspalkki
+Show Objects	Näytä objektit
+Show Outline Levels	Näytä ryhmittelytasot
+Show Outline Symbols	Näytä ryhmittelymerkit
+Show Scenario	Näytä skenaario
+Show Sheet Tabs	Näytä taulukkovälilehdet
+Show VBA Source	Näytä VBA-lähdekoodi
+Show Vertical Scroll Bar	Näytä pystysuuntainen vierityspalkki
+Show Zeros	Näytä nollat
+Shrink to Fit	Pienennä sopimaan
+Solver Reports	Ratkaisijan raportit
+Solver…	Ratkaisija…
+Sort Field	Lajittelukenttä
+Sort…	Lajittele…
+Split	Jaa
+Stop Action	Pysäytä toiminto
+Styles	Tyylit
+Subtotals	Välisummat
+Summarize with PivotTable	Tiivistä pivot-taulukolla
+Switch Window	Vaihda ikkunaa
+Switch Windows	Vaihda ikkunoita
+Symbols	Symbolit
+Table Name	Taulukon nimi
+Table Style Options	Taulukkotyylin asetukset
+Tables	Taulukot
+Thesaurus	Synonyymisanakirja
+Toggle Checkbox	Vaihda valintaruutua
+Toggle Slicer Value	Vaihda viipaloinnin arvoa
+Tools	Työkalut
+Total Row	Yhteenvetorivi
+Totals Function	Yhteissummafunktio
+Undo History	Kumoushistoria
+Value Field Settings	Arvokentän asetukset
+Window	Ikkuna
+Windows	Windows
+Workbook Views	Työkirjanäkymät
+Add Step	Lisää vaihe
+Advanced	Lisäasetukset
+Advanced Filter	Edistynyt suodatin
+Anova: Two-Factor With Replication	Anova: kaksisuuntainen toistolla
+Anova: Two-Factor Without Replication	Anova: kaksisuuntainen ilman toistoa
+Arrange Windows	Järjestä ikkunat
+Cascade	Porrasta
+Check	Tarkista
+Check for Updates…	Tarkista päivitykset…
+Code Editor	Koodieditori
+Constraint Cell Reference	Rajoitteen solun viite
+Constraint Value	Rajoitteen arvo
+Continue	Jatka
+Copy matching rows elsewhere	Kopioi vastaavat rivit muualle
+Criteria range (optional):	Kriteerialue (valinnainen):
+Delete columns	Poista sarakkeet
+Details	Tiedot
+Fourier Analysis	Fourier-analyysi
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG-epälineaarinen: sileän mallin paikallinen optimi nykyisistä arvoista.
+Inputs	Syötteet
+Insert Equation	Lisää yhtälö
+Insert columns	Lisää sarakkeita
+List range:	Luettelon alue:
+Most Recently Used	Viimeksi käytetyt
+New range for the table:	Taulukon uusi alue:
+No dictionary is available on this system (Celdas uses the system word list).	Tässä järjestelmässä ei ole sanakirjaa (Celdas käyttää järjestelmän sanalistaa).
+Paste Name	Liitä nimi
+Random Number Generation	Satunnaislukujen luonti
+Range:	Alue:
+Row height (points):	Rivin korkeus (pistettä):
+Run to Here	Suorita tähän asti
+Sampling	Otanta
+Select data for the chart first.	Valitse ensin kaavion tiedot.
+Select locked cells	Valitse lukitut solut
+Select unlocked cells	Valitse lukitsemattomat solut
+Settings	Asetukset
+Show matching rows in place	Näytä vastaavat rivit paikoillaan
+Step	Porras
+Summary columns to right of detail	Yhteenvetosarakkeet yksityiskohtien oikealla puolella
+Summary rows below detail	Yhteenvetorivit yksityiskohtien alla
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	Tämä työkirja pyytää avaamaan alla olevan osoitteen. Linkit voivat johtaa haitallisille sivustoille tai käynnistää muita ohjelmia: avaa se vain, jos luotat työkirjaan.\n\n{url}
+Tiled	Vieretysten
+Unique rows only	Vain yksilölliset rivit
+Windows of active workbook	Aktiivisen työkirjan ikkunat
+z-Test: Two Sample for Means	z-testi: kahden otoksen keskiarvot
+Expense Report	Kulukorvaus
+Invoice	Lasku
+Loan Calculator	Lainalaskuri
+Project Tracker	Projektin seuranta
+Savings Goal	Säästötavoite
+Stock Inventory	Varastoinventaario
+Weekly Planner	Viikkosuunnittelija
+Weekly Timesheet	Viikkotuntikirjanpito
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	Tässä työkirjassa ei ole VBA-projektia. Avaa .xlsm- (tai .xltm-) työkirja nähdäksesi ja muokataksesi sen makroja.
+Arrange\nAll	Järjestä\nkaikki
+New\nWindow	Uusi\nikkuna
+Check for\nUpdates…	Tarkista\npäivitykset…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Simplex LP: lineaarisille malleille; kokonais- ja binääriset rajoitteet haaroittamalla ja rajaamalla.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	Evolutionäärinen: geneettinen haku malleille, jotka eivät ole sileitä; jokainen muuttujasolu tarvitsee rajat.
+Agent Control (MCP)…	Agentin ohjaus (MCP)…
+Celdas on getnodalia.com	Celdas osoitteessa getnodalia.com
+Cells…	Solut…
+Collapse Ribbon	Tiivistä nauha
+Command Palette…	Komentopaletti…
+Conditional Formatting…	Ehdollinen muotoilu…
+Error Checking…	Virheentarkistus…
+Evaluate Formula…	Arvioi kaava…
+Function…	Funktio…
+Help	Ohje
+Name…	Nimi…
+New from Sample…	Uusi mallista…
+Picture…	Kuva…
+Preferences…	Asetukset…
+Properties…	Ominaisuudet…
+Remove Duplicates…	Poista kaksoiskappaleet…
+Rename Sheet…	Nimeä taulukko uudelleen…
+Save as Web Page…	Tallenna verkkosivuna…
+Sheet	Taulukko
+Sparklines…	Sparklinet…
+Spelling…	Oikeinkirjoitus…
+Subtotal…	Välisumma…
+Text to Columns…	Teksti sarakkeisiin…
+Settings…	Asetukset…
+Quit Celdas	Lopeta Celdas
+All Methods	Kaikki menetelmät
+Answer	Vastaus
+Ask (overwrite, shift down or shift right)	Kysy (korvaa, siirrä alas tai oikealle)
+Convergence:	Lähentyminen:
+Current step	Nykyinen vaihe
+Don't run	Älä suorita
+Evolutionary	Evolutionäärinen
+Integer Optimality (%):	Kokonaislukuoptimaalisuus (%):
+Limits	Rajat
+Max Evaluations:	Maks. arvioinnit:
+Maximum Generations without Improvement:	Enimmäismäärä sukupolvia ilman parannusta:
+Mutation Rate:	Mutaatiotaso:
+Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints.	Vaatii Simplex LP:n tai GRG-epälineaarisen, tavoitteen Max tai Min eikä kokonaislukurajoitteita.
+Needs an optimal or converged solution: Solver stopped before reaching one.	Vaatii optimaalisen tai lähentyneen ratkaisun: ratkaisija pysähtyi ennen sen saavuttamista.
+Overwrite the data	Korvaa tiedot
+Population Size:	Populaation koko:
+Random Seed:	Satunnaissiemen:
+Sensitivity	Herkkyys
+Shift the data down	Siirrä tiedot alas
+Shift the data right	Siirrä tiedot oikealle
+Writes	Kirjoittaa
+Writes over data	Kirjoittaa tietojen päälle
+any	mikä tahansa
+at least 	vähintään
+at most 	enintään
+doesn't equal	ei ole yhtä suuri kuin
+equals	on yhtä suuri kuin
+is at least	on vähintään
+is at most	on enintään
+is empty	on tyhjä
+is greater than	on suurempi kuin
+is less than	on pienempi kuin
+isn't empty	ei ole tyhjä
+Macros preserved (not executed)	Makrot säilytetty (ei suoritettu)
+blank translation for {english:?}	tyhjä käännös kohteelle {english:?}
+empty translation for {english:?}	käännös on tyhjä kohteelle {english:?}
+Sort Smallest to Largest	Lajittele pienimmästä suurimpaan
+Sort Largest to Smallest	Lajittele suurimmasta pienimpään
+Repeat All Item Labels	Toista kaikkien kohteiden otsikot
+Date Filters	Päivämääräsuodattimet
+(Select All)	(Valitse kaikki)
+(Select All Search Results)	(Valitse kaikki hakutulokset)
+This quarter	Tämä neljännes
+Last quarter	Viime neljännes
+Next quarter	Ensi neljännes
+This year	Tämä vuosi
+Last year	Viime vuosi
+Next year	Ensi vuosi
+Year to date	Vuoden alusta
+Yes	Kyllä
+No	Ei
+Retry	Yritä uudelleen
+Abort	Keskeytä
+Ignore	Ohita
+Stop Macro	Pysäytä makro
+The macro was stopped.	Makro pysäytettiin.
+File name:	Tiedostonimi:
+The number is not valid.	Luku ei kelpaa.
+The reference is not valid.	Viittaus ei kelpaa.
+The entry is not valid.	Syöte ei kelpaa.

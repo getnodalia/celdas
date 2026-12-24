@@ -1,0 +1,2081 @@
+# Bosnian (Latin script) (bs) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+macros (VBA project) were kept	makroi (VBA projekat) su zadržani
+macros (VBA project) reference a missing part and were dropped	makroi (VBA projekat) upućuju na nedostajući dio i odbačeni su
+macros (VBA project) could not be read and were dropped: {error}	makroi (VBA projekat) nisu mogli biti pročitani i odbačeni su: {error}
+This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm.	Ova radna knjiga sadrži VBA makroe. Celdas traži dozvolu prije nego ih pokrene iz Makroa i zadržava ih kada sačuvate kao .xlsm.
+This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file.	VBA makroi ove radne knjige nisu mogli biti učitani i odbačeni su, pa neće biti u sačuvanoj datoteci. Sačuvajte originalnu datoteku.
+What this means	Šta ovo znači
+Run VBA macro '{name}'? It can change this workbook and read and write files on this computer.	Pokrenuti VBA makro „{name}“? Može promijeniti ovu radnu knjigu i čitati i pisati datoteke na ovom računaru.
+Turn on the macros of '{name}' that run on their own? They can change this workbook and read and write files on this computer.	Uključiti makroe „{name}“ koji se pokreću sami? Mogu promijeniti ovu radnu knjigu i čitati i pisati datoteke na ovom računaru.
+Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer.	Pokrenuti ovaj red? Može pozvati makroe ove radne knjige, koji mogu promijeniti radnu knjigu i čitati i pisati datoteke na ovom računaru.
+Run macro '{name}'? It {asks}.	Pokrenuti makro „{name}“? Ovaj makro {asks}.
+Run {command} from '{name}'? It {why}.	Pokrenuti {command} iz „{name}“? Ovaj makro {why}.
+{list} and {last}	{list} i {last}
+came with a workbook you opened	je stigao uz radnu knjigu koju ste otvorili
+writes a file	upisuje datoteku
+reads a file	čita datoteku
+runs {command}, which {what}	pokreće {command}, što {what}
+{n} items in this file were handled differently. First: {first}	{n} stavki u ovoj datoteci obrađeno je drugačije. Prva: {first}
+links to external workbooks were kept; they are not followed or refreshed	veze ka vanjskim radnim knjigama su zadržane; ne prate se niti osvježavaju
+no styles part	nema dijela sa stilovima
+the workbook has no worksheets; added an empty sheet	radna knjiga nema listova; dodan je prazan list
+missing part {part}	nedostaje dio {part}
+skipped {part}: {error}	preskočen dio {part}: {error}
+sheet "{name}" has no part; skipped	list „{name}“ nema dio; preskočen
+sheet "{name}" could not be read: {error}	list „{name}“ nije mogao biti pročitan: {error}
+PivotTables on sheet "{name}" could not be read: {error}	Pivot tabele na listu „{name}“ nisu mogle biti pročitane: {error}
+a linked (not embedded) picture was skipped	povezana (ne ugrađena) slika je preskočena
+missing picture {target}	nedostaje slika {target}
+chart {target} has no supported plot and was skipped	grafikon {target} nema podržan prikaz i preskočen je
+some cells refer to missing shared strings	neke ćelije upućuju na nedostajuće dijeljene stringove
+some date cells could not be read	neke ćelije s datumom nisu mogle biti pročitane
+some numeric cells could not be read	neke numeričke ćelije nisu mogle biti pročitane
+what-if data tables are not supported; kept their values	tabele podataka za analizu „šta-ako“ nisu podržane; zadržane su njihove vrijednosti
+some Excel 2010 conditional format extensions were skipped	neka proširenja uslovnog formatiranja iz Excel 2010 su preskočena
+date filters in AutoFilters are not supported	filteri datuma u automatskim filterima nisu podržani
+a shared formula refers to a missing master cell; kept the cached value	dijeljena formula upućuje na nedostajuću glavnu ćeliju; zadržana je keširana vrijednost
+Record as:	Snimi kao:
+Steps	Koraci
+Saved as the procedure {name}	Sačuvano kao procedura {name}
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	Snimljeno „{name}“ kao Visual Basic u {module} ({steps} komanda)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	Snimljeno „{name}“ kao Visual Basic u {module} ({steps} komandi)
+{count} could not be written as code and are comments	{count} nije moguće zapisati kao kod, pa su komentari
+Check VBA Code	Provjeri VBA kod
+Complete VBA Code	Dovrši VBA kod
+Create VBA Project	Kreiraj VBA projekat
+Debug VBA Macro	Ispravi greške u VBA makrou
+Run Click Macros	Pokreni makroe za klik
+Turn On Automatic Macros	Uključi automatske makroe
+Describe VBA Name	Opiši VBA naziv
+Find VBA Name Uses	Pronađi upotrebe VBA naziva
+Format VBA Code	Formatiraj VBA kod
+Run Immediate VBA	Pokreni VBA u trenutnom prozoru
+Back to the workbook	Nazad na radnu knjigu
+Format Module	Formatiraj modul
+Start Debugging	Pokreni ispravljanje grešaka
+Step Over	Preskoči
+Step Out	Izađi iz koraka
+Show or Hide the Panel	Prikaži ili sakrij panel
+Add a watch: a variable or an expression	Dodaj praćenje: varijablu ili izraz
+Class	Klasa
+Close panel	Zatvori panel
+Create Macro Project	Kreiraj makro projekat
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	Kreirajte makro projekat za pisanje procedura koje rade s vašim listovima, uz prijedloge dok kucate, tačke prekida i ispravljanje grešaka korak po korak.
+Debugging stopped.	Ispravljanje grešaka je zaustavljeno.
+Formatted the module.	Modul je formatiran.
+Module name	Naziv modula
+Module-level variables	Varijable na nivou modula
+Next match	Sljedeće podudaranje
+No definition found here.	Ovdje nije pronađena definicija.
+No problems found.	Nisu pronađeni problemi.
+No results	Nema rezultata
+Nothing printed yet. Debug.Print writes here.	Još ništa nije ispisano. Debug.Print piše ovdje.
+OUTLINE	PREGLED
+Open the macro in the editor	Otvori makro u uređivaču
+Open the macro in the editor and stop before its first step	Otvori makro u uređivaču i zaustavi se prije prvog koraka
+PROJECT	PROJEKAT
+Paused at {module}, line {line}	Pauzirano u {module}, red {line}
+Pick a module on the left to edit its code.	Odaberite modul lijevo da uredite njegov kod.
+Previous match	Prethodno podudaranje
+Put the caret inside a Sub that takes no arguments to debug it.	Postavite kursor unutar Sub procedure bez argumenata da ispravite greške.
+Put the caret inside a Sub that takes no arguments to run it.	Postavite kursor unutar Sub procedure bez argumenata da je pokrenete.
+Ran “{name}” ({steps} steps)	Pokrenuto „{name}“ ({steps} koraka)
+Read-only while debugging	Samo za čitanje tokom ispravljanja grešaka
+Record a Macro	Snimi makro
+Replace with	Zamijeni sa
+Replaced {n} occurrences.	Zamijenjeno je {n} pojava.
+Run-time error {number}: {message}	Greška pri izvršavanju {number}: {message}
+Runs in the paused procedure	Izvršava se u pauziranoj proceduri
+Runs in this workbook, with the project's names	Izvršava se u ovoj radnoj knjizi, s nazivima projekta
+Show replace	Prikaži zamjenu
+Start the macro with F8 to see its variables here.	Pokrenite makro tipkom F8 da vidite njegove varijable ovdje.
+Stop debugging and keep the changes	Zaustavi ispravljanje grešaka i zadrži promjene
+The macro finished.	Makro je završen.
+The module is already formatted.	Modul je već formatiran.
+This procedure has no variables yet.	Ova procedura još nema varijable.
+Type a statement, or ? followed by an expression, and press Enter.	Ukucajte naredbu ili ? i izraz, pa pritisnite Enter.
+Watches show the value of an expression at every step.	Praćenja prikazuju vrijednost izraza u svakom koraku.
+Whole word	Cijela riječ
+Word	Riječ
+Write macros in Visual Basic	Pišite makroe u Visual Basicu
+{errors} errors, {warnings} warnings	{errors} grešaka, {warnings} upozorenja
+{n} of {total}	{n} od {total}
+A module with that name exists.	Modul s tim nazivom već postoji.
+Call Stack	Stek poziva
+Class Modules	Klasni moduli
+Immediate	Trenutni
+Locals	Lokalne
+New Module	Novi modul
+Problems	Problemi
+Standard Modules	Standardni moduli
+Use letters, digits and _, starting with a letter.	Koristite slova, cifre i _, počevši slovom.
+Watch	Praćenje
+Workbook and Sheets	Radna knjiga i listovi
+New VBA Macro	Novi VBA makro
+Write a new macro in Visual Basic	Napišite novi makro u Visual Basicu
+Script · 1 step	Skripta · 1 korak
+Script · {n} steps	Skripta · {n} koraka
+Debug Macro	Ispravi greške u makrou
+Debug	Ispravi greške
+Block not closed: “{open}” needs “{close}”	Blok nije zatvoren: „{open}“ treba „{close}“
+“{name}” is not defined	„{name}“ nije definisan
+Variable “{name}” is never used	Varijabla „{name}“ se nikada ne koristi
+“{close}” without a matching “{open}”	„{close}“ bez odgovarajućeg „{open}“
+“{word}” without a matching “{block}”	„{word}“ bez odgovarajućeg „{block}“
+“{exit}” is not valid here	„{exit}“ ovdje nije valjano
+Unbalanced parentheses	Neuravnotežene zagrade
+Missing closing quote	Nedostaje zatvoreni navodnik
+A procedure needs a name	Procedura mora imati naziv
+Statements are not allowed outside a procedure	Naredbe nisu dozvoljene van procedure
+This operation is not allowed. The operation is attempting to merge cells in a table.	Ova operacija nije dozvoljena. Operacija pokušava spojiti ćelije u tabeli.
+Syntax error: {message}	Sintaksna greška: {message}
+This workbook contains VBA. Save as .xlsm or .xltm to keep it.	Ova radna knjiga sadrži VBA. Sačuvajte kao .xlsm ili .xltm da ga zadržite.
+Diagram	Dijagram
+Main menu	Glavni meni
+Preferences	Postavke
+Keyboard shortcuts	Prečice na tastaturi
+Keyboard Shortcuts	Prečice na tastaturi
+Check for updates…	Provjeri ažuriranja…
+Quit	Izlaz
+Window controls	Kontrole prozora
+Use the desktop's	Koristi kontrole radnog okruženja
+Minimize	Minimiziraj
+Maximize	Maksimiziraj
+Restore	Vrati
+Decorative Text	Dekorativni tekst
+Paste	Zalijepi
+Paste Values	Zalijepi vrijednosti
+Paste Formulas	Zalijepi formule
+Paste Formatting	Zalijepi oblikovanje
+Transpose	Transponuj
+Paste Link	Zalijepi vezu
+Paste Special…	Posebno lijepljenje…
+Cut	Izreži
+Copy	Kopiraj
+Format Painter (double-click to keep it on)	Format četka (dvostruki klik da ostane uključena)
+Bold	Podebljano
+Italic	Kurziv
+Double Underline	Dvostruko podvučeno
+Strikethrough	Precrtano
+Underline	Podvučeno
+Increase Font Size	Povećaj veličinu fonta
+Decrease Font Size	Smanji veličinu fonta
+Wrap Text	Prelamanje teksta
+Merge & Center	Spoji i centriraj
+Merge Cells	Spoji ćelije
+Merge Across	Spoji po redovima
+Unmerge Cells	Razdvoji spojene ćelije
+Fill Color	Boja ispune
+Font Color	Boja fonta
+Borders	Okviri
+Top\nAlign	Poravnaj\nnagore
+Middle\nAlign	Poravnaj\nsredinu
+Bottom\nAlign	Poravnaj\nnadole
+Left	Lijevo
+Right	Desno
+Center	Sredina
+Horizontal	Vodoravno
+Vertical Text	Okomiti tekst
+Decrease Indent	Smanji uvlaku
+Increase Indent	Povećaj uvlaku
+Orientation	Orijentacija
+Angle Counterclockwise	Ugao suprotno od kazaljke
+Angle Clockwise	Ugao u smjeru kazaljke
+Rotate Text Up	Rotiraj tekst nagore
+Rotate Text Down	Rotiraj tekst nadole
+Accounting Number Format	Računovodstveni format broja
+Percent Style	Procentni stil
+Comma Style	Zarez stil
+Increase Decimal	Povećaj decimalu
+Decrease Decimal	Smanji decimalu
+More Accounting Formats…	Više računovodstvenih formata…
+Conditional\nFormatting	Uslovno\nformatiranje
+Conditional Formatting	Uslovno formatiranje
+Format\nas Table	Formatiraj\nkao tabelu
+Cell\nStyles	Stilovi\nćelija
+Format Cells…	Formatiraj ćelije…
+Format Cell Alignment…	Formatiraj poravnanje ćelije…
+Format\nPane	Panel za\nformatiranje
+Format	Format
+Insert	Umetni
+Header Menu|Insert	Umetni
+Insert Cells…	Umetni ćelije…
+Delete	Izbriši
+Delete Cells…	Izbriši ćelije…
+Insert Sheet Rows	Umetni redove lista
+Insert Sheet Columns	Umetni kolone lista
+Delete Sheet Rows	Izbriši redove lista
+Delete Sheet Columns	Izbriši kolone lista
+Row Height…	Visina reda…
+AutoFit Row Height	Automatska visina reda
+Column Width…	Širina kolone…
+AutoFit Column Width	Automatska širina kolone
+Default Width…	Standardna širina…
+Hide Rows	Sakrij redove
+Unhide Rows	Prikaži redove
+Hide Columns	Sakrij kolone
+Unhide Columns	Prikaži kolone
+Lock Cell	Zaključaj ćeliju
+Clear	Očisti
+Clear All	Očisti sve
+Clear Formats	Obriši formate
+Clear Contents	Obriši sadržaj
+Clear Comments and Notes	Obriši komentare i bilješke
+Clear Hyperlinks	Obriši hiperveze
+AutoSum	Automatski zbir
+Flash\nFill	Brzo\npopunjavanje
+Flash Fill	Brzo popunjavanje
+Fill	Ispuna
+Clear Print Area	Obriši područje štampanja
+Find &\nSelect	Pronađi i\nodaberi
+Find…	Pronađi…
+Replace…	Zamijeni…
+Go To…	Idi na…
+Go To Special…	Idi na posebno…
+PivotTable	Pivot tabela
+Recommended\nCharts	Preporučeni\ngrafikoni
+Table	Tabela
+Pictures	Slike
+Shapes	Oblici
+Icons	Ikone
+Text\nBox	Okvir\nza tekst
+Comment	Komentar
+New\nComment	Novi\nkomentar
+New Note	Nova bilješka
+Show/Hide Note	Prikaži/sakrij bilješku
+Header &\nFooter	Zaglavlje i\npodnožje
+Text to\nColumns	Tekst u\nkolone
+Link	Veza
+Symbol	Simbol
+Equation	Jednačina
+Insert New Equation...	Umetni novu jednačinu...
+Sparklines	Sparkline-i
+Header & Footer	Zaglavlje i podnožje
+Draw with ink	Crtaj tintom
+Eraser	Gumica
+Ink to\nShape	Rukopis u\noblik
+Select\nObjects	Odaberi\nobjekte
+Themes	Teme
+Margins	Margine
+Left Margin	Lijeva margina
+Right Margin	Desna margina
+Top Margin	Gornja margina
+Bottom Margin	Donja margina
+Header Margin	Margina zaglavlja
+Footer Margin	Margina podnožja
+Size	Veličina
+Print\nArea	Područje\nštampanja
+Set Print Area	Postavi područje štampanja
+Breaks	Prelomi
+Insert Page Break	Umetni prijelom stranice
+Remove Page Break	Ukloni prijelom stranice
+Reset All Page Breaks	Poništi sve prijelome stranica
+Print\nTitles	Naslovi\nza štampanje
+Narrow	Usko
+Wide	Široko
+Normal	Normalno
+Portrait	Uspravno
+Landscape	Položeno
+Custom Margins…	Prilagođene margine…
+Insert\nFunction	Umetni\nfunkciju
+Name\nManager	Upravitelj\nnaziva
+Define Name	Definiši naziv
+Use in Formula	Koristi u formuli
+Create from Selection	Kreiraj iz odabira
+Trace Precedents	Prati prethodnike
+Trace Dependents	Prati zavisne
+Remove Arrows	Ukloni strelice
+Show Formulas	Prikaži formule
+Error Checking	Provjera grešaka
+Trace Error	Prati grešku
+Circular References	Kružne reference
+Python Mode	Python režim
+Evaluate Formula	Izračunaj formulu
+Watch Window	Prozor za praćenje
+Calculation\nOptions	Opcije\nizračunavanja
+Calculate Now	Izračunaj sada
+Calculate Sheet	Izračunaj list
+Automatic	Automatski
+Automatic Except for Data Tables	Automatski osim tabela podataka
+Manual	Ručno
+Sort &\nFilter	Sortiranje i\nfilter
+Sort	Sortiraj
+Sort A to Z	Sortiraj od A do Z
+Sort Z to A	Sortiraj od Z do A
+Custom Sort…	Prilagođeno sortiranje…
+Filter	Filter
+Reapply	Ponovo primijeni
+Get Data\n(Text/CSV)	Uvezi podatke\n(tekst/CSV)
+Remove\nDuplicates	Ukloni\nduplikate
+Data\nValidation	Validacija\npodataka
+Data Validation	Validacija podataka
+Data Validation…	Validacija podataka…
+Circle Invalid Data	Zaokruži neispravne podatke
+Clear Validation	Obriši validaciju
+Group	Grupiši
+Ungroup	Razgrupiši
+Show Detail	Prikaži detalje
+Hide Detail	Sakrij detalje
+Subtotal	Međuzbir
+What-If\nAnalysis	Analiza\nšta-ako
+Data Table…	Tabela podataka…
+Scenario Manager…	Upravitelj scenarija…
+Goal Seek…	Traženje rješenja…
+Spelling	Pravopis
+Check\nAccessibility	Provjeri\npristupačnost
+Threaded Comments	Komentari u nitima
+Show\nComments	Prikaži\nkomentare
+Protect\nWorkbook	Zaštiti\nradnu knjigu
+Unprotect\nSheet	Ukloni zaštitu\nlista
+Protect Sheet…	Zaštiti list…
+Unprotect Sheet…	Ukloni zaštitu lista…
+Comments	Komentari
+Notes	Bilješke
+Page Break\nPreview	Pregled\nprijeloma
+Page\nLayout	Izgled\nstranice
+Formula Bar	Traka za formule
+Name Box	Okvir za naziv
+Cell Editor	Uređivač ćelije
+Font Size	Veličina fonta
+Gridlines	Linije mreže
+Headings	Naslovi
+Zoom	Zumiranje
+Magnification	Uvećanje
+Fit selection	Prilagodi odabiru
+Forecast\nSheet	List za\nprognozu
+Add footer	Dodaj podnožje
+Add header	Dodaj zaglavlje
+Click to add data	Kliknite za dodavanje podataka
+Current Date	Trenutni datum
+Current\nDate	Trenutni\ndatum
+Current\nTime	Trenutno\nvrijeme
+Current Time	Trenutno vrijeme
+File Name	Naziv datoteke
+File\nName	Naziv\ndatoteke
+File\nPath	Putanja\ndatoteke
+File Path	Putanja datoteke
+Footer	Podnožje
+Different First Page	Različita prva stranica
+Different Odd & Even Pages	Različite neparne i parne stranice
+Scale with Document	Skaliraj s dokumentom
+Align with Page Margins	Poravnaj s marginama stranice
+Go to Footer	Idi na podnožje
+Go to Header	Idi na zaglavlje
+Go to\nFooter	Idi na\npodnožje
+Go to\nHeader	Idi na\nzaglavlje
+Header	Zaglavlje
+(none)	(nijedno)
+Number\nof Pages	Broj\nstranica
+Number of Pages	Broj stranica
+Page\nNumber	Broj\nstranice
+Page Number	Broj stranice
+Ruler	Ravnalo
+Sheet Name	Naziv lista
+Sheet\nName	Naziv\nlista
+Animations	Animacije
+Glide the selection outline to the cell you move to instead of jumping there	Klizni okvir odabira do ćelije na koju prelazite umjesto da skoči
+Insert Table Row	Umetni red tabele
+Insert Table Column	Umetni kolonu tabele
+Delete Table Row	Izbriši red tabele
+Delete Table Column	Izbriši kolonu tabele
+Insert Copied Cells	Umetni kopirane ćelije
+Insert Copied Cells…	Umetni kopirane ćelije…
+Insert Cut Cells	Umetni izrezane ćelije
+Insert Paste	Umetni zalijepljeno
+Previous	Prethodno
+Next	Sljedeće
+Previous Comment	Prethodni komentar
+Next Comment	Sljedeći komentar
+Show All Notes	Prikaži sve bilješke
+Convert to Comments	Pretvori u komentare
+Checkbox	Polje za potvrdu
+Insert checkboxes in the selected cells	Umetni polja za potvrdu u odabrane ćelije
+Button	Dugme
+Slider	Klizač
+Spin Button	Dugme za okretanje
+Draw a button that runs a macro or a command	Nacrtaj dugme koje pokreće makro ili komandu
+Draw a slider that sets a whole number in a linked cell	Nacrtaj klizač koji postavlja cijeli broj u povezanoj ćeliji
+Draw a spin button that steps a whole number in a linked cell	Nacrtaj dugme za okretanje koje mijenja cijeli broj u povezanoj ćeliji
+Edit Text	Uredi tekst
+Assign Action…	Dodijeli radnju…
+Format Control…	Formatiraj kontrolu…
+Sheet\nRight-to-Left	List\ns desna na lijevo
+Sheet Right-to-Left	List s desna na lijevo
+Data\nAnalysis	Analiza\npodataka
+Data Analysis	Analiza podataka
+Solver	Solver
+Allow Edit\nRanges	Dozvoli uređivanje\nopsega
+Allow Edit Ranges	Dozvoli uređivanje opsega
+Drag to freeze columns	Prevucite da zamrznete kolone
+Drag to freeze rows	Prevucite da zamrznete redove
+Select\nData	Odaberi\npodatke
+File	Datoteka
+Back	Nazad
+New	Novo
+Open	Otvori
+Info	Informacije
+Save	Sačuvaj
+Save As	Sačuvaj kao
+Export	Izvezi
+Close	Zatvori
+Options	Opcije
+Account	Račun
+Product Information	Informacije o proizvodu
+About Celdas	O Celdasu
+Version	Verzija
+The spreadsheet of Nodalia's office apps.	Tabelarni proračun iz Nodalia kancelarijskih aplikacija.
+Part of Nodalia	Dio Nodalie
+Website	Web stranica
+Licence: MIT or Apache-2.0	Licenca: MIT ili Apache-2.0
+Includes work by the ArtCraft Team and other open-source authors (see NOTICE).	Uključuje rad tima ArtCraft i drugih autora otvorenog koda (vidi NOTICE).
+Platform	Platforma
+Licence	Licenca
+Version, website and licence	Verzija, web stranica i licenca
+Blank workbook	Prazna radna knjiga
+Recent	Nedavno
+No recent workbooks yet.	Još nema nedavnih radnih knjiga.
+More templates	Više šablona
+More workbooks	Više radnih knjiga
+Modified	Izmijenjeno
+Not available	Nije dostupno
+Just now	Upravo sada
+Yesterday	Juče
+{n} min ago	prije {n} min
+{n} h ago	prije {n} h
+{n} days ago	prije {n} dana
+{n} weeks ago	prije {n} sedmica
+{n} months ago	prije {n} mjeseci
+{n} years ago	prije {n} godina
+Browse…	Pregledaj…
+Not saved yet	Još nije sačuvano
+Location	Lokacija
+Sheets	Listovi
+Protect Workbook	Zaštiti radnu knjigu
+Sheet structure is locked: sheets can't be added, moved, renamed or deleted.	Struktura lista je zaključana: listovi se ne mogu dodavati, premještati, preimenovati ni brisati.
+Lock the sheet structure so sheets can't be added, moved, renamed or deleted.	Zaključaj strukturu lista da se listovi ne mogu dodavati, premještati, preimenovati ni brisati.
+Properties	Svojstva
+Title	Naslov
+Subject	Predmet
+Author	Autor
+Company	Firma
+Keywords	Ključne riječi
+Description	Opis
+No workbook is open.	Nijedna radna knjiga nije otvorena.
+Save as type	Sačuvaj kao tip
+Excel Workbook (*.xlsx)	Excel radna knjiga (*.xlsx)
+CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (zarezom odvojen) (*.csv)
+Web Page (*.html)	Web stranica (*.html)
+PDF (*.pdf)	PDF (*.pdf)
+Download	Preuzmi
+A CSV file, web page or PDF is a copy: the workbook keeps its own file.	CSV datoteka, web stranica ili PDF je kopija: radna knjiga zadržava svoju datoteku.
+Save the workbook under another name or in another folder.	Sačuvajte radnu knjigu pod drugim nazivom ili u drugoj fascikli.
+Print Active Sheets	Štampaj aktivne listove
+Print Entire Workbook	Štampaj cijelu radnu knjigu
+Fit Sheet on One Page	Prilagodi list na jednu stranicu
+Page Setup…	Postavke stranice…
+Page {page} of {pages}	Stranica {page} od {pages}
+Nothing to print.	Nema šta štampati.
+Previous page	Prethodna stranica
+Next page	Sljedeća stranica
+Create PDF	Kreiraj PDF
+Save the sheet as a PDF document that keeps its page layout.	Sačuvaj list kao PDF dokument koji zadržava izgled stranice.
+Change File Type	Promijeni tip datoteke
+CSV (Comma delimited)	CSV (zarezom odvojen)
+Save the active sheet as comma-separated text.	Sačuvaj aktivni list kao tekst odvojen zarezima.
+Web Page (.html)	Web stranica (.html)
+Save the workbook as a web page.	Sačuvaj radnu knjigu kao web stranicu.
+Appearance	Izgled
+AI assistant	AI asistent
+Animate the selection outline	Animiraj okvir odabira
+The outline glides to a new selection. Off, it jumps.	Okvir klizi do novog odabira. Kada je isključeno, skače.
+Stay on the cell	Ostani na ćeliji
+After pressing Enter, move selection	Nakon pritiska na Enter pomjeri odabir
+Move selection after pressing Enter	Pomjeri odabir nakon pritiska na Enter
+Shift+Enter moves the other way.	Shift+Enter ide u suprotnom smjeru.
+Open a workbook to change how it calculates.	Otvorite radnu knjigu da promijenite način izračunavanja.
+The assistant is part of the desktop app.	Asistent je dio desktop aplikacije.
+Options|General	Opšte
+Options|Save	Čuvanje
+Options|Editing	Uređivanje
+Cancel Copy	Otkaži kopiranje
+Show formula bar	Prikaži traku za formule
+Highlight the active cell's row	Istakni red aktivne ćelije
+Show the Start screen when Celdas starts	Prikaži početni ekran kada se Celdas pokrene
+Show thumbnails of recent files	Prikaži sličice nedavnih datoteka
+Clear thumbnail cache	Obriši predmemoriju sličica
+Display options for this workbook	Opcije prikaza za ovu radnu knjigu
+Show horizontal scroll bar	Prikaži horizontalnu traku za pomicanje
+Show vertical scroll bar	Prikaži vertikalnu traku za pomicanje
+Show sheet tabs	Prikaži kartice listova
+Edit Hyperlink…	Uredi hipervezu…
+Edit Hyperlink	Uredi hipervezu
+Open Hyperlink	Otvori hipervezu
+Remove Hyperlink	Ukloni hipervezu
+Resize formula bar	Promijeni veličinu trake za formule
+Enable AutoComplete for cell values	Omogući automatsko dovršavanje za vrijednosti ćelija
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	Dozvoli funkcijama TRANSLATE, DETECTLANGUAGE i COPILOT da pitaju AI model (šalje tekst ćelije njegovom dobavljaču)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	Dozvoli funkciji WEBSERVICE da preuzima web adrese (adresa se šalje tom serveru)
+Save .xlsx workbooks automatically after every change	Automatski čuvaj .xlsx radne knjige nakon svake promjene
+Workbook calculation	Izračunavanje radne knjige
+Enable iterative calculation	Omogući iterativno izračunavanje
+Maximum Iterations:	Maksimalan broj iteracija:
+Maximum Change:	Maksimalna promjena:
+Maximum Iterations must be a whole number from 1 to 32767.	Maksimalan broj iteracija mora biti cijeli broj od 1 do 32767.
+Maximum Change must be a number of 0 or more.	Maksimalna promjena mora biti broj 0 ili veći.
+Calculation settings are saved with the workbook.	Postavke izračunavanja se čuvaju s radnom knjigom.
+Interface size	Veličina interfejsa
+Auto	Automatski
+100%	100%
+Zoom to\nSelection	Zumiraj na\nodabir
+Freeze\nPanes	Zamrzni\nokna
+Freeze Panes	Zamrzni okna
+Freeze Top Row	Zamrzni prvi red
+Freeze First Column	Zamrzni prvu kolonu
+Unfreeze Panes	Otmrzni okna
+Dark Mode	Tamni način
+Interface language	Jezik interfejsa
+Command\nPalette	Paleta\nkomandi
+Agent\nControl	Kontrola\nagenta
+Action\nJournal	Dnevnik\nradnji
+About\nCeldas	O\nCeldasu
+Share	Podijeli
+Add Chart\nElement	Dodaj element\ngrafikona
+Change\nChart Type	Promijeni\nvrstu grafikona
+Switch\nRow/Column	Zamijeni\nredove/kolone
+Data Labels: None	Oznake podataka: bez
+Data Labels: Show	Oznake podataka: prikaži
+Legend: None	Legenda: bez
+Legend: Bottom	Legenda: dolje
+Legend: Top	Legenda: gore
+Legend: Right	Legenda: desno
+First slice angle	Ugao prvog isječka
+Doughnut hole size	Veličina rupe u krofni
+Axis Options	Opcije ose
+Horizontal (X) axis	Horizontalna (X) osa
+Value (Y) axis	Vrijednosna (Y) osa
+Axis minimum:	Minimum ose:
+Axis maximum:	Maksimum ose:
+Axis major unit:	Glavna jedinica ose:
+Axis number format:	Format brojeva ose:
+Logarithmic scale	Logaritamska skala
+Reset axis to automatic	Vrati osu na automatski
+Error Bars	Trake grešaka
+Show error bars	Prikaži trake grešaka
+Error bar type:	Vrsta trake grešaka:
+Fixed value	Fiksna vrijednost
+Percent of value	Procenat vrijednosti
+Standard deviations	Standardne devijacije
+Standard error	Standardna greška
+Error amount:	Iznos greške:
+Error bar direction:	Smjer trake grešaka:
+Both directions	Oba smjera
+Plus only	Samo plus
+Minus only	Samo minus
+Draw end caps	Crtaj krajnje oznake
+Custom ranges	Prilagođeni opsezi
+Gridlines: None	Linije mreže: bez
+Gridlines: Show	Linije mreže: prikaži
+Chart\nTitle	Naslov\ngrafikona
+Delete\nChart	Izbriši\ngrafikon
+Convert\nto Range	Pretvori\nu opseg
+Table\nStyles	Stilovi\ntabele
+Top 10 Items	Prvih 10 stavki
+Top 10%	Prvih 10%
+Bottom 10 Items	Posljednjih 10 stavki
+Bottom 10%	Posljednjih 10%
+Above Average	Iznad prosjeka
+Below Average	Ispod prosjeka
+Clear Rules from Entire Sheet	Obriši pravila sa cijelog lista
+Clear Rules from Selected Cells	Obriši pravila sa odabranih ćelija
+Constants	Konstante
+Data Bars	Trake podataka
+Color Scales	Skale boja
+Icon Sets	Skupovi ikona
+Home	Početna
+Draw	Crtaj
+Page Layout	Izgled stranice
+Formulas	Formule
+Data	Podaci
+Review	Pregled izmjena
+View	Prikaz
+Automate	Automatizacija
+Table Design	Dizajn tabele
+Chart Design	Dizajn grafikona
+Ready	Spremno
+Enter	Enter
+Edit	Uredi
+Point	Tačka
+Calculate	Izračunaj
+Select destination and press Enter or choose Paste	Odaberite odredište i pritisnite Enter ili izaberite Zalijepi
+General	Općenito
+Number	Broj
+Currency	Valuta
+Accounting	Računovodstveni
+Date	Datum
+Time	Vrijeme
+Percentage	Procenat
+Fraction	Razlomak
+Scientific	Naučne
+Text	Tekst
+Special	Posebno
+Custom	Prilagođeno
+Short Date	Kratki datum
+Long Date	Dugi datum
+More Number Formats…	Više formata brojeva…
+Financial	Finansijski
+Recently Used	Nedavno korišteno
+Logical	Logički
+Date & Time	Datum i vrijeme
+Lookup & Reference	Traženje i referenca
+Math & Trig	Matematičke i trigonometrijske
+More Functions	Više funkcija
+Page Layout|Orientation	Orijentacija
+Display theme	Tema prikaza
+System	Sistem
+Light	Svijetlo
+Dark	Tamno
+Sheet Options|View	Prikaz
+Print	Štampaj
+Print What	Štampaj šta
+PivotTable Fields	Polja pivot tabele
+Choose fields to add to report:	Odaberite polja za dodavanje u izvještaj:
+Use a field's menu to move it between areas:	Koristite meni polja da ga premjestite između područja:
+Filters	Filteri
+Columns	Kolone
+Rows	Redovi
+Values	Vrijednosti
+Move to Row Labels	Premjesti u oznake redova
+Move to Column Labels	Premjesti u oznake kolona
+Move to Report Filter	Premjesti u filter izvještaja
+Move to Values	Premjesti u vrijednosti
+Summarize by Sum	Sažmi po zbiru
+Summarize by Count	Sažmi po broju
+Summarize by Average	Sažmi po prosjeku
+Summarize by Max	Sažmi po maksimumu
+Summarize by Min	Sažmi po minimumu
+Show as No Calculation	Prikaži bez izračuna
+Show as % of Grand Total	Prikaži kao % ukupnog zbira
+Show as Running Total	Prikaži kao tekući zbir
+Show as Rank	Prikaži kao rang
+Group by Years	Grupiši po godinama
+Group by Quarters	Grupiši po kvartalima
+Group by Months	Grupiši po mjesecima
+Remove Field	Ukloni polje
+Refresh	Osvježi
+Calculated Field…	Izračunato polje…
+Report Layout	Izgled izvještaja
+Compact	Kompaktno
+Outline	Obris
+Tabular	Tabelarni
+Insert Sheet	Umetni list
+Rename	Preimenuj
+Move or Copy…	Premjesti ili kopiraj…
+Duplicate	Dupliciraj
+Tab Color	Boja kartice
+No Color	Bez boje
+Hide	Sakrij
+Unhide…	Prikaži…
+Select All Sheets	Odaberi sve listove
+AutoSave	Automatsko čuvanje
+AutoSave: save after every change (workbooks saved to a file)	Automatsko čuvanje: čuva nakon svake promjene (radne knjige sačuvane u datoteku)
+Previous sheet	Prethodni list
+Next sheet	Sljedeći list
+All sheets	Svi listovi
+New sheet (⇧F11)	Novi list (⇧F11)
+Text Box	Okvir za tekst
+Macros	Makroi
+Record Macro	Snimi makro
+Stop Recording	Zaustavi snimanje
+Use Relative References	Koristi relativne reference
+Run\nMacro	Pokreni\nmakro
+Macros…	Makroi…
+Recording	Snimanje
+Stop	Zaustavi
+New Macro	Novi makro
+Show	Prikaži
+Collapse dialog	Skupi dijalog
+Expand dialog	Proširi dijalog
+OK	U redu
+Cancel	Otkaži
+None	Ništa
+Font	Font
+Sample	Uzorak
+Color:	Boja:
+Background Color:	Boja pozadine:
+Category:	Kategorija:
+Type (custom format code):	Tip (kod prilagođenog formata):
+Indent	Uvlaka
+Vertical	Okomito
+Wrap text	Prelomi tekst
+Shrink to fit	Smanji da stane
+Reading direction	Smjer čitanja
+Orientation (degrees)	Orijentacija (stepeni)
+Subscript	Indeks
+Superscript	Eksponent
+Locked	Zaključano
+Hidden	Skriveno
+Locking cells or hiding formulas has no effect until you protect the worksheet (Review › Protect Sheet).	Zaključavanje ćelija ili skrivanje formula nema učinka dok ne zaštitite radni list (Pregled › Zaštiti list).
+Auto Fill Options	Opcije automatskog popunjavanja
+Convert to Number	Pretvori u broj
+Number Stored as Text	Broj sačuvan kao tekst
+Error checking options	Opcije provjere grešaka
+Click to copy	Kliknite za kopiranje
+Split tabs	Podijeli kartice
+Constraint Operator	Operator ograničenja
+Select a Solving Method:	Odaberite metod rješavanja:
+Insert Function…	Umetni funkciju…
+More Functions…	Više funkcija…
+No functions match.	Nema podudarnih funkcija.
+Or select a category:	Ili odaberite kategoriju:
+Search:	Pretraga:
+e.g. lookup, average, date	npr. traženje, prosjek, datum
+No names defined	Nisu definisani nazivi
+Paste List	Zalijepi listu
+Paste Names…	Zalijepi nazive…
+Paste name	Zalijepi naziv
+Paste formulas that refer to the copied cells	Zalijepi formule koje upućuju na kopirane ćelije
+Reference:	Referenca:
+Show password	Prikaži lozinku
+Sort On	Sortiraj po
+ (password)	(lozinka)
+ (password, unlocked)	(lozinka, otključano)
+$ English (United States)	$ Engleski (SAD)
+'{file}' is protected.	„{file}“ je zaštićen.
+(No suggestions)	(Nema prijedloga)
+(unnamed)	(bez naziva)
+100% Stacked Area	100% naslagana površina
+100% Stacked Bar	100% naslagane trake
+100% Stacked Column	100% naslagane kolone
+20% - Accent1	20% – Naglasak1
+20% - Accent2	20% – Naglasak2
+20% - Accent3	20% – Naglasak3
+20% - Accent4	20% – Naglasak4
+20% - Accent5	20% – Naglasak5
+20% - Accent6	20% – Naglasak6
+3 Arrows	3 strelice
+3 Symbols	3 simbola
+3 Traffic Lights	3 semafora
+4 Ratings	4 ocjene
+40% - Accent1	40% – Naglasak1
+40% - Accent2	40% – Naglasak2
+40% - Accent3	40% – Naglasak3
+40% - Accent4	40% – Naglasak4
+40% - Accent5	40% – Naglasak5
+40% - Accent6	40% – Naglasak6
+5 Arrows	5 strelica
+5 Quarters	5 kvartala
+60% - Accent1	60% – Naglasak1
+60% - Accent2	60% – Naglasak2
+60% - Accent3	60% – Naglasak3
+60% - Accent4	60% – Naglasak4
+60% - Accent5	60% – Naglasak5
+60% - Accent6	60% – Naglasak6
+A Date Occurring…	Datum koji se javlja…
+A to Z	Od A do Z
+About	O programu
+Accent1	Naglasak1
+Accent2	Naglasak2
+Accent3	Naglasak3
+Accent4	Naglasak4
+Accent5	Naglasak5
+Accent6	Naglasak6
+Accessibility	Pristupačnost
+Action	Radnja
+Action Journal	Dnevnik radnji
+Add	Dodaj
+Add Chart Element	Dodaj element grafikona
+Add subtotal to (columns, e.g. C,D):	Dodaj međuzbir u (kolone, npr. C,D):
+Add to Dictionary	Dodaj u rječnik
+Add-in and Automation	Dodaci i automatizacija
+Agent Control	Kontrola agenta
+Aggregate duplicates using	Objedini duplikate koristeći
+Align Left	Poravnaj lijevo
+Align Right	Poravnaj desno
+Alignment	Poravnanje
+All	Sve
+All Borders	Svi okviri
+All Charts	Svi grafikoni
+All done. We made {count} replacements.	Sve je završeno. Izvršeno je {count} zamjena.
+All except borders	Sve osim okvira
+Allow	Dozvoli
+Allow all users of this sheet to:	Dozvoli svim korisnicima ovog lista da:
+Alpha:	Alfa:
+Analysis Tools	Alatke za analizu
+Anova: Single Factor	Anova: jednofaktorska
+Any value	Bilo koja vrijednost
+Apply	Primijeni
+Area	Područje
+Arrow	Strelica
+At each change in (column letter):	Pri svakoj promjeni u (slovo kolone):
+AutoSum (⌘⇧T)	Automatski zbir (⌘⇧T)
+Average	Prosjek
+Bad	Loše
+Bar	Traka
+Before sheet (position, 0 = first):	Prije lista (pozicija, 0 = prvi):
+Between…	Između…
+Bin Range (blank for automatic bins):	Opseg intervala (prazno za automatske):
+Blanks	Prazne
+Blue	Plava
+Blue - White - Red	Plava – bijela – crvena
+Bold (⌘B)	Podebljano (⌘B)
+Border	Okvir
+Bottom	Dno
+Bottom Align	Poravnaj dolje
+Bottom Border	Donji okvir
+Bottom Double Border	Dvostruki donji okvir
+Bottom margin (in):	Donja margina (in):
+Box & Whisker	Kutija i brkovi
+Bubble	Balon
+By Changing Variable Cells:	Promjenom promjenljivih ćelija:
+By changing cell:	Promjenom ćelije:
+Calculate Now (F9)	Izračunaj sada (F9)
+Calculate Sheet (⇧F9)	Izračunaj list (⇧F9)
+Calculation	Izračunavanje
+Calculation Options	Opcije izračunavanja
+Cell Color	Boja ćelije
+Cell Styles	Stilovi ćelija
+Cell Values	Vrijednosti ćelija
+Center Across Selection	Centriraj preko odabira
+Change	Promijeni
+Change All	Promijeni sve
+Change Chart Type	Promijeni vrstu grafikona
+Chart	Grafikon
+Chart Title	Naslov grafikona
+Chart data range:	Opseg podataka grafikona:
+Check Accessibility	Provjeri pristupačnost
+Check Workbook	Provjeri radnu knjigu
+Check Cell	Provjeri ćeliju
+Choose a PNG or JPEG no larger than 16 MB.	Odaberite PNG ili JPEG do 16 MB.
+Clear Filter	Obriši filter
+Clear Rules	Obriši pravila
+Clustered Bar	Grupisane trake
+Clustered Column	Grupisane kolone
+Column	Kolona
+Column Width	Širina kolone
+Column chart	Kolonski grafikon
+Column or Bar	Kolona ili traka
+Column width (characters):	Širina kolone (znakova):
+Column widths	Širine kolona
+Columns (blank = all, e.g. A,C):	Kolone (prazno = sve, npr. A,C):
+Combo	Kombinovani
+Comma	Zarez
+Comma [0]	Zarez [0]
+Comment:	Komentar:
+Comments and notes (C)	Komentari i bilješke (C)
+Comments pane	Panel komentara
+Compatibility	Kompatibilnost
+Conditional Formatting Rules Manager	Upravitelj pravila uslovnog formatiranja
+Conditional formats	Uslovni formati
+Confidence Level (%):	Nivo pouzdanosti (%):
+Confidence Level for Mean (%), blank for none:	Nivo pouzdanosti za srednju vrijednost (%), prazno za bez:
+Confidence interval	Interval pouzdanosti
+Confidence level (%):	Nivo pouzdanosti (%):
+Constant is Zero	Konstanta je nula
+Contributors	Saradnici
+Convert Text to Columns	Tekst u kolone
+Convert the last ink stroke to a shape	Pretvori posljednji potez tinte u oblik
+Convert to Range	Pretvori u opseg
+Copies	Kopije
+Copy (⌘C)	Kopiraj (⌘C)
+Correlation	Korelacija
+Count	Broj
+CountA	CountA
+Covariance	Kovarijansa
+Create Forecast Worksheet	Kreiraj list prognoze
+Create Sparklines	Kreiraj sparkline-e
+Create a copy	Kreiraj kopiju
+Cube	Kocka
+Cumulative Percentage	Kumulativni procenat
+Currency [0]	Valuta [0]
+Current region	Trenutni region
+Custom (%):	Prilagođeno (%):
+Custom Sort	Prilagođeno sortiranje
+Cut (⌘X)	Izreži (⌘X)
+Damping factor:	Faktor prigušenja:
+Data Range:	Opseg podataka:
+Data and Model	Podaci i model
+Data validation	Validacija podataka
+Database	Baza podataka
+Date unit	Jedinica datuma
+Day	Dan
+Decimal	Decimalni
+Define Name…	Definiši naziv…
+Delete Comment	Izbriši komentar
+Delete Sheet	Izbriši list
+Delete chart	Izbriši grafikon
+Delete rows	Izbriši redove
+Delete…	Izbriši…
+Description (optional):	Opis (neobavezno):
+Descriptive Statistics	Deskriptivna statistika
+Destination:	Odredište:
+Diagonal ↗	Dijagonalno ↗
+Diagonal ↘	Dijagonalno ↘
+Dismiss	Odbaci
+Display:	Prikaz:
+Distributed	Raspoređeno
+Divide	Podijeli
+Do you want to save the changes you made to {title}?	Želite li sačuvati promjene napravljene u {title}?
+Don't Save	Nemoj sačuvati
+Double	Dvostruko
+Double Accounting	Dvostruko računovodstveno
+Doughnut	Prsten
+Down	Dolje
+Down, then over	Nadolje, pa udesno
+Drag to fill cells. Drag from inside a cell to select a range.	Prevucite za popunjavanje ćelija. Prevucite iz unutrašnjosti ćelije da odaberete opseg.
+Duplicate Values…	Duplicirane vrijednosti…
+Edit Name	Uredi naziv
+Edit chart title	Uredi naslov grafikona
+Edit…	Uredi…
+End date:	Datum završetka:
+Engineering	Inženjerske
+Entire column	Cijela kolona
+Entire row	Cijeli red
+Equal To…	Jednako…
+Erase ink strokes	Obriši potege tinte
+Error message:	Poruka o grešci:
+Error style	Stil greške
+Errors	Greške
+Every command run in this session (replayable)	Svaka komanda izvršena u ovoj sesiji (može se ponoviti)
+Expand formula bar	Proširi traku za formule
+Explanatory Text	Objašnjavajući tekst
+Exponential Smoothing	Eksponencijalno izglađivanje
+Export as CSV…	Izvezi kao CSV…
+Export as PDF…	Izvezi kao PDF…
+Export as Web Page (.html)…	Izvezi kao web stranicu (.html)…
+F-Test Two-Sample for Variances	F-test za dvije populacije (varijanse)
+Fill missing points using	Popuni nedostajuće tačke koristeći
+Filter (⌘⇧F)	Filter (⌘⇧F)
+Filter by Selected Cell's Value	Filtriraj po vrijednosti odabrane ćelije
+Find	Pronađi
+Find & Select	Pronađi i odaberi
+Find All	Find All
+Find Next	Pronađi sljedeće
+Find and Replace	Pronađi i zamijeni
+Find what:	Pronađi šta:
+Finding printers…	Traženje štampača…
+Fits inside the selected cell and moves with its content.	Uklapa se u odabranu ćeliju i pomjera se sa sadržajem.
+Flash Fill (⌘E)	Brzo popunjavanje (⌘E)
+Footer (in):	Podnožje (in):
+Footer:	Podnožje:
+Forecast Sheet	List prognoze
+Forecast end (date or number; blank: a third of the history):	Kraj prognoze (datum ili broj; prazno: trećina historije):
+Format Cells	Formatiraj ćelije
+Format Cells|Fill	Popuna
+Format Chart Area…	Formatiraj područje grafikona…
+Format Chart pane	Panel za formatiranje grafikona
+Format as Table	Formatiraj kao tabelu
+Format cells	Formatiraj ćelije
+Format cells that are (value):	Formatiraj ćelije koje su (vrijednost):
+Format cells that contain a date occurring:	Formatiraj ćelije koje sadrže datum koji se javlja:
+Format cells that contain the text:	Formatiraj ćelije koje sadrže tekst:
+Format columns	Formatiraj kolone
+Format rows	Formatiraj redove
+Format values where this formula is true:	Formatiraj vrijednosti gdje je ova formula tačna:
+Formats (T)	Formati (T)
+Formula:	Formula:
+Formulas (F)	Formule (F)
+Formulas and number formats	Formule i formati brojeva
+Funnel	Lijevak
+GRG Nonlinear	GRG nelinearna
+Go To	Idi na
+Go To Special	Idi na posebno
+Goal Seek	Traženje rješenja
+Goal Seeking found a solution: {value}	Traženje rješenja pronašlo je rješenje: {value}
+Good	Dobro
+Good, Bad and Neutral	Dobro, loše i neutralno
+Gradebook	Dnevnik ocjena
+Grayscale	Nijanse sive
+Greater Than…	Veće od…
+Green	Zelena
+Green - White - Red	Zelena – bijela – crvena
+Green - Yellow - Red	Zelena – žuta – crvena
+Green Fill with Dark Green Text	Zeleno punjenje s tamnozelenim tekstom
+Grouped By:	Grupisano po:
+Growth	Rast
+Header (in):	Zaglavlje (in):
+Heading 1	Naslov 1
+Heading 2	Naslov 2
+Heading 3	Naslov 3
+Heading 4	Naslov 4
+Hex	Heksadecimalni
+Hidden: {sheets}	Skriveni: {sheets}
+Hide Sheet	Sakrij list
+Hierarchy & more	Hijerarhija i više
+Highlight Cells Rules	Pravila za isticanje ćelija
+Highlighter	Marker
+Histogram	Histogram
+Horizontal (Category) Axis Labels:	Oznake horizontalne (kategorijske) ose:
+Horizontal axis title:	Naslov horizontalne ose:
+Household Budget	Kućni budžet
+How agents drive Celdas (MCP / control channel)	Kako agenti upravljaju Celdasom (MCP / kanal za kontrolu)
+Hypothesized Mean Difference:	Pretpostavljena razlika srednjih vrijednosti:
+Ignore Once	Ignoriši jednom
+Ignore blank	Ignoriši prazne
+Import a text or CSV file	Uvezi tekstualnu ili CSV datoteku
+In the last 7 days	U posljednjih 7 dana
+In-cell dropdown	Padajuća lista u ćeliji
+Include forecast statistics	Uključi statistiku prognoze
+Information	Informacije
+Input	Ulaz
+Input Range:	Ulazni opseg:
+Input X Range:	Ulazni opseg X:
+Input Y Range:	Ulazni opseg Y:
+Input message:	Poruka pri unosu:
+Insert Calculated Field	Umetni izračunato polje
+Insert Chart	Umetni grafikon
+Insert Function	Umetni funkciju
+Insert Function (⇧F3)	Umetni funkciju (⇧F3)
+Insert Hyperlink	Umetni hipervezu
+Insert Link	Umetni vezu
+Insert Link (⌘K)	Umetni vezu (⌘K)
+Insert Slicer	Umetni slajser
+Insert a picture	Umetni sliku
+Insert a slicer to filter a table	Umetni slajser za filtriranje tabele
+Insert an icon	Umetni ikonu
+Insert rows	Umetni redove
+Insert\nSlicer	Umetni\nslajser
+Insert…	Umetni…
+Inside Borders	Unutrašnji okviri
+Interpolation	Interpolacija
+Interval:	Interval:
+Italic (⌘I)	Kurziv (⌘I)
+Justify	Poravnaj obostrano
+Keep	Zadrži
+Keep Solver Solution	Zadrži rješenje Solvera
+Kth Largest (blank for none):	k-ti najveći (prazno za bez):
+Kth Smallest (blank for none):	k-ti najmanji (prazno za bez):
+Labels in first row	Oznake u prvom redu
+Last cell	Posljednja ćelija
+Last month	Prošli mjesec
+Last week	Prošla sedmica
+Left Border	Lijevi okvir
+Left margin (in):	Lijeva margina (in):
+Legend Entries (Series)	Stavke legende (nizovi)
+Less Than…	Manje od…
+Light Blue	Svijetloplava
+Light Red Fill	Svjetlo crveno punjenje
+Light Red Fill with Dark Red Text	Svjetlo crveno punjenje s tamnocrvenim tekstom
+Line	Linija
+Line chart	Linijski grafikon
+Line or Area	Linija ili površina
+Line with Markers	Linija s markerima
+Linear	Linearno
+Link to (web address, e-mail or Sheet!A1):	Veza sa (web adresa, e-pošta ili List!A1):
+Linked Cell	Povezana ćelija
+Link…	Veza…
+List	Lista
+Location Range:	Opseg lokacije:
+Macros and scripts in this workbook (Alt+F8)	Makroi i skripte u ovoj radnoj knjizi (Alt+F8)
+Make Unconstrained Variables Non-Negative	Neograničene promjenljive da budu nenegativne
+Manage Rules…	Upravljaj pravilima…
+Markers	Markeri
+Match case	Razlikuj mala i velika slova
+Match entire cell contents	Podudaranje cijelog sadržaja ćelije
+Max	Maks
+Maximum:	Maksimum:
+Median	Medijan
+Middle Align	Poravnaj po sredini
+Min	Min
+Minimum / Source / Formula:	Minimum / izvor / formula:
+Models	Modeli
+Modify	Izmijeni
+Month	Mjesec
+More Borders…	Više okvira…
+More Colors…	Više boja…
+More commands	Više komandi
+Move or Copy	Premjesti ili kopiraj
+Move or Copy Sheet…	Premjesti ili kopiraj list…
+Moving Average	Pokretni prosjek
+Multiply	Množenje
+My data has headers	Moji podaci imaju zaglavlja
+My list has headers	Moja lista ima zaglavlja
+Name	Naziv
+Name Manager	Upravitelj naziva
+Name:	Naziv:
+Neutral	Neutralno
+New Comment	Novi komentar
+New Name	Novi naziv
+New Rule…	Novo pravilo…
+New Workbook	Nova radna knjiga
+New Worksheet Ply:	Novi listovi u grupi:
+New title (Modify):	Novi naslov (Izmijeni):
+New…	Novo…
+Next month	Sljedeći mjesec
+Next week	Sljedeća sedmica
+No Border	Bez okvira
+No Fill	Bez ispune
+No picture selected	Nije odabrana slika
+No ranges yet.	Još nema opsega.
+Normal Probability	Normalna vjerovatnoća
+Not in Dictionary ({cell}):	Nije u rječniku ({cell}):
+Note	Bilješka
+Note:	Napomena:
+Number Format	Format brojeva
+Numbers	Brojevi
+One-sided	Jednostrano
+Open…	Otvori…
+Operation	Operacija
+Orange	Narandžasta
+Other:	Ostalo:
+Output	Izlaz
+Output Range:	Izlazni opseg:
+Output options	Opcije izlaza
+Outside Borders	Vanjski okviri
+Oval	Oval
+Over, then down	Udesno, pa nadolje
+Page Break Preview	Pregled prijeloma stranica
+Page Breaks	Prelomi stranica
+Page Setup	Postavke stranice
+Page order	Redoslijed stranica
+Paper Size	Veličina papira
+Pareto (sorted histogram)	Paretov (sortirani histogram)
+Password	Lozinka
+Password (optional):	Lozinka (neobavezno):
+Password:	Lozinka:
+Paste (⌘V)	Zalijepi (⌘V)
+Paste Special	Posebno lijepljenje
+Pen\nBlack	Olovka\nCrna
+Pen\nBlue	Olovka\nPlava
+Pen\nRed	Olovka\nCrvena
+Percent	Postotak
+Pick From Drop-down List…	Odaberi s padajuće liste…
+Pick From List	Odaberi s liste
+Picture file path (PNG or JPEG):	Putanja do slike (PNG ili JPEG):
+Pie	Pita
+Pie or Doughnut	Kružni ili krofna
+Place Picture in Cell	Postavi sliku u ćeliju
+Place Picture over Cells	Postavi sliku preko ćelija
+Place in Cell	Postavi u ćeliju
+Place over Cells	Postavi preko ćelija
+Print Area	Područje štampanja
+Print Titles	Naslovi za štampanje
+Print failed: the printing worker stopped.	Štampanje nije uspjelo: proces štampanja se zaustavio.
+Print failed: {error}	Štampanje nije uspjelo: {error}
+Print job submitted.	Zadatak štampanja je poslan.
+Print job submitted: {receipt}	Zadatak štampanja je poslan: {receipt}
+Printer	Štampač
+Printer default	Zadani štampač
+Printer discovery failed.	Otkrivanje štampača nije uspjelo.
+Print…	Štampaj…
+Product	Proizvod
+Protect Sheet	Zaštiti list
+Protect Structure and Windows	Zaštiti strukturu i prozore
+Protect Workbook structure	Zaštiti strukturu radne knjige
+Protect\nSheet	Zaštiti\nlist
+Protection	Zaštita
+Purple	Ljubičasta
+Quarterly Sales Dashboard	Kvartalna tabla prodaje
+Radar	Radar
+Range password:	Lozinka za opseg:
+Ranges that stay editable when the sheet is protected:	Opsezi koji ostaju uređivi kada je list zaštićen:
+Rank and Percentile	Rang i percentil
+Recent Colors	Nedavne boje
+Recommended Charts	Preporučeni grafikoni
+Rectangle	Pravougaonik
+Red	Crvena
+Red - Yellow - Green	Crvena – žuta – zelena
+Red Border	Crveni okvir
+Red Text	Crveni tekst
+Redo	Ponovi
+Redo (⌘Y)	Ponovi (⌘Y)
+Refers To	Odnosi se na
+Refers to cells:	Odnosi se na ćelije:
+Refers to:	Odnosi se na:
+Refresh printers	Osvježi štampače
+Regression	Regresija
+Remove	Ukloni
+Remove Duplicates	Ukloni duplikate
+Remove the password (Modify)	Ukloni lozinku (Izmijeni)
+Rename Sheet	Preimenuj list
+Replace	Zamijeni
+Replace All	Zamijeni sve
+Replace with:	Zamijeni sa:
+Residuals	Ostaci
+Restore Original Values	Vrati originalne vrijednosti
+Right Border	Desni okvir
+Right margin (in):	Desna margina (in):
+Rounded Rectangle	Zaobljeni pravougaonik
+Row Height	Visina reda
+Row height (pixels):	Visina reda (piksela):
+Save (⌘S)	Sačuvaj (⌘S)
+Save As…	Sačuvaj kao…
+Save Changes?	Sačuvati promjene?
+Save a Copy	Sačuvaj kopiju
+Save a Copy as Excel Workbook (.xlsx)…	Sačuvaj kopiju kao Excel radnu knjigu (.xlsx)…
+Save a copy as .{format}	Sačuvaj kopiju kao .{format}
+Scatter	Raspršeni
+Scatter or Bubble	Raspršeni ili balon
+Scatter with Lines	Raspršeni s linijama
+Scope	Doseg
+Scope (Workbook or sheet name):	Obuhvat (radna knjiga ili naziv lista):
+ScreenTip:	Opis na ekranu:
+Search	Pretraga
+Search Commands	Pretraži naredbe
+Search and run any command	Pretraži i pokreni bilo koju komandu
+Search commands	Pretraži naredbe
+Search commands (⌘⇧Space)	Pretraga komandi (⌘⇧Space)
+Seasonality (auto, 0 for none, or a season length):	Sezonalnost (automatski, 0 za bez, ili dužina sezone):
+Select	Odaberi
+Select Data	Odaberi podatke
+Select Data Source	Odaberi izvor podataka
+Select Data…	Odaberi podatke…
+Select a chart first.	Prvo odaberite grafikon.
+Select a printer	Odaberite štampač
+Select and move ink and shapes	Odaberi i pomjeri tintu i oblike
+Semicolon	Tačka-zarez
+Series	Nizovi
+Series in	Nizovi u
+Series{n}	Niz{n}
+Series…	Nizovi…
+Set Objective:	Postavi cilj:
+Set cell:	Postavi ćeliju:
+Share: export or save a copy	Dijeljenje: izvoz ili čuvanje kopije
+Sheets: {sheets}	Listovi: {sheets}
+Shift cells down	Pomjeri ćelije nadolje
+Shift cells left	Pomjeri ćelije ulijevo
+Shift cells right	Pomjeri ćelije udesno
+Shift cells up	Pomjeri ćelije nagore
+Show Formulas (⌃`)	Prikaži formule (⌃`)
+Single	Jednostruko
+Single Accounting	Jednostruko računovodstveno
+Skip blanks	Preskoči prazne
+Slicer	Slajser
+Solve	Riješi
+Solver Parameters	Parametri Solvera
+Solver Results	Rezultati Solvera
+Sort & Filter	Sortiranje i filter
+Sort Ascending	Sortiraj rastuće
+Sort Descending	Sortiraj opadajuće
+Sort by	Sortiraj po
+Source:	Izvor:
+Space	Razmak
+Special…	Posebno…
+Spelling (F7)	Pravopis (F7)
+Stacked Area	Naslagana površina
+Stacked Bar	Naslagane trake
+Stacked Column	Naslagane kolone
+Stacked Line	Naslagana linija
+Standard Colors	Standardne boje
+Standard Errors	Standardne greške
+Standard Width	Standardna širina
+Standard column width (pixels):	Standardna širina kolone (piksela):
+Standardized Residuals	Standardizovani ostaci
+Start a conversation:	Započni razgovor:
+Start a new workbook	Započni novu radnu knjigu
+Statistic	Statistika
+Statistical	Statistički
+Step value:	Korak:
+Stock	Dionice
+Stop value:	Krajnja vrijednost:
+Subject to the Constraints:	Podložno ograničenjima:
+Submitting print job…	Slanje zadatka štampanja…
+Subtract	Oduzmi
+Suggestions:	Prijedlozi:
+Sum	Zbir
+Summary statistics	Sumarna statistika
+Sunburst	Sunčeva
+Switch Row/Column	Zamijeni red/kolonu
+Tab	Tab
+Table (⌘T)	Tabela (⌘T)
+Table Styles	Stilovi tabele
+Tab|Insert	Umetni
+Text length	Dužina teksta
+Text that Contains…	Tekst koji sadrži…
+Text to Columns	Tekst u kolone
+The output range already holds data. Replace it with the report?	Opseg izlaza već sadrži podatke. Zamijeniti ih izvještajem?
+The spelling check is complete for the entire sheet.	Provjera pravopisa za cijeli list je završena.
+Theme Colors	Boje teme
+Themed Cell Styles	Stilovi ćelija s temom
+Then by	Zatim po
+There are no conditional formatting rules on this sheet.	Na ovom listu nema pravila uslovnog formatiranja.
+Thick Bottom Border	Debeli donji okvir
+Thick Outside Borders	Debeli vanjski okviri
+This month	Ovaj mjesec
+This week	Ova sedmica
+This workbook	Ova radna knjiga
+This workbook has no scripts or macros.	Ova radna knjiga nema skripti ni makroa.
+Timeline range (blank: first column of the selection):	Opseg vremenske linije (prazno: prva kolona odabira):
+Title:	Naslov:
+Titles and Headings	Naslovi i zaglavlja
+To value:	Do vrijednosti:
+To:	Za:
+Today	Danas
+Tomorrow	Sutra
+Top	Vrh
+Top Align	Poravnaj gore
+Top Border	Gornji okvir
+Top and Bottom Border	Gornji i donji okvir
+Top and Double Bottom Border	Gornji i dvostruki donji okvir
+Top and Thick Bottom Border	Gornji i debeli donji okvir
+Top margin (in):	Gornja margina (in):
+Top/Bottom Rules	Gornja/donja pravila
+Total	Ukupno
+Transpose (E)	Transponuj (E)
+Treat consecutive delimiters as one	Tretiraj uzastopne separatore kao jedan
+Treemap	Stablasta mapa
+Triangle	Trougao
+Two-sided printing	Obostrano štampanje
+Two-sided: long edge	Obostrano: duža ivica
+Two-sided: short edge	Obostrano: kraća ivica
+Type	Vrsta
+Type a command, e.g. freeze, chart, bold…	Ukucajte komandu, npr. zamrzni, grafikon, podebljaj…
+Type to filter…	Ukucajte za filtriranje…
+Underline (⌘U)	Podvučeno (⌘U)
+Undo	Poništi
+Undo (⌘Z)	Poništi (⌘Z)
+Undo list	Lista poništavanja
+Unhide	Prikaži
+Unhide Sheet…	Prikaži list…
+Unhide sheet:	Prikaži list:
+Unlock with password	Otključaj lozinkom
+Unprotect Sheet	Ukloni zaštitu lista
+Unprotect Workbook	Ukloni zaštitu radne knjige
+Up	Gore
+Use AutoFilter	Koristi automatski filter
+Use function	Koristi funkciju
+Validation	Validacija
+Value	Vrijednost
+Value Of:	Vrijednost od:
+Values (V)	Vrijednosti (V)
+Values and number formats	Vrijednosti i formati brojeva
+Values range (blank: second column of the selection):	Opseg vrijednosti (prazno: druga kolona odabira):
+Variable 1 Range:	Opseg promjenljive 1:
+Variable 2 Range:	Opseg promjenljive 2:
+Version {version}	Verzija {version}
+Vertical axis title:	Naslov vertikalne ose:
+Visible cells only	Samo vidljive ćelije
+Warning	Upozorenje
+Warning Text	Tekst upozorenja
+Watch\nWindow	Prozor\nza praćenje
+Waterfall	Vodopad
+Web	Web
+Weekday	Dan u sedmici
+What-If Analysis	Analiza „šta-ako“
+White - Green	Bijela – zelena
+White - Red	Bijela – crvena
+Whole number	Cijeli broj
+Win/Loss	Dobitak/gubitak
+Within workbook	U radnoj knjizi
+Workbook	Radna knjiga
+Workbook Statistics	Statistika radne knjige
+Workbook\nStatistics	Statistika\nradne knjige
+Year	Godina
+Yellow Fill with Dark Yellow Text	Žuto punjenje s tamnožutim tekstom
+Z to A	Od Z do A
+Zeros	Nule
+Zoom In	Uvećaj
+Zoom Out	Umanji
+Zoom to 100%	Zumiraj na 100%
+Zoom to Selection	Zumiraj na odabir
+Zoom…	Zumiraj…
+and:	i:
+applies to	se primjenjuje na
+between	između
+dashed	isprekidana
+dotted	tačkasta
+double	dvostruka
+equal to	jednako
+greater than	veće od
+greater than or equal to	veće ili jednako
+less than	manje od
+less than or equal to	manje ili jednako
+medium	srednja
+none	nijedno
+not between	nije između
+not equal to	nije jednako
+t-Test: Paired Two Sample for Means	t-test: upareni uzorci za srednje vrijednosti
+t-Test: Two-Sample Assuming Equal Variances	t-test: dva uzorka s jednakim varijansama
+t-Test: Two-Sample Assuming Unequal Variances	t-test: dva uzorka s različitim varijansama
+thick	debela
+thin	tanka
+this workbook	ova radna knjiga
+with	sa
+{count} cell(s) found	Pronađeno ćelija: {count}
+£ English (United Kingdom)	£ Engleski (Ujedinjeno Kraljevstvo)
+¥ Japanese	¥ Japanski
+— 1 step	— 1 korak
+— VBA project (preserved, not run)	— VBA projekat (sačuvan, nije pokrenut)
+— {steps} steps	— {steps} koraka
+€ Euro	€ Euro
+No printers found. Configure a system printer or export a PDF.	Nisu pronađeni štampači. Podesite sistemski štampač ili izvezite PDF.
+Protect workbook for: Structure (sheets can't be added, moved, renamed, hidden or deleted).	Zaštiti radnu knjigu za: strukturu (listovi se ne mogu dodavati, premještati, preimenovati, sakrivati ni brisati).
+Forecast start (a date or number in the history; blank: after the last point):	Početak prognoze (datum ili broj u historiji; prazno: nakon posljednje tačke):
+Header (&L left, &C center, &R right; &P page, &N pages, &D date, &A sheet):	Zaglavlje (&L lijevo, &C centar, &R desno; &P stranica, &N stranica, &D datum, &A list):
+Restore Down	Vrati dolje
+Add Level	Dodaj nivo
+Delete Level	Izbriši nivo
+Copy Level	Kopiraj nivo
+Move Up	Pomakni gore
+Move Down	Pomakni dolje
+Order	Redoslijed
+Sort|Column	Kolona
+Column {letters}	Kolona {letters}
+Smallest to Largest	Od najmanjeg do najvećeg
+Largest to Smallest	Od najvećeg do najmanjeg
+Close the Sort dialog before switching or changing worksheets.	Zatvorite dijalog sortiranja prije prebacivanja ili promjene radnih listova.
+Return to the original worksheet to sort, or cancel.	Vratite se na izvorni radni list da sortirate ili otkažite.
+Numerical Count	Brojčano prebrojavanje
+Minimum	Minimum
+Maximum	Maksimum
+Circular References: {cell}	Kružne reference: {cell}
+Width: {chars} ({pixels} pixels)	Širina: {chars} ({pixels} piksela)
+Height: {points} ({pixels} pixels)	Visina: {points} ({pixels} piksela)
+Picture in cell	Slika u ćeliji
+Picture: {alt}	Slika: {alt}
+Format Control: {name}	Kontrola formata: {name}
+Error at character {position}: {message}	Greška na znaku {position}: {message}
+Macro definitions are not supported in equations.	Definicije makroa nisu podržane u jednačinama.
+A % can't be combined with a link in an equation.	% se ne može kombinovati s hipervezom u jednačini.
+Equations can nest at most 32 levels deep.	Jednačine se mogu ugnijezditi najviše 32 nivoa duboko.
+An equation can be at most 4096 bytes long.	Jednačina može imati najviše 4096 bajtova.
+An equation can have at most 2500 matrix cells (rows times the widest row).	Jednačina može imati najviše 2500 ćelija matrice (broj redova pomnožen najširim redom).
+This equation is too large to draw.	Ova jednačina je prevelika za crtanje.
+This equation could not be laid out.	Ova jednačina se ne može rasporediti.
+Saved macro “{name}” ({steps} step)	Sačuvan makro „{name}” ({steps} korak)
+Saved macro “{name}” ({steps} steps)	Sačuvan makro „{name}” ({steps} koraka)
+without {key}: another macro took it while recording	bez {key}: drugi makro ga je preuzeo tokom snimanja
+Recording stopped	Snimanje je zaustavljeno
+Macro “{name}” stopped: {message}	Makro „{name}” je zaustavljen: {message}
+Ran macro “{name}” ({steps} step)	Pokrenut makro „{name}” ({steps} korak)
+Ran macro “{name}” ({steps} steps)	Pokrenut makro „{name}” ({steps} koraka)
+Double superscript	Dvostruki eksponent
+Double subscript	Dvostruki indeks
+Extra }	Višak }
+Unexpected end of input in a macro argument	Neočekivan kraj ulaza u argumentu makroa
+Expected \\right after \\left	Očekivano \\right nakon \\left
+\\middle must be within \\left and \\right	\\middle mora biti unutar \\left i \\right
+Invalid environment name	Neispravan naziv okruženja
+Expected \\end after environment body	Očekivano \\end nakon tijela okruženja
+Expected URL	Očekivan URL
+\\tag requires an argument	\\tag zahtijeva argument
+only one infix operator per group	samo jedan infiksni operator po grupi
+Expected color token	Očekivan token boje
+Expected size for \\raisebox	Očekivana veličina za \\raisebox
+Expected size for \\rule width	Očekivana širina za \\rule
+Expected size for \\rule height	Očekivana visina za \\rule
+Cannot use both \\tag and \\nonumber in the same row	\\tag i \\nonumber ne mogu se koristiti u istom redu
+Multiple \\tag in a row	Više \\tag u jednom redu
+\\tag must appear at the end of the row after the equation body	\\tag mora biti na kraju reda, nakon tijela jednačine
+Multiple \\nonumber in a row	Više \\nonumber u jednom redu
+\\nonumber must appear at the end of the row	\\nonumber mora biti na kraju reda
+Too many tab characters: &	Previše znakova tabulatora: &
+Invalid column alignment for array	Neispravno poravnanje kolona za array
+Expected column alignment character	Očekivan znak poravnanja kolone
+Expected l or c or r	Očekivano l, c ili r
+Expected ]	Očekivano ]
+Unexpected end of CD row after @	Neočekivan kraj CD reda nakon @
+Invalid column alignment for subarray	Neispravno poravnanje kolona za subarray
+{subarray} can contain only one column	{subarray} može sadržavati samo jednu kolonu
+prooftree has a \\LeftLabel or \\RightLabel without a following inference command	prooftree ima \\LeftLabel ili \\RightLabel bez komande za zaključivanje koja slijedi
+Recursion limit exceeded	Prekoračen limit rekurzije
+Too many expansions: infinite loop or need to increase maxExpand setting	Previše proširenja: beskonačna petlja ili treba povećati postavku maxExpand
+Expected raw style for \\htmlStyle	Očekivan sirovi stil za \\htmlStyle
+\\verb assertion failed	Provjera \\verb nije uspjela
+Undefined control sequence: {name}	Nedefinisana kontrolna sekvenca: {name}
+Expected '{expected}', got '{got}'	Očekivano „{expected}”, a dobijeno „{got}”
+Expected group after '{symbol}'	Očekivana grupa nakon „{symbol}”
+Expected delimiter as argument to '{function}'	Očekivan delimiter kao argument za „{function}”
+Expected group as argument to '{function}'	Očekivana grupa kao argument za „{function}”
+Got function '{function}' with no arguments as superscript	Funkcija „{function}” bez argumenata kao eksponent
+Got function '{function}' with no arguments as subscript	Funkcija „{function}” bez argumenata kao indeks
+Got function '{function}' with no arguments as argument to '{parent}'	Funkcija „{function}” bez argumenata kao argument za „{parent}”
+Got function '{function}' with no arguments as \\tag	Funkcija „{function}” bez argumenata kao \\tag
+Can't use function '{function}' in text mode	Funkcija „{function}” se ne može koristiti u tekstualnom režimu
+Can't use function '{function}' in math mode	Funkcija „{function}” se ne može koristiti u matematičkom režimu
+Invalid color: '{color}'	Neispravna boja: „{color}”
+Invalid size: '{size}'	Neispravna veličina: „{size}”
+Invalid unit: '{unit}'	Neispravna jedinica: „{unit}”
+Invalid delimiter '{delimiter}' after '{function}'	Neispravan delimiter „{delimiter}” nakon „{function}”
+Invalid delimiter type '{type}' after '{function}'	Neispravan tip delimitera „{type}” nakon „{function}”
+Invalid delimiter type '{type}'	Neispravan tip delimitera „{type}”
+No such environment: {name}	Ne postoji okruženje: {name}
+Expected argument to \\begin{{name}}	Očekivan argument za \\begin{{name}}
+Mismatch: \\begin{{begin}} matched by \\end{{end}}	Neslaganje: \\begin{{begin}} je zatvoren sa \\end{{end}}
+{command} valid only within array environment	{command} važi samo unutar okruženja array
+Mismatched {command}	Neusklađena naredba {command}
+Expected & or \\\\ or \\cr or \\end, got '{got}'	Očekivano & ili \\\\ ili \\cr ili \\end, a dobijeno „{got}”
+Unknown column alignment: {alignment}	Nepoznato poravnanje kolone: {alignment}
+Too many math in a row: expected {expected}, but got {got}	Previše matematike u redu: očekivano {expected}, a dobijeno {got}
+Unknown CD directive: @{directive}	Nepoznata CD direktiva: @{directive}
+Expected argument for {command}	Očekivan argument za {command}
+{command} needs {count} premise(s), but only {available} available	{command} treba {count} premisu/premise, a dostupno je samo {available}
+{command} valid only as a supported bussproofs command within prooftree	{command} važi samo kao podržana bussproofs komanda unutar prooftree
+prooftree ended with {count} proof stack item(s), expected 1	prooftree je završen sa {count} stavkom na steku dokaza, a očekivana je 1
+\\@char has non-numeric argument {argument}	\\@char ima nenumerički argument {argument}
+\\@char with invalid code point {code}	\\@char s neispravnim kodom {code}
+Invalid environment name character: {character}	Neispravan znak u nazivu okruženja: {character}
+VBA macros in this workbook	VBA makroi u ovoj radnoj knjizi
+Reverse the order	Obrni redoslijed
+Grab bag	Svaštara
+No contributor data was built into this copy.	U ovu kopiju nisu ugrađeni podaci o saradnicima.
+No model credits were built into this copy.	U ovu kopiju nisu ugrađene zasluge za modele.
+Run a macro	Pokreni makro
+Run a command	Pokreni komandu
+Macro name:	Naziv makroa:
+This workbook has no macros yet.	Ova radna knjiga još nema makroa.
+Run it on:	Pokreni nad:
+The selection when the button is pressed	Odabrani opseg kad se pritisne dugme
+Always this range:	Uvijek ovaj opseg:
+Output to (optional):	Izlaz u (opciono):
+Command:	Komanda:
+Parameters (JSON):	Parametri (JSON):
+Text:	Tekst:
+Orientation:	Orijentacija:
+Debugging “{name}”	Otklanjanje grešaka za „{name}”
+Open the macro in the step editor	Otvori makro u uređivaču koraka
+Stop recording and save the macro	Zaustavi snimanje i sačuvaj makro
+Scripts in this workbook came from a file and are disabled.	Skripte u ovoj radnoj knjizi potječu iz datoteke i onemogućene su.
+Trust Scripts	Vjeruj skriptama
+Let this workbook's scripts run for the rest of this session	Dozvoli skriptama ove radne knjige da rade do kraja ove sesije
+Run	Pokreni
+Step Into	Korak unutra
+Open the macro in the step editor and stop before its first step	Otvori makro u uređivaču koraka i zaustavi se prije prvog koraka
+Create	Kreiraj
+Write a new macro with this name	Napiši novi makro s ovim nazivom
+Options…	Opcije…
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	Ova radna knjiga ima i VBA projekat. Celdas pokreće njegove makroe (prvo pita) i čuva projekat pri snimanju.
+Macro name: {name}	Naziv makroa: {name}
+Shortcut key:	Tipka prečice:
+Description:	Opis:
+Preview	Pregled
+No comments on this sheet yet. Select a cell and choose New Comment.	Na ovom listu još nema komentara. Odaberi ćeliju i izaberi Novi komentar.
+Resolved	Riješeno
+Send	Pošalji
+Reply…	Odgovori…
+Add Watch (active cell)	Dodaj praćenje (aktivna ćelija)
+Cell	Ćelija
+Formula	Formula
+There are no shapes, pictures or charts on this sheet.	Na ovom listu nema oblika, slika ni grafikona.
+Bring Forward	Pomakni naprijed
+Send Backward	Pomakni nazad
+Select a chart to format it.	Odaberi grafikon za formatiranje.
+The chart no longer exists.	Grafikon više ne postoji.
+Chart Type	Vrsta grafikona
+Legend	Legenda
+Elements	Elementi
+Data Labels	Oznake podataka
+Data Table	Tabela podataka
+Available for column, bar, line, area and compatible combo charts.	Dostupno za stupčaste, trakaste, linijske, površinske i kompatibilne kombinovane grafikone.
+Fill…	Ispuni…
+Colors & Layout	Boje i raspored
+Layout {n}	Raspored {n}
+LaTeX:	LaTeX:
+⌘/Ctrl+Enter to {verb}	⌘/Ctrl+Enter za {verb}
+Macro: {name}{dirty}	Makro: {name}{dirty}
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	Ovaj makro je u „{title}”. Prebaci se nazad da ga uređuješ, provjeriš ili pokreneš.
+Stop debugging	Zaustavi otklanjanje grešaka
+Keep the changes the macro has made so far? They are one undo step either way.	Zadržati promjene koje je makro do sada napravio? U oba slučaja je to jedan korak poništavanja.
+Undo Changes	Poništi promjene
+Keep Changes	Zadrži promjene
+Save changes to macro “{name}”?	Sačuvati promjene makroa „{name}”?
+Runs with:	Pokreće se s:
+Changed so far: {changes}	Promijenjeno do sada: {changes}
+nothing	ništa
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	Provjera na mreži prikazuje šta makro čita i piše. Klikni na marginu koraka da postaviš tačku prekida.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	Još nema koraka. Dodaj korak bira komandu, ili ga snimi putem Automatizacija › Snimi makro.
+Breakpoint: the debugger stops before this step	Tačka prekida: otklanjanje grešaka staje prije ovog koraka
+Run this step (a disabled step is skipped)	Pokreni ovaj korak (onemogućeni korak se preskače)
+Search commands, e.g. bold, sort, set…	Pretraži komande, npr. podebljaj, sortiraj, postavi…
+No command matches.	Nijedna komanda ne odgovara.
+Rel	Otp.
+Relative: a token that follows the input the macro runs on	Relativno: token koji slijedi ulaz nad kojim makro radi
+Absolute: always these cells	Apsolutno: uvijek ove ćelije
+Tokens	Tokeni
+= {cell} on the example	= {cell} u primjeru
+Select a step to see its settings.	Odaberi korak da vidiš njegove postavke.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	Koraci ovdje se izvršavaju kad je Ako {state}. Dodaj korak stavlja korak u ovu granu.
+Step {path} · {title}	Korak {path} · {title}
+Change…	Promijeni…
+Enabled	Omogućeno
+Breakpoint	Tačka prekida
+For each	Za svaki
+row	red
+column	kolona
+of:	od:
+At most	Najviše
+times	puta
+Inside, Row (or Column) stands for the current one, e.g. Row.right.	Unutar, Row (ili Column) označava trenutni, npr. Row.right.
+If cell	Ako ćelija
+value	vrijednost
+Message:	Poruka:
+Undo what the macro did before stopping	Poništi ono što je makro uradio prije zaustavljanja
+parameter	parametar
+The ranges the macro works on. Each is checked before the macro runs.	Opsezi nad kojima makro radi. Svaki se provjerava prije pokretanja makroa.
+No inputs: the macro works on fixed cells only.	Bez ulaza: makro radi samo nad fiksnim ćelijama.
+Shape:	Oblik:
+range	opseg
+single cell	jedna ćelija
+Data rows:	Redovi podataka:
+Columns:	Kolone:
+First row holds column names	Prvi red sadrži nazive kolona
+Every cell must hold something	Svaka ćelija mora nešto sadržavati
+Each column must hold:	Svaka kolona mora sadržavati:
+Example (what Check, Run and Debug use here):	Primjer (šta Provjera, Pokreni i Otklanjanje grešaka ovdje koriste):
+Use current selection as example	Koristi trenutni odabir kao primjer
+Always run on this range	Uvijek pokreni nad ovim opsegom
+Otherwise the macro runs on the selection	Inače makro radi nad odabirom
+Output anchor (what the Output token stands for):	Sidro izlaza (šta token Izlaz predstavlja):
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	Ostavi prazno ako nijedan korak ne koristi Izlaz. Token poput Input.right ga drži uz podatke.
+When results would land on cells that hold data:	Kad bi rezultati završili u ćelijama koje sadrže podatke:
+Agents and other programs that run the macro get an error instead of the question.	Agenti i drugi programi koji pokreću makro dobijaju grešku umjesto pitanja.
+May use files through: {list}	Može koristiti datoteke kroz: {list}
+No macros in this workbook	Nema makroa u ovoj radnoj knjizi
+Table Name:	Naziv tabele:
+Can't Undo	Ne može se poništiti
+Undo {label}	Poništi {label}
+Require Bounds on Variables	Zahtijevaj granice za varijable
+Reset All	Resetuj sve
+Load/Save	Učitaj/Sačuvaj
+Model Range:	Opseg modela:
+Load	Učitaj
+{range} already holds data. Replace it with the model?	{range} već sadrži podatke. Zamijeniti ih modelom?
+Don't Replace	Ne zamjenjuj
+Reports:	Izvještaji:
+{n}. {kind}  applies to {ranges}	{n}. {kind} se primjenjuje na {ranges}
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	Celdas se u potpunosti može upravljati putem agenata. Svaki meni, dugme i gest je komanda:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	Dostupno je {count} komandi mehanizma. Vidi docs/mcp.md i docs/control-protocol.md.
+↑  Sort Ascending	↑  Sortiraj rastuće
+↓  Sort Descending	↓  Sortiraj opadajuće
+apply	primijeni
+insert	umetni
+true	tačno
+false	netačno
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	Pregledaj i uredi VBA kod ove radne knjige (Alt+F11)
+Modules	Moduli
+Module	Modul
+Class module	Modul klase
+The code behind a sheet or the workbook	Kod iza lista ili radne knjige
+Remove Module	Ukloni modul
+New module name	Naziv novog modula
+Add Module	Dodaj modul
+Add Class	Dodaj klasu
+Revert	Vrati na sačuvano
+Procedure	Procedura
+Remove module “{name}”?	Ukloniti modul „{name}”?
+This can be undone with Undo until the workbook is closed.	Ovo se može poništiti naredbom Poništi dok se radna knjiga ne zatvori.
+Save changes to the VBA code?	Sačuvati promjene VBA koda?
+The active workbook has no VBA project.	Aktivna radna knjiga nema VBA projekat.
+The project has no modules.	Projekat nema modula.
+Module added.	Modul je dodan.
+Module removed.	Modul je uklonjen.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	Sačuvan kod {n} modula. Ostatak projekta je ostao nepromijenjen.
+All done. We made {n} replacements.	Gotovo. Napravljeno je {n} zamjena.
+Current value must be a whole number from 0 to {max}.	Trenutna vrijednost mora biti cijeli broj od 0 do {max}.
+Current value must be between {min} and {max}.	Trenutna vrijednost mora biti između {min} i {max}.
+Do you want to delete macro “{name}”?	Želiš li obrisati makro „{name}”?
+Do you want to delete script “{name}”?	Želiš li obrisati skriptu „{name}”?
+Run macro '{name}'? It came with a workbook you opened.	Pokrenuti makro „{name}”? Došao je s radnom knjigom koju si otvorio.
+{what}. Overwrite them, or move the data out of the way?	{what}. Prepisati ih ili premjestiti podatke na drugo mjesto?
+Ranges that stay editable when the sheet is protected:\n{summary}	Opsezi koji ostaju uređivi kad je list zaštićen:\n{summary}
+The model was saved to {range}.	Model je sačuvan u {range}.
+The parameters aren't valid JSON: {error}	Parametri nisu ispravan JSON: {error}
+The picture on the clipboard can't be pasted: {error}	Sliku iz međuspremnika nije moguće zalijepiti: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	Pitanje se odnosilo na „{book}”, koja više nije aktivna radna knjiga, pa ništa nije urađeno.
+{label} must be a whole number from 0 to {max}.	{label} mora biti cijeli broj od 0 do {max}.
+ · at a breakpoint	· na tački prekida
+ · pass {at} of {of}	· prolaz {at} od {of}
+, over no data	, nad praznim podacima
+, {n} of them hold data (red)	, {n} od njih sadrži podatke (crveno)
+. Later steps can't be previewed.	. Kasniji koraci se ne mogu pregledati.
+Accent {n}	Naglasak {n}
+Assign Action: {name}	Dodijeli radnju: {name}
+Breakpoint {n}	Tačka prekida {n}
+Choose the cell to test.	Odaberi ćeliju za provjeru.
+Choose the range to repeat over.	Odaberi opseg koji se ponavlja.
+Column {n}	Kolona {n}
+Height	Visina
+Width	Širina
+If	Ako
+Repeat	Ponavljaj
+If {cell} is empty	Ako je {cell} prazna
+If {cell} isn't empty	Ako {cell} nije prazna
+If {cell} {op} {value}	Ako {cell} {op} {value}
+contains	sadrži
+Insert {symbol}	Umetni {symbol}
+Needs approval before it can run: it {asks}.	Treba odobrenje prije pokretanja: {asks}.
+Paused before step {step} · {what}	Pauzirano prije koraka {step} · {what}
+Select {range}	Odaberi {range}
+Series {n}	Niz {n}
+Set {cell} to {value}	Postavi {cell} na {value}
+Show Data Table	Prikaži tabelu podataka
+Step {n}: {text}	Korak {n}: {text}
+Stop: {message}	Zaustavljanje: {message}
+Stopped: {message}	Zaustavljeno: {message}
+Stopped; the changes were undone.	Zaustavljeno; promjene su poništene.
+The macro failed; nothing was changed.	Makro nije uspio; ništa nije promijenjeno.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	Makro „{name}” je u „{book}”. Prebaci se nazad da ga sačuvaš, provjeriš ili pokreneš.
+There is no command “{id}”.	Ne postoji komanda „{id}”.
+{id} can't run in a macro: {why}.	{id} se ne može pokrenuti u makrou: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: makro je mora navesti u svojim dozvolama.
+Repeat for each row of {range}	Ponovi za svaki red opsega {range}
+Repeat for each column of {range}	Ponovi za svaku kolonu opsega {range}
+Check passed: writes {n} cell	Provjera je prošla: piše {n} ćeliju
+Check passed: writes {n} cells	Provjera je prošla: piše {n} ćelija
+Ran {n} step.	Izvršen {n} korak.
+Ran {n} steps.	Izvršeno {n} koraka.
+Finished: {n} step ran, one undo step.	Završeno: {n} korak izvršen, jedan korak poništavanja.
+Finished: {n} steps ran, one undo step.	Završeno: {n} koraka izvršeno, jedan korak poništavanja.
+Stopped after {n} step; the changes were kept.	Zaustavljeno nakon {n} koraka; promjene su zadržane.
+Stopped after {n} steps; the changes were kept.	Zaustavljeno nakon {n} koraka; promjene su zadržane.
+Change the command	Promijeni komandu
+Add a step	Dodaj korak
+{name} options	Opcije: {name}
+Actions	Akcije
+Activate Sheet	Aktiviraj list
+Active Field	Aktivno polje
+Add Field	Dodaj polje
+Add Scenario	Dodaj scenarij
+Add-ins	Dodaci
+Advanced…	Napredno…
+Align	Poravnaj
+All Scripts	Sve skripte
+Allow Edit Ranges…	Dozvoli uređivanje opsega…
+Analysis	Analiza
+Arrange	Rasporedi
+Arrange All	Rasporedi sve
+Assign Action	Dodijeli radnju
+AutoFill	Automatsko popunjavanje
+Background	Pozadina
+Banded Columns	Naizmjenične kolone
+Banded Rows	Naizmjenični redovi
+Calculated Field	Izračunato polje
+Calculations	Proračuni
+Cell Controls	Kontrole ćelija
+Cells	Ćelije
+Change Chart Type…	Promijeni vrstu grafikona…
+Change Colors	Promijeni boje
+Change Control Value	Promijeni vrijednost kontrole
+Change Data Source	Promijeni izvor podataka
+Chart Layouts	Rasporedi grafikona
+Chart Properties	Svojstva grafikona
+Chart Recommendations	Preporuke za grafikon
+Chart Styles	Stilovi grafikona
+Charts	Grafikoni
+Check Macro	Provjeri makro
+Check Value Against Validation	Provjeri vrijednost prema validaciji
+Clear Slicer Filter	Obriši filter slajsera
+Clipboard	Međuspremnik
+Close Window	Zatvori prozor
+Colors	Boje
+Consolidate…	Konsolidiraj…
+Controls	Kontrole
+Convert	Pretvori
+Current Selection	Trenutni odabir
+Custom Views…	Prilagođeni prikazi…
+Customize Status Bar	Prilagodi statusnu traku
+Data Analysis…	Analiza podataka…
+Data Tools	Alati za podatke
+Defined Names	Definisani nazivi
+Delete Chart	Obriši grafikon
+Delete Macro	Obriši makro
+Delete Name	Obriši naziv
+Delete Object	Obriši objekat
+Delete PivotTable	Obriši zaokretnu tabelu
+Delete Scenario	Obriši scenarij
+Delete Script	Obriši skriptu
+Delete Slicer	Obriši slajser
+Drag and Drop	Prevuci i ispusti
+Draw Border	Nacrtaj okvir
+Edit Cell	Uredi ćeliju
+Edit Equation	Uredi jednačinu
+Edit Text Box	Uredi tekstualni okvir
+Editing	Uređivanje
+Effects	Efekti
+Encode Workbook	Šifriraj radnu knjigu
+Enter Cell	Unesi ćeliju
+Evaluate	Izračunaj
+Expand/Collapse Field	Proširi/skupi polje
+Export as CSV	Izvezi kao CSV
+Export as PDF	Izvezi kao PDF
+Field List	Lista polja
+Fill Down	Popuni prema dolje
+Fill Left	Popuni lijevo
+Fill Range With Input	Popuni opseg unosom
+Fill Right	Popuni desno
+Fill Up	Popuni prema gore
+Filter Column	Filtriraj kolonu
+Filter Items	Filtriraj stavke
+First Column	Prva kolona
+Fonts	Fontovi
+Forecast	Prognoza
+Form Controls	Kontrole obrasca
+Format Control	Formatiraj kontrolu
+Format Painter	Kopiranje oblikovanja
+Format Selection	Formatiraj odabir
+Formula Auditing	Revizija formula
+From Table/Range	Iz tabele/opsega
+From Text/CSV	Iz teksta/CSV-a
+Function Library	Biblioteka funkcija
+Get & Transform Data	Dobijanje i transformacija podataka
+Get Cell	Dohvati ćeliju
+Get Data	Dohvati podatke
+Get Macro	Dohvati makro
+Grand Totals	Ukupni zbirovi
+Group Field	Grupiši polje
+Header Row	Red zaglavlja
+Hide & Unhide	Sakrij i prikaži
+Illustrations	Ilustracije
+Ink Stroke	Potez tintom
+Ink to Shape	Rukopis u oblik
+Inspect Workbook	Pregledaj radnu knjigu
+Lasso Select	Odabir lasom
+Last Column	Posljednja kolona
+Layout	Raspored
+Links	Veze
+List Commands	Popis komandi
+List Functions	Popis funkcija
+List Macros	Popis makroa
+List VBA Procedures	Popis VBA procedura
+Load Model	Učitaj model
+Move Chart…	Premjesti grafikon…
+Move Columns	Premjesti kolone
+Move Field	Premjesti polje
+Move Object	Premjesti objekat
+Move Selection	Premjesti odabir
+New Cell Style…	Novi stil ćelije…
+New Script	Nova skripta
+New Window	Novi prozor
+Next Cell in Selection	Sljedeća ćelija u odabiru
+Next Corner of Selection	Sljedeći ugao odabira
+Next Sheet	Sljedeći list
+Object Properties	Svojstva objekta
+Outline Settings	Postavke obrisa
+Pen	Pero
+Picture	Slika
+PivotChart	Zaokretni grafikon
+PivotTable Analyze	Analiza zaokretne tabele
+PivotTable Design	Dizajn zaokretne tabele
+PivotTable Layout	Raspored zaokretne tabele
+PivotTable Options	Opcije zaokretne tabele
+PivotTable Styles	Stilovi zaokretne tabele
+PivotTables	Zaokretne tabele
+Press Button	Pritisni dugme
+Previous Sheet	Prethodni list
+Print Gridlines	Ispiši linije mreže
+Print Headings	Ispiši naslove
+Print Preview	Pregled štampanja
+Proofing	Lektorisanje
+Protect	Zaštiti
+Python Output	Python izlaz
+Queries & Connections	Upiti i veze
+Quick Layout	Brzi raspored
+Read Range	Pročitaj opseg
+Recommended PivotTables	Preporučene zaokretne tabele
+Record Actions	Snimi radnje
+Refresh All	Osvježi sve
+Remove VBA Module	Ukloni VBA modul
+Rename Macro	Preimenuj makro
+Reply	Odgovori
+Resize Table	Promijeni veličinu tabele
+Resolve Thread	Riješi nit
+Rotate	Rotiraj
+Run Macro	Pokreni makro
+Run Script	Pokreni skriptu
+Run VBA Macro	Pokreni VBA makro
+Save Macro	Sačuvaj makro
+Save Model	Sačuvaj model
+Save VBA Module	Sačuvaj VBA modul
+Save as Web Page	Sačuvaj kao web stranicu
+Scale to Fit	Prilagodi stranici
+Scenario Summary	Zbirni pregled scenarija
+Scripting Tools	Alati za skripte
+Select All	Odaberi sve
+Select Current Region	Odaberi trenutnu oblast
+Select Dependents	Odaberi zavisne ćelije
+Select Entire Column	Odaberi cijelu kolonu
+Select Entire Row	Odaberi cijeli red
+Select Precedents	Odaberi prethodnike
+Selection Pane	Okno odabira
+Selection Statistics	Statistika odabira
+Set Python Code	Postavi Python kod
+Set Values	Postavi vrijednosti
+Shape Fill	Ispuna oblika
+Shape Outline	Obris oblika
+Shape Styles	Stilovi oblika
+Sheet Options	Opcije lista
+Show Comments	Prikaži komentare
+Show Details	Prikaži detalje
+Show Horizontal Scroll Bar	Prikaži horizontalnu traku za pomjeranje
+Show Objects	Prikaži objekte
+Show Outline Levels	Prikaži nivoe obrisa
+Show Outline Symbols	Prikaži simbole obrisa
+Show Scenario	Prikaži scenarij
+Show Sheet Tabs	Prikaži kartice listova
+Show VBA Source	Prikaži VBA izvor
+Show Vertical Scroll Bar	Prikaži vertikalnu traku za pomjeranje
+Show Zeros	Prikaži nule
+Shrink to Fit	Smanji da stane
+Solver Reports	Izvještaji rješavača
+Solver…	Rješavač…
+Sort Field	Polje za sortiranje
+Sort…	Sortiraj…
+Split	Razdvoji
+Stop Action	Zaustavi radnju
+Styles	Stilovi
+Subtotals	Međuzbirovi
+Summarize with PivotTable	Sažmi zaokretnom tabelom
+Switch Window	Prebaci prozor
+Switch Windows	Promijeni prozore
+Symbols	Simboli
+Table Name	Naziv tabele
+Table Style Options	Opcije stila tabele
+Tables	Tabele
+Thesaurus	Tezaurus
+Toggle Checkbox	Uključi/isključi potvrdni okvir
+Toggle Slicer Value	Uključi/isključi vrijednost slajsera
+Tools	Alati
+Total Row	Red ukupnog zbira
+Totals Function	Funkcija ukupnih zbirova
+Undo History	Historija poništavanja
+Value Field Settings	Postavke polja vrijednosti
+Window	Prozor
+Windows	Prozori
+Workbook Views	Prikazi radne knjige
+Add Step	Dodaj korak
+Advanced	Napredno
+Advanced Filter	Napredni filter
+Anova: Two-Factor With Replication	Anova: dvofaktorska sa ponavljanjem
+Anova: Two-Factor Without Replication	Anova: dvofaktorska bez ponavljanja
+Arrange Windows	Rasporedi prozore
+Cascade	Kaskadno
+Check	Provjeri
+Check for Updates…	Provjeri ažuriranja…
+Code Editor	Uređivač koda
+Constraint Cell Reference	Referenca ograničenja ćelije
+Constraint Value	Vrijednost ograničenja
+Continue	Nastavi
+Copy matching rows elsewhere	Kopiraj odgovarajuće redove na drugo mjesto
+Criteria range (optional):	Opseg kriterija (opciono):
+Delete columns	Obriši kolone
+Details	Detalji
+Fourier Analysis	Furijeova analiza
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG nelinearno: lokalni optimum glatkog modela, iz trenutnih vrijednosti.
+Inputs	Ulazi
+Insert Equation	Umetni jednačinu
+Insert columns	Umetni kolone
+List range:	Opseg liste:
+Most Recently Used	Nedavno korišteno
+New range for the table:	Novi opseg za tabelu:
+No dictionary is available on this system (Celdas uses the system word list).	Na ovom sistemu nije dostupan rječnik (Celdas koristi sistemsku listu riječi).
+Paste Name	Zalijepi naziv
+Random Number Generation	Generisanje slučajnih brojeva
+Range:	Raspon:
+Row height (points):	Visina reda (tačke):
+Run to Here	Pokreni do ovdje
+Sampling	Uzorkovanje
+Select data for the chart first.	Prvo odaberi podatke za grafikon.
+Select locked cells	Odaberi zaključane ćelije
+Select unlocked cells	Odaberi otključane ćelije
+Settings	Postavke
+Show matching rows in place	Prikaži odgovarajuće redove na mjestu
+Step	Korak
+Summary columns to right of detail	Zbirne kolone desno od detalja
+Summary rows below detail	Zbirni redovi ispod detalja
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	Ova radna knjiga traži da otvori adresu ispod. Linkovi mogu voditi na štetne stranice ili pokrenuti druge programe: otvori ga samo ako vjeruješ radnoj knjizi.\n\n{url}
+Tiled	Popločano
+Unique rows only	Samo jedinstveni redovi
+Windows of active workbook	Prozori aktivne radne knjige
+z-Test: Two Sample for Means	z-test: dva uzorka za sredine
+Expense Report	Izvještaj o troškovima
+Invoice	Faktura
+Loan Calculator	Kalkulator kredita
+Project Tracker	Praćenje projekta
+Savings Goal	Cilj štednje
+Stock Inventory	Zaliha
+Weekly Planner	Sedmični planer
+Weekly Timesheet	Sedmični obračun radnih sati
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	Ova radna knjiga nema VBA projekat. Otvori .xlsm (ili .xltm) radnu knjigu da vidiš i uređuješ njene makroe.
+Arrange\nAll	Rasporedi\nsve
+New\nWindow	Novi\nprozor
+Check for\nUpdates…	Provjeri\nažuriranja…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Simplex LP: za linearne modele; cjelobrojna i binarna ograničenja rješavaju se granjanjem i ograničavanjem.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	Evolucijski: genetsko pretraživanje za modele koji nisu glatki; svaka promjenljiva ćelija treba granice.
+Agent Control (MCP)…	Upravljanje agentima (MCP)…
+Celdas on getnodalia.com	Celdas na getnodalia.com
+Cells…	Ćelije…
+Collapse Ribbon	Skupi traku
+Command Palette…	Paleta komandi…
+Conditional Formatting…	Uslovno formatiranje…
+Error Checking…	Provjera grešaka…
+Evaluate Formula…	Procijeni formulu…
+Function…	Funkcija…
+Help	Pomoć
+Name…	Naziv…
+New from Sample…	Novo iz primjera…
+Picture…	Slika…
+Preferences…	Postavke…
+Properties…	Svojstva…
+Remove Duplicates…	Ukloni duplikate…
+Rename Sheet…	Preimenuj list…
+Save as Web Page…	Sačuvaj kao web stranicu…
+Sheet	List
+Sparklines…	Sparkline…
+Spelling…	Pravopis…
+Subtotal…	Međuzbir…
+Text to Columns…	Tekst u kolone…
+Settings…	Postavke…
+Quit Celdas	Zatvori Celdas
+All Methods	Sve metode
+Answer	Odgovor
+Ask (overwrite, shift down or shift right)	Pitaj (prepiši, pomakni dolje ili desno)
+Convergence:	Konvergencija:
+Current step	Trenutni korak
+Don't run	Ne pokreći
+Evolutionary	Evolucijski
+Integer Optimality (%):	Optimalnost cijelog broja (%):
+Limits	Granice
+Max Evaluations:	Maks. evaluacija:
+Maximum Generations without Improvement:	Najveći broj generacija bez poboljšanja:
+Mutation Rate:	Stopa mutacije:
+Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints.	Treba Simplex LP ili GRG nelinearno, ciljna funkcija Max ili Min i bez cjelobrojnih ograničenja.
+Needs an optimal or converged solution: Solver stopped before reaching one.	Treba optimalno ili konvergirano rješenje: rješavač se zaustavio prije nego što ga je dostigao.
+Overwrite the data	Prepiši podatke
+Population Size:	Veličina populacije:
+Random Seed:	Slučajno sjeme:
+Sensitivity	Osjetljivost
+Shift the data down	Pomakni podatke dolje
+Shift the data right	Pomakni podatke desno
+Writes	Piše
+Writes over data	Piše preko podataka
+any	bilo koji
+at least 	najmanje
+at most 	najviše
+doesn't equal	nije jednako
+equals	jednako
+is at least	je najmanje
+is at most	je najviše
+is empty	je prazno
+is greater than	je veće od
+is less than	je manje od
+isn't empty	nije prazno
+Macros preserved (not executed)	Makroi sačuvani (nisu izvršeni)
+blank translation for {english:?}	Prazan prijevod za {english:?}
+empty translation for {english:?}	Prijevod je prazan za {english:?}
+Sort Smallest to Largest	Sortiraj od najmanjeg do najvećeg
+Sort Largest to Smallest	Sortiraj od najvećeg do najmanjeg
+Repeat All Item Labels	Ponovi sve oznake stavki
+Date Filters	Filteri datuma
+(Select All)	(Odaberi sve)
+(Select All Search Results)	(Odaberi sve rezultate pretrage)
+This quarter	Ovaj kvartal
+Last quarter	Prošli kvartal
+Next quarter	Sljedeći kvartal
+This year	Ova godina
+Last year	Prošla godina
+Next year	Sljedeća godina
+Year to date	Od početka godine
+Yes	Da
+No	Ne
+Retry	Pokušaj ponovo
+Abort	Prekini
+Ignore	Zanemari
+Stop Macro	Zaustavi makro
+The macro was stopped.	Makro je zaustavljen.
+File name:	Naziv datoteke:
+The number is not valid.	Broj nije ispravan.
+The reference is not valid.	Referenca nije ispravna.
+The entry is not valid.	Unos nije ispravan.

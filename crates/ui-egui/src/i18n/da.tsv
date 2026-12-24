@@ -1,0 +1,2081 @@
+# Danish (da) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+macros (VBA project) were kept	makroer (VBA-projekt) blev bevaret
+macros (VBA project) reference a missing part and were dropped	makroer (VBA-projekt) henviser til en manglende del og blev fjernet
+macros (VBA project) could not be read and were dropped: {error}	makroer (VBA-projekt) kunne ikke læses og blev fjernet: {error}
+This workbook contains VBA macros. Celdas asks before it runs them from Macros, and keeps them when you save as .xlsm.	Denne arbejdsbog indeholder VBA-makroer. Celdas spørger, før den kører dem fra Makroer, og gemmer dem, når du gemmer som .xlsm.
+This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file.	VBA-makroerne i denne arbejdsbog kunne ikke indlæses og blev fjernet, så de ikke er med i den gemte fil. Behold den oprindelige fil.
+What this means	Hvad det betyder
+Run VBA macro '{name}'? It can change this workbook and read and write files on this computer.	Kør VBA-makro „{name}“? Den kan ændre denne arbejdsbog og læse og skrive filer på denne computer.
+Turn on the macros of '{name}' that run on their own? They can change this workbook and read and write files on this computer.	Slå makroerne i „{name}“, der kører af sig selv, til? De kan ændre denne arbejdsbog og læse og skrive filer på denne computer.
+Run this line? It can call the macros of this workbook, which can change it and read and write files on this computer.	Kør denne linje? Den kan kalde makroerne i denne arbejdsbog, som kan ændre den og læse og skrive filer på denne computer.
+Run macro '{name}'? It {asks}.	Kør makro „{name}“? Den {asks}.
+Run {command} from '{name}'? It {why}.	Kør {command} fra „{name}“? Den {why}.
+{list} and {last}	{list} og {last}
+came with a workbook you opened	fulgte med en arbejdsbog, du åbnede
+writes a file	skriver en fil
+reads a file	læser en fil
+runs {command}, which {what}	kører {command}, som {what}
+{n} items in this file were handled differently. First: {first}	{n} elementer i denne fil blev håndteret anderledes. Første: {first}
+links to external workbooks were kept; they are not followed or refreshed	links til eksterne arbejdsbøger blev bevaret; de følges ikke og opdateres ikke
+no styles part	ingen stildel
+the workbook has no worksheets; added an empty sheet	arbejdsbogen har ingen regneark; der blev tilføjet et tomt ark
+missing part {part}	manglende del {part}
+skipped {part}: {error}	sprang {part} over: {error}
+sheet "{name}" has no part; skipped	ark „{name}“ har ingen del; sprunget over
+sheet "{name}" could not be read: {error}	ark „{name}“ kunne ikke læses: {error}
+PivotTables on sheet "{name}" could not be read: {error}	pivottabeller på ark „{name}“ kunne ikke læses: {error}
+a linked (not embedded) picture was skipped	et linket (ikke indlejret) billede blev sprunget over
+missing picture {target}	manglende billede {target}
+chart {target} has no supported plot and was skipped	diagram {target} har ingen understøttet graf og blev sprunget over
+some cells refer to missing shared strings	nogle celler henviser til manglende delte strenge
+some date cells could not be read	nogle datoceller kunne ikke læses
+some numeric cells could not be read	nogle talceller kunne ikke læses
+what-if data tables are not supported; kept their values	datatabeller til hvad-hvis-analyse understøttes ikke; deres værdier blev bevaret
+some Excel 2010 conditional format extensions were skipped	nogle udvidelser af betinget formatering fra Excel 2010 blev sprunget over
+date filters in AutoFilters are not supported	datofiltre i autofiltre understøttes ikke
+a shared formula refers to a missing master cell; kept the cached value	en delt formel henviser til en manglende hovedcelle; den gemte værdi blev bevaret
+Record as:	Optag som:
+Steps	Trin
+Saved as the procedure {name}	Gemt som proceduren {name}
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	Optog „{name}“ som Visual Basic i {module} ({steps} kommando)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	Optog „{name}“ som Visual Basic i {module} ({steps} kommandoer)
+{count} could not be written as code and are comments	{count} kunne ikke skrives som kode og er kommentarer
+Check VBA Code	Kontrollér VBA-kode
+Complete VBA Code	Fuldfør VBA-kode
+Create VBA Project	Opret VBA-projekt
+Debug VBA Macro	Fejlsøg VBA-makro
+Run Click Macros	Kør klikmakroer
+Turn On Automatic Macros	Slå automatiske makroer til
+Describe VBA Name	Beskriv VBA-navn
+Find VBA Name Uses	Find brug af VBA-navn
+Format VBA Code	Formater VBA-kode
+Run Immediate VBA	Kør umiddelbar VBA
+Back to the workbook	Tilbage til arbejdsbogen
+Format Module	Formater modul
+Start Debugging	Start fejlsøgning
+Step Over	Spring over
+Step Out	Træd ud
+Show or Hide the Panel	Vis eller skjul panelet
+Add a watch: a variable or an expression	Tilføj en overvågning: en variabel eller et udtryk
+Class	Klasse
+Close panel	Luk panel
+Create Macro Project	Opret makroprojekt
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	Opret et makroprojekt for at skrive procedurer, der arbejder på dine ark, med forslag mens du skriver, brudpunkter og fejlsøgning trin for trin.
+Debugging stopped.	Fejlsøgningen er stoppet.
+Formatted the module.	Modulet er formateret.
+Module name	Modulnavn
+Module-level variables	Variabler på modulniveau
+Next match	Næste forekomst
+No definition found here.	Ingen definition fundet her.
+No problems found.	Ingen problemer fundet.
+No results	Ingen resultater
+Nothing printed yet. Debug.Print writes here.	Intet udskrevet endnu. Debug.Print skriver her.
+OUTLINE	OVERSIGT
+Open the macro in the editor	Åbn makroen i editoren
+Open the macro in the editor and stop before its first step	Åbn makroen i editoren, og stop før dens første trin
+PROJECT	PROJEKT
+Paused at {module}, line {line}	Sat på pause i {module}, linje {line}
+Pick a module on the left to edit its code.	Vælg et modul til venstre for at redigere dets kode.
+Previous match	Forrige forekomst
+Put the caret inside a Sub that takes no arguments to debug it.	Placér markøren i en Sub uden argumenter for at fejlsøge den.
+Put the caret inside a Sub that takes no arguments to run it.	Placér markøren i en Sub uden argumenter for at køre den.
+Ran “{name}” ({steps} steps)	Kørte „{name}“ ({steps} trin)
+Read-only while debugging	Skrivebeskyttet under fejlsøgning
+Record a Macro	Optag en makro
+Replace with	Erstat med
+Replaced {n} occurrences.	Erstattede {n} forekomster.
+Run-time error {number}: {message}	Kørselsfejl {number}: {message}
+Runs in the paused procedure	Kører i den pausede procedure
+Runs in this workbook, with the project's names	Kører i denne arbejdsbog med projektets navne
+Show replace	Vis erstatning
+Start the macro with F8 to see its variables here.	Start makroen med F8 for at se dens variabler her.
+Stop debugging and keep the changes	Stop fejlsøgning, og behold ændringerne
+The macro finished.	Makroen er færdig.
+The module is already formatted.	Modulet er allerede formateret.
+This procedure has no variables yet.	Denne procedure har endnu ingen variabler.
+Type a statement, or ? followed by an expression, and press Enter.	Skriv en sætning, eller skriv ? efterfulgt af et udtryk, og tryk på Enter.
+Watches show the value of an expression at every step.	Overvågninger viser værdien af et udtryk ved hvert trin.
+Whole word	Hele ord
+Word	Ord
+Write macros in Visual Basic	Skriv makroer i Visual Basic
+{errors} errors, {warnings} warnings	{errors} fejl, {warnings} advarsler
+{n} of {total}	{n} af {total}
+A module with that name exists.	Der findes et modul med det navn.
+Call Stack	Kaldestak
+Class Modules	Klassemoduler
+Immediate	Umiddelbar
+Locals	Lokale
+New Module	Nyt modul
+Problems	Problemer
+Standard Modules	Standardmoduler
+Use letters, digits and _, starting with a letter.	Brug bogstaver, cifre og _, og begynd med et bogstav.
+Watch	Overvågning
+Workbook and Sheets	Arbejdsbog og ark
+New VBA Macro	Ny VBA-makro
+Write a new macro in Visual Basic	Skriv en ny makro i Visual Basic
+Script · 1 step	Script · 1 trin
+Script · {n} steps	Script · {n} trin
+Debug Macro	Fejlsøg makro
+Debug	Fejlsøg
+Block not closed: “{open}” needs “{close}”	Blok ikke lukket: „{open}“ kræver „{close}“
+“{name}” is not defined	„{name}“ er ikke defineret
+Variable “{name}” is never used	Variablen „{name}“ bruges aldrig
+“{close}” without a matching “{open}”	„{close}“ uden tilsvarende „{open}“
+“{word}” without a matching “{block}”	„{word}“ uden tilsvarende „{block}“
+“{exit}” is not valid here	„{exit}“ er ikke gyldig her
+Unbalanced parentheses	Uafbalancerede parenteser
+Missing closing quote	Manglende afsluttende anførselstegn
+A procedure needs a name	En procedure skal have et navn
+Statements are not allowed outside a procedure	Sætninger er ikke tilladt uden for en procedure
+This operation is not allowed. The operation is attempting to merge cells in a table.	Denne handling er ikke tilladt. Handlingen forsøger at flette celler i en tabel.
+Syntax error: {message}	Syntaksfejl: {message}
+This workbook contains VBA. Save as .xlsm or .xltm to keep it.	Denne arbejdsbog indeholder VBA. Gem som .xlsm eller .xltm for at beholde den.
+Diagram	Skema
+Main menu	Hovedmenu
+Preferences	Præferencer
+Keyboard shortcuts	Tastaturgenveje
+Keyboard Shortcuts	Tastaturgenveje
+Check for updates…	Søg efter opdateringer…
+Quit	Afslut
+Window controls	Vinduesknapper
+Use the desktop's	Brug skrivebordets
+Minimize	Minimér
+Maximize	Maksimér
+Restore	Gendan
+Decorative Text	Dekorativ tekst
+Paste	Indsæt
+Paste Values	Sæt værdier ind
+Paste Formulas	Sæt formler ind
+Paste Formatting	Sæt formatering ind
+Transpose	Transponér
+Paste Link	Sæt link ind
+Paste Special…	Sæt ind specielt…
+Cut	Klip
+Copy	Kopiér
+Format Painter (double-click to keep it on)	Formatpensel (dobbeltklik for at beholde den)
+Bold	Fed
+Italic	Kursiv
+Double Underline	Dobbelt understreget
+Strikethrough	Gennemstreget
+Underline	Understreget
+Increase Font Size	Forøg skriftstørrelse
+Decrease Font Size	Formindsk skriftstørrelse
+Wrap Text	Ombryd tekst
+Merge & Center	Flet og centrér
+Merge Cells	Flet celler
+Merge Across	Flet på tværs
+Unmerge Cells	Ophæv celleflettning
+Fill Color	Fyldfarve
+Font Color	Skriftfarve
+Borders	Kanter
+Top\nAlign	Justér\nøverst
+Middle\nAlign	Justér\nmidten
+Bottom\nAlign	Justér\nnederst
+Left	Venstre
+Right	Højre
+Center	Centrér
+Horizontal	Vandret
+Vertical Text	Lodret tekst
+Decrease Indent	Formindr indrykning
+Increase Indent	Forøg indrykning
+Orientation	Orientering
+Angle Counterclockwise	Vinkel mod uret
+Angle Clockwise	Vinkel med uret
+Rotate Text Up	Drej tekst op
+Rotate Text Down	Drej tekst ned
+Accounting Number Format	Regnskabstalformat
+Percent Style	Procentformat
+Comma Style	Tusindtalsformat
+Increase Decimal	Forøg decimaler
+Decrease Decimal	Formindsk decimaler
+More Accounting Formats…	Flere regnskabsformater…
+Conditional\nFormatting	Betinget\nformatering
+Conditional Formatting	Betinget formatering
+Format\nas Table	Formater\nsom tabel
+Cell\nStyles	Celle-\nstile
+Format Cells…	Formater celler…
+Format Cell Alignment…	Formater cellejustering…
+Format\nPane	Formatér-\nrude
+Format	Format
+Insert	Indsæt
+Header Menu|Insert	Indsæt
+Insert Cells…	Indsæt celler…
+Delete	Slet
+Delete Cells…	Slet celler…
+Insert Sheet Rows	Indsæt regnearksrækker
+Insert Sheet Columns	Indsæt regnearkskolonner
+Delete Sheet Rows	Slet regnearksrækker
+Delete Sheet Columns	Slet regnearkskolonner
+Row Height…	Rækkehøjde…
+AutoFit Row Height	Autotilpas rækkehøjde
+Column Width…	Kolonnebredde…
+AutoFit Column Width	Autotilpas kolonnebredde
+Default Width…	Standardbredde…
+Hide Rows	Skjul rækker
+Unhide Rows	Vis rækker
+Hide Columns	Skjul kolonner
+Unhide Columns	Vis kolonner
+Lock Cell	Lås celle
+Clear	Ryd
+Clear All	Ryd alt
+Clear Formats	Ryd formater
+Clear Contents	Ryd indhold
+Clear Comments and Notes	Ryd kommentarer og noter
+Clear Hyperlinks	Ryd hyperlinks
+AutoSum	AutoSum
+Flash\nFill	Flash-\nudfyldning
+Flash Fill	Flash-udfyldning
+Fill	Udfyld
+Clear Print Area	Ryd udskriftsområde
+Find &\nSelect	Find og\nvælg
+Find…	Find…
+Replace…	Erstat…
+Go To…	Gå til…
+Go To Special…	Gå til speciel…
+PivotTable	Pivottabel
+Recommended\nCharts	Anbefalede\ndiagrammer
+Table	Tabel
+Pictures	Billeder
+Shapes	Former
+Icons	Ikoner
+Text\nBox	Tekst-\nboks
+Comment	Kommentar
+New\nComment	Ny\nkommentar
+New Note	Ny note
+Show/Hide Note	Vis/skjul note
+Header &\nFooter	Sidehoved og\nsidefod
+Text to\nColumns	Tekst til\nkolonner
+Link	Link
+Symbol	Symbol
+Equation	Formel
+Insert New Equation...	Indsæt ny ligning...
+Sparklines	Sparklines
+Header & Footer	Sidehoved og sidefod
+Draw with ink	Tegn med blæk
+Eraser	Viskelæder
+Ink to\nShape	Håndskrift\ntil figur
+Select\nObjects	Markér\nobjekter
+Themes	Temaer
+Margins	Margener
+Left Margin	Venstre sidekant
+Right Margin	Højre sidekant
+Top Margin	Øvre sidekant
+Bottom Margin	Nederste sidekant
+Header Margin	Sidehovedmargen
+Footer Margin	Sidefodsmargen
+Size	Størrelse
+Print\nArea	Udskrifts-\nområde
+Set Print Area	Angiv udskriftsområde
+Breaks	Skift
+Insert Page Break	Indsæt sideskift
+Remove Page Break	Fjern sideskift
+Reset All Page Breaks	Nulstil alle sideskift
+Print\nTitles	Udskriv\ntitler
+Narrow	Smal
+Wide	Bred
+Normal	Normal
+Portrait	Stående
+Landscape	Liggende
+Custom Margins…	Brugerdefinerede sidekanter…
+Insert\nFunction	Indsæt\nfunktion
+Name\nManager	Navne-\nadministrator
+Define Name	Definér navn
+Use in Formula	Brug i formel
+Create from Selection	Opret ud fra markering
+Trace Precedents	Spor præcedenser
+Trace Dependents	Spor afhængige
+Remove Arrows	Fjern pile
+Show Formulas	Vis formler
+Error Checking	Fejlkontrol
+Trace Error	Spor fejl
+Circular References	Cirkulære referencer
+Python Mode	Python-tilstand
+Evaluate Formula	Evaluér formel
+Watch Window	Overvågningsvindue
+Calculation\nOptions	Beregnings-\nindstillinger
+Calculate Now	Beregn nu
+Calculate Sheet	Beregn ark
+Automatic	Automatisk
+Automatic Except for Data Tables	Automatisk undtagen datatabeller
+Manual	Manuel
+Sort &\nFilter	Sortér og\nfiltrér
+Sort	Sortér
+Sort A to Z	Sortér A til Å
+Sort Z to A	Sortér Å til A
+Custom Sort…	Brugerdefineret sortering…
+Filter	Filter
+Reapply	Anvend igen
+Get Data\n(Text/CSV)	Hent data\n(Tekst/CSV)
+Remove\nDuplicates	Fjern\ndubletter
+Data\nValidation	Data-\nvalidering
+Data Validation	Datavalidering
+Data Validation…	Datavalidering…
+Circle Invalid Data	Markér ugyldige data
+Clear Validation	Ryd validering
+Group	Gruppér
+Ungroup	Fjern gruppering
+Show Detail	Vis detaljer
+Hide Detail	Skjul detaljer
+Subtotal	Delsum
+What-If\nAnalysis	Hvad-hvis-\nanalyse
+Data Table…	Datatabel…
+Scenario Manager…	Scenariehåndtering…
+Goal Seek…	Målsøgning…
+Spelling	Stavekontrol
+Check\nAccessibility	Kontrollér\ntilgængelighed
+Threaded Comments	Trådede kommentarer
+Show\nComments	Vis\nkommentarer
+Protect\nWorkbook	Beskyt\narbejdsbog
+Unprotect\nSheet	Fjern beskyttelse\naf ark
+Protect Sheet…	Beskyt ark…
+Unprotect Sheet…	Fjern beskyttelse af ark…
+Comments	Kommentarer
+Notes	Noter
+Page Break\nPreview	Sideskift-\nvisning
+Page\nLayout	Sidelayout
+Formula Bar	Formellinje
+Name Box	Navneboks
+Cell Editor	Cellerediger
+Font Size	Skriftstørrelse
+Gridlines	Gitterlinjer
+Headings	Overskrifter
+Zoom	Zoom
+Magnification	Zoom
+Fit selection	Tilpas markering
+Forecast\nSheet	Prognoseark
+Add footer	Tilføj sidefod
+Add header	Tilføj sidehoved
+Click to add data	Klik for at tilføje data
+Current Date	Aktuel dato
+Current\nDate	Aktuel\ndato
+Current\nTime	Aktuel\ntid
+Current Time	Aktuel tid
+File Name	Filnavn
+File\nName	Filnavn
+File\nPath	Filsti
+File Path	Filsti
+Footer	Sidefod
+Different First Page	Forskellige første side
+Different Odd & Even Pages	Forskellige ulige og lige sider
+Scale with Document	Skaler med dokument
+Align with Page Margins	Justér med sidemargener
+Go to Footer	Gå til sidefod
+Go to Header	Gå til sidehoved
+Go to\nFooter	Gå til\nsidefod
+Go to\nHeader	Gå til\nsidehoved
+Header	Sidehoved
+(none)	(ingen)
+Number\nof Pages	Antal\nsider
+Number of Pages	Antal sider
+Page\nNumber	Side\ntal
+Page Number	Sidetal
+Ruler	Lineal
+Sheet Name	Arknavn
+Sheet\nName	Ark-\nnavn
+Animations	Animationer
+Glide the selection outline to the cell you move to instead of jumping there	Glid markeringsrammen til den celle, du flytter til, i stedet for at hoppe derhen
+Insert Table Row	Indsæt tabelrække
+Insert Table Column	Indsæt tabelkolonne
+Delete Table Row	Slet tabelrække
+Delete Table Column	Slet tabelkolonne
+Insert Copied Cells	Indsæt kopierede celler
+Insert Copied Cells…	Indsæt kopierede celler…
+Insert Cut Cells	Indsæt klippede celler
+Insert Paste	Indsæt med sæt ind
+Previous	Forrige
+Next	Næste
+Previous Comment	Forrige kommentar
+Next Comment	Næste kommentar
+Show All Notes	Vis alle noter
+Convert to Comments	Konvertér til kommentarer
+Checkbox	Afkrydsningsfelt
+Insert checkboxes in the selected cells	Indsæt afkrydsningsfelter i de markerede celler
+Button	Knap
+Slider	Skyder
+Spin Button	Drejeknap
+Draw a button that runs a macro or a command	Tegn en knap, der kører en makro eller en kommando
+Draw a slider that sets a whole number in a linked cell	Tegn en skyder, der angiver et helt tal i en linket celle
+Draw a spin button that steps a whole number in a linked cell	Tegn en drejeknap, der ændrer et helt tal i en linket celle trin for trin
+Edit Text	Redigér tekst
+Assign Action…	Tildel handling…
+Format Control…	Formater kontrol…
+Sheet\nRight-to-Left	Ark\nhøjre-mod-venstre
+Sheet Right-to-Left	Ark højre-mod-venstre
+Data\nAnalysis	Data-\nanalyse
+Data Analysis	Dataanalyse
+Solver	Solver
+Allow Edit\nRanges	Tillad redigering\naf områder
+Allow Edit Ranges	Tillad redigering af områder
+Drag to freeze columns	Træk for at fryse kolonner
+Drag to freeze rows	Træk for at fryse rækker
+Select\nData	Vælg\ndata
+File	Filer
+Back	Tilbage
+New	Ny
+Open	Åbn
+Info	Info
+Save	Gem
+Save As	Gem som
+Export	Eksportér
+Close	Luk
+Options	Indstillinger
+Account	Konto
+Product Information	Produktoplysninger
+About Celdas	Om Celdas
+Version	Version
+The spreadsheet of Nodalia's office apps.	Regnearket fra Nodalias kontorprogrammer.
+Part of Nodalia	En del af Nodalia
+Website	Websted
+Licence: MIT or Apache-2.0	Licens: MIT eller Apache-2.0
+Includes work by the ArtCraft Team and other open-source authors (see NOTICE).	Indeholder arbejde af ArtCraft-teamet og andre open source-forfattere (se NOTICE).
+Platform	Platform
+Licence	Licens
+Version, website and licence	Version, websted og licens
+Blank workbook	Tom arbejdsbog
+Recent	Seneste
+No recent workbooks yet.	Ingen nyligt brugte arbejdsbøger endnu.
+More templates	Flere skabeloner
+More workbooks	Flere arbejdsbøger
+Modified	Ændret
+Not available	Ikke tilgængelig
+Just now	Lige nu
+Yesterday	I går
+{n} min ago	for {n} min. siden
+{n} h ago	for {n} t. siden
+{n} days ago	{n} dage siden
+{n} weeks ago	{n} uger siden
+{n} months ago	{n} måneder siden
+{n} years ago	{n} år siden
+Browse…	Gennemse…
+Not saved yet	Ikke gemt endnu
+Location	Placering
+Sheets	Ark
+Protect Workbook	Beskyt arbejdsbog
+Sheet structure is locked: sheets can't be added, moved, renamed or deleted.	Arkstrukturen er låst: ark kan ikke tilføjes, flyttes, omdøbes eller slettes.
+Lock the sheet structure so sheets can't be added, moved, renamed or deleted.	Lås arkstrukturen, så ark ikke kan tilføjes, flyttes, omdøbes eller slettes.
+Properties	Egenskaber
+Title	Titel
+Subject	Emne
+Author	Forfatter
+Company	Firma
+Keywords	Nøgleord
+Description	Beskrivelse
+No workbook is open.	Ingen arbejdsbog er åben.
+Save as type	Gem som type
+Excel Workbook (*.xlsx)	Excel-arbejdsbog (*.xlsx)
+CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (kommasepareret) (*.csv)
+Web Page (*.html)	Webside (*.html)
+PDF (*.pdf)	PDF (*.pdf)
+Download	Download
+A CSV file, web page or PDF is a copy: the workbook keeps its own file.	En CSV-fil, webside eller PDF er en kopi: arbejdsbogen beholder sin egen fil.
+Save the workbook under another name or in another folder.	Gem arbejdsbogen under et andet navn eller i en anden mappe.
+Print Active Sheets	Udskriv aktive ark
+Print Entire Workbook	Udskriv hele arbejdsbogen
+Fit Sheet on One Page	Tilpas ark til én side
+Page Setup…	Sideopsætning…
+Page {page} of {pages}	Side {page} af {pages}
+Nothing to print.	Intet at udskrive.
+Previous page	Forrige side
+Next page	Næste side
+Create PDF	Opret PDF
+Save the sheet as a PDF document that keeps its page layout.	Gem arket som et PDF-dokument, der beholder sidelayoutet.
+Change File Type	Skift filtype
+CSV (Comma delimited)	CSV (kommasepareret)
+Save the active sheet as comma-separated text.	Gem det aktive ark som kommasepareret tekst.
+Web Page (.html)	Webside (.html)
+Save the workbook as a web page.	Gem arbejdsbogen som en webside.
+Appearance	Udseende
+AI assistant	AI-assistent
+Animate the selection outline	Animér markeringsrammen
+The outline glides to a new selection. Off, it jumps.	Rammen glider til en ny markering. Slået fra hopper den.
+Stay on the cell	Bliv på cellen
+After pressing Enter, move selection	Efter tryk på Enter flyttes markeringen
+Move selection after pressing Enter	Flyt markering efter tryk på Enter
+Shift+Enter moves the other way.	Shift+Enter flytter den modsatte vej.
+Open a workbook to change how it calculates.	Åbn en arbejdsbog for at ændre, hvordan den beregner.
+The assistant is part of the desktop app.	Assistenten er en del af skrivebordsappen.
+Options|General	Generelt
+Options|Save	Gem
+Options|Editing	Redigering
+Cancel Copy	Annullér kopiering
+Show formula bar	Vis formellinje
+Highlight the active cell's row	Fremhæv den aktive celles række
+Show the Start screen when Celdas starts	Vis startskærmen, når Celdas starter
+Show thumbnails of recent files	Vis miniaturer af seneste filer
+Clear thumbnail cache	Ryd miniaturecache
+Display options for this workbook	Visningsindstillinger for denne arbejdsbog
+Show horizontal scroll bar	Vis vandret rullebjælke
+Show vertical scroll bar	Vis lodret rullebjælke
+Show sheet tabs	Vis arkfaner
+Edit Hyperlink…	Rediger hyperlink…
+Edit Hyperlink	Rediger hyperlink
+Open Hyperlink	Åbn hyperlink
+Remove Hyperlink	Fjern hyperlink
+Resize formula bar	Ændr størrelse på formellinje
+Enable AutoComplete for cell values	Aktivér AutoFuldførelse for celleværdier
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	Lad TRANSLATE, DETECTLANGUAGE og COPILOT spørge AI-modellen (sender celleteksten til dens udbyder)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	Lad WEBSERVICE hente webadresser (adressen sendes til den server)
+Save .xlsx workbooks automatically after every change	Gem .xlsx-arbejdsbøger automatisk efter hver ændring
+Workbook calculation	Beregning af arbejdsbog
+Enable iterative calculation	Aktivér iterativ beregning
+Maximum Iterations:	Maksimalt antal iterationer:
+Maximum Change:	Maksimal ændring:
+Maximum Iterations must be a whole number from 1 to 32767.	Maksimalt antal iterationer skal være et helt tal fra 1 til 32767.
+Maximum Change must be a number of 0 or more.	Maksimal ændring skal være et tal på 0 eller derover.
+Calculation settings are saved with the workbook.	Beregningsindstillinger gemmes sammen med arbejdsbogen.
+Interface size	Grænsefladestørrelse
+Auto	Auto
+100%	100%
+Zoom to\nSelection	Zoom til\nmarkering
+Freeze\nPanes	Frys\nruder
+Freeze Panes	Frys ruder
+Freeze Top Row	Frys øverste række
+Freeze First Column	Frys første kolonne
+Unfreeze Panes	Ophæv frysning af ruder
+Dark Mode	Mørk tilstand
+Interface language	Grænsefladesprog
+Command\nPalette	Kommando-\npalet
+Agent\nControl	Agentstyring
+Action\nJournal	Handlingslog
+About\nCeldas	Om\nCeldas
+Share	Del
+Add Chart\nElement	Tilføj diagramelement
+Change\nChart Type	Skift\ndiagramtype
+Switch\nRow/Column	Skift\nrække/kolonne
+Data Labels: None	Dataetiketter: ingen
+Data Labels: Show	Dataetiketter: vis
+Legend: None	Forklaring: ingen
+Legend: Bottom	Forklaring: nederst
+Legend: Top	Forklaring: øverst
+Legend: Right	Forklaring: til højre
+First slice angle	Vinkel for første segment
+Doughnut hole size	Hulstørrelse i ringdiagram
+Axis Options	Akseindstillinger
+Horizontal (X) axis	Vandret (X) akse
+Value (Y) axis	Værdiakse (Y)
+Axis minimum:	Akseminimum:
+Axis maximum:	Aksemaksimum:
+Axis major unit:	Akseenhed (hovedinterval):
+Axis number format:	Aksens talformat:
+Logarithmic scale	Logaritmisk skala
+Reset axis to automatic	Nulstil akse til automatisk
+Error Bars	Fejlsøjler
+Show error bars	Vis fejlsøjler
+Error bar type:	Fejlsøjletype:
+Fixed value	Fast værdi
+Percent of value	Procent af værdi
+Standard deviations	Standardafvigelser
+Standard error	Standardfejl
+Error amount:	Fejlmængde:
+Error bar direction:	Fejlsøjlernes retning:
+Both directions	Begge retninger
+Plus only	Kun plus
+Minus only	Kun minus
+Draw end caps	Tegn endestreger
+Custom ranges	Brugerdefinerede områder
+Gridlines: None	Gitterlinjer: ingen
+Gridlines: Show	Gitterlinjer: vis
+Chart\nTitle	Diagram-\ntitel
+Delete\nChart	Slet\ndiagram
+Convert\nto Range	Konvertér\ntil område
+Table\nStyles	Tabel-\nstile
+Top 10 Items	Top 10-elementer
+Top 10%	Top 10 %
+Bottom 10 Items	Bund 10-elementer
+Bottom 10%	Bund 10 %
+Above Average	Over gennemsnit
+Below Average	Under gennemsnit
+Clear Rules from Entire Sheet	Ryd regler for hele arket
+Clear Rules from Selected Cells	Ryd regler for markerede celler
+Constants	Konstanter
+Data Bars	Databjælker
+Color Scales	Farveskalaer
+Icon Sets	Ikonsæt
+Home	Start
+Draw	Tegn
+Page Layout	Sidelayout
+Formulas	Formler
+Data	Data
+Review	Gennemgang
+View	Vis
+Automate	Automatisér
+Table Design	Tabeldesign
+Chart Design	Diagramdesign
+Ready	Klar
+Enter	Enter
+Edit	Redigér
+Point	Punkt
+Calculate	Beregn
+Select destination and press Enter or choose Paste	Vælg destination, og tryk på Enter eller vælg Sæt ind
+General	Generelt
+Number	Tal
+Currency	Valuta
+Accounting	Regnskab
+Date	Dato
+Time	Tid
+Percentage	Procent
+Fraction	Brøk
+Scientific	Videnskabelig
+Text	Tekst
+Special	Speciel
+Custom	Brugerdefineret
+Short Date	Kort dato
+Long Date	Lang dato
+More Number Formats…	Flere talformater…
+Financial	Finansiel
+Recently Used	Senest brugte
+Logical	Logisk
+Date & Time	Dato og klokkeslæt
+Lookup & Reference	Opslag og reference
+Math & Trig	Matematik og trigonometri
+More Functions	Flere funktioner
+Page Layout|Orientation	Retning
+Display theme	Visningstema
+System	System
+Light	Lys
+Dark	Mørk
+Sheet Options|View	Vis
+Print	Udskriv
+Print What	Udskriv hvad
+PivotTable Fields	Pivottabelfelter
+Choose fields to add to report:	Vælg felter, der skal tilføjes til rapporten:
+Use a field's menu to move it between areas:	Brug et felts menu til at flytte det mellem områderne:
+Filters	Filtre
+Columns	Kolonner
+Rows	Rækker
+Values	Værdier
+Move to Row Labels	Flyt til rækkeetiketter
+Move to Column Labels	Flyt til kolonneetiketter
+Move to Report Filter	Flyt til rapportfilter
+Move to Values	Flyt til værdier
+Summarize by Sum	Opsummer efter sum
+Summarize by Count	Opsummer efter antal
+Summarize by Average	Opsummer efter gennemsnit
+Summarize by Max	Opsummer efter maks.
+Summarize by Min	Opsummer efter min.
+Show as No Calculation	Vis uden beregning
+Show as % of Grand Total	Vis som % af samlet total
+Show as Running Total	Vis som løbende total
+Show as Rank	Vis som rangering
+Group by Years	Gruppér efter år
+Group by Quarters	Gruppér efter kvartaler
+Group by Months	Gruppér efter måneder
+Remove Field	Fjern felt
+Refresh	Opdatér
+Calculated Field…	Beregnet felt…
+Report Layout	Rapportlayout
+Compact	Kompakt
+Outline	Oversigt
+Tabular	Tabel
+Insert Sheet	Indsæt ark
+Rename	Omdøb
+Move or Copy…	Flyt eller kopiér…
+Duplicate	Duplikér
+Tab Color	Fanefarve
+No Color	Ingen farve
+Hide	Skjul
+Unhide…	Vis…
+Select All Sheets	Vælg alle ark
+AutoSave	AutoSave
+AutoSave: save after every change (workbooks saved to a file)	AutoGem: gem efter hver ændring (arbejdsbøger gemt i en fil)
+Previous sheet	Forrige ark
+Next sheet	Næste ark
+All sheets	Alle ark
+New sheet (⇧F11)	Nyt ark (⇧F11)
+Text Box	Tekstboks
+Macros	Makroer
+Record Macro	Optag makro
+Stop Recording	Stop optagelse
+Use Relative References	Brug relative referencer
+Run\nMacro	Kør\nmakro
+Macros…	Makroer…
+Recording	Optager
+Stop	Stop
+New Macro	Ny makro
+Show	Vis
+Collapse dialog	Skjul dialog
+Expand dialog	Udvid dialog
+OK	OK
+Cancel	Annullér
+None	Ingen
+Font	Skrifttype
+Sample	Eksempel
+Color:	Farve:
+Background Color:	Baggrundsfarve:
+Category:	Kategori:
+Type (custom format code):	Type (brugerdefineret formatkode):
+Indent	Indrykning
+Vertical	Lodret
+Wrap text	Tekstombrydning
+Shrink to fit	Formindsk, så det passer
+Reading direction	Læseretning
+Orientation (degrees)	Retning (grader)
+Subscript	Sænket skrift
+Superscript	Hævet skrift
+Locked	Låst
+Hidden	Skjult
+Locking cells or hiding formulas has no effect until you protect the worksheet (Review › Protect Sheet).	Låsning af celler eller skjulning af formler har ingen virkning, før du beskytter regnearket (Gennemgang › Beskyt ark).
+Auto Fill Options	Indstillinger for automatisk udfyldning
+Convert to Number	Konvertér til tal
+Number Stored as Text	Tal gemt som tekst
+Error checking options	Indstillinger for fejlkontrol
+Click to copy	Klik for at kopiere
+Split tabs	Del faner
+Constraint Operator	Begrænsningsoperator
+Select a Solving Method:	Vælg en løsningsmetode:
+Insert Function…	Indsæt funktion…
+More Functions…	Flere funktioner…
+No functions match.	Ingen funktioner matcher.
+Or select a category:	Eller vælg en kategori:
+Search:	Søg:
+e.g. lookup, average, date	fx opslag, gennemsnit, dato
+No names defined	Ingen navne er defineret
+Paste List	Sæt liste ind
+Paste Names…	Sæt navne ind…
+Paste name	Sæt navn ind
+Paste formulas that refer to the copied cells	Sæt formler ind, der henviser til de kopierede celler
+Reference:	Reference:
+Show password	Vis adgangskode
+Sort On	Sortér efter
+ (password)	(adgangskode)
+ (password, unlocked)	(adgangskode, låst op)
+$ English (United States)	$ Engelsk (USA)
+'{file}' is protected.	„{file}“ er beskyttet.
+(No suggestions)	(Ingen forslag)
+(unnamed)	(unavngivet)
+100% Stacked Area	100 % stablet område
+100% Stacked Bar	100 % stablet bjælke
+100% Stacked Column	100 % stablet søjle
+20% - Accent1	20 % - Markering 1
+20% - Accent2	20 % - Markering 2
+20% - Accent3	20 % - Markering 3
+20% - Accent4	20 % - Markering 4
+20% - Accent5	20 % - Markering 5
+20% - Accent6	20 % - Markering 6
+3 Arrows	3 pile
+3 Symbols	3 symboler
+3 Traffic Lights	3 trafiklys
+4 Ratings	4 vurderinger
+40% - Accent1	40 % - Markering 1
+40% - Accent2	40 % - Markering 2
+40% - Accent3	40 % - Markering 3
+40% - Accent4	40 % - Markering 4
+40% - Accent5	40 % - Markering 5
+40% - Accent6	40 % - Markering 6
+5 Arrows	5 pile
+5 Quarters	5 kvartaler
+60% - Accent1	60 % - Markering 1
+60% - Accent2	60 % - Markering 2
+60% - Accent3	60 % - Markering 3
+60% - Accent4	60 % - Markering 4
+60% - Accent5	60 % - Markering 5
+60% - Accent6	60 % - Markering 6
+A Date Occurring…	En dato, der forekommer…
+A to Z	A til Å
+About	Om
+Accent1	Markering 1
+Accent2	Markering 2
+Accent3	Markering 3
+Accent4	Markering 4
+Accent5	Markering 5
+Accent6	Markering 6
+Accessibility	Tilgængelighed
+Action	Handling
+Action Journal	Handlingslog
+Add	Tilføj
+Add Chart Element	Tilføj diagramelement
+Add subtotal to (columns, e.g. C,D):	Tilføj delsum til (kolonner, fx C,D):
+Add to Dictionary	Tilføj til ordbog
+Add-in and Automation	Tilføjelsesprogram og automatisering
+Agent Control	Agentstyring
+Aggregate duplicates using	Aggregér dubletter med
+Align Left	Venstrejustér
+Align Right	Højrejustér
+Alignment	Justering
+All	Alle
+All Borders	Alle kanter
+All Charts	Alle diagrammer
+All done. We made {count} replacements.	Færdig. Vi foretog {count} erstatninger.
+All except borders	Alt undtagen kanter
+Allow	Tillad
+Allow all users of this sheet to:	Tillad alle brugere af dette ark at:
+Alpha:	Alfa:
+Analysis Tools	Analyseværktøjer
+Anova: Single Factor	Anova: enkelt faktor
+Any value	Enhver værdi
+Apply	Anvend
+Area	Område
+Arrow	Pil
+At each change in (column letter):	Ved hver ændring i (kolonnebogstav):
+AutoSum (⌘⇧T)	AutoSum (⌘⇧T)
+Average	Gennemsnit
+Bad	Dårlig
+Bar	Bjælke
+Before sheet (position, 0 = first):	Før ark (position, 0 = først):
+Between…	Mellem…
+Bin Range (blank for automatic bins):	Intervalområde (tom for automatiske intervaller):
+Blanks	Tomme
+Blue	Blå
+Blue - White - Red	Blå - hvid - rød
+Bold (⌘B)	Fed (⌘B)
+Border	Kant
+Bottom	Nederst
+Bottom Align	Nederstjusteret
+Bottom Border	Nederste kant
+Bottom Double Border	Dobbelt bundkant
+Bottom margin (in):	Nedre margen (tommer):
+Box & Whisker	Boks og overskæg
+Bubble	Boble
+By Changing Variable Cells:	Ved at ændre variabelceller:
+By changing cell:	Ved at ændre celle:
+Calculate Now (F9)	Beregn nu (F9)
+Calculate Sheet (⇧F9)	Beregn ark (⇧F9)
+Calculation	Beregning
+Calculation Options	Beregningsindstillinger
+Cell Color	Cellefarve
+Cell Styles	Cellestile
+Cell Values	Celleværdier
+Center Across Selection	Centrér på tværs af markering
+Change	Ændr
+Change All	Ændr alle
+Change Chart Type	Skift diagramtype
+Chart	Diagram
+Chart Title	Diagramtitel
+Chart data range:	Diagrammets dataområde:
+Check Accessibility	Kontrollér tilgængelighed
+Check Workbook	Kontrollér arbejdsbog
+Check Cell	Kontrollér celle
+Choose a PNG or JPEG no larger than 16 MB.	Vælg en PNG- eller JPEG-fil på højst 16 MB.
+Clear Filter	Ryd filter
+Clear Rules	Ryd regler
+Clustered Bar	Samlet søjle
+Clustered Column	Samlet kolonne
+Column	Kolonne
+Column Width	Kolonnebredde
+Column chart	Søjlediagram
+Column or Bar	Søjle eller bjælke
+Column width (characters):	Kolonnebredde (tegn):
+Column widths	Kolonnebredder
+Columns (blank = all, e.g. A,C):	Kolonner (tom = alle, fx A,C):
+Combo	Kombination
+Comma	Komma
+Comma [0]	Komma [0]
+Comment:	Kommentar:
+Comments and notes (C)	Kommentarer og noter (C)
+Comments pane	Kommentarrude
+Compatibility	Kompatibilitet
+Conditional Formatting Rules Manager	Styring af betingede formateringsregler
+Conditional formats	Betingede formater
+Confidence Level (%):	Konfidensniveau (%):
+Confidence Level for Mean (%), blank for none:	Konfidensniveau for middelværdi (%), tom for ingen:
+Confidence interval	Konfidensinterval
+Confidence level (%):	Konfidensniveau (%):
+Constant is Zero	Konstant er nul
+Contributors	Bidragydere
+Convert Text to Columns	Konvertér tekst til kolonner
+Convert the last ink stroke to a shape	Konvertér det sidste blækstreg til en form
+Convert to Range	Konvertér til område
+Copies	Kopier
+Copy (⌘C)	Kopiér (⌘C)
+Correlation	Korrelation
+Count	Antal
+CountA	AntalV
+Covariance	Kovarians
+Create Forecast Worksheet	Opret prognoseark
+Create Sparklines	Opret sparklines
+Create a copy	Opret en kopi
+Cube	Kube
+Cumulative Percentage	Kumulativ procent
+Currency [0]	Valuta [0]
+Current region	Aktuel region
+Custom (%):	Brugerdefineret (%):
+Custom Sort	Brugerdefineret sortering
+Cut (⌘X)	Klip (⌘X)
+Damping factor:	Dæmpningsfaktor:
+Data Range:	Dataområde:
+Data and Model	Data og model
+Data validation	Datavalidering
+Database	Database
+Date unit	Datoenhed
+Day	Dag
+Decimal	Decimal
+Define Name…	Definér navn…
+Delete Comment	Slet kommentar
+Delete Sheet	Slet ark
+Delete chart	Slet diagram
+Delete rows	Slet rækker
+Delete…	Slet…
+Description (optional):	Beskrivelse (valgfri):
+Descriptive Statistics	Beskrivende statistik
+Destination:	Destination:
+Diagonal ↗	Diagonal ↗
+Diagonal ↘	Diagonal ↘
+Dismiss	Afvis
+Display:	Vis:
+Distributed	Fordelt
+Divide	Divider
+Do you want to save the changes you made to {title}?	Vil du gemme de ændringer, du har lavet i {title}?
+Don't Save	Gem ikke
+Double	Dobbelt
+Double Accounting	Dobbelt regnskab
+Doughnut	Donut
+Down	Ned
+Down, then over	Ned, og derefter over
+Drag to fill cells. Drag from inside a cell to select a range.	Træk for at udfylde celler. Træk fra inde i en celle for at markere et område.
+Duplicate Values…	Dublerede værdier…
+Edit Name	Rediger navn
+Edit chart title	Rediger diagramtitel
+Edit…	Rediger…
+End date:	Slutdato:
+Engineering	Teknik
+Entire column	Hele kolonnen
+Entire row	Hele rækken
+Equal To…	Lig med…
+Erase ink strokes	Slet blækstreger
+Error message:	Fejlmeddelelse:
+Error style	Fejltype
+Errors	Fejl
+Every command run in this session (replayable)	Hver kommando kørt i denne session (kan afspilles igen)
+Expand formula bar	Udvid formellinje
+Explanatory Text	Forklarende tekst
+Exponential Smoothing	Eksponentiel udglatning
+Export as CSV…	Eksportér som CSV…
+Export as PDF…	Eksportér som PDF…
+Export as Web Page (.html)…	Eksportér som webside (.html)…
+F-Test Two-Sample for Variances	F-test to stikprøver for varianser
+Fill missing points using	Udfyld manglende punkter med
+Filter (⌘⇧F)	Filter (⌘⇧F)
+Filter by Selected Cell's Value	Filtrér efter den markerede celles værdi
+Find	Find
+Find & Select	Find og vælg
+Find All	Find alle
+Find Next	Find næste
+Find and Replace	Find og erstat
+Find what:	Find:
+Finding printers…	Søger efter printere…
+Fits inside the selected cell and moves with its content.	Passer i den markerede celle og flytter med dens indhold.
+Flash Fill (⌘E)	Flash-udfyldning (⌘E)
+Footer (in):	Sidefod (tommer):
+Footer:	Sidefod:
+Forecast Sheet	Prognoseark
+Forecast end (date or number; blank: a third of the history):	Prognosens slutning (dato eller tal; tom: en tredjedel af historikken):
+Format Cells	Formater celler
+Format Cells|Fill	Udfyldning
+Format Chart Area…	Formater diagramområde…
+Format Chart pane	Formater diagramrude
+Format as Table	Formater som tabel
+Format cells	Formater celler
+Format cells that are (value):	Formater celler, der er (værdi):
+Format cells that contain a date occurring:	Formater celler, der indeholder en dato, som forekommer:
+Format cells that contain the text:	Formater celler, der indeholder teksten:
+Format columns	Formater kolonner
+Format rows	Formater rækker
+Format values where this formula is true:	Formater værdier, hvor denne formel er sand:
+Formats (T)	Formater (T)
+Formula:	Formel:
+Formulas (F)	Formler (F)
+Formulas and number formats	Formler og talformater
+Funnel	Tragt
+GRG Nonlinear	GRG ikke-lineær
+Go To	Gå til
+Go To Special	Gå til speciel
+Goal Seek	Målsøgning
+Goal Seeking found a solution: {value}	Målsøgning fandt en løsning: {value}
+Good	God
+Good, Bad and Neutral	God, dårlig og neutral
+Gradebook	Karakterbog
+Grayscale	Gråtoner
+Greater Than…	Større end…
+Green	Grøn
+Green - White - Red	Grøn - hvid - rød
+Green - Yellow - Red	Grøn - gul - rød
+Green Fill with Dark Green Text	Grøn udfyldning med mørkegrøn tekst
+Grouped By:	Gruppér efter:
+Growth	Vækst
+Header (in):	Sidehoved (tommer):
+Heading 1	Overskrift 1
+Heading 2	Overskrift 2
+Heading 3	Overskrift 3
+Heading 4	Overskrift 4
+Hex	Hex
+Hidden: {sheets}	Skjult: {sheets}
+Hide Sheet	Skjul ark
+Hierarchy & more	Hierarki og mere
+Highlight Cells Rules	Fremhæv celleregler
+Highlighter	Markeringspen
+Histogram	Histogram
+Horizontal (Category) Axis Labels:	Vandrette (kategori) aksetekster:
+Horizontal axis title:	Titel på vandret akse:
+Household Budget	Husholdningsbudget
+How agents drive Celdas (MCP / control channel)	Sådan styrer agenter Celdas (MCP / kontrolkanal)
+Hypothesized Mean Difference:	Antaget middelværdiforskel:
+Ignore Once	Ignorér én gang
+Ignore blank	Ignorér tomme
+Import a text or CSV file	Importér en tekst- eller CSV-fil
+In the last 7 days	Inden for de seneste 7 dage
+In-cell dropdown	Rullemenu i celle
+Include forecast statistics	Medtag prognosestatistik
+Information	Information
+Input	Input
+Input Range:	Inputområde:
+Input X Range:	Input X-område:
+Input Y Range:	Input Y-område:
+Input message:	Inputmeddelelse:
+Insert Calculated Field	Indsæt beregnet felt
+Insert Chart	Indsæt diagram
+Insert Function	Indsæt funktion
+Insert Function (⇧F3)	Indsæt funktion (⇧F3)
+Insert Hyperlink	Indsæt hyperlink
+Insert Link	Indsæt link
+Insert Link (⌘K)	Indsæt link (⌘K)
+Insert Slicer	Indsæt udsnitsfilter
+Insert a picture	Indsæt et billede
+Insert a slicer to filter a table	Indsæt et udsnitsfilter for at filtrere en tabel
+Insert an icon	Indsæt et ikon
+Insert rows	Indsæt rækker
+Insert\nSlicer	Indsæt\nudsnitsfilter
+Insert…	Indsæt…
+Inside Borders	Indvendige kanter
+Interpolation	Interpolation
+Interval:	Interval:
+Italic (⌘I)	Kursiv (⌘I)
+Justify	Justér
+Keep	Behold
+Keep Solver Solution	Behold Solver-løsningen
+Kth Largest (blank for none):	K'te største (tom for ingen):
+Kth Smallest (blank for none):	K'te mindste (tom for ingen):
+Labels in first row	Etiketter i første række
+Last cell	Sidste celle
+Last month	Sidste måned
+Last week	Sidste uge
+Left Border	Venstre kant
+Left margin (in):	Venstre margen (tommer):
+Legend Entries (Series)	Forklaringselementer (serier)
+Less Than…	Mindre end…
+Light Blue	Lyseblå
+Light Red Fill	Lys rød udfyldning
+Light Red Fill with Dark Red Text	Lys rød udfyldning med mørkerød tekst
+Line	Linje
+Line chart	Linjediagram
+Line or Area	Linje eller område
+Line with Markers	Linje med markører
+Linear	Lineær
+Link to (web address, e-mail or Sheet!A1):	Link til (webadresse, e-mail eller Ark!A1):
+Linked Cell	Linket celle
+Link…	Hyperlink…
+List	Liste
+Location Range:	Placeringsområde:
+Macros and scripts in this workbook (Alt+F8)	Makroer og scripts i denne arbejdsbog (Alt+F8)
+Make Unconstrained Variables Non-Negative	Gør ubegrænsede variabler ikke-negative
+Manage Rules…	Administrer regler…
+Markers	Markører
+Match case	Forskel på store og små bogstaver
+Match entire cell contents	Match hele celleindholdet
+Max	Maks.
+Maximum:	Maksimum:
+Median	Median
+Middle Align	Midterjusteret
+Min	Min.
+Minimum / Source / Formula:	Minimum / kilde / formel:
+Models	Modeller
+Modify	Rediger
+Month	Måned
+More Borders…	Flere kanter…
+More Colors…	Flere farver…
+More commands	Flere kommandoer
+Move or Copy	Flyt eller kopiér
+Move or Copy Sheet…	Flyt eller kopiér ark…
+Moving Average	Glidende gennemsnit
+Multiply	Gange
+My data has headers	Mine data har overskrifter
+My list has headers	Min liste har overskrifter
+Name	Navn
+Name Manager	Navnehåndtering
+Name:	Navn:
+Neutral	Neutral
+New Comment	Ny kommentar
+New Name	Nyt navn
+New Rule…	Ny regel…
+New Workbook	Ny arbejdsbog
+New Worksheet Ply:	Nyt regneark, placering:
+New title (Modify):	Ny titel (rediger):
+New…	Ny…
+Next month	Næste måned
+Next week	Næste uge
+No Border	Ingen kant
+No Fill	Ingen udfyldning
+No picture selected	Intet billede valgt
+No ranges yet.	Ingen områder endnu.
+Normal Probability	Normal sandsynlighed
+Not in Dictionary ({cell}):	Ikke i ordbogen ({cell}):
+Note	Note
+Note:	Note:
+Number Format	Talformat
+Numbers	Tal
+One-sided	Ensidet
+Open…	Åbn…
+Operation	Operation
+Orange	Orange
+Other:	Andet:
+Output	Output
+Output Range:	Outputområde:
+Output options	Outputindstillinger
+Outside Borders	Ydre kanter
+Oval	Oval
+Over, then down	Over, og derefter ned
+Page Break Preview	Sideskiftvisning
+Page Breaks	Sideskift
+Page Setup	Sideopsætning
+Page order	Sidernes rækkefølge
+Paper Size	Papirstørrelse
+Pareto (sorted histogram)	Pareto (sorteret histogram)
+Password	Adgangskode
+Password (optional):	Adgangskode (valgfri):
+Password:	Adgangskode:
+Paste (⌘V)	Sæt ind (⌘V)
+Paste Special	Sæt ind specielt
+Pen\nBlack	Pen\nsort
+Pen\nBlue	Pen\nblå
+Pen\nRed	Pen\nrød
+Percent	Procent
+Pick From Drop-down List…	Vælg fra rullelisten…
+Pick From List	Vælg fra liste
+Picture file path (PNG or JPEG):	Filsti til billede (PNG eller JPEG):
+Pie	Cirkeldiagram
+Pie or Doughnut	Cirkel eller ringdiagram
+Place Picture in Cell	Placér billede i celle
+Place Picture over Cells	Placér billede over celler
+Place in Cell	Placér i celle
+Place over Cells	Placér over celler
+Print Area	Udskriftsområde
+Print Titles	Udskriftstitler
+Print failed: the printing worker stopped.	Udskrivning mislykkedes: udskriftsprocessen stoppede.
+Print failed: {error}	Udskrivning mislykkedes: {error}
+Print job submitted.	Udskriftsjob sendt.
+Print job submitted: {receipt}	Udskriftsjob sendt: {receipt}
+Printer	Printer
+Printer default	Printerstandard
+Printer discovery failed.	Søgning efter printere mislykkedes.
+Print…	Udskriv…
+Product	Produkt
+Protect Sheet	Beskyt ark
+Protect Structure and Windows	Beskyt struktur og vinduer
+Protect Workbook structure	Beskyt arbejdsbogens struktur
+Protect\nSheet	Beskyt\nark
+Protection	Beskyttelse
+Purple	Lilla
+Quarterly Sales Dashboard	Kvartalsvis salgsoversigt
+Radar	Radar
+Range password:	Områdeadgangskode:
+Ranges that stay editable when the sheet is protected:	Områder, der stadig kan redigeres, når arket er beskyttet:
+Rank and Percentile	Rang og percentil
+Recent Colors	Seneste farver
+Recommended Charts	Anbefalede diagrammer
+Rectangle	Rektangel
+Red	Rød
+Red - Yellow - Green	Rød - gul - grøn
+Red Border	Rød kant
+Red Text	Rød tekst
+Redo	Gentag
+Redo (⌘Y)	Gentag (⌘Y)
+Refers To	Henviser til
+Refers to cells:	Henviser til celler:
+Refers to:	Henviser til:
+Refresh printers	Opdater printere
+Regression	Regression
+Remove	Fjern
+Remove Duplicates	Fjern dubletter
+Remove the password (Modify)	Fjern adgangskoden (rediger)
+Rename Sheet	Omdøb ark
+Replace	Erstat
+Replace All	Erstat alle
+Replace with:	Erstat med:
+Residuals	Residualer
+Restore Original Values	Gendan oprindelige værdier
+Right Border	Højre kant
+Right margin (in):	Højre margen (tommer):
+Rounded Rectangle	Afrundet rektangel
+Row Height	Rækkehøjde
+Row height (pixels):	Rækkehøjde (pixels):
+Save (⌘S)	Gem (⌘S)
+Save As…	Gem som…
+Save Changes?	Vil du gemme ændringerne?
+Save a Copy	Gem en kopi
+Save a Copy as Excel Workbook (.xlsx)…	Gem en kopi som Excel-arbejdsbog (.xlsx)…
+Save a copy as .{format}	Gem en kopi som .{format}
+Scatter	Spredning
+Scatter or Bubble	Spredning eller boble
+Scatter with Lines	Spredning med linjer
+Scope	Omfang
+Scope (Workbook or sheet name):	Omfang (arbejdsbog eller arknavn):
+ScreenTip:	Skærmtip:
+Search	Søg
+Search Commands	Søg kommandoer
+Search and run any command	Søg efter og kør en vilkårlig kommando
+Search commands	Søg i kommandoer
+Search commands (⌘⇧Space)	Søg i kommandoer (⌘⇧Space)
+Seasonality (auto, 0 for none, or a season length):	Sæsonkomponent (auto, 0 for ingen, eller en sæsonlængde):
+Select	Markér
+Select Data	Vælg data
+Select Data Source	Vælg datakilde
+Select Data…	Vælg data…
+Select a chart first.	Vælg først et diagram.
+Select a printer	Vælg en printer
+Select and move ink and shapes	Vælg og flyt blæk og former
+Semicolon	Semikolon
+Series	Serie
+Series in	Serie i
+Series{n}	Serie{n}
+Series…	Serie…
+Set Objective:	Angiv mål:
+Set cell:	Angiv celle:
+Share: export or save a copy	Del: eksportér eller gem en kopi
+Sheets: {sheets}	Ark: {sheets}
+Shift cells down	Flyt celler ned
+Shift cells left	Flyt celler til venstre
+Shift cells right	Flyt celler til højre
+Shift cells up	Flyt celler op
+Show Formulas (⌃`)	Vis formler (⌃`)
+Single	Enkelt
+Single Accounting	Enkelt regnskab
+Skip blanks	Spring tomme over
+Slicer	Udsnitsfilter
+Solve	Løs
+Solver Parameters	Solver-parametre
+Solver Results	Solver-resultater
+Sort & Filter	Sortér og filtrér
+Sort Ascending	Sortér stigende
+Sort Descending	Sortér faldende
+Sort by	Sortér efter
+Source:	Kilde:
+Space	Mellemrum
+Special…	Speciel…
+Spelling (F7)	Stavekontrol (F7)
+Stacked Area	Stablet område
+Stacked Bar	Stablet søjlediagram
+Stacked Column	Stablet kolonnediagram
+Stacked Line	Stablet linje
+Standard Colors	Standardfarver
+Standard Errors	Standardfejl
+Standard Width	Standardbredde
+Standard column width (pixels):	Standard kolonnebredde (pixels):
+Standardized Residuals	Standardiserede residualer
+Start a conversation:	Start en samtale:
+Start a new workbook	Start en ny arbejdsbog
+Statistic	Statistik
+Statistical	Statistisk
+Step value:	Trinværdi:
+Stock	Aktiekurs
+Stop value:	Slutværdi:
+Subject to the Constraints:	Underlagt betingelserne:
+Submitting print job…	Sender udskriftsjob…
+Subtract	Træk fra
+Suggestions:	Forslag:
+Sum	Sum
+Summary statistics	Oversigtsstatistik
+Sunburst	Solstråle
+Switch Row/Column	Skift række/kolonne
+Tab	Tabulator
+Table (⌘T)	Tabel (⌘T)
+Table Styles	Tabelstile
+Tab|Insert	Indsæt
+Text length	Tekstlængde
+Text that Contains…	Tekst der indeholder…
+Text to Columns	Tekst til kolonner
+The output range already holds data. Replace it with the report?	Outputområdet indeholder allerede data. Vil du erstatte det med rapporten?
+The spelling check is complete for the entire sheet.	Stavekontrollen er færdig for hele arket.
+Theme Colors	Temafarver
+Themed Cell Styles	Temabaserede cellestile
+Then by	Derefter efter
+There are no conditional formatting rules on this sheet.	Der er ingen betingede formateringsregler på dette ark.
+Thick Bottom Border	Tyk bundkant
+Thick Outside Borders	Tykke ydre kanter
+This month	Denne måned
+This week	Denne uge
+This workbook	Denne arbejdsbog
+This workbook has no scripts or macros.	Denne arbejdsbog har ingen scripts eller makroer.
+Timeline range (blank: first column of the selection):	Tidslinjeområde (tom: første kolonne i markeringen):
+Title:	Titel:
+Titles and Headings	Titler og overskrifter
+To value:	Til værdi:
+To:	Til:
+Today	I dag
+Tomorrow	I morgen
+Top	Øverst
+Top Align	Topjusteret
+Top Border	Øvre kant
+Top and Bottom Border	Øverste og nederste kant
+Top and Double Bottom Border	Øverste kant og dobbelt bundkant
+Top and Thick Bottom Border	Øverste kant og tyk bundkant
+Top margin (in):	Øvre margen (tommer):
+Top/Bottom Rules	Øverste/nederste regler
+Total	I alt
+Transpose (E)	Transponér (E)
+Treat consecutive delimiters as one	Behandl flere skilletegn i træk som ét
+Treemap	Trætkort
+Triangle	Trekant
+Two-sided printing	Tosidet udskrivning
+Two-sided: long edge	Tosidet: langsiden
+Two-sided: short edge	Tosidet: tværsiden
+Type	Type
+Type a command, e.g. freeze, chart, bold…	Skriv en kommando, fx frys, diagram, fed…
+Type to filter…	Skriv for at filtrere…
+Underline (⌘U)	Understreget (⌘U)
+Undo	Fortryd
+Undo (⌘Z)	Fortryd (⌘Z)
+Undo list	Fortrydelsesliste
+Unhide	Vis igen
+Unhide Sheet…	Vis ark igen…
+Unhide sheet:	Vis ark igen:
+Unlock with password	Lås op med adgangskode
+Unprotect Sheet	Fjern beskyttelse af ark
+Unprotect Workbook	Fjern beskyttelse af arbejdsbog
+Up	Op
+Use AutoFilter	Brug autofilter
+Use function	Brug funktion
+Validation	Validering
+Value	Værdi
+Value Of:	Værdi af:
+Values (V)	Værdier (V)
+Values and number formats	Værdier og talformater
+Values range (blank: second column of the selection):	Værdiområde (tom: anden kolonne i markeringen):
+Variable 1 Range:	Variabel 1-område:
+Variable 2 Range:	Variabel 2-område:
+Version {version}	Version {version}
+Vertical axis title:	Titel på lodret akse:
+Visible cells only	Kun synlige celler
+Warning	Advarsel
+Warning Text	Advarselstekst
+Watch\nWindow	Overvågnings-\nvindue
+Waterfall	Vandfald
+Web	Web
+Weekday	Ugedag
+What-If Analysis	Hvad-hvis-analyse
+White - Green	Hvid - grøn
+White - Red	Hvid - rød
+Whole number	Heltal
+Win/Loss	Sejr/nederlag
+Within workbook	Inden for arbejdsbogen
+Workbook	Arbejdsbog
+Workbook Statistics	Arbejdsbogsstatistik
+Workbook\nStatistics	Arbejdsbogs-\nstatistik
+Year	År
+Yellow Fill with Dark Yellow Text	Gul udfyldning med mørkegul tekst
+Z to A	Å til A
+Zeros	Nuller
+Zoom In	Zoom ind
+Zoom Out	Zoom ud
+Zoom to 100%	Zoom til 100 %
+Zoom to Selection	Zoom til markering
+Zoom…	Zoom…
+and:	og:
+applies to	gælder for
+between	mellem
+dashed	stiplet
+dotted	prikket
+double	dobbelt
+equal to	lig med
+greater than	større end
+greater than or equal to	større end eller lig med
+less than	mindre end
+less than or equal to	mindre end eller lig med
+medium	medium
+none	ingen
+not between	ikke mellem
+not equal to	ikke lig med
+t-Test: Paired Two Sample for Means	t-test: parrede to stikprøver for middelværdier
+t-Test: Two-Sample Assuming Equal Variances	t-test: to stikprøver med antaget lige varianser
+t-Test: Two-Sample Assuming Unequal Variances	t-test: to stikprøver med antaget ulige varianser
+thick	tyk
+thin	tynd
+this workbook	denne arbejdsbog
+with	med
+{count} cell(s) found	{count} celle(r) fundet
+£ English (United Kingdom)	£ Engelsk (Storbritannien)
+¥ Japanese	¥ Japansk
+— 1 step	— 1 trin
+— VBA project (preserved, not run)	— VBA-projekt (bevaret, ikke kørt)
+— {steps} steps	— {steps} trin
+€ Euro	€ Euro
+No printers found. Configure a system printer or export a PDF.	Der blev ikke fundet nogen printere. Konfigurér en systemprinter, eller eksportér en PDF.
+Protect workbook for: Structure (sheets can't be added, moved, renamed, hidden or deleted).	Beskyt arbejdsbog for: struktur (ark kan ikke tilføjes, flyttes, omdøbes, skjules eller slettes).
+Forecast start (a date or number in the history; blank: after the last point):	Prognosens start (en dato eller et tal i historikken; tom: efter sidste punkt):
+Header (&L left, &C center, &R right; &P page, &N pages, &D date, &A sheet):	Sidehoved (&L venstre, &C midt, &R højre; &P side, &N sider, &D dato, &A ark):
+Restore Down	Gendan ned
+Add Level	Tilføj niveau
+Delete Level	Slet niveau
+Copy Level	Kopiér niveau
+Move Up	Flyt op
+Move Down	Flyt ned
+Order	Rækkefølge
+Sort|Column	Kolonne
+Column {letters}	Kolonne {letters}
+Smallest to Largest	Mindste til største
+Largest to Smallest	Største til mindste
+Close the Sort dialog before switching or changing worksheets.	Luk dialogen Sortér, før du skifter eller ændrer regneark.
+Return to the original worksheet to sort, or cancel.	Gå tilbage til det oprindelige regneark for at sortere, eller annullér.
+Numerical Count	Numerisk antal
+Minimum	Minimum
+Maximum	Maksimum
+Circular References: {cell}	Cirkulære referencer: {cell}
+Width: {chars} ({pixels} pixels)	Bredde: {chars} ({pixels} pixels)
+Height: {points} ({pixels} pixels)	Højde: {points} ({pixels} pixels)
+Picture in cell	Billede i celle
+Picture: {alt}	Billede: {alt}
+Format Control: {name}	Formater kontrol: {name}
+Error at character {position}: {message}	Fejl ved tegn {position}: {message}
+Macro definitions are not supported in equations.	Makrodefinitioner understøttes ikke i ligninger.
+A % can't be combined with a link in an equation.	Et % kan ikke kombineres med et link i en ligning.
+Equations can nest at most 32 levels deep.	Ligninger kan højst indlejres 32 niveauer dybt.
+An equation can be at most 4096 bytes long.	En ligning må højst være 4096 byte lang.
+An equation can have at most 2500 matrix cells (rows times the widest row).	En ligning må højst have 2500 matrixceller (rækker gange den bredeste række).
+This equation is too large to draw.	Denne ligning er for stor til at blive tegnet.
+This equation could not be laid out.	Denne ligning kunne ikke layoutes.
+Saved macro “{name}” ({steps} step)	Gemt makro „{name}“ ({steps} trin)
+Saved macro “{name}” ({steps} steps)	Gemt makro „{name}“ ({steps} trin)
+without {key}: another macro took it while recording	uden {key}: en anden makro tog den under optagelsen
+Recording stopped	Optagelse stoppet
+Macro “{name}” stopped: {message}	Makro „{name}“ stoppet: {message}
+Ran macro “{name}” ({steps} step)	Kørte makro „{name}“ ({steps} trin)
+Ran macro “{name}” ({steps} steps)	Kørte makro „{name}“ ({steps} trin)
+Double superscript	Dobbelt hævet skrift
+Double subscript	Dobbelt sænket skrift
+Extra }	Ekstra }
+Unexpected end of input in a macro argument	Uventet slutning på input i et makroargument
+Expected \\right after \\left	Forventede \\right efter \\left
+\\middle must be within \\left and \\right	\\middle skal være inden for \\left og \\right
+Invalid environment name	Ugyldigt miljønavn
+Expected \\end after environment body	Forventede \\end efter miljøets indhold
+Expected URL	Forventede URL
+\\tag requires an argument	\\tag kræver et argument
+only one infix operator per group	kun én infix-operator pr. gruppe
+Expected color token	Forventede farvetoken
+Expected size for \\raisebox	Forventede størrelse for \\raisebox
+Expected size for \\rule width	Forventede størrelse for \\rule-bredde
+Expected size for \\rule height	Forventede størrelse for \\rule-højde
+Cannot use both \\tag and \\nonumber in the same row	\\tag og \\nonumber kan ikke bruges i samme række
+Multiple \\tag in a row	Flere \\tag i én række
+\\tag must appear at the end of the row after the equation body	\\tag skal stå til sidst i rækken, efter ligningens indhold
+Multiple \\nonumber in a row	Flere \\nonumber i én række
+\\nonumber must appear at the end of the row	\\nonumber skal stå til sidst i rækken
+Too many tab characters: &	For mange tabulatortegn: &
+Invalid column alignment for array	Ugyldig kolonnejustering for array
+Expected column alignment character	Forventede et kolonnejusteringstegn
+Expected l or c or r	Forventede l, c eller r
+Expected ]	Forventede ]
+Unexpected end of CD row after @	Uventet slutning på CD-række efter @
+Invalid column alignment for subarray	Ugyldig kolonnejustering for subarray
+{subarray} can contain only one column	{subarray} kan kun indeholde én kolonne
+prooftree has a \\LeftLabel or \\RightLabel without a following inference command	prooftree har et \\LeftLabel eller \\RightLabel uden en efterfølgende slutningskommando
+Recursion limit exceeded	Rekursionsgrænsen er overskredet
+Too many expansions: infinite loop or need to increase maxExpand setting	For mange udvidelser: uendelig løkke, eller indstillingen maxExpand skal forhøjes
+Expected raw style for \\htmlStyle	Forventede rå stil for \\htmlStyle
+\\verb assertion failed	Påstand om \\verb fejlede
+Undefined control sequence: {name}	Udefineret kontrolsekvens: {name}
+Expected '{expected}', got '{got}'	Forventede '{expected}', fik '{got}'
+Expected group after '{symbol}'	Forventede gruppe efter '{symbol}'
+Expected delimiter as argument to '{function}'	Forventede afgrænser som argument til '{function}'
+Expected group as argument to '{function}'	Forventede gruppe som argument til '{function}'
+Got function '{function}' with no arguments as superscript	Fik funktionen '{function}' uden argumenter som superskript
+Got function '{function}' with no arguments as subscript	Fik funktionen '{function}' uden argumenter som subskript
+Got function '{function}' with no arguments as argument to '{parent}'	Fik funktionen '{function}' uden argumenter som argument til '{parent}'
+Got function '{function}' with no arguments as \\tag	Fik funktionen '{function}' uden argumenter som \\tag
+Can't use function '{function}' in text mode	Funktionen '{function}' kan ikke bruges i teksttilstand
+Can't use function '{function}' in math mode	Funktionen '{function}' kan ikke bruges i matematiktilstand
+Invalid color: '{color}'	Ugyldig farve: '{color}'
+Invalid size: '{size}'	Ugyldig størrelse: '{size}'
+Invalid unit: '{unit}'	Ugyldig enhed: '{unit}'
+Invalid delimiter '{delimiter}' after '{function}'	Ugyldig afgrænser '{delimiter}' efter '{function}'
+Invalid delimiter type '{type}' after '{function}'	Ugyldig afgrænsertype '{type}' efter '{function}'
+Invalid delimiter type '{type}'	Ugyldig afgrænsertype '{type}'
+No such environment: {name}	Intet sådant miljø: {name}
+Expected argument to \\begin{{name}}	Forventede et argument til \\begin{{name}}
+Mismatch: \\begin{{begin}} matched by \\end{{end}}	Uoverensstemmelse: \\begin{{begin}} afsluttes af \\end{{end}}
+{command} valid only within array environment	{command} er kun gyldig i et array-miljø
+Mismatched {command}	Uoverensstemmende {command}
+Expected & or \\\\ or \\cr or \\end, got '{got}'	Forventede & eller \\\\ eller \\cr eller \\end, fik '{got}'
+Unknown column alignment: {alignment}	Ukendt kolonnejustering: {alignment}
+Too many math in a row: expected {expected}, but got {got}	For mange matematiske led i en række: forventede {expected}, men fik {got}
+Unknown CD directive: @{directive}	Ukendt CD-direktiv: @{directive}
+Expected argument for {command}	Forventede argument til {command}
+{command} needs {count} premise(s), but only {available} available	{command} kræver {count} præmis(ser), men kun {available} er tilgængelig(e)
+{command} valid only as a supported bussproofs command within prooftree	{command} er kun gyldig som en understøttet bussproofs-kommando i prooftree
+prooftree ended with {count} proof stack item(s), expected 1	prooftree sluttede med {count} bevisstakelement(er), forventede 1
+\\@char has non-numeric argument {argument}	\\@char har et ikke-numerisk argument {argument}
+\\@char with invalid code point {code}	\\@char med ugyldigt kodepunkt {code}
+Invalid environment name character: {character}	Ugyldigt tegn i miljønavn: {character}
+VBA macros in this workbook	VBA-makroer i denne arbejdsbog
+Reverse the order	Vend rækkefølgen
+Grab bag	Blandet pose
+No contributor data was built into this copy.	Der var ingen bidragsyderdata indbygget i denne udgave.
+No model credits were built into this copy.	Der var ingen modelkreditter indbygget i denne udgave.
+Run a macro	Kør en makro
+Run a command	Kør en kommando
+Macro name:	Makronavn:
+This workbook has no macros yet.	Denne arbejdsbog har ingen makroer endnu.
+Run it on:	Kør den på:
+The selection when the button is pressed	Markeringen, når knappen trykkes
+Always this range:	Altid dette område:
+Output to (optional):	Output til (valgfri):
+Command:	Kommando:
+Parameters (JSON):	Parametre (JSON):
+Text:	Tekst:
+Orientation:	Orientering:
+Debugging “{name}”	Fejlsøger „{name}“
+Open the macro in the step editor	Åbn makroen i trinredigeringen
+Stop recording and save the macro	Stop optagelsen, og gem makroen
+Scripts in this workbook came from a file and are disabled.	Scripts i denne arbejdsbog kommer fra en fil og er deaktiveret.
+Trust Scripts	Stol på scripts
+Let this workbook's scripts run for the rest of this session	Lad denne arbejdsbogs scripts køre resten af denne session
+Run	Kør
+Step Into	Træd ind
+Open the macro in the step editor and stop before its first step	Åbn makroen i trinredigeringen, og stop før dens første trin
+Create	Opret
+Write a new macro with this name	Skriv en ny makro med dette navn
+Options…	Indstillinger…
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	Denne arbejdsbog har også et VBA-projekt. Celdas kører dets makroer (den spørger først) og beholder projektet, når du gemmer.
+Macro name: {name}	Makronavn: {name}
+Shortcut key:	Genvejstast:
+Description:	Beskrivelse:
+Preview	Forhåndsvisning
+No comments on this sheet yet. Select a cell and choose New Comment.	Ingen kommentarer på dette ark endnu. Vælg en celle, og vælg Ny kommentar.
+Resolved	Løst
+Send	Send
+Reply…	Svar…
+Add Watch (active cell)	Tilføj overvågning (aktiv celle)
+Cell	Celle
+Formula	Formel
+There are no shapes, pictures or charts on this sheet.	Der er ingen former, billeder eller diagrammer på dette ark.
+Bring Forward	Flyt fremad
+Send Backward	Send bagud
+Select a chart to format it.	Vælg et diagram for at formatere det.
+The chart no longer exists.	Diagrammet findes ikke længere.
+Chart Type	Diagramtype
+Legend	Forklaring
+Elements	Elementer
+Data Labels	Datalabels
+Data Table	Datatabel
+Available for column, bar, line, area and compatible combo charts.	Tilgængelig for søjle-, bjælke-, linje-, område- og kompatible kombinationsdiagrammer.
+Fill…	Udfyld…
+Colors & Layout	Farver og layout
+Layout {n}	Layout {n}
+LaTeX:	LaTeX:
+⌘/Ctrl+Enter to {verb}	⌘/Ctrl+Enter for at {verb}
+Macro: {name}{dirty}	Makro: {name}{dirty}
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	Denne makro er i „{title}“. Skift tilbage til den for at redigere, kontrollere eller køre makroen.
+Stop debugging	Stop fejlsøgning
+Keep the changes the macro has made so far? They are one undo step either way.	Behold de ændringer, makroen har lavet indtil nu? De udgør ét fortrydelsestrin under alle omstændigheder.
+Undo Changes	Fortryd ændringer
+Keep Changes	Behold ændringer
+Save changes to macro “{name}”?	Gem ændringer til makro „{name}“?
+Runs with:	Kører med:
+Changed so far: {changes}	Ændret indtil nu: {changes}
+nothing	intet
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	Kontrollér viser på gitteret, hvad makroen læser og skriver. Klik i trinnets margen for at sætte et brudpunkt.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	Ingen trin endnu. Tilføj trin vælger en kommando, eller optag en med Automatisér › Optag makro.
+Breakpoint: the debugger stops before this step	Brudpunkt: fejlsøgeren stopper før dette trin
+Run this step (a disabled step is skipped)	Kør dette trin (et deaktiveret trin springes over)
+Search commands, e.g. bold, sort, set…	Søg efter kommandoer, fx fed, sortér, angiv…
+No command matches.	Ingen kommando matcher.
+Rel	Rel
+Relative: a token that follows the input the macro runs on	Relativ: et token, der følger inputtet, makroen kører på
+Absolute: always these cells	Absolut: altid disse celler
+Tokens	Tokens
+= {cell} on the example	= {cell} i eksemplet
+Select a step to see its settings.	Vælg et trin for at se dets indstillinger.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	Trin her køres, når If er {state}. Tilføj trin lægger et trin i denne gren.
+Step {path} · {title}	Trin {path} · {title}
+Change…	Ændr…
+Enabled	Aktiveret
+Breakpoint	Brudpunkt
+For each	For hver
+row	række
+column	kolonne
+of:	af:
+At most	Højst
+times	gange
+Inside, Row (or Column) stands for the current one, e.g. Row.right.	Inde i Row (eller Column) står for den aktuelle, fx Row.right.
+If cell	Hvis celle
+value	værdi
+Message:	Meddelelse:
+Undo what the macro did before stopping	Fortryd det, makroen gjorde, inden den stoppede
+parameter	parameter
+The ranges the macro works on. Each is checked before the macro runs.	Områderne makroen arbejder på. Hvert kontrolleres, før makroen køres.
+No inputs: the macro works on fixed cells only.	Ingen input: makroen arbejder kun på faste celler.
+Shape:	Form:
+range	område
+single cell	enkelt celle
+Data rows:	Datarækker:
+Columns:	Kolonner:
+First row holds column names	Første række indeholder kolonnenavne
+Every cell must hold something	Hver celle skal indeholde noget
+Each column must hold:	Hver kolonne skal indeholde:
+Example (what Check, Run and Debug use here):	Eksempel (det Kontrollér, Kør og Fejlsøg bruger her):
+Use current selection as example	Brug den aktuelle markering som eksempel
+Always run on this range	Kør altid på dette område
+Otherwise the macro runs on the selection	Ellers kører makroen på markeringen
+Output anchor (what the Output token stands for):	Outputanker (det Output-tokenet står for):
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	Lad det være tomt, når intet trin bruger Output. Et token som Input.right holder det ved siden af dataene.
+When results would land on cells that hold data:	Når resultaterne ville havne i celler, der indeholder data:
+Agents and other programs that run the macro get an error instead of the question.	Agenter og andre programmer, der kører makroen, får en fejl i stedet for spørgsmålet.
+May use files through: {list}	Må bruge filer via: {list}
+No macros in this workbook	Ingen makroer i denne arbejdsbog
+Table Name:	Tabelnavn:
+Can't Undo	Kan ikke fortrydes
+Undo {label}	Fortryd {label}
+Require Bounds on Variables	Kræv grænser for variabler
+Reset All	Nulstil alle
+Load/Save	Indlæs/gem
+Model Range:	Modelområde:
+Load	Indlæs
+{range} already holds data. Replace it with the model?	{range} indeholder allerede data. Vil du erstatte det med modellen?
+Don't Replace	Erstat ikke
+Reports:	Rapporter:
+{n}. {kind}  applies to {ranges}	{n}. {kind} gælder for {ranges}
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	Celdas kan fuldt ud styres af agenter. Alle menupunkter, knapper og bevægelser er kommandoer:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	{count} motorkommandoer er tilgængelige. Se docs/mcp.md og docs/control-protocol.md.
+↑  Sort Ascending	↑  Sortér stigende
+↓  Sort Descending	↓  Sortér faldende
+apply	anvend
+insert	indsæt
+true	sand
+false	falsk
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	Vis og redigér VBA-koden i denne arbejdsbog (Alt+F11)
+Modules	Moduler
+Module	Modul
+Class module	Klassemodul
+The code behind a sheet or the workbook	Koden bag et ark eller arbejdsbogen
+Remove Module	Fjern modul
+New module name	Nyt modulnavn
+Add Module	Tilføj modul
+Add Class	Tilføj klasse
+Revert	Gendan
+Procedure	Procedure
+Remove module “{name}”?	Fjern modul „{name}“?
+This can be undone with Undo until the workbook is closed.	Dette kan fortrydes med Fortryd, indtil arbejdsbogen lukkes.
+Save changes to the VBA code?	Gem ændringer i VBA-koden?
+The active workbook has no VBA project.	Den aktive arbejdsbog har intet VBA-projekt.
+The project has no modules.	Projektet har ingen moduler.
+Module added.	Modul tilføjet.
+Module removed.	Modul fjernet.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	Koden i {n} modul(er) blev gemt. Resten af projektet blev bevaret uændret.
+All done. We made {n} replacements.	Færdig. Vi foretog {n} erstatninger.
+Current value must be a whole number from 0 to {max}.	Den aktuelle værdi skal være et helt tal fra 0 til {max}.
+Current value must be between {min} and {max}.	Den aktuelle værdi skal ligge mellem {min} og {max}.
+Do you want to delete macro “{name}”?	Vil du slette makroen „{name}“?
+Do you want to delete script “{name}”?	Vil du slette scriptet „{name}“?
+Run macro '{name}'? It came with a workbook you opened.	Kør makro '{name}'? Den fulgte med en arbejdsbog, du åbnede.
+{what}. Overwrite them, or move the data out of the way?	{what}. Overskriv dem, eller flyt dataene væk?
+Ranges that stay editable when the sheet is protected:\n{summary}	Områder, der stadig kan redigeres, når arket er beskyttet:\n{summary}
+The model was saved to {range}.	Modellen blev gemt i {range}.
+The parameters aren't valid JSON: {error}	Parametrene er ikke gyldig JSON: {error}
+The picture on the clipboard can't be pasted: {error}	Billedet på udklipsholderen kan ikke indsættes: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	Spørgsmålet gjaldt „{book}“, som ikke længere er den aktive arbejdsbog, så der blev ikke gjort noget.
+{label} must be a whole number from 0 to {max}.	{label} skal være et helt tal fra 0 til {max}.
+ · at a breakpoint	· ved et brudpunkt
+ · pass {at} of {of}	· gennemløb {at} af {of}
+, over no data	, over ingen data
+, {n} of them hold data (red)	, {n} af dem indeholder data (rød)
+. Later steps can't be previewed.	. Senere trin kan ikke forhåndsvises.
+Accent {n}	Accentfarve {n}
+Assign Action: {name}	Tildel handling: {name}
+Breakpoint {n}	Brudpunkt {n}
+Choose the cell to test.	Vælg cellen, der skal testes.
+Choose the range to repeat over.	Vælg området, der skal gentages over.
+Column {n}	Kolonne {n}
+Height	Højde
+Width	Bredde
+If	Hvis
+Repeat	Gentag
+If {cell} is empty	Hvis {cell} er tom
+If {cell} isn't empty	Hvis {cell} er ikke tom
+If {cell} {op} {value}	Hvis {cell} {op} {value}
+contains	indeholder
+Insert {symbol}	Indsæt {symbol}
+Needs approval before it can run: it {asks}.	Kræver godkendelse, før den kan køres: den {asks}.
+Paused before step {step} · {what}	Sat på pause før trin {step} · {what}
+Select {range}	Markér {range}
+Series {n}	Serie {n}
+Set {cell} to {value}	Sæt {cell} til {value}
+Show Data Table	Vis datatabel
+Step {n}: {text}	Trin {n}: {text}
+Stop: {message}	Stop: {message}
+Stopped: {message}	Stoppet: {message}
+Stopped; the changes were undone.	Stoppet; ændringerne blev fortrudt.
+The macro failed; nothing was changed.	Makroen fejlede; intet blev ændret.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	Makroen „{name}“ er i „{book}“. Skift tilbage til den for at gemme, kontrollere eller køre makroen.
+There is no command “{id}”.	Der er ingen kommando „{id}“.
+{id} can't run in a macro: {why}.	{id} kan ikke køres i en makro: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: makroen skal angive den i sine tilladelser.
+Repeat for each row of {range}	Gentag for hver række i {range}
+Repeat for each column of {range}	Gentag for hver kolonne i {range}
+Check passed: writes {n} cell	Kontrol bestået: skriver {n} celle
+Check passed: writes {n} cells	Kontrol bestået: skriver {n} celler
+Ran {n} step.	Kørte {n} trin.
+Ran {n} steps.	Kørte {n} trin.
+Finished: {n} step ran, one undo step.	Færdig: {n} trin kørte, ét fortrydelsestrin.
+Finished: {n} steps ran, one undo step.	Færdig: {n} trin kørte, ét fortrydelsestrin.
+Stopped after {n} step; the changes were kept.	Stoppet efter {n} trin; ændringerne blev bevaret.
+Stopped after {n} steps; the changes were kept.	Stoppet efter {n} trin; ændringerne blev bevaret.
+Change the command	Skift kommandoen
+Add a step	Tilføj et trin
+{name} options	{name}-indstillinger
+Actions	Handlinger
+Activate Sheet	Aktivér ark
+Active Field	Aktivt felt
+Add Field	Tilføj felt
+Add Scenario	Tilføj scenarie
+Add-ins	Tilføjelsesprogrammer
+Advanced…	Avanceret…
+Align	Justér
+All Scripts	Alle scripts
+Allow Edit Ranges…	Tillad redigering af områder…
+Analysis	Analyse
+Arrange	Arrangér
+Arrange All	Arranger alle
+Assign Action	Tildel handling
+AutoFill	Automatisk udfyldning
+Background	Baggrund
+Banded Columns	Stribede kolonner
+Banded Rows	Stribede rækker
+Calculated Field	Beregnet felt
+Calculations	Beregninger
+Cell Controls	Cellekontroller
+Cells	Celler
+Change Chart Type…	Skift diagramtype…
+Change Colors	Skift farver
+Change Control Value	Ændr kontrolværdi
+Change Data Source	Skift datakilde
+Chart Layouts	Diagramlayouts
+Chart Properties	Diagramegenskaber
+Chart Recommendations	Diagramanbefalinger
+Chart Styles	Diagramstile
+Charts	Diagrammer
+Check Macro	Kontrollér makro
+Check Value Against Validation	Kontrollér værdi mod validering
+Clear Slicer Filter	Ryd udsnitsfilter
+Clipboard	Udklipsholder
+Close Window	Luk vindue
+Colors	Farver
+Consolidate…	Konsolidér…
+Controls	Kontrolelementer
+Convert	Konvertér
+Current Selection	Aktuel markering
+Custom Views…	Brugerdefinerede visninger…
+Customize Status Bar	Tilpas statuslinje
+Data Analysis…	Dataanalyse…
+Data Tools	Dataværktøjer
+Defined Names	Definerede navne
+Delete Chart	Slet diagram
+Delete Macro	Slet makro
+Delete Name	Slet navn
+Delete Object	Slet objekt
+Delete PivotTable	Slet pivottabel
+Delete Scenario	Slet scenarie
+Delete Script	Slet script
+Delete Slicer	Slet udsnitsfilter
+Drag and Drop	Træk og slip
+Draw Border	Tegn kant
+Edit Cell	Redigér celle
+Edit Equation	Redigér formel
+Edit Text Box	Redigér tekstfelt
+Editing	Redigering
+Effects	Effekter
+Encode Workbook	Kryptér arbejdsbog
+Enter Cell	Indtast celle
+Evaluate	Evaluér
+Expand/Collapse Field	Udvid/skjul felt
+Export as CSV	Eksportér som CSV
+Export as PDF	Eksportér som PDF
+Field List	Feltliste
+Fill Down	Udfyld nedad
+Fill Left	Udfyld til venstre
+Fill Range With Input	Udfyld område med input
+Fill Right	Udfyld til højre
+Fill Up	Udfyld opad
+Filter Column	Filtrér kolonne
+Filter Items	Filtrér elementer
+First Column	Første kolonne
+Fonts	Skrifttyper
+Forecast	Prognose
+Form Controls	Formularkontroller
+Format Control	Formater kontrol
+Format Painter	Formateringsmaler
+Format Selection	Formater markering
+Formula Auditing	Formelgranskning
+From Table/Range	Fra tabel/område
+From Text/CSV	Fra tekst/CSV
+Function Library	Funktionsbibliotek
+Get & Transform Data	Hent og transformér data
+Get Cell	Hent celle
+Get Data	Hent data
+Get Macro	Hent makro
+Grand Totals	Samlede totaler
+Group Field	Gruppér felt
+Header Row	Overskriftsrække
+Hide & Unhide	Skjul og vis
+Illustrations	Illustrationer
+Ink Stroke	Blækstreg
+Ink to Shape	Håndskrift til figur
+Inspect Workbook	Undersøg arbejdsbog
+Lasso Select	Lassomarkering
+Last Column	Sidste kolonne
+Layout	Layout
+Links	Links
+List Commands	Vis kommandoer
+List Functions	Vis funktioner
+List Macros	Vis makroer
+List VBA Procedures	Vis VBA-procedurer
+Load Model	Indlæs model
+Move Chart…	Flyt diagram…
+Move Columns	Flyt kolonner
+Move Field	Flyt felt
+Move Object	Flyt objekt
+Move Selection	Flyt markering
+New Cell Style…	Ny cellestil…
+New Script	Nyt script
+New Window	Nyt vindue
+Next Cell in Selection	Næste celle i markering
+Next Corner of Selection	Næste hjørne i markering
+Next Sheet	Næste ark
+Object Properties	Objektegenskaber
+Outline Settings	Konturindstillinger
+Pen	Pen
+Picture	Billede
+PivotChart	Pivotdiagram
+PivotTable Analyze	Pivottabelanalyse
+PivotTable Design	Pivottabeldesign
+PivotTable Layout	Pivottabellayout
+PivotTable Options	Pivottabelindstillinger
+PivotTable Styles	Pivottabelstile
+PivotTables	Pivottabeller
+Press Button	Tryk på knap
+Previous Sheet	Forrige ark
+Print Gridlines	Udskriv gitterlinjer
+Print Headings	Udskriv overskrifter
+Print Preview	Udskriftsvisning
+Proofing	Korrekturlæsning
+Protect	Beskyt
+Python Output	Python-output
+Queries & Connections	Forespørgsler og forbindelser
+Quick Layout	Hurtig layout
+Read Range	Læs område
+Recommended PivotTables	Anbefalede pivottabeller
+Record Actions	Optag handlinger
+Refresh All	Opdater alle
+Remove VBA Module	Fjern VBA-modul
+Rename Macro	Omdøb makro
+Reply	Svar
+Resize Table	Ændr størrelse på tabel
+Resolve Thread	Markér tråd som løst
+Rotate	Rotér
+Run Macro	Kør makro
+Run Script	Kør script
+Run VBA Macro	Kør VBA-makro
+Save Macro	Gem makro
+Save Model	Gem model
+Save VBA Module	Gem VBA-modul
+Save as Web Page	Gem som webside
+Scale to Fit	Skalér til sidestørrelse
+Scenario Summary	Scenarieoversigt
+Scripting Tools	Scriptværktøjer
+Select All	Markér alt
+Select Current Region	Markér aktuelt område
+Select Dependents	Markér afhængige
+Select Entire Column	Markér hele kolonnen
+Select Entire Row	Markér hele rækken
+Select Precedents	Markér præcedenser
+Selection Pane	Markeringsrude
+Selection Statistics	Markeringsstatistik
+Set Python Code	Angiv Python-kode
+Set Values	Angiv værdier
+Shape Fill	Figurfyldning
+Shape Outline	Figurkontur
+Shape Styles	Figurstile
+Sheet Options	Arkindstillinger
+Show Comments	Vis kommentarer
+Show Details	Vis detaljer
+Show Horizontal Scroll Bar	Vis vandret rullebjælke
+Show Objects	Vis objekter
+Show Outline Levels	Vis konturniveauer
+Show Outline Symbols	Vis kontursymboler
+Show Scenario	Vis scenarie
+Show Sheet Tabs	Vis arkfaner
+Show VBA Source	Vis VBA-kilde
+Show Vertical Scroll Bar	Vis lodret rullebjælke
+Show Zeros	Vis nuller
+Shrink to Fit	Formindsk, så det passer
+Solver Reports	Løserrapporter
+Solver…	Løser…
+Sort Field	Sortér felt
+Sort…	Sortér…
+Split	Opdel
+Stop Action	Stop handling
+Styles	Stile
+Subtotals	Delsummer
+Summarize with PivotTable	Opsummér med pivottabel
+Switch Window	Skift vindue
+Switch Windows	Skift vindue
+Symbols	Symboler
+Table Name	Tabelnavn
+Table Style Options	Indstillinger for tabelstil
+Tables	Tabeller
+Thesaurus	Synonymsordbog
+Toggle Checkbox	Skift afkrydsningsfelt
+Toggle Slicer Value	Skift udsnitsfilterværdi
+Tools	Værktøjer
+Total Row	Sumrække
+Totals Function	Totalfunktion
+Undo History	Fortrydningshistorik
+Value Field Settings	Værdifeltindstillinger
+Window	Vindue
+Windows	Vinduer
+Workbook Views	Arbejdsbogsvisninger
+Add Step	Tilføj trin
+Advanced	Avanceret
+Advanced Filter	Avanceret filter
+Anova: Two-Factor With Replication	Anova: to faktorer med replikation
+Anova: Two-Factor Without Replication	Anova: to faktorer uden replikation
+Arrange Windows	Arranger vinduer
+Cascade	Kaskade
+Check	Kontrollér
+Check for Updates…	Søg efter opdateringer…
+Code Editor	Kodeeditor
+Constraint Cell Reference	Begrænsningscellereference
+Constraint Value	Begrænsningsværdi
+Continue	Fortsæt
+Copy matching rows elsewhere	Kopiér matchende rækker et andet sted
+Criteria range (optional):	Kriterieområde (valgfri):
+Delete columns	Slet kolonner
+Details	Detaljer
+Fourier Analysis	Fourier-analyse
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG ikke-lineær: et lokalt optimum for en glat model, ud fra de aktuelle værdier.
+Inputs	Input
+Insert Equation	Indsæt ligning
+Insert columns	Indsæt kolonner
+List range:	Listeområde:
+Most Recently Used	Senest brugt
+New range for the table:	Nyt område for tabellen:
+No dictionary is available on this system (Celdas uses the system word list).	Der findes ingen ordbog på dette system (Celdas bruger systemets ordliste).
+Paste Name	Sæt navn ind
+Random Number Generation	Generering af tilfældige tal
+Range:	Område:
+Row height (points):	Rækkehøjde (punkter):
+Run to Here	Kør til her
+Sampling	Stikprøve
+Select data for the chart first.	Markér data til diagrammet først.
+Select locked cells	Markér låste celler
+Select unlocked cells	Markér ulåste celler
+Settings	Indstillinger
+Show matching rows in place	Vis matchende rækker på stedet
+Step	Trin
+Summary columns to right of detail	Oversigtskolonner til højre for detaljer
+Summary rows below detail	Oversigtsrækker under detaljer
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	Denne arbejdsbog vil åbne adressen nedenfor. Links kan føre til skadelige websteder eller starte andre programmer: åbn kun, hvis du stoler på arbejdsbogen.\n\n{url}
+Tiled	Flisevis
+Unique rows only	Kun unikke rækker
+Windows of active workbook	Vinduer i den aktive arbejdsbog
+z-Test: Two Sample for Means	z-test: to stikprøver for middelværdier
+Expense Report	Udgiftsrapport
+Invoice	Faktura
+Loan Calculator	Lånekalkulator
+Project Tracker	Projektoversigt
+Savings Goal	Opsparingsmål
+Stock Inventory	Lagerbeholdning
+Weekly Planner	Ugeplanlægger
+Weekly Timesheet	Ugentlig timeseddel
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	Denne arbejdsbog har intet VBA-projekt. Åbn en .xlsm- eller .xltm-arbejdsbog for at se og redigere dens makroer.
+Arrange\nAll	Arranger\nalle
+New\nWindow	Nyt\nvindue
+Check for\nUpdates…	Søg efter\nopdateringer…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Simplex LP: til lineære modeller; heltals- og binære begrænsninger med grenning og begrænsning.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	Evolutionær: en genetisk søgning efter modeller, der ikke er glatte; hver variabelcelle skal have grænser.
+Agent Control (MCP)…	Agentstyring (MCP)…
+Celdas on getnodalia.com	Celdas på getnodalia.com
+Cells…	Celler…
+Collapse Ribbon	Skjul båndet
+Command Palette…	Kommandopalet…
+Conditional Formatting…	Betinget formatering…
+Error Checking…	Fejlkontrol…
+Evaluate Formula…	Evaluér formel…
+Function…	Funktion…
+Help	Hjælp
+Name…	Navn…
+New from Sample…	Ny fra eksempel…
+Picture…	Billede…
+Preferences…	Indstillinger…
+Properties…	Egenskaber…
+Remove Duplicates…	Fjern dubletter…
+Rename Sheet…	Omdøb ark…
+Save as Web Page…	Gem som webside…
+Sheet	Ark
+Sparklines…	Sparklines…
+Spelling…	Stavekontrol…
+Subtotal…	Delsum…
+Text to Columns…	Tekst til kolonner…
+Settings…	Indstillinger…
+Quit Celdas	Afslut Celdas
+All Methods	Alle metoder
+Answer	Svar
+Ask (overwrite, shift down or shift right)	Spørg (overskriv, flyt ned eller flyt til højre)
+Convergence:	Konvergens:
+Current step	Aktuelt trin
+Don't run	Kør ikke
+Evolutionary	Evolutionær
+Integer Optimality (%):	Heltalsoptimalitet (%):
+Limits	Grænser
+Max Evaluations:	Maks. evalueringer:
+Maximum Generations without Improvement:	Maksimalt antal generationer uden forbedring:
+Mutation Rate:	Mutationsrate:
+Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints.	Kræver Simplex LP eller GRG ikke-lineær, et maks.- eller min.-mål og ingen heltalsbegrænsninger.
+Needs an optimal or converged solution: Solver stopped before reaching one.	Kræver en optimal eller konvergeret løsning: Solver stoppede, før den nåede en.
+Overwrite the data	Overskriv dataene
+Population Size:	Populationsstørrelse:
+Random Seed:	Tilfældigt frø:
+Sensitivity	Følsomhed
+Shift the data down	Flyt dataene ned
+Shift the data right	Flyt dataene til højre
+Writes	Skriver
+Writes over data	Skriver over data
+any	hvilken som helst
+at least 	mindst
+at most 	højst
+doesn't equal	er ikke lig med
+equals	er lig med
+is at least	er mindst
+is at most	er højst
+is empty	er tom
+is greater than	er større end
+is less than	er mindre end
+isn't empty	er ikke tom
+Macros preserved (not executed)	Makroer bevaret (ikke kørt)
+blank translation for {english:?}	mangler oversættelse for {english:?}
+empty translation for {english:?}	tom oversættelse for {english:?}
+Sort Smallest to Largest	Sortér mindste til største
+Sort Largest to Smallest	Sortér største til mindste
+Repeat All Item Labels	Gentag alle elementetiketter
+Date Filters	Datofiltre
+(Select All)	(Markér alt)
+(Select All Search Results)	(Markér alle søgeresultater)
+This quarter	Dette kvartal
+Last quarter	Sidste kvartal
+Next quarter	Næste kvartal
+This year	I år
+Last year	Sidste år
+Next year	Næste år
+Year to date	År til dato
+Yes	Ja
+No	Nej
+Retry	Prøv igen
+Abort	Afbryd
+Ignore	Ignorer
+Stop Macro	Stop makro
+The macro was stopped.	Makroen blev stoppet.
+File name:	Filnavn:
+The number is not valid.	Tallet er ikke gyldigt.
+The reference is not valid.	Referencen er ikke gyldig.
+The entry is not valid.	Indtastningen er ikke gyldig.

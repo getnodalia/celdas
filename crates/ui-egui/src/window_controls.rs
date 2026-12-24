@@ -2,7 +2,8 @@
 //! ([`SheetApp::ndl_window_controls`]): the title bar is the window's own. Its free stretch drags
 //! the window and a double-click there maximizes it (`ribbon::title_bar`); nodalia-design's round
 //! buttons minimize, maximize or restore, and close; thin invisible zones along the window's edges
-//! resize it. macOS and Windows keep their native controls, and File › Options › General › Window
+//! resize it. Windows has the same title bar with caption buttons in its own style
+//! ([`nodalia_caption`]). macOS keeps its native controls, and File › Options › General › Window
 //! controls brings the desktop's own back on Linux.
 
 use egui::{CursorIcon, Id, LayerId, Order, PointerButton, Rect, ResizeDirection, Sense, Ui, ViewportCommand, pos2, vec2};
@@ -57,6 +58,14 @@ pub fn placement(app: &SheetApp) -> Placement {
     placement_for(app.ndl_window_controls, titlebar::system_side())
 }
 
+/// What the title bar leaves free at each end, with the gap to its first control.
+pub fn insets(placement: &Placement, lights_in_content: bool) -> titlebar::Insets {
+    if nodalia_caption::WANTED && placement.owner == titlebar::Owner::Nodalia {
+        return titlebar::Insets { left: 0.0, right: nodalia_caption::WIDTH + titlebar::CONTENT_GAP };
+    }
+    placement.insets(lights_in_content)
+}
+
 fn placement_for(nodalia: bool, side: Side) -> Placement {
     if nodalia { Placement::nodalia(side) } else { Placement::system() }
 }
@@ -76,6 +85,19 @@ pub fn caption_buttons(app: &SheetApp, ui: &Ui, bar: Rect) {
     if !app.ndl_window_controls {
         return;
     }
+    let lang = app.ui.language;
+    if nodalia_caption::WANTED {
+        let labels = nodalia_caption::Labels {
+            minimize: lang.tr("Minimize"),
+            maximize: lang.tr("Maximize"),
+            restore: lang.tr("Restore"),
+            close: lang.tr("Close"),
+        };
+        if let Some(command) = nodalia_caption::show(ui, bar, labels) {
+            ui.ctx().send_viewport_cmd(command);
+        }
+        return;
+    }
     let t = Tokens::get(ui.ctx());
     let mode = if t.dark { nodalia_theme::Mode::Dark } else { nodalia_theme::Mode::Light };
     let palette = theme::palette(mode);
@@ -84,7 +106,6 @@ pub fn caption_buttons(app: &SheetApp, ui: &Ui, bar: Rect) {
     let bar = Rect::from_min_max(bar.min, pos2(bar.right().min(ctx.content_rect().right()), bar.bottom()));
     let rect = placement.controls_rect(bar);
     let focused = ctx.input(|i| i.viewport().focused.unwrap_or(true));
-    let lang = app.ui.language;
     let labels = Labels { minimize: lang.tr("Minimize"), maximize: lang.tr("Maximize"), restore: lang.tr("Restore"), close: lang.tr("Close") };
     match ndl::show_on(ui, rect, placement.side, &palette, mode, focused, maximized(&ctx), labels) {
         Some(Action::Minimize) => ctx.send_viewport_cmd(ViewportCommand::Minimized(true)),
@@ -209,6 +230,13 @@ pub fn resize_zones(app: &SheetApp, ui: &mut Ui) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_title_bar_leaves_room_for_the_buttons_drawn() {
+        let right = insets(&Placement::nodalia(Side::Right), false).right;
+        assert!(right >= if cfg!(windows) { nodalia_caption::WIDTH } else { ndl::WIDTH });
+        assert_eq!(insets(&Placement::system(), false).right, 0.0);
+    }
 
     #[test]
     fn codes_round_trip_and_nodalia_is_the_default() {

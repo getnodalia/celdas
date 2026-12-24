@@ -770,3 +770,49 @@ fn enter_direction_is_set_in_preferences_and_moves_the_selection() {
     assert!(app.run("options.enterDirection", serde_json::json!({"value": "sideways"})).is_err());
     assert_eq!(app.enter_step(false), (1, 0), "a refused value changes nothing");
 }
+
+/// Preferences › General, Editing and Save: every value `options.set` takes is what the app uses
+/// next, and numbers out of range are kept inside it.
+#[test]
+fn preferences_shape_new_workbooks_undo_and_the_recent_list() {
+    let mut session = Session::new();
+    session.new_workbook();
+    let mut app = SheetApp::new(session, Services::default());
+    app.run("options.set", serde_json::json!({"userName": "Ana", "fontName": "Courier Prime", "fontSize": 14, "sheets": 3, "undoLevels": 12}))
+        .unwrap();
+    app.session.new_workbook();
+    let doc = app.session.active().unwrap();
+    assert_eq!(doc.wb.sheets.len(), 3);
+    assert_eq!(doc.wb.props.author, "Ana");
+    let normal = doc.wb.styles.get(Default::default());
+    assert_eq!((normal.font.name.as_str(), normal.font.size), ("Courier Prime", 14.0));
+
+    for n in 0..30 {
+        app.session.execute("cell.set", serde_json::json!({"cell": "A1", "input": n.to_string()})).unwrap();
+    }
+    assert_eq!(app.session.active().unwrap().undo.len(), 12, "Undo keeps the chosen number of steps");
+
+    for n in 0..30 {
+        app.ui.remember(&format!("/tmp/{n}.xlsx"));
+    }
+    assert_eq!(app.ui.recent.len(), 20, "twenty by default");
+    app.run("options.set", serde_json::json!({"recentLimit": 5})).unwrap();
+    assert_eq!(app.ui.recent.len(), 5);
+    assert_eq!(app.ui.recent[0], "/tmp/29.xlsx", "the newest ones stay");
+    app.run("options.clearRecent", serde_json::json!({})).unwrap();
+    assert!(app.ui.recent.is_empty());
+
+    let r = app.run("options.set", serde_json::json!({"sheets": 9999, "undoLevels": 0, "wheelSpeed": 1e9, "fontSize": -3})).unwrap();
+    assert_eq!((&r["sheets"], &r["undoLevels"], &r["wheelSpeed"]), (&serde_json::json!(255), &serde_json::json!(10), &serde_json::json!(300)));
+    assert_eq!(app.ui.wheel_factor(), 3.0);
+    assert_eq!(r["fontSize"], serde_json::json!(1.0));
+}
+
+/// A preferences file from before these settings existed opens with their defaults.
+#[test]
+fn older_preferences_get_the_defaults_of_the_new_settings() {
+    let ui: celdas_ui_egui::UiState = serde_json::from_str("{}").unwrap();
+    assert_eq!((ui.recent_limit, ui.wheel_speed), (20, 100));
+    let prefs: celdas_engine::Prefs = serde_json::from_str("{}").unwrap();
+    assert_eq!(prefs.undo_steps(), 100);
+}

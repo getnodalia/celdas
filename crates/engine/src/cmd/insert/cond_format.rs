@@ -367,6 +367,7 @@ pub(super) fn insert_icon(s: &mut Session, p: &Json) -> Result<Json> {
         text: name,
         format: Default::default(),
         math: Default::default(),
+        source: Default::default(),
         name: String::new(),
         macro_name: String::new(),
     };

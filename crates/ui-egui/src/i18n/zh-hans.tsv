@@ -1,0 +1,524 @@
+# Simplified Chinese (zh-hans) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+no styles part	没有样式部分
+the workbook has no worksheets; added an empty sheet	工作簿没有工作表；已添加一个空工作表
+missing part {part}	缺少部分 {part}
+skipped {part}: {error}	已跳过 {part}：{error}
+sheet "{name}" has no part; skipped	工作表“{name}”没有对应部分；已跳过
+sheet "{name}" could not be read: {error}	无法读取工作表“{name}”：{error}
+PivotTables on sheet "{name}" could not be read: {error}	无法读取工作表“{name}”上的数据透视表：{error}
+a linked (not embedded) picture was skipped	已跳过一张链接（非嵌入）图片
+missing picture {target}	缺少图片 {target}
+chart {target} has no supported plot and was skipped	图表 {target} 没有受支持的绘图类型；已跳过
+some cells refer to missing shared strings	部分单元格引用了缺失的共享字符串
+some date cells could not be read	无法读取部分日期单元格
+some numeric cells could not be read	无法读取部分数字单元格
+what-if data tables are not supported; kept their values	不支持模拟运算表；已保留其值
+some Excel 2010 conditional format extensions were skipped	已跳过部分 Excel 2010 条件格式扩展
+date filters in AutoFilters are not supported	不支持自动筛选中的日期筛选
+a shared formula refers to a missing master cell; kept the cached value	一个共享公式引用了缺失的主单元格；已保留缓存值
+Record as:	记录为：
+Steps	步骤
+Saved as the procedure {name}	已保存为过程 {name}
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	已将“{name}”以 Visual Basic 形式记录到 {module}（{steps} 条命令）
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	已将“{name}”以 Visual Basic 形式记录到 {module}（{steps} 条命令）
+{count} could not be written as code and are comments	{count} 条无法写成代码，已作为注释保留
+Check VBA Code	检查 VBA 代码
+Complete VBA Code	完成 VBA 代码
+Create VBA Project	创建 VBA 项目
+Debug VBA Macro	调试 VBA 宏
+Run Click Macros	运行单击宏
+Turn On Automatic Macros	开启自动宏
+Describe VBA Name	描述 VBA 名称
+Find VBA Name Uses	查找 VBA 名称的使用位置
+Format VBA Code	设置 VBA 代码格式
+Run Immediate VBA	立即运行 VBA
+Back to the workbook	返回工作簿
+Format Module	设置模块格式
+Start Debugging	开始调试
+Step Over	逐过程
+Step Out	跳出
+Show or Hide the Panel	显示或隐藏面板
+Add a watch: a variable or an expression	添加监视：变量或表达式
+Class	类
+Close panel	关闭面板
+Create Macro Project	创建宏项目
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	创建宏项目，用于编写处理工作表的过程，并支持键入时提示、断点以及逐步调试。
+Debugging stopped.	调试已停止。
+Formatted the module.	已设置模块格式。
+Module name	模块名称
+Module-level variables	模块级变量
+Next match	下一个匹配项
+No definition found here.	此处未找到定义。
+No problems found.	未发现问题。
+No results	无结果
+Nothing printed yet. Debug.Print writes here.	尚未输出任何内容。Debug.Print 的输出显示在此处。
+OUTLINE	大纲
+Open the macro in the editor	在编辑器中打开宏
+Open the macro in the editor and stop before its first step	在编辑器中打开宏并停在第一步之前
+PROJECT	项目
+Paused at {module}, line {line}	已在 {module} 第 {line} 行暂停
+Pick a module on the left to edit its code.	在左侧选择一个模块以编辑其代码。
+Previous match	上一个匹配项
+Put the caret inside a Sub that takes no arguments to debug it.	将插入点置于不带参数的 Sub 内即可调试。
+Put the caret inside a Sub that takes no arguments to run it.	将插入点置于不带参数的 Sub 内即可运行。
+Ran “{name}” ({steps} steps)	已运行“{name}”（{steps} 步）
+Read-only while debugging	调试时为只读
+Record a Macro	录制宏
+Replace with	替换为
+Replaced {n} occurrences.	已替换 {n} 处。
+Run-time error {number}: {message}	运行时错误 {number}：{message}
+Runs in the paused procedure	在暂停的过程中运行
+Runs in this workbook, with the project's names	在此工作簿中运行，使用项目的名称
+Show replace	显示替换
+Start the macro with F8 to see its variables here.	按 F8 启动宏，即可在此处查看其变量。
+Stop debugging and keep the changes	停止调试并保留更改
+The macro finished.	宏已完成。
+The module is already formatted.	模块已设置格式。
+This procedure has no variables yet.	此过程尚无变量。
+Type a statement, or ? followed by an expression, and press Enter.	输入语句，或输入 ? 后跟表达式，然后按 Enter。
+Watches show the value of an expression at every step.	监视会在每一步显示表达式的值。
+Whole word	全字匹配
+Word	单词
+Write macros in Visual Basic	使用 Visual Basic 编写宏
+{errors} errors, {warnings} warnings	{errors} 个错误，{warnings} 个警告
+{n} of {total}	第 {n} 个，共 {total} 个
+A module with that name exists.	已存在同名模块。
+Call Stack	调用堆栈
+Class Modules	类模块
+Immediate	立即窗口
+Locals	局部变量
+New Module	新建模块
+Problems	问题
+Standard Modules	标准模块
+Use letters, digits and _, starting with a letter.	请使用字母、数字和下划线，并以字母开头。
+Watch	监视
+Workbook and Sheets	工作簿和工作表
+New VBA Macro	新建 VBA 宏
+Write a new macro in Visual Basic	使用 Visual Basic 编写新宏
+Script · 1 step	脚本 · 1 步
+Script · {n} steps	脚本 · {n} 步
+Debug Macro	调试宏
+Debug	调试
+Block not closed: “{open}” needs “{close}”	块未闭合：“{open}”需要“{close}”
+“{name}” is not defined	未定义“{name}”
+Variable “{name}” is never used	变量“{name}”从未使用
+“{close}” without a matching “{open}”	“{close}”没有与之匹配的“{open}”
+“{word}” without a matching “{block}”	“{word}”没有与之匹配的“{block}”
+“{exit}” is not valid here	此处不允许使用“{exit}”
+Unbalanced parentheses	括号不匹配
+Missing closing quote	缺少结束引号
+A procedure needs a name	过程需要名称
+Statements are not allowed outside a procedure	过程外不允许语句
+This operation is not allowed. The operation is attempting to merge cells in a table.	不允许此操作。该操作试图合并表格中的单元格。
+Syntax error: {message}	语法错误：{message}
+Insert Table Row	插入表格行
+Insert Table Column	插入表格列
+Delete Table Row	删除表格行
+Delete Table Column	删除表格列
+Appearance	外观
+AI assistant	AI 助手
+Animate the selection outline	为选区轮廓添加动画
+The outline glides to a new selection. Off, it jumps.	轮廓会平滑滑动到新选区；关闭后则直接跳转。
+Stay on the cell	保持在当前单元格
+After pressing Enter, move selection	按 Enter 后移动选区
+Move selection after pressing Enter	按 Enter 后移动选区
+Shift+Enter moves the other way.	Shift+Enter 向相反方向移动。
+Open a workbook to change how it calculates.	打开工作簿以更改其计算方式。
+The assistant is part of the desktop app.	助手是桌面应用的一部分。
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	允许 TRANSLATE、DETECTLANGUAGE 和 COPILOT 调用 AI 模型（会将单元格文本发送给其提供商）
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	允许 WEBSERVICE 获取网址（该地址会发送到对应服务器）
+VBA macros in this workbook	本工作簿中的 VBA 宏
+Let this workbook's scripts run for the rest of this session	允许本工作簿的脚本在本次会话的剩余时间内运行
+Open the macro in the step editor and stop before its first step	在逐步编辑器中打开宏并停在第一步之前
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	此工作簿还包含 VBA 项目。Celdas 会运行其宏（运行前会询问），保存时保留该项目。
+No comments on this sheet yet. Select a cell and choose New Comment.	此工作表还没有批注。选择一个单元格，然后选择“新建批注”。
+Available for column, bar, line, area and compatible combo charts.	适用于柱形图、条形图、折线图、面积图和兼容的组合图表。
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	此宏位于“{title}”中。切换到该工作簿即可编辑、检查或运行宏。
+Keep the changes the macro has made so far? They are one undo step either way.	保留宏迄今所做的更改吗？无论如何，这都是一个撤销步骤。
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	“检查”会在网格上显示宏读取和写入的内容。单击步骤的边栏可设置断点。
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	尚无步骤。“添加步骤”可选择一条命令，或使用“自动化 › 录制宏”录制一条命令。
+Steps here run when the If is {state}. Add Step puts a step in this branch.	此处的步骤在 If 条件为 {state} 时运行。“添加步骤”会将步骤放入此分支。
+The ranges the macro works on. Each is checked before the macro runs.	宏处理的区域。每个区域在宏运行前都会被检查。
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	若没有步骤使用输出，请留空。像 Input.right 这样的标记会使其保留在数据旁边。
+Agents and other programs that run the macro get an error instead of the question.	运行宏的智能体和其他程序会收到错误，而不是提问。
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	Celdas 可以完全由智能体驱动。每个菜单项、按钮和手势都是一条命令：
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	共有 {count} 条引擎命令可用。请参阅 docs/mcp.md 和 docs/control-protocol.md。
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	查看和编辑本工作簿的 VBA 代码（Alt+F11）
+Modules	模块
+Module	模块
+Class module	类模块
+The code behind a sheet or the workbook	工作表或工作簿背后的代码
+Remove Module	删除模块
+New module name	新模块名称
+Add Module	添加模块
+Add Class	添加类
+Revert	还原
+Procedure	过程
+Remove module “{name}”?	要删除模块“{name}”吗？
+This can be undone with Undo until the workbook is closed.	在关闭工作簿之前，可以使用“撤销”撤消此操作。
+Save changes to the VBA code?	保存对 VBA 代码的更改吗？
+The active workbook has no VBA project.	当前工作簿没有 VBA 项目。
+The project has no modules.	该项目没有模块。
+Module added.	已添加模块。
+Module removed.	已删除模块。
+Saved the code of {n} module(s). The rest of the project was kept as it was.	已保存 {n} 个模块的代码。项目的其余部分保持不变。
+All done. We made {n} replacements.	全部完成。共替换了 {n} 处。
+Current value must be a whole number from 0 to {max}.	当前值必须是 0 到 {max} 之间的整数。
+Current value must be between {min} and {max}.	当前值必须介于 {min} 和 {max} 之间。
+Do you want to delete macro “{name}”?	要删除宏“{name}”吗？
+Do you want to delete script “{name}”?	要删除脚本“{name}”吗？
+Run macro '{name}'? It came with a workbook you opened.	运行宏“{name}”？它随您打开的工作簿一起提供。
+{what}. Overwrite them, or move the data out of the way?	{what}。是否覆盖这些内容，或先将数据移开？
+Ranges that stay editable when the sheet is protected:\n{summary}	工作表受保护时仍可编辑的区域：\n{summary}
+The model was saved to {range}.	模型已保存到 {range}。
+The parameters aren't valid JSON: {error}	参数不是有效的 JSON：{error}
+The picture on the clipboard can't be pasted: {error}	无法粘贴剪贴板中的图片：{error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	该问题针对“{book}”，它已不再是活动工作簿，因此未执行任何操作。
+{label} must be a whole number from 0 to {max}.	{label} 必须是 0 到 {max} 之间的整数。
+ · at a breakpoint	· 位于断点处
+ · pass {at} of {of}	· 第 {at} 次，共 {of} 次
+, over no data	，无数据
+, {n} of them hold data (red)	，其中 {n} 个包含数据（红色）
+. Later steps can't be previewed.	。之后的步骤无法预览。
+Accent {n}	着色 {n}
+Assign Action: {name}	分配操作：{name}
+Breakpoint {n}	断点 {n}
+Choose the cell to test.	选择要测试的单元格。
+Choose the range to repeat over.	选择要重复的区域。
+Column {n}	第 {n} 列
+Height	高度
+Width	宽度
+If	If
+Repeat	重复
+If {cell} is empty	如果 {cell} 为空
+If {cell} isn't empty	如果 {cell} 不为空
+If {cell} {op} {value}	如果 {cell} {op} {value}
+Insert {symbol}	插入 {symbol}
+Needs approval before it can run: it {asks}.	运行前需要批准：它{asks}。
+Paused before step {step} · {what}	在步骤 {step} · {what} 之前暂停
+Select {range}	选择 {range}
+Series {n}	系列 {n}
+Set {cell} to {value}	将 {cell} 设为 {value}
+Show Data Table	显示数据表
+Step {n}: {text}	步骤 {n}：{text}
+Stop: {message}	停止：{message}
+Stopped: {message}	已停止：{message}
+Stopped; the changes were undone.	已停止；更改已撤消。
+The macro failed; nothing was changed.	宏失败；未更改任何内容。
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	宏“{name}”位于“{book}”中。切换到该工作簿即可保存、检查或运行宏。
+There is no command “{id}”.	没有命令“{id}”。
+{id} can't run in a macro: {why}.	{id} 无法在宏中运行：{why}。
+{id} {what}: the macro must list it in its permissions.	{id} {what}：宏必须在其权限中列出它。
+Repeat for each row of {range}	对 {range} 的每一行重复
+Repeat for each column of {range}	对 {range} 的每一列重复
+Check passed: writes {n} cell	检查通过：将写入 {n} 个单元格
+Check passed: writes {n} cells	检查通过：将写入 {n} 个单元格
+Ran {n} step.	已运行 {n} 步。
+Ran {n} steps.	已运行 {n} 步。
+Finished: {n} step ran, one undo step.	完成：已运行 {n} 步，计为一个撤销步骤。
+Finished: {n} steps ran, one undo step.	完成：已运行 {n} 步，计为一个撤销步骤。
+Stopped after {n} step; the changes were kept.	已在 {n} 步后停止；更改已保留。
+Stopped after {n} steps; the changes were kept.	已在 {n} 步后停止；更改已保留。
+Change the command	更改命令
+Add a step	添加步骤
+{name} options	{name} 选项
+Actions	操作
+Activate Sheet	激活工作表
+Active Field	活动字段
+Add Field	添加域
+Add Scenario	添加方案
+Add-ins	加载项
+Advanced…	高级…
+Align	对齐
+All Scripts	所有文字系统
+Allow Edit Ranges…	允许编辑区域…
+Analysis	分析
+Arrange	排列
+Arrange All	全部重排
+Assign Action	分配操作
+AutoFill	自动填充
+Background	背景
+Banded Columns	镶边列
+Banded Rows	镶边行
+Calculated Field	计算字段
+Calculations	计算
+Cell Controls	单元格控件
+Cells	单元格
+Change Chart Type…	更改图表类型…
+Change Colors	更改颜色
+Change Control Value	更改控件值
+Change Data Source	更改数据源
+Chart Layouts	图表布局
+Chart Properties	图表属性
+Chart Recommendations	推荐的图表
+Chart Styles	图表样式
+Charts	图表
+Check Macro	检查宏
+Check Value Against Validation	按有效性规则检查值
+Clear Slicer Filter	清除切片器筛选
+Clipboard	剪贴板
+Close Window	关闭窗口
+Colors	颜色
+Consolidate…	合并计算…
+Controls	控件
+Convert	转换
+Current Selection	当前选区
+Custom Views…	自定义视图…
+Customize Status Bar	自定义状态栏
+Data Analysis…	数据分析…
+Data Tools	数据工具
+Defined Names	定义的名称
+Delete Chart	删除图表
+Delete Macro	删除宏
+Delete Name	删除名称
+Delete Object	删除对象
+Delete PivotTable	删除数据透视表
+Delete Scenario	删除方案
+Delete Script	删除脚本
+Delete Slicer	删除切片器
+Drag and Drop	拖放
+Draw Border	绘制边框
+Edit Cell	编辑单元格
+Edit Equation	编辑公式
+Edit Text Box	编辑文本框
+Editing	编辑
+Effects	效果
+Encode Workbook	加密工作簿
+Enter Cell	输入单元格
+Evaluate	求值
+Expand/Collapse Field	展开/折叠字段
+Export as CSV	导出为 CSV
+Export as PDF	导出为 PDF
+Field List	字段列表
+Fill Down	向下填充
+Fill Left	向左填充
+Fill Range With Input	用输入内容填充区域
+Fill Right	向右填充
+Fill Up	向上填充
+Filter Column	筛选列
+Filter Items	筛选项
+First Column	第一列
+Fonts	字体
+Forecast	预测
+Form Controls	窗体控件
+Format Control	设置控件格式
+Format Painter	格式刷
+Format Selection	设置所选内容格式
+Formula Auditing	公式审核
+From Table/Range	来自表格/区域
+From Text/CSV	来自文本/CSV
+Function Library	函数库
+Get & Transform Data	获取和转换数据
+Get Cell	获取单元格
+Get Data	获取数据
+Get Macro	获取宏
+Grand Totals	总计
+Group Field	组合字段
+Header Row	标题行
+Hide & Unhide	隐藏和取消隐藏
+Illustrations	插图
+Ink Stroke	墨迹笔触
+Ink to Shape	墨迹转形状
+Inspect Workbook	检查工作簿
+Lasso Select	套索选择
+Last Column	最后一列
+Layout	布局
+Links	链接
+List Commands	列出命令
+List Functions	列出函数
+List Macros	列出宏
+List VBA Procedures	列出 VBA 过程
+Load Model	加载模型
+Move Chart…	移动图表…
+Move Columns	移动列
+Move Field	移动字段
+Move Object	移动对象
+Move Selection	移动选区
+New Cell Style…	新建单元格样式…
+New Script	新建脚本
+New Window	新建窗口
+Next Cell in Selection	选区中的下一个单元格
+Next Corner of Selection	选区的下一个角
+Next Sheet	下一个工作表
+Object Properties	对象属性
+Outline Settings	大纲设置
+Pen	笔
+Picture	图片
+PivotChart	数据透视图
+PivotTable Analyze	数据透视表分析
+PivotTable Design	数据透视表设计
+PivotTable Layout	数据透视表布局
+PivotTable Options	数据透视表选项
+PivotTable Styles	数据透视表样式
+PivotTables	数据透视表
+Press Button	按钮
+Previous Sheet	上一个工作表
+Print Gridlines	打印网格线
+Print Headings	打印标题
+Print Preview	打印预览
+Proofing	校对
+Protect	保护
+Python Output	Python 输出
+Queries & Connections	查询和连接
+Quick Layout	快速布局
+Read Range	读取区域
+Recommended PivotTables	推荐的数据透视表
+Record Actions	记录操作
+Refresh All	全部刷新
+Remove VBA Module	删除 VBA 模块
+Rename Macro	重命名宏
+Reply	回复
+Resize Table	调整表格大小
+Resolve Thread	标记为已解决
+Rotate	旋转
+Run Macro	运行宏
+Run Script	运行脚本
+Run VBA Macro	运行 VBA 宏
+Save Macro	保存宏
+Save Model	保存模型
+Save VBA Module	保存 VBA 模块
+Save as Web Page	另存为网页
+Scale to Fit	缩放到适合页面
+Scenario Summary	方案摘要
+Scripting Tools	脚本工具
+Select All	全选
+Select Current Region	选择当前区域
+Select Dependents	选择从属单元格
+Select Entire Column	选择整列
+Select Entire Row	选择整行
+Select Precedents	选择引用单元格
+Selection Pane	选择窗格
+Selection Statistics	选区统计信息
+Set Python Code	设置 Python 代码
+Set Values	设置值
+Shape Fill	形状填充
+Shape Outline	形状轮廓
+Shape Styles	形状样式
+Sheet Options	工作表选项
+Show Comments	显示批注
+Show Details	显示详细信息
+Show Horizontal Scroll Bar	显示水平滚动条
+Show Objects	显示对象
+Show Outline Levels	显示大纲级别
+Show Outline Symbols	显示大纲符号
+Show Scenario	显示方案
+Show Sheet Tabs	显示工作表标签
+Show VBA Source	显示 VBA 源代码
+Show Vertical Scroll Bar	显示垂直滚动条
+Show Zeros	显示零值
+Shrink to Fit	缩小以适合页面
+Solver Reports	规划求解报告
+Solver…	规划求解…
+Sort Field	排序字段
+Sort…	排序…
+Split	拆分
+Stop Action	停止操作
+Styles	样式
+Subtotals	分类汇总
+Summarize with PivotTable	用数据透视表汇总
+Switch Window	切换窗口
+Switch Windows	切换窗口
+Symbols	符号
+Table Name	表格名称
+Table Style Options	表格样式选项
+Tables	表格
+Thesaurus	同义词库
+Toggle Checkbox	切换复选框
+Toggle Slicer Value	切换切片器值
+Tools	工具
+Total Row	汇总行
+Totals Function	总计函数
+Undo History	撤消历史记录
+Value Field Settings	值字段设置
+Window	窗口
+Windows	Windows
+Workbook Views	工作簿视图
+Add Step	添加步骤
+Advanced	高级
+Advanced Filter	高级筛选
+Anova: Two-Factor With Replication	方差分析：可重复双因素
+Anova: Two-Factor Without Replication	方差分析：无重复双因素
+Arrange Windows	重排窗口
+Cascade	层叠
+Check	检查
+Check for Updates…	检查更新…
+Code Editor	代码编辑器
+Constraint Cell Reference	约束单元格引用
+Constraint Value	约束值
+Continue	继续
+Copy matching rows elsewhere	将匹配的行复制到其他位置
+Criteria range (optional):	条件区域（可选）：
+Delete columns	删除列
+Details	详细信息
+Fourier Analysis	傅里叶分析
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG 非线性：从当前值出发，求光滑模型的局部最优解。
+Insert Equation	插入公式
+Insert columns	插入列
+List range:	列表区域：
+Most Recently Used	最近使用的
+New range for the table:	表格的新区域：
+No dictionary is available on this system (Celdas uses the system word list).	本系统没有可用的词典（Celdas 使用系统词表）。
+Paste Name	粘贴名称
+Random Number Generation	随机数生成
+Range:	范围：
+Row height (points):	行高（磅）：
+Run to Here	运行到此处
+Sampling	抽样
+Select data for the chart first.	请先为图表选择数据。
+Select locked cells	选择锁定单元格
+Select unlocked cells	选择未锁定单元格
+Settings	设置
+Show matching rows in place	在原位置显示匹配的行
+Step	阶梯
+Summary columns to right of detail	明细右侧的汇总列
+Summary rows below detail	明细下方的汇总行
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	此工作簿请求打开下列地址。链接可能指向有害网站或启动其他程序：仅当您信任该工作簿时才打开。\n\n{url}
+Tiled	平铺
+Unique rows only	仅唯一行
+Windows of active workbook	活动工作簿的窗口
+z-Test: Two Sample for Means	z 检验：双样本均值
+Expense Report	费用报告
+Invoice	发票
+Loan Calculator	贷款计算器
+Project Tracker	项目跟踪器
+Savings Goal	储蓄目标
+Stock Inventory	库存盘点
+Weekly Planner	每周计划
+Weekly Timesheet	每周工时表
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	此工作簿没有 VBA 项目。打开 .xlsm（或 .xltm）工作簿即可查看和编辑其宏。
+Arrange\nAll	全部重排
+New\nWindow	新建窗口
+Check for\nUpdates…	检查\n更新…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	单纯形线性规划：用于线性模型；整数和二进制约束通过分支定界处理。
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	进化算法：用于非光滑模型的遗传搜索；每个变量单元格都需要边界。
+Agent Control (MCP)…	智能体控制 (MCP)…
+Celdas on getnodalia.com	getnodalia.com 上的 Celdas
+Cells…	单元格…
+Collapse Ribbon	折叠功能区
+Command Palette…	命令面板…
+Conditional Formatting…	条件格式…
+Error Checking…	错误检查…
+Evaluate Formula…	计算公式…
+Function…	函数…
+Help	帮助
+Name…	名称…
+New from Sample…	从模板新建…
+Picture…	图片…
+Preferences…	首选项…
+Properties…	属性…
+Remove Duplicates…	删除重复值…
+Rename Sheet…	重命名工作表…
+Save as Web Page…	另存为网页…
+Sheet	工作表
+Sparklines…	迷你图…
+Spelling…	拼写检查…
+Subtotal…	分类汇总…
+Text to Columns…	分列…
+Settings…	设置…
+Quit Celdas	退出 Celdas
+blank translation for {english:?}	{english:?} 的空白译文
+empty translation for {english:?}	{english:?} 的空译文

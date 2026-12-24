@@ -42,11 +42,14 @@ pub(crate) use cell_paint::paint_border;
 pub(crate) use cell_paint::{cell_text_y, rotated_text_pos, wrapped_cell_text_y};
 #[cfg(test)]
 use cell_paint::{center_across_end, display_text, look, numfmt_color, painted_halign};
+pub(crate) use editor::popup_dismissed;
 pub use editor::validation_arrow;
 #[cfg(test)]
 use editor::{editor_slack, editor_width, list_picker_height};
 pub use geo::Geo;
 pub use interact::{InkPoint, follow_link, freeze_handles, point_move};
+#[cfg(test)]
+pub(crate) use menus::DATE_FILTERS;
 pub(crate) use preview::paint_preview;
 pub(crate) use quadrant::{QuadrantPaint, paint_quadrant};
 pub use selection::selection_fill;
@@ -285,6 +288,8 @@ pub struct GridState {
     pub last_click: Option<(CellRef, f64)>,
     pub hover_cell: Option<CellRef>,
     pub last_autosave: f64,
+    /// Milliseconds between AutoSaves of this workbook: longer when writing it takes long.
+    pub autosave_every: f64,
     pub last_border: String,
     pub last_fill: String,
     pub last_font_color: String,

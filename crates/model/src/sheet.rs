@@ -977,6 +977,7 @@ mod tests {
                 text: String::new(),
                 format: ShapeFormat::default(),
                 math: EquationCache::default(),
+                source: Default::default(),
                 name: String::new(),
                 macro_name: String::new(),
             }),

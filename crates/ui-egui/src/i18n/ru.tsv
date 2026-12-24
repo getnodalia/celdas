@@ -1,0 +1,524 @@
+# Russian (ru) interface catalog. Format: english<TAB>translation, \n \t \\ are escapes.
+# Written from the meaning of the English source; product and technology names stay as they are.
+#
+no styles part	нет части стилей
+the workbook has no worksheets; added an empty sheet	в книге нет листов; добавлен пустой лист
+missing part {part}	отсутствует часть {part}
+skipped {part}: {error}	часть {part} пропущена: {error}
+sheet "{name}" has no part; skipped	у листа «{name}» нет части; пропущено
+sheet "{name}" could not be read: {error}	не удалось прочитать лист «{name}»: {error}
+PivotTables on sheet "{name}" could not be read: {error}	не удалось прочитать сводные таблицы на листе «{name}»: {error}
+a linked (not embedded) picture was skipped	связанное (не внедрённое) изображение пропущено
+missing picture {target}	отсутствует изображение {target}
+chart {target} has no supported plot and was skipped	диаграмма {target} не содержит поддерживаемого типа графика и пропущена
+some cells refer to missing shared strings	некоторые ячейки ссылаются на отсутствующие общие строки
+some date cells could not be read	не удалось прочитать некоторые ячейки с датами
+some numeric cells could not be read	не удалось прочитать некоторые числовые ячейки
+what-if data tables are not supported; kept their values	таблицы данных анализа «что если» не поддерживаются; значения сохранены
+some Excel 2010 conditional format extensions were skipped	некоторые расширения условного форматирования Excel 2010 пропущены
+date filters in AutoFilters are not supported	фильтры по дате в автофильтрах не поддерживаются
+a shared formula refers to a missing master cell; kept the cached value	общая формула ссылается на отсутствующую главную ячейку; сохранено кэшированное значение
+Record as:	Записать как:
+Steps	Шаги
+Saved as the procedure {name}	Сохранено как процедура {name}
+Recorded “{name}” as Visual Basic in {module} ({steps} command)	«{name}» записан как Visual Basic в модуле {module} ({steps} команда)
+Recorded “{name}” as Visual Basic in {module} ({steps} commands)	«{name}» записан как Visual Basic в модуле {module} ({steps} команд)
+{count} could not be written as code and are comments	{count} не удалось записать как код, они стали комментариями
+Check VBA Code	Проверить код VBA
+Complete VBA Code	Дополнить код VBA
+Create VBA Project	Создать проект VBA
+Debug VBA Macro	Отладить макрос VBA
+Run Click Macros	Запустить макросы по щелчку
+Turn On Automatic Macros	Включить автоматические макросы
+Describe VBA Name	Описать имя VBA
+Find VBA Name Uses	Найти использование имени VBA
+Format VBA Code	Форматировать код VBA
+Run Immediate VBA	Выполнить VBA в окне отладки
+Back to the workbook	Вернуться к книге
+Format Module	Форматировать модуль
+Start Debugging	Начать отладку
+Step Over	Шаг с обходом
+Step Out	Шаг с выходом
+Show or Hide the Panel	Показать или скрыть панель
+Add a watch: a variable or an expression	Добавить контрольное значение: переменную или выражение
+Class	Класс
+Close panel	Закрыть панель
+Create Macro Project	Создать проект макросов
+Create a macro project to write procedures that work on your sheets, with suggestions as you type, breakpoints and step-by-step debugging.	Создайте проект макросов, чтобы писать процедуры, работающие с вашими листами: с подсказками при вводе, точками останова и пошаговой отладкой.
+Debugging stopped.	Отладка остановлена.
+Formatted the module.	Модуль отформатирован.
+Module name	Имя модуля
+Module-level variables	Переменные уровня модуля
+Next match	Следующее совпадение
+No definition found here.	Определение здесь не найдено.
+No problems found.	Проблем не найдено.
+No results	Ничего не найдено
+Nothing printed yet. Debug.Print writes here.	Пока ничего не выведено. Debug.Print выводит здесь.
+OUTLINE	СТРУКТУРА
+Open the macro in the editor	Открыть макрос в редакторе
+Open the macro in the editor and stop before its first step	Открыть макрос в редакторе и остановиться перед первым шагом
+PROJECT	ПРОЕКТ
+Paused at {module}, line {line}	Приостановлено в {module}, строка {line}
+Pick a module on the left to edit its code.	Выберите модуль слева, чтобы редактировать его код.
+Previous match	Предыдущее совпадение
+Put the caret inside a Sub that takes no arguments to debug it.	Поместите курсор внутрь процедуры Sub без аргументов, чтобы отладить её.
+Put the caret inside a Sub that takes no arguments to run it.	Поместите курсор внутрь процедуры Sub без аргументов, чтобы выполнить её.
+Ran “{name}” ({steps} steps)	Выполнен «{name}» ({steps} шагов)
+Read-only while debugging	Только для чтения во время отладки
+Record a Macro	Записать макрос
+Replace with	Заменить на
+Replaced {n} occurrences.	Заменено вхождений: {n}.
+Run-time error {number}: {message}	Ошибка выполнения {number}: {message}
+Runs in the paused procedure	Выполняется в приостановленной процедуре
+Runs in this workbook, with the project's names	Выполняется в этой книге, с именами проекта
+Show replace	Показать замену
+Start the macro with F8 to see its variables here.	Запустите макрос клавишей F8, чтобы увидеть здесь его переменные.
+Stop debugging and keep the changes	Остановить отладку и сохранить изменения
+The macro finished.	Макрос завершён.
+The module is already formatted.	Модуль уже отформатирован.
+This procedure has no variables yet.	В этой процедуре пока нет переменных.
+Type a statement, or ? followed by an expression, and press Enter.	Введите инструкцию или ? и выражение, затем нажмите Enter.
+Watches show the value of an expression at every step.	Контрольные значения показывают значение выражения на каждом шаге.
+Whole word	Слово целиком
+Word	Слово
+Write macros in Visual Basic	Пишите макросы на Visual Basic
+{errors} errors, {warnings} warnings	ошибок: {errors}, предупреждений: {warnings}
+{n} of {total}	{n} из {total}
+A module with that name exists.	Модуль с таким именем уже существует.
+Call Stack	Стек вызовов
+Class Modules	Модули классов
+Immediate	Окно отладки
+Locals	Локальные переменные
+New Module	Новый модуль
+Problems	Проблемы
+Standard Modules	Стандартные модули
+Use letters, digits and _, starting with a letter.	Используйте буквы, цифры и _, начиная с буквы.
+Watch	Контрольное значение
+Workbook and Sheets	Книга и листы
+New VBA Macro	Новый макрос VBA
+Write a new macro in Visual Basic	Напишите новый макрос на Visual Basic
+Script · 1 step	Скрипт · 1 шаг
+Script · {n} steps	Скрипт · {n} шагов
+Debug Macro	Отладить макрос
+Debug	Отладка
+Block not closed: “{open}” needs “{close}”	Блок не закрыт: для «{open}» нужно «{close}»
+“{name}” is not defined	«{name}» не определено
+Variable “{name}” is never used	Переменная «{name}» никогда не используется
+“{close}” without a matching “{open}”	«{close}» без соответствующего «{open}»
+“{word}” without a matching “{block}”	«{word}» без соответствующего «{block}»
+“{exit}” is not valid here	«{exit}» здесь недопустимо
+Unbalanced parentheses	Несбалансированные скобки
+Missing closing quote	Отсутствует закрывающая кавычка
+A procedure needs a name	Процедура должна иметь имя
+Statements are not allowed outside a procedure	Инструкции не допускаются вне процедуры
+This operation is not allowed. The operation is attempting to merge cells in a table.	Эта операция недопустима. Она пытается объединить ячейки в таблице.
+Syntax error: {message}	Синтаксическая ошибка: {message}
+Insert Table Row	Вставить строку таблицы
+Insert Table Column	Вставить столбец таблицы
+Delete Table Row	Удалить строку таблицы
+Delete Table Column	Удалить столбец таблицы
+Appearance	Оформление
+AI assistant	ИИ-ассистент
+Animate the selection outline	Анимировать контур выделения
+The outline glides to a new selection. Off, it jumps.	Контур плавно перемещается к новому выделению. Если выключено — перескакивает.
+Stay on the cell	Оставаться в ячейке
+After pressing Enter, move selection	После нажатия Enter перемещать выделение
+Move selection after pressing Enter	Перемещать выделение после нажатия Enter
+Shift+Enter moves the other way.	Shift+Enter перемещает в обратную сторону.
+Open a workbook to change how it calculates.	Откройте книгу, чтобы изменить способ её вычислений.
+The assistant is part of the desktop app.	Ассистент входит в состав настольного приложения.
+Let TRANSLATE, DETECTLANGUAGE and COPILOT ask the AI model (sends the cell text to its provider)	Разрешить функциям TRANSLATE, DETECTLANGUAGE и COPILOT обращаться к модели ИИ (текст ячейки отправляется её поставщику)
+Let WEBSERVICE fetch web addresses (the address is sent to that server)	Разрешить WEBSERVICE загружать веб-адреса (адрес отправляется на этот сервер)
+VBA macros in this workbook	Макросы VBA в этой книге
+Let this workbook's scripts run for the rest of this session	Разрешить скриптам этой книги работать до конца текущего сеанса
+Open the macro in the step editor and stop before its first step	Открыть макрос в редакторе шагов и остановиться перед первым шагом
+This workbook also has a VBA project. Celdas runs its macros (it asks first) and keeps the project when you save.	В этой книге также есть проект VBA. Celdas запускает её макросы (сначала спрашивает) и сохраняет проект при сохранении.
+No comments on this sheet yet. Select a cell and choose New Comment.	На этом листе пока нет комментариев. Выделите ячейку и выберите «Создать комментарий».
+Available for column, bar, line, area and compatible combo charts.	Доступно для гистограмм, линейчатых, линейных, областных и совместимых комбинированных диаграмм.
+This macro is in “{title}”. Switch back to it to edit, check or run the macro.	Этот макрос находится в «{title}». Перейдите туда, чтобы изменить, проверить или запустить макрос.
+Keep the changes the macro has made so far? They are one undo step either way.	Сохранить изменения, которые макрос внёс до сих пор? В любом случае это один шаг отмены.
+Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.	«Проверка» показывает на сетке, что читает и записывает макрос. Щёлкните поле слева от шага, чтобы поставить точку останова.
+No steps yet. Add Step picks a command, or record one with Automate › Record Macro.	Шагов пока нет. «Добавить шаг» выбирает команду, или запишите её через Автоматизация › Записать макрос.
+Steps here run when the If is {state}. Add Step puts a step in this branch.	Шаги здесь выполняются, когда условие «Если» равно {state}. «Добавить шаг» помещает шаг в эту ветку.
+The ranges the macro works on. Each is checked before the macro runs.	Диапазоны, с которыми работает макрос. Каждый проверяется перед запуском макроса.
+Leave it empty when no step uses Output. A token such as Input.right keeps it beside the data.	Оставьте пустым, если ни один шаг не использует «Вывод». Такой символ, как Вход.вправо, оставляет его рядом с данными.
+Agents and other programs that run the macro get an error instead of the question.	Агенты и другие программы, запускающие макрос, получают ошибку вместо вопроса.
+Celdas is fully drivable by agents. Every menu item, button and gesture is a command:	Celdas полностью управляется агентами. Каждый пункт меню, кнопка и жест — это команда:
+{count} engine commands are available. See docs/mcp.md and docs/control-protocol.md.	Доступно команд движка: {count}. См. docs/mcp.md и docs/control-protocol.md.
+Visual\nBasic	Visual\nBasic
+Visual Basic	Visual Basic
+View and edit the VBA code of this workbook (Alt+F11)	Просмотр и редактирование кода VBA этой книги (Alt+F11)
+Modules	Модули
+Module	Модуль
+Class module	Модуль класса
+The code behind a sheet or the workbook	Код, относящийся к листу или книге
+Remove Module	Удалить модуль
+New module name	Новое имя модуля
+Add Module	Добавить модуль
+Add Class	Добавить класс
+Revert	Вернуть
+Procedure	Процедура
+Remove module “{name}”?	Удалить модуль «{name}»?
+This can be undone with Undo until the workbook is closed.	Это можно отменить командой «Отменить», пока книга не закрыта.
+Save changes to the VBA code?	Сохранить изменения в коде VBA?
+The active workbook has no VBA project.	В активной книге нет проекта VBA.
+The project has no modules.	В проекте нет модулей.
+Module added.	Модуль добавлен.
+Module removed.	Модуль удалён.
+Saved the code of {n} module(s). The rest of the project was kept as it was.	Сохранён код модулей: {n}. Остальная часть проекта оставлена без изменений.
+All done. We made {n} replacements.	Готово. Выполнено замен: {n}.
+Current value must be a whole number from 0 to {max}.	Текущее значение должно быть целым числом от 0 до {max}.
+Current value must be between {min} and {max}.	Текущее значение должно быть между {min} и {max}.
+Do you want to delete macro “{name}”?	Удалить макрос «{name}»?
+Do you want to delete script “{name}”?	Удалить скрипт «{name}»?
+Run macro '{name}'? It came with a workbook you opened.	Запустить макрос «{name}»? Он поступил вместе с открытой вами книгой.
+{what}. Overwrite them, or move the data out of the way?	{what}. Перезаписать их или переместить данные в сторону?
+Ranges that stay editable when the sheet is protected:\n{summary}	Диапазоны, которые остаются доступными для редактирования при защите листа:\n{summary}
+The model was saved to {range}.	Модель сохранена в {range}.
+The parameters aren't valid JSON: {error}	Параметры не являются допустимым JSON: {error}
+The picture on the clipboard can't be pasted: {error}	Изображение из буфера обмена нельзя вставить: {error}
+The question was about “{book}”, which is no longer the active workbook, so nothing was done.	Вопрос касался книги «{book}», которая больше не активна, поэтому ничего не сделано.
+{label} must be a whole number from 0 to {max}.	{label} должно быть целым числом от 0 до {max}.
+ · at a breakpoint	· на точке останова
+ · pass {at} of {of}	· проход {at} из {of}
+, over no data	, без данных
+, {n} of them hold data (red)	, из них {n} содержат данные (красным)
+. Later steps can't be previewed.	. Последующие шаги нельзя просмотреть заранее.
+Accent {n}	Акцент {n}
+Assign Action: {name}	Назначить действие: {name}
+Breakpoint {n}	Точка останова {n}
+Choose the cell to test.	Выберите ячейку для проверки.
+Choose the range to repeat over.	Выберите диапазон для повторения.
+Column {n}	Столбец {n}
+Height	Высота
+Width	Ширина
+If	Если
+Repeat	Повторить
+If {cell} is empty	Если {cell} пусто
+If {cell} isn't empty	Если {cell} не пусто
+If {cell} {op} {value}	Если {cell} {op} {value}
+Insert {symbol}	Вставить {symbol}
+Needs approval before it can run: it {asks}.	Требует подтверждения перед запуском: он {asks}.
+Paused before step {step} · {what}	Приостановлено перед шагом {step} · {what}
+Select {range}	Выбрать {range}
+Series {n}	Ряд {n}
+Set {cell} to {value}	Установить {cell} равным {value}
+Show Data Table	Показать таблицу данных
+Step {n}: {text}	Шаг {n}: {text}
+Stop: {message}	Остановка: {message}
+Stopped: {message}	Остановлено: {message}
+Stopped; the changes were undone.	Остановлено; изменения отменены.
+The macro failed; nothing was changed.	Макрос завершился с ошибкой; ничего не изменено.
+The macro “{name}” is in “{book}”. Switch back to it to save, check or run the macro.	Макрос «{name}» находится в книге «{book}». Перейдите туда, чтобы сохранить, проверить или запустить макрос.
+There is no command “{id}”.	Команды «{id}» нет.
+{id} can't run in a macro: {why}.	{id} нельзя выполнить в макросе: {why}.
+{id} {what}: the macro must list it in its permissions.	{id} {what}: макрос должен указать её в своих разрешениях.
+Repeat for each row of {range}	Повторить для каждой строки {range}
+Repeat for each column of {range}	Повторить для каждого столбца {range}
+Check passed: writes {n} cell	Проверка пройдена: записывает ячеек: {n}
+Check passed: writes {n} cells	Проверка пройдена: записывает ячеек: {n}
+Ran {n} step.	Выполнено шагов: {n}.
+Ran {n} steps.	Выполнено шагов: {n}.
+Finished: {n} step ran, one undo step.	Готово: выполнено шагов: {n}, одно действие отмены.
+Finished: {n} steps ran, one undo step.	Готово: выполнено шагов: {n}, одно действие отмены.
+Stopped after {n} step; the changes were kept.	Остановлено после шагов: {n}; изменения сохранены.
+Stopped after {n} steps; the changes were kept.	Остановлено после шагов: {n}; изменения сохранены.
+Change the command	Изменить команду
+Add a step	Добавить шаг
+{name} options	Параметры: {name}
+Actions	Действия
+Activate Sheet	Активировать лист
+Active Field	Активное поле
+Add Field	Добавить поле
+Add Scenario	Добавить сценарий
+Add-ins	Надстройки
+Advanced…	Дополнительно…
+Align	Выравнивание
+All Scripts	Все письменности
+Allow Edit Ranges…	Разрешить изменение диапазонов…
+Analysis	Анализ
+Arrange	Упорядочить
+Arrange All	Упорядочить все
+Assign Action	Назначить действие
+AutoFill	Автозаполнение
+Background	Фон
+Banded Columns	Чередующиеся столбцы
+Banded Rows	Чередующиеся строки
+Calculated Field	Вычисляемое поле
+Calculations	Вычисления
+Cell Controls	Элементы управления ячейки
+Cells	Ячейки
+Change Chart Type…	Изменить тип диаграммы…
+Change Colors	Изменить цвета
+Change Control Value	Изменить значение элемента управления
+Change Data Source	Изменить источник данных
+Chart Layouts	Макеты диаграмм
+Chart Properties	Свойства диаграммы
+Chart Recommendations	Рекомендуемые диаграммы
+Chart Styles	Стили диаграммы
+Charts	Диаграммы
+Check Macro	Проверить макрос
+Check Value Against Validation	Проверить значение по условию проверки
+Clear Slicer Filter	Очистить фильтр среза
+Clipboard	Буфер обмена
+Close Window	Закрыть окно
+Colors	Цвета
+Consolidate…	Консолидация…
+Controls	Элементы управления
+Convert	Преобразовать
+Current Selection	Текущий выбор
+Custom Views…	Настраиваемые представления…
+Customize Status Bar	Настроить строку состояния
+Data Analysis…	Анализ данных…
+Data Tools	Работа с данными
+Defined Names	Присвоенные имена
+Delete Chart	Удалить диаграмму
+Delete Macro	Удалить макрос
+Delete Name	Удалить имя
+Delete Object	Удалить объект
+Delete PivotTable	Удалить сводную таблицу
+Delete Scenario	Удалить сценарий
+Delete Script	Удалить скрипт
+Delete Slicer	Удалить срез
+Drag and Drop	Перетаскивание
+Draw Border	Нарисовать границу
+Edit Cell	Изменить ячейку
+Edit Equation	Изменить уравнение
+Edit Text Box	Изменить текстовое поле
+Editing	Редактирование
+Effects	Эффекты
+Encode Workbook	Шифровать книгу
+Enter Cell	Ввести ячейку
+Evaluate	Вычислить
+Expand/Collapse Field	Развернуть/свернуть поле
+Export as CSV	Экспорт в CSV
+Export as PDF	Экспорт в PDF
+Field List	Список полей
+Fill Down	Заполнить вниз
+Fill Left	Заполнить влево
+Fill Range With Input	Заполнить диапазон введённым значением
+Fill Right	Заполнить вправо
+Fill Up	Заполнить вверх
+Filter Column	Фильтровать столбец
+Filter Items	Фильтровать элементы
+First Column	Первый столбец
+Fonts	Шрифты
+Forecast	Прогноз
+Form Controls	Элементы управления формы
+Format Control	Формат элемента управления
+Format Painter	Формат по образцу
+Format Selection	Формат выделенного фрагмента
+Formula Auditing	Аудит формул
+From Table/Range	Из таблицы или диапазона
+From Text/CSV	Из текста или CSV
+Function Library	Библиотека функций
+Get & Transform Data	Получение и преобразование данных
+Get Cell	Получить ячейку
+Get Data	Получить данные
+Get Macro	Получить макрос
+Grand Totals	Общие итоги
+Group Field	Группировать поле
+Header Row	Строка заголовка
+Hide & Unhide	Скрыть и показать
+Illustrations	Иллюстрации
+Ink Stroke	Штрих пера
+Ink to Shape	Рукописный ввод в фигуры
+Inspect Workbook	Инспектировать книгу
+Lasso Select	Лассо
+Last Column	Последний столбец
+Layout	Макет
+Links	Связи
+List Commands	Список команд
+List Functions	Список функций
+List Macros	Список макросов
+List VBA Procedures	Список процедур VBA
+Load Model	Загрузить модель
+Move Chart…	Переместить диаграмму…
+Move Columns	Переместить столбцы
+Move Field	Переместить поле
+Move Object	Переместить объект
+Move Selection	Переместить выделение
+New Cell Style…	Новый стиль ячейки…
+New Script	Новый скрипт
+New Window	Новое окно
+Next Cell in Selection	Следующая ячейка в выделении
+Next Corner of Selection	Следующий угол выделения
+Next Sheet	Следующий лист
+Object Properties	Свойства объекта
+Outline Settings	Параметры структуры
+Pen	Перо
+Picture	Рисунок
+PivotChart	Сводная диаграмма
+PivotTable Analyze	Анализ сводной таблицы
+PivotTable Design	Конструктор сводной таблицы
+PivotTable Layout	Макет сводной таблицы
+PivotTable Options	Параметры сводной таблицы
+PivotTable Styles	Стили сводной таблицы
+PivotTables	Сводные таблицы
+Press Button	Нажать кнопку
+Previous Sheet	Предыдущий лист
+Print Gridlines	Печать сетки
+Print Headings	Печать заголовков
+Print Preview	Просмотр печати
+Proofing	Правописание
+Protect	Защита
+Python Output	Вывод Python
+Queries & Connections	Запросы и подключения
+Quick Layout	Экспресс-макет
+Read Range	Прочитать диапазон
+Recommended PivotTables	Рекомендуемые сводные таблицы
+Record Actions	Записать действия
+Refresh All	Обновить все
+Remove VBA Module	Удалить модуль VBA
+Rename Macro	Переименовать макрос
+Reply	Ответить
+Resize Table	Изменить размер таблицы
+Resolve Thread	Отметить тему решённой
+Rotate	Повернуть
+Run Macro	Запустить макрос
+Run Script	Запустить скрипт
+Run VBA Macro	Запустить макрос VBA
+Save Macro	Сохранить макрос
+Save Model	Сохранить модель
+Save VBA Module	Сохранить модуль VBA
+Save as Web Page	Сохранить как веб-страницу
+Scale to Fit	Масштабировать по размеру
+Scenario Summary	Сводка по сценариям
+Scripting Tools	Инструменты скриптов
+Select All	Выделить всё
+Select Current Region	Выделить текущую область
+Select Dependents	Выделить зависимые ячейки
+Select Entire Column	Выделить весь столбец
+Select Entire Row	Выделить всю строку
+Select Precedents	Выделить влияющие ячейки
+Selection Pane	Область выделения
+Selection Statistics	Статистика выделения
+Set Python Code	Задать код Python
+Set Values	Задать значения
+Shape Fill	Заливка фигуры
+Shape Outline	Контур фигуры
+Shape Styles	Стили фигур
+Sheet Options	Параметры листа
+Show Comments	Показать комментарии
+Show Details	Показать детали
+Show Horizontal Scroll Bar	Показать горизонтальную полосу прокрутки
+Show Objects	Показать объекты
+Show Outline Levels	Показать уровни структуры
+Show Outline Symbols	Показать символы структуры
+Show Scenario	Показать сценарий
+Show Sheet Tabs	Показать ярлычки листов
+Show VBA Source	Показать исходный код VBA
+Show Vertical Scroll Bar	Показать вертикальную полосу прокрутки
+Show Zeros	Показать нули
+Shrink to Fit	Автоподбор ширины
+Solver Reports	Отчёты поиска решения
+Solver…	Поиск решения…
+Sort Field	Сортировать поле
+Sort…	Сортировка…
+Split	Разделить
+Stop Action	Остановить действие
+Styles	Стили
+Subtotals	Промежуточные итоги
+Summarize with PivotTable	Итоги сводной таблицей
+Switch Window	Переключить окно
+Switch Windows	Перейти в другое окно
+Symbols	Символы
+Table Name	Имя таблицы
+Table Style Options	Параметры стилей таблиц
+Tables	Таблицы
+Thesaurus	Тезаурус
+Toggle Checkbox	Переключить флажок
+Toggle Slicer Value	Переключить значение среза
+Tools	Инструменты
+Total Row	Строка итогов
+Totals Function	Функция итогов
+Undo History	Журнал отмены
+Value Field Settings	Параметры поля значений
+Window	Окно
+Windows	Windows
+Workbook Views	Режимы просмотра книги
+Add Step	Добавить шаг
+Advanced	Дополнительно
+Advanced Filter	Расширенный фильтр
+Anova: Two-Factor With Replication	Дисперсионный анализ: двухфакторный с повторениями
+Anova: Two-Factor Without Replication	Дисперсионный анализ: двухфакторный без повторений
+Arrange Windows	Упорядочить окна
+Cascade	Каскадом
+Check	Проверить
+Check for Updates…	Проверить обновления…
+Code Editor	Редактор кода
+Constraint Cell Reference	Ссылка на ячейку ограничения
+Constraint Value	Значение ограничения
+Continue	Продолжить
+Copy matching rows elsewhere	Скопировать подходящие строки в другое место
+Criteria range (optional):	Диапазон условий (необязательно):
+Delete columns	Удалить столбцы
+Details	Подробности
+Fourier Analysis	Анализ Фурье
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG нелинейная: локальный оптимум гладкой модели, от текущих значений.
+Insert Equation	Вставить формулу
+Insert columns	Вставить столбцы
+List range:	Диапазон списка:
+Most Recently Used	Недавно использованные
+New range for the table:	Новый диапазон для таблицы:
+No dictionary is available on this system (Celdas uses the system word list).	В этой системе нет словаря (Celdas использует системный список слов).
+Paste Name	Вставить имя
+Random Number Generation	Генерация случайных чисел
+Range:	Диапазон:
+Row height (points):	Высота строки (пункты):
+Run to Here	Выполнить до этой точки
+Sampling	Выборка
+Select data for the chart first.	Сначала выделите данные для диаграммы.
+Select locked cells	Выделить заблокированные ячейки
+Select unlocked cells	Выделить незаблокированные ячейки
+Settings	Настройки
+Show matching rows in place	Показать подходящие строки на месте
+Step	Ступенька
+Summary columns to right of detail	Итоговые столбцы справа от деталей
+Summary rows below detail	Итоговые строки под деталями
+This workbook asks to open the address below. Links can lead to harmful sites or start other programs: open it only if you trust the workbook.\n\n{url}	Эта книга просит открыть указанный ниже адрес. Ссылки могут вести на вредоносные сайты или запускать другие программы: открывайте, только если доверяете книге.\n\n{url}
+Tiled	Мозаично
+Unique rows only	Только уникальные строки
+Windows of active workbook	Окна активной книги
+z-Test: Two Sample for Means	z-тест: двухвыборочный для средних
+Expense Report	Отчёт о расходах
+Invoice	Счёт-фактура
+Loan Calculator	Калькулятор кредита
+Project Tracker	Учёт проектов
+Savings Goal	Цель накоплений
+Stock Inventory	Учёт запасов
+Weekly Planner	Недельный планировщик
+Weekly Timesheet	Недельный табель учёта времени
+This workbook has no VBA project. Open an .xlsm (or .xltm) workbook to see and edit its macros.	В этой книге нет проекта VBA. Откройте книгу .xlsm (или .xltm), чтобы просматривать и редактировать её макросы.
+Arrange\nAll	Упорядочить\nвсе
+New\nWindow	Новое\nокно
+Check for\nUpdates…	Проверить\nобновления…
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Симплекс-метод (ЛП): для линейных моделей; целочисленные и двоичные ограничения — методом ветвей и границ.
+Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds.	Эволюционный: генетический поиск для моделей, которые не являются гладкими; каждая переменная ячейка требует границ.
+Agent Control (MCP)…	Управление агентами (MCP)…
+Celdas on getnodalia.com	Celdas на getnodalia.com
+Cells…	Ячейки…
+Collapse Ribbon	Свернуть ленту
+Command Palette…	Палитра команд…
+Conditional Formatting…	Условное форматирование…
+Error Checking…	Проверка ошибок…
+Evaluate Formula…	Вычислить формулу…
+Function…	Функция…
+Help	Справка
+Name…	Имя…
+New from Sample…	Создать из образца…
+Picture…	Рисунок…
+Preferences…	Настройки…
+Properties…	Свойства…
+Remove Duplicates…	Удалить дубликаты…
+Rename Sheet…	Переименовать лист…
+Save as Web Page…	Сохранить как веб-страницу…
+Sheet	Лист
+Sparklines…	Спарклайны…
+Spelling…	Правописание…
+Subtotal…	Промежуточный итог…
+Text to Columns…	Текст по столбцам…
+Settings…	Параметры…
+Quit Celdas	Выйти из Celdas
+blank translation for {english:?}	пустой перевод для {english:?}
+empty translation for {english:?}	пустой перевод для {english:?}

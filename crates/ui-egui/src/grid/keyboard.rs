@@ -18,10 +18,12 @@ pub(super) fn keyboard(app: &mut SheetApp, ctx: &egui::Context, resp: &egui::Res
         || app.dialog.is_some()
         || other_focus
         || app.message.is_some()
+        || app.opening.busy()
         || app.grid.filter_menu.is_some()
         || app.grid.fill_menu.is_some()
         || matches!(app.grid.drag, Drag::Fill { menu: true, .. })
         || app.macros.question.is_some()
+        || crate::macro_ask::asking(app)
     {
         return;
     }

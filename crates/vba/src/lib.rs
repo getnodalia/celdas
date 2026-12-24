@@ -10,13 +10,20 @@
 
 pub mod ast;
 mod builtins;
+mod calls;
 pub mod debug;
+mod errors;
+mod files;
+mod finance;
 mod format;
+pub mod forms;
 pub mod host;
 pub mod ide;
 mod interp;
 mod lexer;
+mod memory;
 mod native;
+mod objects;
 mod ops;
 mod parser;
 pub mod project;
@@ -25,8 +32,10 @@ mod regexp_objects;
 mod rewrite;
 pub mod value;
 
-pub use host::{CallArg, EventCall, Host, NoHost, arg};
+pub use host::{CallArg, Disk, EventCall, HOLD_SIGNAL, Host, NoHost, arg};
 pub use interp::{DEFAULT_MAX_STEPS, ErrorSite, Vm};
+pub use lexer::parse_date_literal;
+pub use memory::Memory;
 pub use project::{ModuleKind, ProcInfo, Project, SourceModule};
 pub use rewrite::rewrite_bin;
 pub use value::{HostObject, Obj, VArray, Value, VbError};

@@ -2,6 +2,59 @@ use super::editor::popup_dismissed;
 use super::geo::Geo;
 use super::tables::filter_table_range;
 use super::{Arc, Drag, FillTag, RangeRef, Rect, Sense, Sheet, SheetApp, Stroke, Tokens, col_to_letters, json, pos2, vec2};
+use crate::macro_bars::Extra;
+
+/// The periods of the filter menu of a column of dates, and their labels.
+pub(crate) const DATE_FILTERS: [(&str, &str); 16] = [
+    ("today", "Today"),
+    ("yesterday", "Yesterday"),
+    ("tomorrow", "Tomorrow"),
+    ("thisWeek", "This week"),
+    ("lastWeek", "Last week"),
+    ("nextWeek", "Next week"),
+    ("thisMonth", "This month"),
+    ("lastMonth", "Last month"),
+    ("nextMonth", "Next month"),
+    ("thisQuarter", "This quarter"),
+    ("lastQuarter", "Last quarter"),
+    ("nextQuarter", "Next quarter"),
+    ("thisYear", "This year"),
+    ("lastYear", "Last year"),
+    ("nextYear", "Next year"),
+    ("yearToDate", "Year to date"),
+];
+
+/// The period a column is filtered by now.
+fn period_now(sh: &Sheet, col: u32) -> Option<String> {
+    let af = sh.autofilter.as_ref()?;
+    let off = col.checked_sub(af.range.start.col)?;
+    af.criteria.iter().find(|(o, _)| *o == off).and_then(|(_, c)| match c {
+        celdas_engine::model::FilterCriterion::Period(p) => Some(p.clone()),
+        _ => None,
+    })
+}
+
+/// "Date Filters" and, once it is open, the periods in place of the list of values. The one that
+/// was picked is what the column shows.
+fn date_filters(ui: &mut egui::Ui, open: &mut bool, now: Option<&str>) -> Option<&'static str> {
+    if ui.selectable_label(*open, crate::i18n::ui_tr(ui, "Date Filters")).clicked() {
+        *open = !*open;
+    }
+    if !*open {
+        return None;
+    }
+    let mut picked = None;
+    egui::ScrollArea::vertical().max_height(240.0).auto_shrink([false, true]).show(ui, |ui| {
+        ui.with_layout(egui::Layout::top_down_justified(egui::Align::LEFT), |ui| {
+            for (period, label) in DATE_FILTERS {
+                if ui.selectable_label(now == Some(period), crate::i18n::ui_tr(ui, label)).clicked() {
+                    picked = Some(period);
+                }
+            }
+        });
+    });
+    picked
+}
 
 /// Draws the filter-header popup: sort, search/select-all, apply/clear, a lazily installed table autofilter, new-open search focus and dismissal.
 pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_open: bool) {
@@ -32,6 +85,9 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
     }
     let wb = app.session.active().map(|d| d.wb.clone()).unwrap_or(wb);
     let values = celdas_engine::cmd::data::filter_values(&wb, si, col);
+    let dates = celdas_engine::cmd::data::filters_dates(&wb, si, col);
+    let period = wb.sheet(si).and_then(|sh| period_now(sh, col));
+    let dates_key = egui::Id::unique(("filter_dates", col));
     let key = egui::Id::unique(("filter_sel", col));
     let search_key = egui::Id::unique(("filter_search", col));
     let buttons_key = egui::Id::unique(("filter_buttons", col));
@@ -56,6 +112,23 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
                 close = true;
             }
             ui.separator();
+            if dates {
+                let mut open = ui.ctx().data_mut(|d| d.get_temp(dates_key)).unwrap_or(period.is_some());
+                if let Some(period) = date_filters(ui, &mut open, period.as_deref()) {
+                    let _ = app.run("data.filterBy", json!({"column": col_to_letters(col), "period": period}));
+                    close = true;
+                }
+                ui.ctx().data_mut(|d| d.insert_temp(dates_key, open));
+                ui.separator();
+                if open {
+                    ui.ctx().data_mut(|d| d.insert_temp(buttons_key, vec![ascending.id, descending.id]));
+                    if period.is_some() && ui.button(crate::i18n::ui_tr(ui, "Clear Filter")).clicked() {
+                        let _ = app.run("data.filterBy", json!({"column": col_to_letters(col), "clear": true}));
+                        close = true;
+                    }
+                    return;
+                }
+            }
             ui.label(egui::RichText::new(crate::i18n::ui_tr(ui, "Filter")).strong());
             let mut checks: Vec<(String, bool)> = ui.ctx().data_mut(|d| d.get_temp::<Vec<(String, bool)>>(key)).unwrap_or(values.clone());
             // A search narrows the list; Select All and Apply then only cover the matches.
@@ -115,6 +188,7 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
         ui.ctx().data_mut(|d| {
             d.remove::<Vec<(String, bool)>>(key);
             d.remove::<String>(search_key);
+            d.remove::<bool>(dates_key);
             d.remove::<Vec<egui::Id>>(buttons_key);
         });
         app.grid.filter_menu = None;
@@ -124,6 +198,10 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
 /// Draws and dispatches the cell context menu, including Show Details when offered, clipboard and insert/format actions; closes on Esc or an outside press.
 pub(super) fn context_menu(app: &mut SheetApp, ui: &mut egui::Ui) {
     let Some(at) = app.grid.context_menu else { return };
+    let Some(mut extra) = Extra::of_cell(app) else {
+        app.grid.context_menu = None;
+        return;
+    };
     let mut close = false;
     let resp = egui::Area::new(egui::Id::unique("cell_context")).fixed_pos(at).order(egui::Order::Foreground).show(ui.ctx(), |ui| {
         egui::Frame::popup(ui.style()).show(ui, |ui| {
@@ -177,6 +255,7 @@ pub(super) fn context_menu(app: &mut SheetApp, ui: &mut egui::Ui) {
                     ui.separator();
                     continue;
                 }
+                extra.next(ui);
                 if ui.add(egui::Button::new(lang.tr(label)).frame_when_inactive(false).min_size(vec2(190.0, 20.0))).clicked() {
                     close = true;
                     match id {
@@ -214,16 +293,20 @@ pub(super) fn context_menu(app: &mut SheetApp, ui: &mut egui::Ui) {
                     }
                 }
             }
+            extra.rest(ui);
         });
     });
     // A quick right-click presses and releases in one frame, and the menu's corner snaps to the
     // nearest physical pixel, which can put the pointer just outside it: that press opened the
     // menu, so it doesn't count as a click elsewhere.
     let opened_now = app.grid.context_menu_frame == ui.ctx().cumulative_frame_nr();
-    if close
+    let inside = extra.inside;
+    if extra.run(app)
+        || close
         || ui.input(|i| i.key_pressed(egui::Key::Escape))
         || (!opened_now
             && ui.input(|i| i.pointer.any_pressed())
+            && !inside
             && !resp.response.contains_pointer()
             && !resp.response.hovered()
             && ui.input(|i| i.pointer.interact_pos()).is_some_and(|p| !resp.response.rect.contains(p)))
@@ -485,6 +568,10 @@ pub(super) fn error_check_tag(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, 
 /// Draws row/column header context menus with insert/delete, format, size, hide/unhide and group actions, plus Insert Copied Cells when available.
 pub(super) fn header_menu(app: &mut SheetApp, ui: &mut egui::Ui, was_open: bool) {
     let Some((at, rows)) = app.grid.header_menu else { return };
+    let Some(mut extra) = Extra::of_header(app, rows) else {
+        app.grid.header_menu = None;
+        return;
+    };
     let mut close = false;
     let response = egui::Area::new(egui::Id::unique("header_menu")).fixed_pos(at).order(egui::Order::Foreground).show(ui.ctx(), |ui| {
         egui::Frame::popup(ui.style()).show(ui, |ui| {
@@ -535,6 +622,7 @@ pub(super) fn header_menu(app: &mut SheetApp, ui: &mut egui::Ui, was_open: bool)
                     ui.separator();
                     continue;
                 }
+                extra.next(ui);
                 if ui.add(egui::Button::new(lang.tr(label)).frame_when_inactive(false).min_size(vec2(180.0, 20.0))).clicked() {
                     close = true;
                     match id {
@@ -550,9 +638,11 @@ pub(super) fn header_menu(app: &mut SheetApp, ui: &mut egui::Ui, was_open: bool)
                     }
                 }
             }
+            extra.rest(ui);
         });
     });
-    if close || popup_dismissed(&response.response, was_open) {
+    let left = !extra.inside && popup_dismissed(&response.response, was_open);
+    if extra.run(app) || close || left {
         app.grid.header_menu = None;
     }
 }

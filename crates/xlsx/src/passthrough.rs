@@ -46,7 +46,7 @@ mod read;
 mod rebase;
 mod write;
 
-pub use read::KeptReader;
+pub use read::{KeptReader, map_rel_ids, with_decls};
 pub use rebase::{SheetKept, rebase_links};
 #[cfg(test)]
 pub(crate) use write::sheet_names_in;

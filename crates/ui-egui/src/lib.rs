@@ -38,10 +38,14 @@ pub mod i18n;
 pub mod icons;
 pub mod keymap;
 pub mod keytips;
+pub mod macro_ask;
+mod macro_bars;
 pub mod macro_editor;
+mod macro_form;
 pub mod macro_ui;
 mod nodalia_fonts_policy;
 pub mod objects;
+pub mod opening;
 pub mod outline;
 pub mod panes;
 pub mod paper_view;
@@ -134,6 +138,10 @@ pub struct UiState {
     pub ai_functions: bool,
     /// Let WEBSERVICE fetch web addresses. Off by default: the address goes to that server.
     pub web_functions: bool,
+    /// How many recent workbooks File › Home remembers.
+    pub recent_limit: usize,
+    /// How fast the wheel scrolls the sheet, in percent of the system's own speed.
+    pub wheel_speed: u16,
     pub recent: Vec<String>,
     /// One-shot keytip request for a ribbon control: set when a keytip action resolves to
     /// [`keytips::Action::Control`], consumed (and cleared) by the control's render site.
@@ -161,6 +169,10 @@ pub struct UiState {
     /// (File › Options › General). Takes effect at the next start.
     pub window_controls: window_controls::WindowControls,
 }
+
+/// The recent workbooks and the wheel speed Preferences accepts.
+pub const RECENT_RANGE: std::ops::RangeInclusive<usize> = 5..=50;
+pub const WHEEL_RANGE: std::ops::RangeInclusive<u16> = 25..=300;
 
 pub const INTERFACE_SCALE_MIN: u16 = 75;
 pub const INTERFACE_SCALE_MAX: u16 = 200;
@@ -194,6 +206,8 @@ impl Default for UiState {
             autosave: false,
             ai_functions: false,
             web_functions: false,
+            recent_limit: 20,
+            wheel_speed: 100,
             recent: vec![],
             keytip_invoke: None,
             keytip_invoke_next: None,
@@ -227,6 +241,18 @@ impl UiState {
     /// The zoom factor for the interface size preference.
     pub fn zoom_factor(&self) -> f32 {
         clamp_interface_scale(self.interface_scale as f64).unwrap_or(100) as f32 / 100.0
+    }
+
+    /// Remembers `path` as the workbook opened last.
+    pub fn remember(&mut self, path: &str) {
+        self.recent.retain(|p| p != path);
+        self.recent.insert(0, path.to_string());
+        self.recent.truncate(self.recent_limit.clamp(*RECENT_RANGE.start(), *RECENT_RANGE.end()));
+    }
+
+    /// What a wheel movement is multiplied by.
+    pub fn wheel_factor(&self) -> f32 {
+        f32::from(self.wheel_speed.clamp(*WHEEL_RANGE.start(), *WHEEL_RANGE.end())) / 100.0
     }
 
     pub fn theme_mode(&self) -> &'static str {
@@ -342,6 +368,9 @@ pub struct SheetApp {
     /// Rendered charts kept between frames ([`chartcache`]).
     pub(crate) chart_cache: std::sync::Mutex<chartcache::ChartCache>,
     /// File › Home and Open: a picture of each recent workbook.
+    /// The workbook being read in the background, if any.
+    pub opening: opening::Openings,
+    pub(crate) stats_cache: std::cell::RefCell<tabs::StatsCache>,
     pub(crate) recent_thumbs: recent_thumbs::RecentThumbs,
     /// The system clipboard's text when Celdas last copied without publishing to it (a
     /// control-channel or MCP `edit.copy`/`edit.cut`). While the system clipboard still holds this

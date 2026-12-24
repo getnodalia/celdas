@@ -93,7 +93,7 @@ cargo run --release -p celdas
 
 ## App icon
 
-Nodalia app icons are black-and-white portraits of historical figures over the app colour.
+Nodalia app icons are drawings of historical figures, each suite with its own treatment.
 Celdas's is Blaise Pascal, who built the first mechanical calculator. Provenance and licence are in [`assets/app-icon/`](assets/app-icon/).
 
 ## The Nodalia suite

@@ -786,7 +786,9 @@ fn write_pivot_fields(s: &mut String, pt: &PivotTable, c: &Cache, layout: &Pivot
                 PivotSort::None => {}
             }
         }
-        if !pt.subtotals {
+        let own = axis_field(pt, c, i);
+        let subtotals = pt.subtotals && own.is_none_or(|f| !f.no_subtotal);
+        if !subtotals {
             s.push_str(" defaultSubtotal=\"0\"");
         }
         if !pt.subtotals_top {
@@ -794,7 +796,7 @@ fn write_pivot_fields(s: &mut String, pt: &PivotTable, c: &Cache, layout: &Pivot
         }
         if axis.is_some() {
             let collapsed: &[String] = axis_field(pt, c, i).map(|f| f.collapsed_items.as_slice()).unwrap_or(&[]);
-            let count = labels.len() + usize::from(pt.subtotals);
+            let count = labels.len() + usize::from(subtotals);
             let _ = write!(s, "><items count=\"{count}\">");
             for (x, l) in labels.iter().enumerate() {
                 let _ = write!(s, "<item x=\"{x}\"");
@@ -806,10 +808,24 @@ fn write_pivot_fields(s: &mut String, pt: &PivotTable, c: &Cache, layout: &Pivot
                 }
                 s.push_str("/>");
             }
-            if pt.subtotals {
+            if subtotals {
                 s.push_str("<item t=\"default\"/>");
             }
-            s.push_str("</items></pivotField>");
+            s.push_str("</items>");
+            let by = own.filter(|f| f.sort != PivotSort::None).and_then(|f| f.sort_by.as_deref());
+            if let Some(v) = by.and_then(|by| layout.values.iter().position(|(_, v)| same(&v.name, by))) {
+                let _ = write!(
+                    s,
+                    "<autoSortScope><pivotArea dataOnly=\"0\" outline=\"0\" fieldPosition=\"0\"><references count=\"1\"><reference field=\"4294967294\" count=\"1\" selected=\"0\"><x v=\"{v}\"/></reference></references></pivotArea></autoSortScope>"
+                );
+            }
+            if pt.repeat_labels {
+                let _ = write!(
+                    s,
+                    "<extLst><ext uri=\"{EXT_X14_PIVOT_FIELD}\" xmlns:x14=\"{NS_X14}\"><x14:pivotField fillDownLabels=\"1\"/></ext></extLst>"
+                );
+            }
+            s.push_str("</pivotField>");
         } else {
             s.push_str("/>");
         }

@@ -159,6 +159,34 @@ fn edited(old: BorderLine, e: Edit) -> BorderLine {
     }
 }
 
+/// The most cells that are looked at to see whether they need a format.
+const PLAIN_CHECK: u64 = 10_000;
+
+/// `Value2` knows neither dates nor amounts of money: they are plain numbers.
+fn as_number(v: Value) -> Value {
+    match v {
+        Value::Date(n) => Value::Double(n),
+        Value::Currency(_) => v.to_f64().map_or(v, Value::Double),
+        Value::Array(a) => {
+            let mut plain = a.borrow().clone();
+            plain.data = plain.data.into_iter().map(as_number).collect();
+            Value::array(plain)
+        }
+        v => v,
+    }
+}
+
+/// The number format of a value that is a date, a time or an amount of money.
+fn written_format(v: &Value) -> Option<&'static str> {
+    match v {
+        Value::Date(n) if (0.0..1.0).contains(n) => Some("h:mm:ss AM/PM"),
+        Value::Date(n) if n.fract() != 0.0 => Some("m/d/yyyy h:mm"),
+        Value::Date(_) => Some("m/d/yyyy"),
+        Value::Currency(_) => Some("$#,##0.00"),
+        _ => None,
+    }
+}
+
 impl ExcelHost<'_> {
     fn range_a1(r: &RangeObj) -> serde_json::Value {
         json!({"sheet": &*r.sheet, "range": r.r.a1()})
@@ -233,6 +261,19 @@ impl ExcelHost<'_> {
         Ok(self.sub_range(r, RangeRef::cell(at), Span::Cells))
     }
 
+    fn insert_or_delete(&mut self, r: &RangeObj, insert: bool, args: &[CallArg]) -> Result<Value> {
+        let sheet = &*r.sheet;
+        let (id, params) = match r.span {
+            Span::Rows => (if insert { "home.insertRows" } else { "home.deleteRows" }, json!({"sheet": sheet, "rows": r.r.a1()})),
+            Span::Cols => (if insert { "home.insertColumns" } else { "home.deleteColumns" }, json!({"sheet": sheet, "cols": r.r.a1()})),
+            Span::Cells => {
+                let shift = Self::shift_of(args, if insert { "down" } else { "up" })?;
+                (if insert { "home.insertCells" } else { "home.deleteCells" }, json!({"sheet": sheet, "range": r.r.a1(), "shift": shift}))
+            }
+        };
+        self.run_value(r.book, id, params)
+    }
+
     pub(super) fn range_member(&mut self, r: &RangeObj, name: &str, args: &[CallArg], assign: Option<Value>) -> Result<Value> {
         if r.more.is_some() {
             return self.areas_range_member(r, name, args, assign);
@@ -241,9 +282,13 @@ impl ExcelHost<'_> {
             return self.range_item(r, args, assign);
         }
         match name {
-            "" | "value" | "value2" => match assign {
+            "" | "value" => match assign {
                 Some(v) => self.set_values(r, &v).map(|()| Value::Empty),
                 None => self.read_values(r, args),
+            },
+            "value2" => match assign {
+                Some(v) => self.set_values(r, &as_number(v)).map(|()| Value::Empty),
+                None => self.read_values(r, args).map(as_number),
             },
             "formular1c1" | "formular1c1local" => {
                 let at = r.r.start;
@@ -472,6 +517,7 @@ impl ExcelHost<'_> {
             },
             "areas" => self.areas_member(r, "item_or_all", args),
             "listobject" => self.table_at(r),
+            "pivottable" => self.pivot_at(r),
             "specialcells" => self.special_cells(r, args),
             "name" => self.range_name(r, assign),
             "font" | "interior" => Ok(self.look(Styled::Cells(r.clone()), name)),
@@ -491,22 +537,7 @@ impl ExcelHost<'_> {
                 self.run(r.book, "selection.set", json!({"range": r.r.a1(), "sheet": &*r.sheet}))?;
                 Ok(Value::Empty)
             }
-            "delete" => match r.span {
-                Span::Rows => self.run_value(r.book, "home.deleteRows", json!({"sheet": &*r.sheet, "rows": r.r.a1()})),
-                Span::Cols => self.run_value(r.book, "home.deleteColumns", json!({"sheet": &*r.sheet, "cols": r.r.a1()})),
-                Span::Cells => {
-                    let shift = Self::shift_of(args, "up")?;
-                    self.run_value(r.book, "home.deleteCells", json!({"sheet": &*r.sheet, "range": r.r.a1(), "shift": shift}))
-                }
-            },
-            "insert" => match r.span {
-                Span::Rows => self.run_value(r.book, "home.insertRows", json!({"sheet": &*r.sheet, "rows": r.r.a1()})),
-                Span::Cols => self.run_value(r.book, "home.insertColumns", json!({"sheet": &*r.sheet, "cols": r.r.a1()})),
-                Span::Cells => {
-                    let shift = Self::shift_of(args, "down")?;
-                    self.run_value(r.book, "home.insertCells", json!({"sheet": &*r.sheet, "range": r.r.a1(), "shift": shift}))
-                }
-            },
+            "delete" | "insert" => self.insert_or_delete(r, name == "insert", args),
             _ => match self.range_action(r, name, args, assign)? {
                 Some(v) => Ok(v),
                 None => Err(VbError::no_member(name)),
@@ -539,7 +570,14 @@ impl ExcelHost<'_> {
         if r.r.is_single()
             && let Some(v) = self.pending_value(r.book, &r.sheet, r.r.start)
         {
-            return Ok(v);
+            let at = r.r.start;
+            let date = |sh: &celdas_model::Sheet, wb: &celdas_model::Workbook| {
+                crate::display::parsed(wb.styles.get(sh.style_id(at)).num_fmt.as_str()).is_date()
+            };
+            return Ok(match v {
+                Value::Double(n) if self.with_sheet(r.book, &r.sheet, date)? => Value::Date(n),
+                v => v,
+            });
         }
         self.flush()?;
         let n = r.r.count();
@@ -574,12 +612,52 @@ impl ExcelHost<'_> {
         Ok(Value::array(arr))
     }
 
+    /// Gives the cells of `r` that have no number format the one that Excel gives a date or an
+    /// amount of money that a macro writes in them.
+    fn dress(&mut self, r: &RangeObj, code: &'static str) -> Result<()> {
+        let plain = |st: &Style| st.num_fmt.as_str().eq_ignore_ascii_case("general");
+        // Cells beyond the ones in use share the style of their row or column.
+        if r.r.count() <= PLAIN_CHECK && !self.with_sheet(r.book, &r.sheet, |sh, wb| r.r.iter().any(|at| plain(wb.styles.get(sh.style_id(at)))))? {
+            return Ok(());
+        }
+        let format = celdas_model::NumFmt::new(code);
+        self.restyle(r, move |st| {
+            if plain(st) {
+                st.num_fmt = format.clone();
+            }
+        })
+    }
+
+    /// [`ExcelHost::dress`] for the values of an array: each run of one kind down a column.
+    fn dress_rows(&mut self, r: &RangeObj, rows: &[Vec<Value>]) -> Result<()> {
+        let width = rows.iter().map(Vec::len).max().unwrap_or(0);
+        for col in 0..width {
+            let code = |row: usize| rows.get(row).and_then(|line| line.get(col)).and_then(written_format);
+            let mut row = 0;
+            while row < rows.len() {
+                let start = row;
+                let kind = code(row);
+                while row < rows.len() && code(row) == kind {
+                    row += 1;
+                }
+                let Some(kind) = kind else { continue };
+                let corner = |row: usize| r.r.start.offset(row as i64, col as i64).filter(|c| c.is_valid());
+                if let (Some(a), Some(b)) = (corner(start), corner(row - 1)) {
+                    let run = RangeObj { r: RangeRef::new(a, b), span: Span::Cells, more: None, ..r.clone() };
+                    self.dress(&run, kind)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
     fn set_values(&mut self, r: &RangeObj, v: &Value) -> Result<()> {
         if let Some(rows) = array_rows(v) {
             let width = rows.iter().map(Vec::len).max().unwrap_or(0) as u64;
             if (rows.len() as u64).saturating_mul(width) > WRITE_LIMIT {
                 return Err(VbError::new(7, "Out of memory"));
             }
+            self.dress_rows(r, &rows)?;
             for (i, line) in rows.iter().enumerate() {
                 for (j, cell) in line.iter().enumerate() {
                     let at =
@@ -595,6 +673,9 @@ impl ExcelHost<'_> {
         let j = to_json(v)?;
         if r.r.count() > WRITE_LIMIT {
             return Err(VbError::new(7, "Out of memory"));
+        }
+        if let Some(code) = written_format(v) {
+            self.dress(r, code)?;
         }
         for at in r.r.iter() {
             self.queue_write(r.book, &r.sheet, at, j.clone())?;
@@ -838,7 +919,18 @@ pub(super) fn address(r: &RangeRef, args: &[CallArg]) -> String {
     let row_abs = arg(args, 0, "rowabsolute").and_then(|v| v.to_bool().ok()).unwrap_or(true);
     let col_abs = arg(args, 1, "columnabsolute").and_then(|v| v.to_bool().ok()).unwrap_or(true);
     let cell = |c: CellRef| format!("{}{}{}{}", if col_abs { "$" } else { "" }, col_to_letters(c.col), if row_abs { "$" } else { "" }, c.row + 1);
-    if r.is_single() { cell(r.start) } else { format!("{}:{}", cell(r.start), cell(r.end)) }
+    let row = |n: u32| format!("{}{}", if row_abs { "$" } else { "" }, n + 1);
+    let col = |n: u32| format!("{}{}", if col_abs { "$" } else { "" }, col_to_letters(n));
+    // Whole rows and columns are named without the other half.
+    if r.is_full_rows() {
+        format!("{}:{}", row(r.start.row), row(r.end.row))
+    } else if r.is_full_cols() {
+        format!("{}:{}", col(r.start.col), col(r.end.col))
+    } else if r.is_single() {
+        cell(r.start)
+    } else {
+        format!("{}:{}", cell(r.start), cell(r.end))
+    }
 }
 
 /// `Range.End(direction)`: where Ctrl+Arrow lands from `start`.

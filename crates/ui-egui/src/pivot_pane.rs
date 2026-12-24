@@ -142,6 +142,10 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
                                         app.run_or_alert("pivot.sort", json!({"pivot": name, "field": f, "order": o}));
                                     }
                                 }
+                                sort_by_value_items(app, ui, &name, &f, &area("values"));
+                                if *key != "filters" {
+                                    subtotal_item(app, ui, &name, &f, &info);
+                                }
                                 for (g, l) in [
                                     ("years", "Group by Years"),
                                     ("quarters", "Group by Quarters"),
@@ -178,10 +182,44 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
                             app.run_or_alert("pivot.layout", json!({"pivot": name, "layout": v}));
                         }
                     }
+                    let mut repeat = info["repeatLabels"].as_bool().unwrap_or(false);
+                    if ui.checkbox(&mut repeat, lang.tr("Repeat All Item Labels")).changed() {
+                        app.run_or_alert("pivot.layout", json!({"pivot": name, "repeatLabels": repeat}));
+                    }
                 })
                 .response
                 .accessible_name(lang.tr("Report Layout"));
         });
         let _: Option<Json> = None;
     });
+}
+
+/// The menu items that order a field's items by each value of the report.
+fn sort_by_value_items(app: &mut SheetApp, ui: &mut Ui, pivot: &str, field: &str, values: &[String]) {
+    let lang = i18n::current(ui.ctx());
+    for v in values {
+        for (order, label) in [("asc", "Sort Smallest to Largest"), ("desc", "Sort Largest to Smallest")] {
+            if ui.button(format!("{}: {v}", lang.tr(label))).clicked() {
+                app.run_or_alert("pivot.sort", json!({"pivot": pivot, "field": field, "order": order, "by": v}));
+            }
+        }
+    }
+}
+
+/// The menu item that gives the groups of one field a subtotal or takes it away.
+fn subtotal_item(app: &mut SheetApp, ui: &mut Ui, pivot: &str, field: &str, info: &Json) {
+    let lang = i18n::current(ui.ctx());
+    let place = info["subtotals"].as_str().unwrap_or("top");
+    let has = |axis: &str| {
+        info[axis].as_array().is_some_and(|a| a.iter().any(|x| x["field"].as_str() == Some(field) && x["subtotals"].as_bool() == Some(true)))
+    };
+    let mut on = place != "none" && (has("rows") || has("columns"));
+    if ui.checkbox(&mut on, lang.tr("Subtotal")).changed() {
+        let mode = match (on, place) {
+            (false, _) => "none",
+            (true, "bottom") => "bottom",
+            (true, _) => "top",
+        };
+        app.run_or_alert("pivot.subtotals", json!({"pivot": pivot, "field": field, "mode": mode}));
+    }
 }

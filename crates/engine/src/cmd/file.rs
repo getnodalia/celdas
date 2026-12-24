@@ -12,6 +12,7 @@ pub fn specs() -> Vec<CommandSpec> {
     vec![
         cmd!(noundo "file.new", "New Workbook", ["File"], Some("Cmd+N"), "{sample?: \"budget\"|\"sales\"|\"grades\"|\"invoice\"|\"tracker\"|\"loan\"|\"inventory\"|\"timesheet\", lang?: \"en\"|\"es\" (the language a sample is written in; default en), reuseBlank?: bool (when the only open workbook is an untouched blank one, use it instead of opening another: a blank workbook stays as it is, a sample replaces it; a sample does this by default)}", always, new_workbook),
         cmd!(noundo "file.open", "Open…", ["File"], Some("Cmd+O"), "{path} | {name, base64}, plus {password} for a password-protected workbook and {csvAsText?: bool} to keep every csv/tsv/txt field as text, with no number or date conversion (xlsx, xlsm, xls import, xlsb and ods data import, csv, tsv, txt, json)", always, open),
+        cmd!(noundo "file.adopt", "Open", [], None, "{path, token?} (a workbook the interface read in the background; without its token, reads `path` as file.open does)", always, adopt),
         cmd!(noundo "file.save", "Save", ["File"], Some("Cmd+S"), "{path?, discardVba?: bool} (xlsx by default; .csv/.tsv/.json/.html/.pdf by extension; discardVba explicitly permits removing a VBA project when saving .xlsx/.xltx)", has_doc, save),
         cmd!(noundo "file.saveAs", "Save As…", ["File"], Some("Cmd+Shift+S"), "{path, discardVba?: bool} (.xlsx, .xlsm, .xltx, .xltm, .csv, .tsv, .json, .html, or .pdf; discardVba explicitly permits removing VBA when saving .xlsx/.xltx)", has_doc, save_as),
         cmd!(query "file.saveBytes", "Encode Workbook", [], None, "{format?: xlsx|xlsm|xltx|xltm|csv|tsv|json|html, discardVba?: bool} → {base64}", has_doc, save_bytes),
@@ -89,50 +90,99 @@ fn new_workbook(s: &mut Session, p: &Json) -> Result<Json> {
     Ok(json!({"index": i, "title": s.doc()?.display_title()}))
 }
 
-fn open(s: &mut Session, p: &Json) -> Result<Json> {
-    let (name, bytes) = if let Some(b) = str_param(p, "base64") {
-        (str_param(p, "name").unwrap_or("Book.xlsx").to_string(), crate::io::base64_decode(b).ok_or_else(|| bad("file.open", "invalid base64"))?)
-    } else if let Some(path) = str_param(p, "path") {
-        // Already open? Switch to it.
-        if let Some(i) = s.documents().iter().position(|d| d.path.as_deref() == Some(path)) {
-            s.set_active(i);
-            return Ok(json!({"index": i, "alreadyOpen": true}));
-        }
-        (path.to_string(), crate::io::read_file(path)?)
-    } else {
-        s.ui_requests.push(crate::UiRequest::Dialog("open".into(), json!({})));
-        return ok();
-    };
-    let encrypted = celdas_xlsx::sniff(&bytes) == celdas_xlsx::Format::Encrypted;
-    let (mut wb, warnings) = crate::io::open_bytes_with(&name, &bytes, str_param(p, "password"), bool_param(p, "csvAsText").unwrap_or(false))?;
+/// A workbook read and calculated away from the session, ready to be added to it. The interface
+/// reads files on a thread ([`read_workbook_file`]) so a big one never freezes the window, and
+/// hands the result over with [`Session::stage_loaded`] and `file.adopt`.
+#[derive(Debug)]
+pub struct LoadedFile {
+    /// The path (or, for bytes, the name) it was read from.
+    pub name: String,
+    doc: DocState,
+    warnings: Vec<String>,
+}
+
+/// Reads, parses and calculates the workbook at `path`, as `file.open` does.
+pub fn read_workbook_file(path: &str) -> Result<LoadedFile> {
+    let bytes = crate::io::read_file(path)?;
+    load(path, &bytes, &json!({"path": path}))
+}
+
+fn load(name: &str, bytes: &[u8], p: &Json) -> Result<LoadedFile> {
+    let format = celdas_xlsx::sniff(bytes);
+    let encrypted = format == celdas_xlsx::Format::Encrypted;
+    let (mut wb, warnings) = crate::io::open_bytes_with(name, bytes, str_param(p, "password"), bool_param(p, "csvAsText").unwrap_or(false))?;
     wb.source_dir = str_param(p, "path").and_then(crate::io::source_dir);
     // What `CELL("filename")` reports (#1489). A workbook opened from bytes knows its name but
     // never a folder, so it reports `[name]Sheet` with none; an import reports the file it came
     // from, as Excel does, even though Save must still ask where to put the .xlsx.
     wb.source_path = match str_param(p, "path") {
         Some(path) => crate::io::source_path(path),
-        None => Some(std::path::PathBuf::from(&name)),
+        None => Some(std::path::PathBuf::from(name)),
     };
-    let imported =
-        matches!(crate::io::FileKind::from_path(&name), Some(crate::io::FileKind::Ods | crate::io::FileKind::Xlsb | crate::io::FileKind::Xls))
-            || matches!(celdas_xlsx::sniff(&bytes), celdas_xlsx::Format::Ods | celdas_xlsx::Format::Xlsb | celdas_xlsx::Format::Xls);
+    let kind = crate::io::FileKind::from_path(name);
+    let imported = matches!(kind, Some(crate::io::FileKind::Ods | crate::io::FileKind::Xlsb | crate::io::FileKind::Xls))
+        || matches!(format, celdas_xlsx::Format::Ods | celdas_xlsx::Format::Xlsb | celdas_xlsx::Format::Xls);
     let title = if imported {
-        format!("{} (imported).xlsx", std::path::Path::new(&name).file_stem().and_then(std::ffi::OsStr::to_str).unwrap_or("Book"))
+        format!("{} (imported).xlsx", std::path::Path::new(name).file_stem().and_then(std::ffi::OsStr::to_str).unwrap_or("Book"))
     } else {
-        std::path::Path::new(&name).file_name().and_then(std::ffi::OsStr::to_str).unwrap_or("Book").to_string()
+        std::path::Path::new(name).file_name().and_then(std::ffi::OsStr::to_str).unwrap_or("Book").to_string()
     };
     // An import has no save target: ordinary Save must ask for a new destination. Neither does a
     // workbook decrypted with its password, so Save never replaces the encrypted original with
     // an unprotected copy.
     let path = str_param(p, "path").filter(|_| !imported && !encrypted).map(str::to_string);
+    // Someone else may have made the file: its active content asks before it runs.
+    let mut doc = DocState::new(wb, path, title, crate::Trust::FromFile);
+    if kind.is_none() && format == celdas_xlsx::Format::Xlsx {
+        doc.content_kind = Some(crate::io::FileKind::Xlsx);
+    }
+    Ok(LoadedFile { name: name.to_string(), doc, warnings })
+}
+
+/// The answer of `file.open` for a file that is already open: its window comes forward.
+fn switch_to_open(s: &mut Session, path: &str) -> Option<Json> {
+    let i = s.documents().iter().position(|d| d.path.as_deref() == Some(path))?;
+    s.set_active(i);
+    Some(json!({"index": i, "alreadyOpen": true}))
+}
+
+fn open(s: &mut Session, p: &Json) -> Result<Json> {
+    let (name, bytes) = if let Some(b) = str_param(p, "base64") {
+        (str_param(p, "name").unwrap_or("Book.xlsx").to_string(), crate::io::base64_decode(b).ok_or_else(|| bad("file.open", "invalid base64"))?)
+    } else if let Some(path) = str_param(p, "path") {
+        if let Some(open) = switch_to_open(s, path) {
+            return Ok(open);
+        }
+        (path.to_string(), crate::io::read_file(path)?)
+    } else {
+        s.ui_requests.push(crate::UiRequest::Dialog("open".into(), json!({})));
+        return ok();
+    };
+    let loaded = load(&name, &bytes, p)?;
+    drop(bytes);
+    adopt_loaded(s, loaded)
+}
+
+/// `file.adopt {path, token?}`: adds the workbook staged with [`Session::stage_loaded`]. Without
+/// it (a replayed journal) the file is read as `file.open` reads it.
+fn adopt(s: &mut Session, p: &Json) -> Result<Json> {
+    let path = str_param(p, "path").ok_or_else(|| bad("file.adopt", "missing `path`"))?;
+    let staged = p.get("token").and_then(Json::as_u64).and_then(|t| s.take_loaded(t)).filter(|f| f.name == path);
+    if let Some(open) = switch_to_open(s, path) {
+        return Ok(open);
+    }
+    let loaded = match staged {
+        Some(f) => f,
+        None => read_workbook_file(path)?,
+    };
+    adopt_loaded(s, loaded)
+}
+
+fn adopt_loaded(s: &mut Session, f: LoadedFile) -> Result<Json> {
+    let LoadedFile { doc, warnings, .. } = f;
     // Replace an untouched blank Book1 like Excel does.
     if only_untouched_blank(s) {
         s.close_document(0);
-    }
-    // Someone else may have made the file: its active content asks before it runs.
-    let mut doc = DocState::new(wb, path, title, crate::Trust::FromFile);
-    if crate::io::FileKind::from_path(&name).is_none() && celdas_xlsx::sniff(&bytes) == celdas_xlsx::Format::Xlsx {
-        doc.content_kind = Some(crate::io::FileKind::Xlsx);
     }
     let i = s.add_document(doc);
     // What needs no answer (decrypted, macros kept) is for the info bar, not a message box.
@@ -164,6 +214,8 @@ fn save(s: &mut Session, p: &Json) -> Result<Json> {
     if std::path::Path::new(&path).extension().and_then(std::ffi::OsStr::to_str).is_some_and(|e| e.eq_ignore_ascii_case("pdf")) {
         return super::print::export_pdf(s, &json!({"path": path}));
     }
+    // An AutoSave still writing an older state must not land on top of this one.
+    s.finish_background_save();
     let d = s.doc_mut()?;
     // The document's own file keeps the format its content had when opened; any other path
     // goes by its extension. Relative paths to linked workbooks are rewritten for the new folder.
@@ -231,6 +283,8 @@ fn close(s: &mut Session, p: &Json) -> Result<Json> {
         s.close_window(id);
         return Ok(json!({"closed": true, "document": false}));
     }
+    // What an AutoSave is writing counts as saved once it is written.
+    let _ = s.finish_background_save();
     let force = bool_param(p, "force").unwrap_or(false);
     let d = s.doc()?;
     if d.is_dirty() && !force {
@@ -316,6 +370,8 @@ fn close_window(s: &mut Session, p: &Json) -> Result<Json> {
         s.close_window(id);
         return Ok(json!({"closed": true, "document": false}));
     }
+    // What an AutoSave is writing counts as saved once it is written.
+    let _ = s.finish_background_save();
     let force = bool_param(p, "force").unwrap_or(false);
     let d = s.documents().iter().find(|d| d.uid == doc).ok_or(crate::EngineError::NoDocument)?;
     if d.is_dirty() && !force {
