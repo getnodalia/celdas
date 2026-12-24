@@ -68,7 +68,7 @@ pub fn icon_button(ui: &mut Ui, icon: Icon, color: Color32, tip: &str, size: egu
     resp.on_hover_text(tip_text(ui, tip))
 }
 
-/// An [`icon_button`] whose icon is the plain one-ink glyph, for the title bar.
+/// An [`icon_button`] whose icon is the plain one-ink glyph, for the bottom bar.
 pub fn plain_icon_button(ui: &mut Ui, icon: Icon, color: Color32, tip: &str, size: egui::Vec2) -> Response {
     let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
     let t = Tokens::get(ui.ctx());
@@ -77,7 +77,22 @@ pub fn plain_icon_button(ui: &mut Ui, icon: Icon, color: Color32, tip: &str, siz
     } else if resp.hovered() {
         ui.painter().rect_filled(rect, 4.0, t.hover);
     }
-    icons::paint_plain(ui.painter(), Rect::from_center_size(rect.center(), vec2(16.0, 16.0)), icon, color);
+    icons::paint_mono(ui.painter(), Rect::from_center_size(rect.center(), vec2(16.0, 16.0)), icon, color);
+    resp.on_hover_text(tip_text(ui, tip))
+}
+
+/// An [`icon_button`] with Nodalia's system icon and its accent node, for the title bar. A
+/// disabled one (drawn in the disabled ink) stays in that ink alone.
+pub fn system_icon_button(ui: &mut Ui, icon: Icon, color: Color32, tip: &str, size: egui::Vec2) -> Response {
+    let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
+    let t = Tokens::get(ui.ctx());
+    if resp.is_pointer_button_down_on() {
+        ui.painter().rect_filled(rect, 4.0, t.pressed);
+    } else if resp.hovered() {
+        ui.painter().rect_filled(rect, 4.0, t.hover);
+    }
+    let accent = if color == t.text_disabled { color } else { t.accent };
+    icons::paint_system(ui.painter(), Rect::from_center_size(rect.center(), vec2(16.0, 16.0)), icon, color, accent);
     resp.on_hover_text(tip_text(ui, tip))
 }
 
