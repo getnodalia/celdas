@@ -29,6 +29,7 @@ fn book(kind: ChartKind, name: &str) -> Workbook {
         by_rows: false,
         pivot: None,
         name: name.into(),
+        kept: Default::default(),
     });
     wb.sheets = vec![Arc::new(s)];
     wb

@@ -52,6 +52,16 @@ fn general_pane(app: &mut SheetApp, ui: &mut Ui, lang: Language, look: &office::
         if let Some(value) = office_prefs::theme_row(ui, look, lang.tr("Display theme"), mode, labels) {
             app.run_or_alert("view.theme", json!({"mode": value}));
         }
+        // The web build installs no icon to choose.
+        if nodalia_app_icon::installed(ui.ctx()) {
+            ui.label(
+                egui::RichText::new(nodalia_app_icon::texts(lang.code()).title)
+                    .font(egui::FontId::new(13.5, look.regular.clone()))
+                    .color(nodalia_theme::for_egui::color(look.palette.text_primary)),
+            );
+            nodalia_app_icon::preferences(ui, lang.code());
+            ui.end_row();
+        }
         // Linux and the BSDs: Nodalia's window controls or the desktop's (from the next start).
         if app.linux_desktop {
             let current = app.ui.window_controls;
@@ -77,7 +87,9 @@ fn general_pane(app: &mut SheetApp, ui: &mut Ui, lang: Language, look: &office::
         if let Some(tag) = office_prefs::dropdown_row(ui, look, lang.tr("Regional format"), "region", &current, &regions) {
             app.run_or_alert("app.region.set", json!({"region": tag}));
         }
+        ui.label("");
         ui.weak(crate::regional::sample());
+        ui.end_row();
         let mut name = app.session.prefs.user_name.clone();
         if office_prefs::text_row(ui, look, lang.tr("Your name (comments)"), &mut name) {
             app.run_or_alert("options.set", json!({"userName": name}));

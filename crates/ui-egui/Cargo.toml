@@ -20,6 +20,7 @@ celdas-chart = { workspace = true }
 egui = { workspace = true, features = ["default_fonts", "monochrome_emoji_fonts"] }
 egui_extras = { workspace = true }
 nodalia-caption = { workspace = true }
+nodalia-app-icon = { workspace = true }
 nodalia-theme = { workspace = true }
 nodalia-typography = { workspace = true }
 serde = { workspace = true }

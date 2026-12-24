@@ -90,3 +90,11 @@ methods `-32601`.
 `Server::new(Box::new(Remote::connect(&control_addr("7979"))?))`, then `Server::serve(stdin, stdout)` or
 `Server::handle_line(line) -> Option<String>`. Implement the `Backend` trait (`call(method, params)`) to drive another
 host.
+
+## The open window: `celdas --mcp`
+
+The app itself is also an MCP server for the window that is open, with the tools of its own
+assistant. Turn on **Let agents on this computer work in Nodalia apps** in Preferences ›
+Assistant (off by default), then copy the MCP configuration shown there into your agent. The
+command is `celdas --mcp`. It listens on the loopback address only, with a new secret on each
+start, and it cannot open, save or export files.

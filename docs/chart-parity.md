@@ -1,6 +1,6 @@
 # Chart parity
 
-> **Last reviewed:** 2026-10-18 · **Last updated:** 2026-11-07 · **Change:** minor (chart-data-table keys pass the series index to the shared combo plot-kind rule, restoring compilation after #1150; earlier: doughnut charts: every series is a concentric ring, the first series innermost; hole size and first slice angle kept; rotated slices cover their own sweep; legend names categories; earlier: charts resize from eight handles, chart data tables, legend keys and borders, native XLSX round-trip and print/PDF; earlier: selected chart source outlines stay beneath floating objects) · **Target:** Microsoft Excel (Microsoft 365), Excel for Mac 16.113.4
+> **Last reviewed:** 2026-10-18 · **Last updated:** 2026-12-24 · **Change:** minor (a chart read from XLSX keeps its styling on save; earlier: chart-data-table keys pass the series index to the shared combo plot-kind rule, restoring compilation after #1150; earlier: doughnut charts: every series is a concentric ring, the first series innermost; hole size and first slice angle kept; rotated slices cover their own sweep; legend names categories; earlier: charts resize from eight handles, chart data tables, legend keys and borders, native XLSX round-trip and print/PDF; earlier: selected chart source outlines stay beneath floating objects) · **Target:** Microsoft Excel (Microsoft 365), Excel for Mac 16.113.4
 
 Excel's chart types and chart elements against Celdas. Part of
 [target-app-parity.md](target-app-parity.md). **Breadth ~50%, ready ~30%, 40–60 h** (estimated).
@@ -81,11 +81,15 @@ Format reference: [Microsoft's DrawingML data table documentation](https://learn
 
 ## XLSX round-trip
 
-Charts are read from and written to DrawingML chart parts, but only the fields the model holds
-survive: anything else (label options, per-point formats, reverse axis order, chartex
-extensions) is lost when Celdas saves a workbook it opened. That is the main reason charts are
-**~30% ready**: a user who opens an Excel workbook with charts and saves it gets simpler charts
-back.
+Charts are read from and written to DrawingML chart parts. A chart read from a file keeps its part:
+text and shape properties, theme colours, line styles, point fills, data label formats, print
+settings and its style and colour parts are written back, and a save applies to that part only what
+was edited in Celdas. Cached values follow the cells. What is still lost: a chart whose type or
+series groups were changed is written afresh from the model, header pictures and embedded user
+shapes are dropped, charts in the Microsoft 2016 kinds (chartex) are written from the model, and the
+JSON format does not keep the part. Celdas draws these charts in its own style, so the on-screen look
+is simpler than the saved file. That, and the missing options, is why charts are **~30% ready**. Not
+opened in Excel.
 
 Series data, categories and names may refer to defined names, as dynamic (OFFSET) ranges do:
 Excel writes a workbook-scoped name as `[0]!Name` in `<c:f>`. Celdas reads it as the bare
@@ -96,7 +100,7 @@ are (#1686). Such series get no `numCache`/`strCache` on save (#1690).
 
 ## Work (40–60 h)
 
-1. Preserve unmodelled chart XML on round-trip (keep the original part, patch only edited fields): 6–10 h.
+1. Keep the styling through a change of chart type, and draw the file's text and shape styling: 6–10 h.
 2. Label options, gridlines per axis, legend formatting, reverse order and crossing point (axis scaling landed): 6–10 h.
 3. Format Trendline pane (trendlines and error bars landed): 2–4 h.
 4. Per-element Format pane parity, smoothed lines, exploded pie, pie/bar of pie, 100% variants: 8–12 h.
@@ -107,6 +111,7 @@ are (#1686). Such series get no `numCache`/`strCache` on save (#1690).
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-24 | minor | XLSX: a chart read from a file keeps its part (text and shape properties, theme colours, point fills, style and colour parts) and a save applies only what was edited. Checked with two Apache POI workbooks (byte-identical chart parts after open and save); not opened in Excel. Readiness estimates unchanged. |
 | 2026-12-03 | minor | Axis options (minimum, maximum, major unit, logarithmic scale, number format) on the value axis and the scatter X axis, and error bars (fixed, percent, standard deviation, standard error, custom) on column, bar, line, scatter and bubble series: modelled, drawn, round-tripped through XLSX, `chart.set` `valueAxis`/`xAxis`/`errorBars` and Format Chart pane sections. Readiness estimates unchanged. |
 | 2026-11-07 | minor | Chart-data-table keys use the shared plot-kind helper with their series index after #1150. A focused regression checks the first combo series uses a column key and later series use line keys. No readiness score change. |
 | 2026-11-02 | minor | Charts move and resize from eight handles, each moving only its own edges (#190); resizing leaves the work list (1–2 h, within the 40–60 h rounding) |

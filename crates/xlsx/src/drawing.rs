@@ -9,7 +9,9 @@
 use std::fmt::Write as _;
 
 use celdas_core::{CellRef, MAX_COLS, MAX_ROWS};
-use celdas_model::{Anchor, AnchorMode, Color, Image, Shape, ShapeFormat, ShapeKind, ShapeTextAlign, ShapeTextAnchor, Sheet, Theme};
+use celdas_model::{
+    Anchor, AnchorMode, Chart, ChartPart, Color, Image, Shape, ShapeFormat, ShapeKind, ShapeTextAlign, ShapeTextAnchor, Sheet, Theme,
+};
 
 use crate::IoError;
 use crate::read::Ctx;
@@ -159,6 +161,26 @@ fn mime_for(name: &str) -> &'static str {
     }
 }
 
+/// Remembers the part a chart was read from, with its style and colour parts.
+fn keep_chart(cx: &mut Ctx<'_>, part: &str, ch: &mut Chart) -> Result<(), IoError> {
+    let Some(xml) = cx.pkg.read(part)?.and_then(|b| crate::chart_kept::prepare(&b)) else { return Ok(()) };
+    let mut parts = Vec::new();
+    for rel in cx.pkg.rels(part)?.into_iter().filter(|r| !r.external) {
+        let (rel_type, content_type) = match rel.kind.as_str() {
+            "chartStyle" => (crate::chartex::REL_STYLE, crate::chartex::CT_STYLE),
+            "chartColorStyle" => (crate::chartex::REL_COLORS, crate::chartex::CT_COLORS),
+            _ => continue,
+        };
+        if parts.len() < 2
+            && let Some(data) = cx.pkg.read(&rel.target)?.filter(|d| d.len() <= 1024 * 1024)
+        {
+            parts.push(ChartPart { rel_type: rel_type.to_string(), content_type: content_type.to_string(), data });
+        }
+    }
+    ch.keep_source(xml, parts);
+    Ok(())
+}
+
 pub fn read_drawing(cx: &mut Ctx<'_>, part: &str, sheet: &mut Sheet) -> Result<(), IoError> {
     let Some(x) = cx.optional_xml(part)? else { return Ok(()) };
     let rels = cx.pkg.rels(part)?;
@@ -228,6 +250,9 @@ pub fn read_drawing(cx: &mut Ctx<'_>, part: &str, sheet: &mut Sheet) -> Result<(
                                     ch.id = cx.next_object_id();
                                     ch.anchor = anchor;
                                     ch.name = obj.path(&["nvGraphicFramePr", "cNvPr"]).and_then(|c| c.attr("name")).unwrap_or("").to_string();
+                                    if !chartex {
+                                        keep_chart(cx, &target, &mut ch)?;
+                                    }
                                     sheet.charts.push(ch);
                                 }
                                 None => cx.warn(format!("chart {target} has no supported plot and was skipped")),

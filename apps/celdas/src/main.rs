@@ -1,6 +1,6 @@
 //! Celdas desktop app.
 //!
-//! Usage: `celdas [--control <port> [--control-token <token>]] [--sample <name>] [files…]`
+//! Usage: `celdas [--control <port> [--control-token <token>]] [--sample <name>] [--mcp] [files…]`
 //!
 //! `--control <port>` (or `CELDAS_CONTROL_PORT`) starts a localhost JSON-lines control
 //! server: `{"id":1,"method":"ui.inspect","params":{}}` → `{"id":1,"ok":true,"result":…}`.
@@ -291,16 +291,24 @@ fn open_with_system(target: &str) {
     }
 }
 
-fn icon() -> Option<egui::IconData> {
-    #[cfg(target_os = "macos")]
-    let bytes = include_bytes!("../../../assets/app-icon/celdas-macos-512.png");
-    #[cfg(not(target_os = "macos"))]
-    let bytes = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/dev.danielmiguelt.Celdas.png");
-    let img = image::load_from_memory(bytes).ok()?.to_rgba8();
-    Some(egui::IconData { width: img.width(), height: img.height(), rgba: img.into_raw() })
+/// `celdas --mcp`: an agent started this copy to reach the window that is open. It carries its
+/// messages between standard input and output, and opens no window.
+fn agent_pipe() {
+    if !nodalia_assistant::live::wanted() {
+        return;
+    }
+    let code = match nodalia_assistant::live::stdio("celdas", "Celdas") {
+        Ok(()) => 0,
+        Err(e) => {
+            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("celdas: {e}\n"));
+            1
+        }
+    };
+    std::process::exit(code);
 }
 
 fn main() -> eframe::Result<()> {
+    agent_pipe();
     // A confined launcher run (`celdas_sandbox::launch_command`) comes before everything else:
     // it opens no window, writes no log, and becomes the program it confines.
     let raw: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
@@ -410,9 +418,9 @@ fn main() -> eframe::Result<()> {
     if app.ndl_window_controls {
         viewport = viewport.with_decorations(false);
     }
-    if let Some(i) = icon() {
-        viewport = viewport.with_icon(i);
-    }
+    // The drawing the person chose in Preferences; the official one until they do.
+    let icon = nodalia_app_icon::Chooser::load(&nodalia_app_icon::apps::CELDAS, config_dir().filter(|_| prefs_enabled()));
+    viewport = viewport.with_icon(icon.window_icon());
     let window_builder = viewport.clone();
     let options = eframe::NativeOptions { viewport, ..Default::default() };
     #[cfg(unix)]
@@ -458,15 +466,18 @@ fn main() -> eframe::Result<()> {
     let opener = &opener;
     // The app waits here until a start gets as far as creating it; a start that fails before
     // (no graphics adapter, device or surface) leaves it here for the next attempt.
-    let pending = std::cell::Cell::new(Some(app));
+    let pending = std::cell::Cell::new(Some((app, icon)));
     let run = |options: eframe::NativeOptions| {
         eframe::run_native(
             "Celdas",
             options,
             Box::new(|cc| {
-                let Some(mut app) = pending.take() else {
+                let Some((mut app, icon)) = pending.take() else {
                     return Err("the app was already created".into());
                 };
+                if let Err(e) = icon.install(&cc.egui_ctx) {
+                    log::warn!("the app icon was not shown in the system: {e}");
+                }
                 SheetApp::setup_context_for_language(&cc.egui_ctx, app.ui.dark, app.ui.language);
                 if let Some(port) = control_port {
                     match control_server::start(port, control_token.clone(), cc.egui_ctx.clone()) {
