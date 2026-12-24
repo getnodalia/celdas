@@ -87,7 +87,9 @@ fn general_pane(app: &mut SheetApp, ui: &mut Ui, lang: Language, look: &office::
         if let Some(tag) = office_prefs::dropdown_row(ui, look, lang.tr("Regional format"), "region", &current, &regions) {
             app.run_or_alert("app.region.set", json!({"region": tag}));
         }
+        ui.label("");
         ui.weak(crate::regional::sample());
+        ui.end_row();
         let mut name = app.session.prefs.user_name.clone();
         if office_prefs::text_row(ui, look, lang.tr("Your name (comments)"), &mut name) {
             app.run_or_alert("options.set", json!({"userName": name}));

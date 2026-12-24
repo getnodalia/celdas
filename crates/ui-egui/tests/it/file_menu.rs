@@ -197,6 +197,15 @@ fn file_options_opens_the_options_page_and_pages_are_reachable_by_command() {
 }
 
 #[test]
+fn the_number_sample_under_the_regional_format_pushes_no_row_aside() {
+    let mut h = harness(Services::default());
+    h.state_mut().run("file.options", serde_json::json!({})).unwrap();
+    h.run_steps(3);
+    let left = |label: &str| h.get_by_role_and_label(egui::accesskit::Role::Label, label).rect().left();
+    assert!((left("Your name (comments)") - left("Regional format")).abs() < 1.0);
+}
+
+#[test]
 fn translated_options_headings_show_no_context_prefix() {
     for language in [Language::Fr, Language::Sr, Language::Nl, Language::Ro] {
         let mut h = harness(Services::default());
