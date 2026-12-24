@@ -1,6 +1,6 @@
 //! Celdas desktop app.
 //!
-//! Usage: `celdas [--control <port> [--control-token <token>]] [--sample <name>] [files…]`
+//! Usage: `celdas [--control <port> [--control-token <token>]] [--sample <name>] [--mcp] [files…]`
 //!
 //! `--control <port>` (or `CELDAS_CONTROL_PORT`) starts a localhost JSON-lines control
 //! server: `{"id":1,"method":"ui.inspect","params":{}}` → `{"id":1,"ok":true,"result":…}`.
@@ -291,7 +291,24 @@ fn open_with_system(target: &str) {
     }
 }
 
+/// `celdas --mcp`: an agent started this copy to reach the window that is open. It carries its
+/// messages between standard input and output, and opens no window.
+fn agent_pipe() {
+    if !nodalia_assistant::live::wanted() {
+        return;
+    }
+    let code = match nodalia_assistant::live::stdio("celdas", "Celdas") {
+        Ok(()) => 0,
+        Err(e) => {
+            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("celdas: {e}\n"));
+            1
+        }
+    };
+    std::process::exit(code);
+}
+
 fn main() -> eframe::Result<()> {
+    agent_pipe();
     // A confined launcher run (`celdas_sandbox::launch_command`) comes before everything else:
     // it opens no window, writes no log, and becomes the program it confines.
     let raw: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();

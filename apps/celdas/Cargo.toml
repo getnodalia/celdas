@@ -11,6 +11,7 @@ description = "Celdas desktop app"
 workspace = true
 
 [dependencies]
+nodalia-assistant = { workspace = true }
 nodalia-open = { workspace = true }
 celdas-engine = { workspace = true }
 celdas-ui-egui = { workspace = true }

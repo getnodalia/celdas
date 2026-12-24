@@ -94,7 +94,13 @@ impl SheetApp {
 
     pub(crate) fn assistant_mut(&mut self, ctx: &egui::Context) -> &mut Assistant {
         let ctx = ctx.clone();
-        self.assistant.get_or_insert_with(|| Assistant::for_app("celdas", Arc::new(move || ctx.request_repaint())))
+        self.assistant.get_or_insert_with(|| {
+            let wake = Arc::new(move || {
+                ctx.request_repaint();
+                ctx.send_viewport_cmd(egui::ViewportCommand::RequestPaintWhileHidden);
+            });
+            Assistant::for_app("celdas", wake).reachable_as("celdas", env!("CARGO_PKG_VERSION"))
+        })
     }
 
     /// Runs `f` with the assistant and a host over the active workbook. The assistant lives in the
@@ -171,9 +177,13 @@ impl SheetApp {
         ctx.request_repaint();
     }
 
-    /// Runs the model's pending tool calls and moves its answer along. Called once a frame.
+    /// Runs the model's pending tool calls, moves its answer along and answers the person's own
+    /// agents. Called once a frame, also while the window is hidden.
     pub(crate) fn poll_assistant(&mut self, ctx: &egui::Context) {
-        if self.assistant.is_none() {
+        // An agent must find the window before anyone has opened the chat. A drag in progress
+        // is the person's own edit: a call waits for it.
+        self.assistant_mut(ctx);
+        if ctx.input(|i| i.pointer.any_down()) {
             return;
         }
         if self.with_assistant(ctx, |a, host| a.poll(host)) {
