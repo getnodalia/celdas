@@ -707,6 +707,7 @@ dependencies = [
  "image",
  "log",
  "muda",
+ "nodalia-app-icon",
  "nodalia-global-menu",
  "nodalia-open",
  "nodalia-print",
@@ -888,6 +889,7 @@ dependencies = [
  "epaint_default_fonts",
  "image",
  "log",
+ "nodalia-app-icon",
  "nodalia-assistant",
  "nodalia-caption",
  "nodalia-theme",
@@ -3167,6 +3169,19 @@ dependencies = [
  "cfg-if",
  "cfg_aliases",
  "libc",
+]
+
+[[package]]
+name = "nodalia-app-icon"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=78e5aad7bb3fb241d80b66b5eb6102df0c8ce9ab#78e5aad7bb3fb241d80b66b5eb6102df0c8ce9ab"
+dependencies = [
+ "egui",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "png",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]

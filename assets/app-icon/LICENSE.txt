@@ -1,14 +1,11 @@
 Celdas app icon (celdas.svg, celdas-small.svg and every file derived from them in this
 directory, and the web favicon where the project has one).
 
-The icon is a drawing of Blaise Pascal in flat tones, after the portrait below. It belongs to
-the Nodalia icon family: one historical figure per app.
+The icon is the face of Blaise Pascal, an original drawing by Nodalia written in code in
+nodalia-design's packages/app-icon. No portrait or other picture is traced or copied. It belongs
+to the Nodalia icon family: one historical figure per app.
 
-Source portrait: "Blaise Pascal Versailles.JPG", a 17th-century painting, from Wikimedia Commons
-(https://commons.wikimedia.org/wiki/File:Blaise_Pascal_Versailles.JPG).
-Status of the source: public domain.
-
-The derived icon is licensed like the rest of the project, under either of
+The drawing is licensed like the rest of the project, under either of
 
   * Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
   * MIT license (https://opensource.org/licenses/MIT)

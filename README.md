@@ -86,7 +86,7 @@ cargo run --release -p celdas
 | Area | State |
 |---|---|
 | Package and binary names | Done: `celdas`, `dev.danielmiguelt.Celdas` |
-| App icon | Done: portrait of Blaise Pascal |
+| App icon | Done: the face of Blaise Pascal, with two more drawings to choose in Preferences |
 | Nodalia interface | Done: Nodalia theme and icons, rounded islands, main menu, Nodalia window controls on Linux |
 | Global menu | Done: the desktop's top bar on Nodalix (Linux), the menu bar on macOS |
 | Installable packages | Linux, macOS (DMG) and Windows, with the in-app updater |

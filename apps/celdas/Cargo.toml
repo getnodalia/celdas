@@ -16,6 +16,7 @@ celdas-engine = { workspace = true }
 celdas-ui-egui = { workspace = true }
 celdas-sandbox = { workspace = true }
 eframe = { workspace = true, features = ["default_fonts", "wgpu", "accesskit", "wayland", "x11", "clipboard"] }
+nodalia-app-icon = { workspace = true }
 egui = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }
