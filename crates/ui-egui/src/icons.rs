@@ -345,18 +345,31 @@ pub fn paint_accent(p: &Painter, rect: Rect, icon: Icon, c: Color32, accent: Opt
     paint_with(p, rect, icon, c, &Palette { accent, ..Palette::of(&Tokens::get(p.ctx())) });
 }
 
-/// Draws `icon` as the plain NDL glyph in one ink, regular weight: the title bar and the status
-/// bar use it so a row of small icons reads as a set (the colour drawings are for the ribbon).
-/// Falls back to [`paint`] when the set has no glyph.
-pub fn paint_plain(p: &Painter, rect: Rect, icon: Icon, ink: Color32) {
+/// Draws `icon` as Nodalia's system icon, as the Creator apps do: the suite drawing in `ink`
+/// with one node in `accent`. The title bar uses it. The set has no drawing for some commands
+/// (undo, redo), which keep their glyph; [`paint`] is the last resort.
+pub fn paint_system(p: &Painter, rect: Rect, icon: Icon, ink: Color32, accent: Color32) {
     let side = rect.width().min(rect.height());
     let r = Rect::from_center_size(rect.center(), vec2(side, side));
-    if let Some(ndl) = nodalia_theme::icons::get(ndl_name(icon))
-        && nodalia_theme::icons::paint(p, r, ndl, nodalia_theme::icons::Style::regular(ink))
+    if let Some(ndl) = nodalia_theme::icons::get(system_name(icon))
+        && nodalia_theme::icons::suite::paint_tool(p, r, ndl, ink, accent)
     {
         return;
     }
     paint(p, rect, icon, ink);
+}
+
+/// [`paint_system`] in one ink, node included: the status bar is monochrome.
+pub fn paint_mono(p: &Painter, rect: Rect, icon: Icon, ink: Color32) {
+    paint_system(p, rect, icon, ink, ink);
+}
+
+/// The suite's name for `icon` where it differs from the ribbon's.
+fn system_name(icon: Icon) -> &'static str {
+    match icon {
+        Icon::Normal => "view-normal",
+        _ => ndl_name(icon),
+    }
 }
 
 /// Draws `icon` on the sheet, which stays white in both themes, so with the light palette.
@@ -1362,6 +1375,20 @@ mod tests {
             ("spellcheck", Icon::Spell),
         ] {
             assert_eq!(ndl_name(icon), ndl, "{icon:?}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod system_icon_tests {
+    use super::*;
+
+    /// The title and status bars draw the redesigned suite icons, not the old plain glyphs.
+    #[test]
+    fn bar_icons_have_a_suite_drawing() {
+        let bars = [Icon::Home, Icon::Save, Icon::Comment, Icon::Search, Icon::Normal, Icon::PageLayout, Icon::PageBreak];
+        for icon in bars {
+            assert!(nodalia_theme::icons::suite::get(system_name(icon)).is_some(), "{}", system_name(icon));
         }
     }
 }
