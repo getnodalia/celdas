@@ -27,9 +27,7 @@ celdas-ui-egui = { path = "crates/ui-egui" }
 celdas-mcp = { path = "crates/mcp" }
 celdas-pdf = { path = "crates/pdf" }
 celdas-math = { path = "crates/math" }
-# Every nodalia-libs crate (nodalia-window and the file-format crates here, nodalia-ui in
-# ui-egui, nodalia-print in the app, nodalia-web-api and nodalia-web-host in the web app) comes from one
-# nodalia-libs revision.
+# UI and web consumers pin the independent Foundation libraries separately from the format crates.
 # The system's regional formats: decimal separator, grouping, dates and money.
 nodalia-region = { git = "https://github.com/getnodalia/nodalia-design", rev = "52cb30424ba9668129deaf54a210c6ba4ea83802" }
 # In-app updates from this app's GitHub releases, with the update windows for egui.
