@@ -48,7 +48,7 @@ nodalia-stream-codecs = { git = "https://github.com/getnodalia/foundation", rev 
 nodalia-cfb = { git = "https://github.com/getnodalia/foundation", rev = "57933793e2a2ef8904338640547fdfd673cbc0f9", version = "0.1.0" }
 nodalia-offcrypto = { git = "https://github.com/getnodalia/foundation", rev = "57933793e2a2ef8904338640547fdfd673cbc0f9", version = "0.1.0" }
 # Legacy 8-bit code pages (Mac OS Roman, Windows pages): a VBA project stores its source in one.
-nodalia-codepage = { git = "https://github.com/getnodalia/foundation", rev = "57933793e2a2ef8904338640547fdfd673cbc0f9", version = "0.1.0" }
+nodalia-codepage = { git = "https://github.com/getnodalia/foundation", rev = "98a42a44e8260daa522c950fb3f2a79a62761b12", version = "1.0.0" }
 # OPC zip packages (parts, relationships, the zip writer) under `crates/xlsx/src/package.rs`.
 nodalia-opc = { git = "https://github.com/getnodalia/foundation", rev = "57933793e2a2ef8904338640547fdfd673cbc0f9", version = "0.1.0" }
 # Delimited text (CSV, TSV) and SYLK; `crates/xlsx/src/csv.rs` and `crates/engine/src/io/sylk.rs`
