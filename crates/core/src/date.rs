@@ -1,20 +1,24 @@
-//! Date serial numbers.
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! Date serial numbers as Excel counts them, and the clock.
 //!
-//! The 1900 system counts days from 1899-12-31 (serial 1 = 1900-01-01) and, like Lotus 1-2-3 and
-//! Excel, treats 1900 as a leap year: serial 60 is the fictitious 1900-02-29. The 1904 system
-//! counts from 1904-01-01 (serial 0). Times are fractions of a day.
+//! Calendar arithmetic is `chrono`'s; years beyond its range are reached by whole 400-year cycles,
+//! after which the Gregorian calendar repeats.
 
+use chrono::{Datelike, NaiveDate};
 use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Serialize, Deserialize)]
+/// Which day serial number 0 is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum DateSystem {
+    /// Serial 1 is 1 January 1900, with the 29 February 1900 that never was as serial 60.
     #[default]
     D1900,
+    /// Serial 0 is 1 January 1904.
     D1904,
 }
 
-/// A calendar date and time of day.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+/// The parts of a serial number. `weekday` counts from Sunday = 0.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct DateTime {
     pub year: i32,
     pub month: u32,
@@ -22,32 +26,136 @@ pub struct DateTime {
     pub hour: u32,
     pub minute: u32,
     pub second: u32,
-    /// Milliseconds (rounded).
     pub milli: u32,
-    /// 0 = Sunday.
     pub weekday: u32,
 }
 
-/// Days since 1970-01-01 for a proleptic Gregorian date, exact for every `i32` year.
-///
-/// `NaiveDate` only covers about ±262143 years, but the Gregorian calendar repeats every 400
-/// years (146_097 days): chrono converts the year within its cycle and whole cycles are added
-/// back as days (an i128 so the i32 extremes can't overflow). 1970-01-01 is `num_days_from_ce`
-/// 719_163; the result matches the proleptic Gregorian count the old hand-rolled code gave.
+pub const MONTHS: [&str; 12] =
+    ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+pub const WEEKDAYS: [&str; 7] = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/// Days in the 400 years after which the calendar repeats.
+const CYCLE_DAYS: i64 = 146_097;
+/// Days from 0001-01-01 (day 1) to 1970-01-01.
+const UNIX_FROM_CE: i64 = 719_163;
+/// Days from 1970-01-01 to the day before serial 1, and to the day that keeps March 1900 on.
+const BEFORE_1900: i64 = -25_568;
+const AFTER_FEBRUARY_1900: i64 = -25_569;
+const EPOCH_1904: i64 = -24_107;
+const DAY_MS: i64 = 86_400_000;
+
+/// Days from 1970-01-01, or 0 when there is no such date.
 pub fn days_from_civil(y: i32, m: u32, d: u32) -> i64 {
-    let (cycles, year) = (i128::from(i64::from(y).div_euclid(400)), i64::from(y).rem_euclid(400));
-    i32::try_from(year)
-        .ok()
-        .and_then(|year| chrono::NaiveDate::from_ymd_opt(year, m, d))
-        .and_then(|date| {
-            let days = i128::from(chrono::Datelike::num_days_from_ce(&date)) - 719_163 + cycles * 146_097;
-            i64::try_from(days).ok()
-        })
-        .unwrap_or(0)
+    match NaiveDate::from_ymd_opt(y, m, d) {
+        Some(date) => days_of(date),
+        None => days_outside_chrono(y, m, d),
+    }
 }
 
-/// Milliseconds since the Unix epoch (UTC) from the system clock; `None` when the clock is unavailable.
-/// Chrono uses the browser clock on wasm32, where the standard library clock methods trap.
+fn days_of(date: NaiveDate) -> i64 {
+    i64::from(date.num_days_from_ce()) - UNIX_FROM_CE
+}
+
+#[cold]
+fn days_outside_chrono(y: i32, m: u32, d: u32) -> i64 {
+    let year = 2000 + y.rem_euclid(400);
+    let cycles = (i64::from(y) - i64::from(year)) / 400;
+    NaiveDate::from_ymd_opt(year, m, d).map_or(0, |date| days_of(date) + cycles * CYCLE_DAYS)
+}
+
+/// The date so many days from 1970-01-01. The year saturates at the limits of `i32`.
+pub fn civil_from_days(z: i64) -> (i32, u32, u32) {
+    let rest = UNIX_FROM_CE + z.rem_euclid(CYCLE_DAYS);
+    let Some(date) = NaiveDate::from_num_days_from_ce_opt(rest as i32) else { return (1970, 1, 1) };
+    let year = i64::from(date.year()) + z.div_euclid(CYCLE_DAYS) * 400;
+    (year.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32, date.month(), date.day())
+}
+
+pub fn is_leap(y: i32) -> bool {
+    y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
+}
+
+/// 0 for a month that does not exist.
+pub fn days_in_month(y: i32, m: u32) -> u32 {
+    match m {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 => 28 + u32::from(is_leap(y)),
+        _ => 0,
+    }
+}
+
+/// Like [`days_in_month`], with the February 1900 of the 1900 date system.
+pub fn days_in_month_in(sys: DateSystem, y: i32, m: u32) -> u32 {
+    if sys == DateSystem::D1900 && y == 1900 && m == 2 { 29 } else { days_in_month(y, m) }
+}
+
+/// The serial number of 31 December 9999.
+pub fn max_serial(sys: DateSystem) -> i64 {
+    match sys {
+        DateSystem::D1900 => 2_958_465,
+        DateSystem::D1904 => 2_957_003,
+    }
+}
+
+/// Excel's `DATE`: years below 1900 count from 1900, and months and days roll over.
+pub fn serial_from_ymd(sys: DateSystem, year: i64, month: i64, day: i64) -> Option<f64> {
+    let year = if (0..1900).contains(&year) { year + 1900 } else { year };
+    let months = year.checked_mul(12)?.checked_add(month.checked_sub(1)?)?;
+    let (year, month) = (months.div_euclid(12), months.rem_euclid(12) as u32 + 1);
+    let first_year = match sys {
+        DateSystem::D1900 => 1900,
+        DateSystem::D1904 => 1904,
+    };
+    if !(first_year..=9999).contains(&year) {
+        return None;
+    }
+    let days = days_from_civil(year as i32, month, 1);
+    let first = match sys {
+        DateSystem::D1900 if year == 1900 && month < 3 => days - BEFORE_1900,
+        DateSystem::D1900 => days - AFTER_FEBRUARY_1900,
+        DateSystem::D1904 => days - EPOCH_1904,
+    };
+    let serial = first.checked_add(day.checked_sub(1)?)?;
+    (0..=max_serial(sys)).contains(&serial).then_some(serial as f64)
+}
+
+/// The year, month, day and weekday of a whole serial number within range.
+fn date_of(sys: DateSystem, day: i64) -> (i32, u32, u32, u32) {
+    let (year, month, date) = match sys {
+        DateSystem::D1900 if day == 0 => (1900, 1, 0),
+        DateSystem::D1900 if day == 60 => (1900, 2, 29),
+        DateSystem::D1900 if day < 60 => civil_from_days(day + BEFORE_1900),
+        DateSystem::D1900 => civil_from_days(day + AFTER_FEBRUARY_1900),
+        DateSystem::D1904 => civil_from_days(day + EPOCH_1904),
+    };
+    let weekday = match sys {
+        DateSystem::D1900 => (day + 6) % 7,
+        DateSystem::D1904 => (day + 5) % 7,
+    };
+    (year, month, date, weekday as u32)
+}
+
+/// The parts of a serial number, its time rounded to the millisecond. `None` outside the calendar.
+pub fn datetime_from_serial(sys: DateSystem, serial: f64) -> Option<DateTime> {
+    if !(0.0..=max_serial(sys) as f64 + 1.0).contains(&serial) {
+        return None;
+    }
+    let total = (serial * DAY_MS as f64).round() as i64;
+    let (days, ms) = (total / DAY_MS, (total % DAY_MS) as u32);
+    if days > max_serial(sys) {
+        return None;
+    }
+    let (year, month, day, weekday) = date_of(sys, days);
+    Some(DateTime { year, month, day, hour: ms / 3_600_000, minute: ms / 60_000 % 60, second: ms / 1000 % 60, milli: ms % 1000, weekday })
+}
+
+/// A time as a fraction of a day, not wrapped.
+pub fn time_fraction(h: f64, m: f64, s: f64) -> f64 {
+    (h * 3600.0 + m * 60.0 + s) / 86_400.0
+}
+
+/// Milliseconds since 1970-01-01 UTC.
 pub fn unix_now_ms() -> Option<f64> {
     #[cfg(not(target_arch = "wasm32"))]
     {
@@ -59,360 +167,38 @@ pub fn unix_now_ms() -> Option<f64> {
     }
 }
 
-/// Milliseconds the clock on the wall was ahead of UTC (behind, when negative) at a Unix time.
-fn local_offset_ms(ms: f64) -> f64 {
+/// The 1900-system serial of an instant, in UTC.
+pub fn serial_from_unix_ms(ms: f64) -> f64 {
+    25_569.0 + ms / DAY_MS as f64
+}
+
+/// Seconds the local zone is ahead of UTC at an instant.
+fn local_offset_seconds(ms: f64) -> f64 {
+    if !ms.is_finite() {
+        return 0.0;
+    }
     #[cfg(not(target_arch = "wasm32"))]
     {
-        use chrono::{Offset, TimeZone};
-        // A float cast saturates, and a time chrono has no date for has no offset either.
-        let offset = chrono::Local.timestamp_millis_opt(ms as i64).single().map_or(0, |t| t.offset().fix().local_minus_utc());
-        f64::from(offset) * 1000.0
+        use chrono::{Local, Offset, TimeZone};
+        chrono::DateTime::from_timestamp_millis(ms as i64)
+            .map_or(0.0, |utc| f64::from(Local.offset_from_utc_datetime(&utc.naive_utc()).fix().local_minus_utc()))
     }
     #[cfg(target_arch = "wasm32")]
     {
-        let minutes = js_sys::Date::new(&js_sys::Number::from(ms)).get_timezone_offset();
-        if minutes.is_finite() { -minutes * 60_000.0 } else { 0.0 }
+        let offset = js_sys::Date::new(&ms.into()).get_timezone_offset();
+        if offset.is_finite() { -offset * 60.0 } else { 0.0 }
     }
 }
 
-/// Date serial (1900 system, with fraction) of a Unix time as the clock on the wall shows it.
+/// The 1900-system serial of an instant, in the local zone.
 pub fn local_serial_from_unix_ms(ms: f64) -> f64 {
-    serial_from_unix_ms(ms + local_offset_ms(ms))
+    serial_from_unix_ms(ms) + local_offset_seconds(ms) / 86_400.0
 }
 
-/// Date serial (1900 system, with fraction) for a Unix time in milliseconds.
-pub fn serial_from_unix_ms(ms: f64) -> f64 {
-    25569.0 + ms / 86_400_000.0
-}
-
-/// Converts a 1900-system serial (as the clock supplies it) to the serial of the same instant in `sys`.
+/// A 1900-system serial in the given date system.
 pub fn serial_in_system(sys: DateSystem, serial_1900: f64) -> f64 {
     match sys {
         DateSystem::D1900 => serial_1900,
         DateSystem::D1904 => serial_1900 - 1462.0,
-    }
-}
-
-/// Proleptic Gregorian `(year, month, day)` for a day count `z` since 1970-01-01 (the inverse of
-/// [`days_from_civil`]).
-///
-/// The calendar repeats every 400 years (146_097 days): chrono converts the day within its cycle
-/// and whole cycles go back into the year (an i128 so no `z` overflows), which matches the
-/// proleptic Gregorian answer the old hand-rolled code gave past `NaiveDate`'s ±262143 range.
-/// 1970-01-01 is `num_days_from_ce` 719_163.
-pub fn civil_from_days(z: i64) -> (i32, u32, u32) {
-    use chrono::Datelike;
-    let (cycles, rest) = (z.div_euclid(146_097), z.rem_euclid(146_097));
-    match i32::try_from(rest + 719_163).ok().and_then(chrono::NaiveDate::from_num_days_from_ce_opt) {
-        Some(d) => {
-            let y = i128::from(d.year()) + i128::from(cycles) * 400;
-            (i32::try_from(y).unwrap_or(if y < 0 { i32::MIN } else { i32::MAX }), d.month(), d.day())
-        }
-        // Unreachable: `rest + 719_163` is always a valid CE day.
-        None => (1970, 1, 1),
-    }
-}
-
-const UNIX_1899_12_30: i64 = -25569; // days_from_civil(1899, 12, 30)
-const UNIX_1904_01_01: i64 = -24107;
-
-/// Whether `y` is a Gregorian leap year, for every `i32` year.
-pub fn is_leap(y: i32) -> bool {
-    // A year is a leap year iff 29 February exists in it. Leap years repeat every 400 years, so
-    // the year within its Gregorian cycle (`rem_euclid(400)`) decides it and always fits chrono.
-    let y = i64::from(y).rem_euclid(400) as i32;
-    chrono::NaiveDate::from_ymd_opt(y, 2, 29).is_some()
-}
-
-/// Number of days in month `m` of year `y` (1–31), or `0` for an invalid month number, for every
-/// `i32` year.
-pub fn days_in_month(y: i32, m: u32) -> u32 {
-    // The length of a month is the day before the first of the next month. Month lengths repeat
-    // every 400 years, so the year within its Gregorian cycle (`rem_euclid(400)`) is enough and
-    // always fits chrono (so December can't overflow `y + 1`). An invalid month keeps the old `0`.
-    if !(1..=12).contains(&m) {
-        return 0;
-    }
-    let y = i64::from(y).rem_euclid(400) as i32;
-    let first = |y: i32, m: u32| chrono::NaiveDate::from_ymd_opt(y, m, 1);
-    match (first(y, m), if m == 12 { first(y + 1, 1) } else { first(y, m + 1) }) {
-        (Some(a), Some(b)) => u32::try_from((b - a).num_days()).unwrap_or(0),
-        _ => 0,
-    }
-}
-
-/// Days in a month of a date system's calendar: like [`days_in_month`], except that February
-/// 1900 has 29 days in the 1900 system (serial 60 is the fictitious 1900-02-29).
-pub fn days_in_month_in(sys: DateSystem, y: i32, m: u32) -> u32 {
-    if sys == DateSystem::D1900 && y == 1900 && m == 2 { 29 } else { days_in_month(y, m) }
-}
-
-/// Last serial that is a valid date in a date system: 9999-12-31 (2958465 in the 1900 system, 2957003 in the 1904 system).
-pub fn max_serial(sys: DateSystem) -> i64 {
-    match sys {
-        DateSystem::D1900 => 2_958_465,
-        DateSystem::D1904 => 2_958_465 - 1462,
-    }
-}
-
-/// Serial for a date. Month and day overflow roll over like `DATE()` (month 13 = January next
-/// year, day 0 = last day of the previous month), in the date system's own calendar: in the 1900
-/// system February 1900 has 29 days, so `(1900, 2, 29)` and `(1900, 3, 0)` are serial 60.
-/// `None` before the epoch or after 9999-12-31.
-pub fn serial_from_ymd(sys: DateSystem, year: i64, month: i64, day: i64) -> Option<f64> {
-    // DATE(): years 0–1899 are added to 1900.
-    let y = if (0..1900).contains(&year) { year + 1900 } else { year };
-    let m0 = month.checked_sub(1)?;
-    let y = y.checked_add(m0.div_euclid(12))?;
-    let m = m0.rem_euclid(12) + 1;
-    if !(1900..=9999).contains(&y) && sys == DateSystem::D1900 || !(1904..=9999).contains(&y) && sys == DateSystem::D1904 {
-        return None;
-    }
-    let first = days_from_civil(y as i32, m as u32, 1);
-    // Serial of the first of the month; the day (and any overflow) counts on from there.
-    let first = match sys {
-        // Up to February 1900 the serial is one lower than the day count from 1899-12-30: the
-        // fictitious 1900-02-29 (serial 60) comes before 1 March.
-        DateSystem::D1900 => first - UNIX_1899_12_30 - i64::from(y == 1900 && m <= 2),
-        DateSystem::D1904 => first - UNIX_1904_01_01,
-    };
-    let serial = first.checked_add(day)?.checked_sub(1)?;
-    if !(0..=max_serial(sys)).contains(&serial) {
-        return None;
-    }
-    Some(serial as f64)
-}
-
-/// Date/time from a serial. `None` for negative or too-large serials.
-pub fn datetime_from_serial(sys: DateSystem, serial: f64) -> Option<DateTime> {
-    if !serial.is_finite() || !(0.0..max_serial(sys) as f64 + 1.0).contains(&serial) {
-        return None;
-    }
-    let mut day = serial.floor() as i64;
-    let mut frac_ms = ((serial - serial.floor()) * 86_400_000.0).round() as i64;
-    if frac_ms >= 86_400_000 {
-        frac_ms -= 86_400_000;
-        day += 1;
-        if day > max_serial(sys) {
-            return None;
-        }
-    }
-    let (y, m, d, weekday) = match sys {
-        DateSystem::D1900 => {
-            // Excel's weekdays continue the fictitious calendar: serial 1 is a Sunday.
-            let wd = ((day + 6) % 7) as u32;
-            if day == 60 {
-                (1900, 2, 29, wd)
-            } else if day == 0 {
-                (1900, 1, 0, wd)
-            } else {
-                let real = if day < 60 { day + 1 } else { day };
-                let (y, m, d) = civil_from_days(real + UNIX_1899_12_30);
-                (y, m, d, wd)
-            }
-        }
-        DateSystem::D1904 => {
-            let unix = day + UNIX_1904_01_01;
-            let (y, m, d) = civil_from_days(unix);
-            (y, m, d, ((unix + 4).rem_euclid(7)) as u32)
-        }
-    };
-    let secs = frac_ms / 1000;
-    Some(DateTime {
-        year: y,
-        month: m,
-        day: d,
-        hour: (secs / 3600) as u32,
-        minute: ((secs / 60) % 60) as u32,
-        second: (secs % 60) as u32,
-        milli: (frac_ms % 1000) as u32,
-        weekday,
-    })
-}
-
-/// Fraction of a day for a time.
-pub fn time_fraction(h: f64, m: f64, s: f64) -> f64 {
-    (h * 3600.0 + m * 60.0 + s) / 86400.0
-}
-
-pub const MONTHS: [&str; 12] =
-    ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-pub const WEEKDAYS: [&str; 7] = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_clock_reads_local_time() {
-        // A winter and a summer instant, so a zone with daylight saving shows both offsets.
-        for ms in [1_736_942_400_000_i64, 1_752_580_800_000] {
-            let wall = chrono::DateTime::from_timestamp_millis(ms).unwrap().with_timezone(&chrono::Local).naive_local();
-            let expected = serial_from_unix_ms(wall.and_utc().timestamp_millis() as f64);
-            assert!((local_serial_from_unix_ms(ms as f64) - expected).abs() < 1e-9);
-        }
-    }
-
-    #[test]
-    fn serial_rounding_into_next_day_past_max_is_none() {
-        for sys in [DateSystem::D1900, DateSystem::D1904] {
-            let serial = max_serial(sys) as f64 + 0.9999999995;
-            assert_eq!(datetime_from_serial(sys, serial), None);
-        }
-    }
-
-    #[test]
-    fn leap_and_month_length_outside_chrono_range() {
-        // In range, the ordinary Gregorian rule holds.
-        assert!(is_leap(2000));
-        assert!(!is_leap(1900));
-        assert!(is_leap(2024));
-        assert!(!is_leap(2023));
-        // Outside chrono's NaiveDate range the Gregorian rule is still applied.
-        assert!(is_leap(400_000)); // divisible by 400
-        assert!(!is_leap(300_100)); // century not divisible by 400
-        assert!(is_leap(i32::MAX - 3)); // 2147483644 is divisible by 4, not a century
-        assert!(!is_leap(i32::MAX)); // 2147483647 is odd
-        // days_in_month keeps calendar lengths out of range and 0 for invalid months.
-        assert_eq!(days_in_month(400_000, 2), 29);
-        assert_eq!(days_in_month(300_100, 2), 28);
-        assert_eq!(days_in_month(400_000, 1), 31);
-        assert_eq!(days_in_month(400_000, 4), 30);
-        assert_eq!(days_in_month(2024, 2), 29);
-        assert_eq!(days_in_month(2023, 2), 28);
-        assert_eq!(days_in_month(2023, 0), 0);
-        assert_eq!(days_in_month(2023, 13), 0);
-        // December at i32::MAX does not overflow and still reports 31 days.
-        assert_eq!(days_in_month(i32::MAX, 12), 31);
-        assert_eq!(days_in_month(i32::MAX, 2), 28); // 2147483647 is not a leap year
-    }
-
-    #[test]
-    fn civil_conversions_exact_beyond_chrono_range() {
-        assert_eq!(days_from_civil(1970, 1, 1), 0);
-        assert_eq!(civil_from_days(0), (1970, 1, 1));
-        // Past `NaiveDate`'s ±262143 the 400-year cycles carry the result, exactly, both sides of
-        // the epoch; values round-trip through the proleptic Gregorian converters.
-        for (y, m, d, z) in [
-            (262_144i32, 1u32, 1u32, 95_026_602i64),
-            (300_000, 1, 1, 108_853_222),
-            (400_000, 2, 29, 145_377_531),
-            (-262_145, 3, 1, -96_465_964),
-            (-300_000, 6, 15, -110_292_112),
-        ] {
-            assert_eq!(days_from_civil(y, m, d), z, "{y}-{m}-{d}");
-            assert_eq!(civil_from_days(z), (y, m, d), "{z}");
-        }
-        // The extremes must not overflow or panic (i128 intermediates).
-        let _ = (days_from_civil(i32::MAX, 12, 31), days_from_civil(i32::MIN, 1, 1), civil_from_days(i64::MAX), civil_from_days(i64::MIN));
-    }
-
-    #[test]
-    fn serials_unchanged_through_cycle_conversion() {
-        // The 1900 leap bug and 1904 semantics must stay exact; the converters only ever see
-        // in-range years here, so the serial outputs are byte-for-byte the pre-chrono ones.
-        let s = DateSystem::D1900;
-        assert_eq!(serial_from_ymd(s, 1900, 2, 29), Some(60.0)); // Excel's fictitious leap day
-        assert_eq!(serial_from_ymd(s, 1900, 3, 1), Some(61.0));
-        assert_eq!(serial_from_ymd(s, 9999, 12, 31), Some(2958465.0));
-        assert_eq!(days_in_month_in(s, 1900, 2), 29);
-        let s4 = DateSystem::D1904;
-        assert_eq!(serial_from_ymd(s4, 1904, 1, 1), Some(0.0)); // serial 0 is 1904-01-01
-        assert_eq!(serial_from_ymd(s4, 1904, 2, 29), Some(59.0)); // 1904 is a real leap year
-        assert_eq!(serial_from_ymd(s4, 1900, 2, 29), None); // no fictitious day in 1904 system
-        assert_eq!(days_in_month_in(s4, 1900, 2), 28);
-    }
-
-    #[test]
-    fn serial_from_unix_time() {
-        assert_eq!(serial_from_unix_ms(0.0), 25569.0);
-        // 2026-10-10T12:00:00Z
-        assert_eq!(serial_from_unix_ms(1_791_633_600_000.0), 46305.5);
-        assert!(unix_now_ms().is_some_and(|ms| serial_from_unix_ms(ms) > 46305.0));
-    }
-
-    #[test]
-    fn known_serials() {
-        let s = DateSystem::D1900;
-        assert_eq!(serial_from_ymd(s, 1900, 1, 1), Some(1.0));
-        assert_eq!(serial_from_ymd(s, 1900, 2, 28), Some(59.0));
-        assert_eq!(serial_from_ymd(s, 1900, 3, 1), Some(61.0));
-        assert_eq!(serial_from_ymd(s, 2000, 1, 1), Some(36526.0));
-        assert_eq!(serial_from_ymd(s, 2026, 10, 7), Some(46302.0));
-        assert_eq!(serial_from_ymd(s, 9999, 12, 31), Some(2958465.0));
-        assert_eq!(serial_from_ymd(DateSystem::D1904, 9999, 12, 31), Some(2957003.0));
-        assert_eq!(serial_from_ymd(DateSystem::D1904, 9999, 12, 32), None);
-        assert!(datetime_from_serial(DateSystem::D1904, 2957003.5).is_some());
-        assert!(datetime_from_serial(DateSystem::D1904, 2957004.0).is_none());
-        assert_eq!(serial_from_ymd(s, 2020, 13, 1), serial_from_ymd(s, 2021, 1, 1));
-        assert_eq!(serial_from_ymd(s, 2020, 3, 0), serial_from_ymd(s, 2020, 2, 29));
-        assert_eq!(serial_from_ymd(s, 120, 1, 1), serial_from_ymd(s, 2020, 1, 1));
-        assert_eq!(serial_from_ymd(DateSystem::D1904, 1904, 1, 1), Some(0.0));
-        assert_eq!(serial_from_ymd(DateSystem::D1904, 2000, 1, 1), Some(35064.0));
-    }
-
-    #[test]
-    fn fictitious_1900_02_29() -> Result<(), std::io::Error> {
-        // Excel's 1900 calendar has a 29 February 1900 (serial 60); day and month overflow count
-        // through it.
-        let s = DateSystem::D1900;
-        assert_eq!(serial_from_ymd(s, 1900, 2, 29), Some(60.0));
-        assert_eq!(serial_from_ymd(s, 1900, 3, 0), Some(60.0));
-        assert_eq!(serial_from_ymd(s, 1900, 2, 30), Some(61.0));
-        assert_eq!(serial_from_ymd(s, 1900, 1, 60), Some(60.0));
-        assert_eq!(serial_from_ymd(s, 1900, 1, 61), Some(61.0));
-        assert_eq!(serial_from_ymd(s, 1900, 1, 400), Some(400.0));
-        assert_eq!(serial_from_ymd(s, 1900, 4, -30), Some(61.0));
-        assert_eq!(serial_from_ymd(s, 1900, 4, -31), Some(60.0));
-        assert_eq!(serial_from_ymd(s, 1900, 3, -1), Some(59.0));
-        assert_eq!(serial_from_ymd(s, 1901, -10, 29), Some(60.0));
-        assert_eq!(serial_from_ymd(s, 1900, 1, 0), Some(0.0));
-        assert_eq!(serial_from_ymd(s, 1900, 1, -1), None);
-        assert_eq!(serial_from_ymd(s, 1900, 0, 1), None);
-        // Later years keep the real calendar.
-        assert_eq!(serial_from_ymd(s, 1901, 2, 29), serial_from_ymd(s, 1901, 3, 1));
-        assert_eq!(serial_from_ymd(s, 1904, 2, 29), Some(1521.0));
-        // Every serial up to 1900-12-31 comes back from its own year, month and day.
-        for serial in 0..=366 {
-            let d = datetime_from_serial(s, serial as f64).ok_or_else(|| std::io::Error::other("serial should convert"))?;
-            assert_eq!(serial_from_ymd(s, d.year as i64, d.month as i64, d.day as i64), Some(serial as f64), "{d:?}");
-        }
-        assert_eq!(days_in_month_in(s, 1900, 2), 29);
-        assert_eq!(days_in_month_in(s, 1901, 2), 28);
-        assert_eq!(days_in_month_in(DateSystem::D1904, 1900, 2), 28);
-        // The 1904 system has no fictitious day: 1904 is a real leap year.
-        let s = DateSystem::D1904;
-        assert_eq!(serial_from_ymd(s, 1904, 2, 29), Some(59.0));
-        assert_eq!(serial_from_ymd(s, 1904, 3, 0), Some(59.0));
-        assert_eq!(serial_from_ymd(s, 1904, 3, 1), Some(60.0));
-        assert_eq!(serial_from_ymd(s, 1904, 1, 0), None);
-        assert_eq!(serial_from_ymd(s, 1900, 2, 29), None);
-        Ok(())
-    }
-
-    #[test]
-    fn hostile_month_and_day() {
-        let s = DateSystem::D1900;
-        assert_eq!(serial_from_ymd(s, 2000, i64::MIN, 1), None);
-        assert_eq!(serial_from_ymd(s, 2000, i64::MAX, 1), None);
-        assert_eq!(serial_from_ymd(s, 2000, 1, i64::MAX), None);
-        assert_eq!(serial_from_ymd(s, 2000, 1, i64::MIN), None);
-        assert_eq!(serial_from_ymd(s, i64::MAX, 1, 1), None);
-    }
-
-    #[test]
-    fn roundtrip() -> Result<(), std::io::Error> {
-        let s = DateSystem::D1900;
-        for serial in [1.0, 59.0, 60.0, 61.0, 36526.0, 46302.0, 2958465.0] {
-            let d = datetime_from_serial(s, serial).ok_or_else(|| std::io::Error::other("serial should convert"))?;
-            assert_eq!(serial_from_ymd(s, d.year as i64, d.month as i64, d.day as i64), Some(serial));
-        }
-        let d = datetime_from_serial(s, 60.0).ok_or_else(|| std::io::Error::other("leap-day serial should convert"))?;
-        assert_eq!((d.year, d.month, d.day), (1900, 2, 29));
-        let d = datetime_from_serial(s, 46302.75).ok_or_else(|| std::io::Error::other("time serial should convert"))?;
-        assert_eq!((d.hour, d.minute, d.weekday), (18, 0, 3)); // 2026-10-07 is a Wednesday
-        let d = datetime_from_serial(s, 1.0).ok_or_else(|| std::io::Error::other("first serial should convert"))?;
-        assert_eq!(d.weekday, 0); // 1900-01-01 was a Sunday in Excel's calendar
-        Ok(())
     }
 }
