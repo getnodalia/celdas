@@ -258,7 +258,7 @@ struct DirModule {
 }
 
 pub(crate) fn decode_text(code_page: u16, bytes: &[u8]) -> String {
-    bytes.iter().map(|b| nodalia_codepage::code_page_byte(code_page, *b)).collect()
+    nodalia_codepage::decode(code_page, bytes)
 }
 
 pub(crate) fn utf16(bytes: &[u8]) -> String {

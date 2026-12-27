@@ -3225,8 +3225,8 @@ source = "git+https://github.com/getnodalia/foundation?rev=57933793e2a2ef8904338
 
 [[package]]
 name = "nodalia-codepage"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=57933793e2a2ef8904338640547fdfd673cbc0f9#57933793e2a2ef8904338640547fdfd673cbc0f9"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
 
 [[package]]
 name = "nodalia-csv"
