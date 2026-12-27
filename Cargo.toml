@@ -57,7 +57,7 @@ nodalia-celdas-format = { git = "https://github.com/getnodalia/foundation", rev 
 # Excel 97-2003 (.xls, BIFF8) workbooks; `crates/xlsx/src/xls.rs` maps them onto the model.
 # SpreadsheetML string encoding/decoding; workbook model mapping stays in celdas-xlsx.
 nodalia-xlsx = { git = "https://github.com/getnodalia/foundation", rev = "57933793e2a2ef8904338640547fdfd673cbc0f9", version = "0.1.0" }
-nodalia-xml = { git = "https://github.com/getnodalia/foundation", rev = "57933793e2a2ef8904338640547fdfd673cbc0f9", version = "0.1.0" }
+nodalia-xml = { git = "https://github.com/getnodalia/foundation", rev = "98a42a44e8260daa522c950fb3f2a79a62761b12", version = "=1.0.0" }
 nodalia-xls = { git = "https://github.com/getnodalia/foundation", rev = "57933793e2a2ef8904338640547fdfd673cbc0f9", version = "0.1.0" }
 
 # foundation
@@ -141,3 +141,10 @@ eframe = { git = "https://github.com/getnodalia/nodalia-ui", rev = "385be78aa192
 egui_demo_lib = { git = "https://github.com/getnodalia/nodalia-ui", rev = "385be78aa19234b17c4528a0d0a690377fe1c32c" }
 egui_inspection = { git = "https://github.com/getnodalia/nodalia-ui", rev = "385be78aa19234b17c4528a0d0a690377fe1c32c" }
 winit = { git = "https://github.com/getnodalia/nodalia-ui", rev = "385be78aa19234b17c4528a0d0a690377fe1c32c" }
+
+# Temporary re-exports for legacy transitive consumers. Remove each patch when
+# its last 0.1 caller moves to Foundation 1.0 (see nodalia-design/compat/foundation).
+[patch."https://github.com/getnodalia/foundation"]
+nodalia-fonts-build = { git = "https://github.com/getnodalia/nodalia-design", rev = "1dee88b886156b2c81a104b6a43820135b26ae7a", version = "=0.1.0" }
+nodalia-i18n = { git = "https://github.com/getnodalia/nodalia-design", rev = "1dee88b886156b2c81a104b6a43820135b26ae7a", version = "=0.1.0" }
+nodalia-xml = { git = "https://github.com/getnodalia/nodalia-design", rev = "1dee88b886156b2c81a104b6a43820135b26ae7a", version = "=0.1.0" }
