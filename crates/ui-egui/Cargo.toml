@@ -11,7 +11,7 @@ workspace = true
 [dependencies]
 # The shared capture slot (`nodalia_ui::capture`) comes from the one nodalia-libs revision every
 # nodalia-libs dependency uses (see the root Cargo.toml).
-nodalia-ui = { git = "https://github.com/getnodalia/foundation", rev = "16e018374e1d87587e1ff60319a1ebd63cf947c0" }
+nodalia-ui = { git = "https://github.com/getnodalia/foundation", rev = "db3e01a9e0d8bade0b5c10c141d4591fa9876498" }
 celdas-engine = { workspace = true }
 celdas-chart = { workspace = true }
 # `monochrome_emoji_fonts` restores the Noto Emoji and emoji-icon faces that 0.37 moved behind
