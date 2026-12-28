@@ -877,3 +877,74 @@ fn xls_duplicate_sheet_names_are_refused() {
     assert!(err.contains("already taken"), "{err}");
     assert!(crate::xls::read_xls_budgeted(&file("One", "Two"), Default::default(), Default::default()).is_ok());
 }
+
+// Minimal OfficeArt records. The test checks preservation of the opaque media,
+// independent of which vector formats a platform can display.
+fn illustrated_workbook(declared: u32, corrupt: bool) -> Vec<u8> {
+    fn art(vi: u16, kind: u16, bytes: &[u8]) -> Vec<u8> {
+        cat(&[&u16s(&[vi, kind]), &(bytes.len() as u32).to_le_bytes(), bytes])
+    }
+    fn shape(index: u32, col: u16, dx: u16) -> Vec<u8> {
+        let options = art(0x13, 0xf00b, &cat(&[&0x4104u16.to_le_bytes(), &index.to_le_bytes()]));
+        let anchor = art(0, 0xf010, &u16s(&[0, col, dx, 1, 128, col + 2, 0, 4, 0]));
+        art(15, 0xf004, &cat(&[&options, &anchor]))
+    }
+
+    // zlib.compress(bytes(1000)) from an independent writer.
+    let mut compressed = [120, 156, 99, 96, 24, 5, 163, 96, 20, 12, 119, 0, 0, 3, 232, 0, 1];
+    if corrupt {
+        compressed[16] ^= 1;
+    }
+    let mut header = [0u8; 34];
+    put32(&mut header, 0, declared);
+    put32(&mut header, 28, compressed.len() as u32);
+    header[33] = 0xfe;
+    let emf = art(0x3d40, 0xf01a, &cat(&[&[0; 16], &header, &compressed]));
+    let png = art(0x6e00, 0xf01e, &cat(&[&[0; 17], b"\x89PNG\r\n\x1a\n"]));
+    let entry = |blip: &[u8]| art(0x62, 0xf007, &cat(&[&[0; 36], blip]));
+    let store = art(0x2f, 0xf001, &cat(&[&entry(&emf), &entry(&png)]));
+    let group = rec(0xeb, &art(15, 0xf000, &store));
+    let globals = |pos: u32| {
+        let bound = rec(0x85, &cat(&[&pos.to_le_bytes(), &[0, 0, 6, 0], b"Sheet1"]));
+        cat(&[&bof(5), &bound, &group, &eof()])
+    };
+    let shapes = cat(&[&shape(1, 1, 512), &shape(2, 4, 4096), &shape(2, 6, 0), &shape(2, 9, 0)]);
+    let drawing = rec(0xec, &art(15, 0xf002, &art(15, 0xf003, &shapes)));
+    let sheet = cat(&[&bof(0x10), &drawing, &eof()]);
+    compound("Workbook", &cat(&[&globals(globals(0).len() as u32), &sheet]))
+}
+
+#[test]
+fn xls_pictures_share_storage_and_keep_offsets_through_xlsx() -> Result<(), IoError> {
+    let (book, report) = read_xls(&illustrated_workbook(1000, false))?;
+    assert!(report.warnings.iter().any(|w| w.contains("invalid anchors")));
+    let original = &book.sheets[0].images;
+    assert_eq!(original.len(), 3);
+    assert!(std::sync::Arc::ptr_eq(&original[1].data, &original[2].data));
+    assert_ne!(original[1].id, original[2].id);
+    let (saved, _) = read_xlsx(&write_xlsx(&book)?)?;
+    for wb in [&book, &saved] {
+        let images = &wb.sheets[0].images;
+        assert_eq!(images.len(), 3);
+        assert_eq!(images[0].mime, "image/x-emf");
+        assert_eq!(images[0].data.as_slice(), &[0u8; 1000]);
+        let a = images[0].anchor;
+        assert_eq!(a.cell, CellRef::new(1, 1));
+        assert_eq!((a.dx, a.dy, a.width, a.height), (32.0, 10.0, 96.0, 50.0));
+        assert_eq!(images[1].data.as_slice(), b"\x89PNG\r\n\x1a\n");
+        assert_eq!(images[1].anchor.cell, CellRef::new(1, 6));
+    }
+    Ok(())
+}
+
+#[test]
+fn xls_damaged_metafile_keeps_later_picture_indices_intact() -> Result<(), IoError> {
+    for (size, corrupt) in [(1001, false), (999, false), (1000, true), (u32::MAX, false)] {
+        let (book, report) = read_xls(&illustrated_workbook(size, corrupt))?;
+        let images = &book.sheets[0].images;
+        assert_eq!(images.len(), 2);
+        assert!(images.iter().all(|image| image.mime == "image/png"));
+        assert!(report.warnings.iter().any(|w| w.contains("Some pictures")));
+    }
+    Ok(())
+}
