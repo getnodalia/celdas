@@ -1,7 +1,9 @@
 //! `styles.xml`: reading cell formats and differential formats into model styles, and writing
 //! the workbook's style table.
 
-use std::collections::{HashMap, HashSet};
+mod codec;
+
+use std::collections::HashMap;
 use std::fmt::Write as _;
 
 use celdas_model::style::{DxfStated, Protection};
@@ -12,6 +14,7 @@ use celdas_model::{
 
 use crate::tables::{INDEXED, builtin_format, builtin_id};
 use crate::xml::{El, esc_attr, num};
+pub(crate) use codec::StyleValue;
 
 // ---------------------------------------------------------------- reading
 
@@ -37,7 +40,7 @@ pub fn read_color(e: &El, palette: &[u32]) -> Color {
         return Color::Auto;
     }
     if let Some(rgb) = e.attr("rgb") {
-        return Color::from_hex(rgb).unwrap_or(Color::Auto);
+        return nodalia_sheet::styles::argb(rgb).map_or(Color::Auto, |value| Color::Rgb(value & 0x00ff_ffff));
     }
     if let Some(t) = e.attr_u32("theme") {
         if t > 11 {
@@ -80,21 +83,9 @@ pub fn read_font(e: &El, palette: &[u32]) -> Font {
     f.italic = bool_prop(e, "i");
     f.strike = bool_prop(e, "strike");
     if let Some(u) = e.child("u") {
-        f.underline = match u.attr("val").unwrap_or("single") {
-            "double" => Underline::Double,
-            "singleAccounting" => Underline::SingleAccounting,
-            "doubleAccounting" => Underline::DoubleAccounting,
-            "none" => Underline::None,
-            _ => Underline::Single,
-        };
+        f.underline = u.attr("val").and_then(Underline::from_xml).unwrap_or(Underline::Single);
     }
-    if let Some(v) = e.child_val("vertAlign") {
-        f.vert = match v {
-            "superscript" => VertAlign::Superscript,
-            "subscript" => VertAlign::Subscript,
-            _ => VertAlign::Baseline,
-        };
-    }
+    f.vert = e.child_val("vertAlign").and_then(VertAlign::from_xml).unwrap_or_default();
     f.charset = e.child("charset").and_then(|c| c.attr_u32("val")).and_then(|v| u8::try_from(v).ok());
     f.family = e
         .child("family")
@@ -108,54 +99,6 @@ pub fn read_font(e: &El, palette: &[u32]) -> Font {
         f.color = Color::Auto;
     }
     f
-}
-
-fn pattern_from(s: &str) -> PatternType {
-    match s {
-        "solid" => PatternType::Solid,
-        "mediumGray" => PatternType::Gray50,
-        "darkGray" => PatternType::Gray75,
-        "lightGray" => PatternType::Gray25,
-        "gray125" => PatternType::Gray125,
-        "gray0625" => PatternType::Gray0625,
-        "darkHorizontal" => PatternType::DarkHorizontal,
-        "darkVertical" => PatternType::DarkVertical,
-        "darkDown" => PatternType::DarkDown,
-        "darkUp" => PatternType::DarkUp,
-        "darkGrid" => PatternType::DarkGrid,
-        "darkTrellis" => PatternType::DarkTrellis,
-        "lightHorizontal" => PatternType::LightHorizontal,
-        "lightVertical" => PatternType::LightVertical,
-        "lightDown" => PatternType::LightDown,
-        "lightUp" => PatternType::LightUp,
-        "lightGrid" => PatternType::LightGrid,
-        "lightTrellis" => PatternType::LightTrellis,
-        _ => PatternType::None,
-    }
-}
-
-fn pattern_name(p: PatternType) -> &'static str {
-    match p {
-        PatternType::None => "none",
-        PatternType::Solid => "solid",
-        PatternType::Gray50 => "mediumGray",
-        PatternType::Gray75 => "darkGray",
-        PatternType::Gray25 => "lightGray",
-        PatternType::Gray125 => "gray125",
-        PatternType::Gray0625 => "gray0625",
-        PatternType::DarkHorizontal => "darkHorizontal",
-        PatternType::DarkVertical => "darkVertical",
-        PatternType::DarkDown => "darkDown",
-        PatternType::DarkUp => "darkUp",
-        PatternType::DarkGrid => "darkGrid",
-        PatternType::DarkTrellis => "darkTrellis",
-        PatternType::LightHorizontal => "lightHorizontal",
-        PatternType::LightVertical => "lightVertical",
-        PatternType::LightDown => "lightDown",
-        PatternType::LightUp => "lightUp",
-        PatternType::LightGrid => "lightGrid",
-        PatternType::LightTrellis => "lightTrellis",
-    }
 }
 
 /// A `<fill>`. In differential formats a solid fill's colour is the *background* colour and the
@@ -172,7 +115,7 @@ pub fn read_fill(e: &El, palette: &[u32], dxf: bool) -> Fill {
             }
             return Fill::solid(c);
         }
-        let pattern = pattern_from(pt.unwrap_or("none"));
+        let pattern = pt.and_then(PatternType::from_xml).unwrap_or_default();
         if pattern == PatternType::None {
             return Fill::default();
         }
@@ -187,47 +130,9 @@ pub fn read_fill(e: &El, palette: &[u32], dxf: bool) -> Fill {
     Fill::default()
 }
 
-fn border_style(s: &str) -> BorderStyle {
-    match s {
-        "thin" => BorderStyle::Thin,
-        "medium" => BorderStyle::Medium,
-        "thick" => BorderStyle::Thick,
-        "dashed" => BorderStyle::Dashed,
-        "dotted" => BorderStyle::Dotted,
-        "double" => BorderStyle::Double,
-        "hair" => BorderStyle::Hair,
-        "mediumDashed" => BorderStyle::MediumDashed,
-        "dashDot" => BorderStyle::DashDot,
-        "mediumDashDot" => BorderStyle::MediumDashDot,
-        "dashDotDot" => BorderStyle::DashDotDot,
-        "mediumDashDotDot" => BorderStyle::MediumDashDotDot,
-        "slantDashDot" => BorderStyle::SlantDashDot,
-        _ => BorderStyle::None,
-    }
-}
-
-fn border_style_name(s: BorderStyle) -> &'static str {
-    match s {
-        BorderStyle::None => "none",
-        BorderStyle::Thin => "thin",
-        BorderStyle::Medium => "medium",
-        BorderStyle::Thick => "thick",
-        BorderStyle::Dashed => "dashed",
-        BorderStyle::Dotted => "dotted",
-        BorderStyle::Double => "double",
-        BorderStyle::Hair => "hair",
-        BorderStyle::MediumDashed => "mediumDashed",
-        BorderStyle::DashDot => "dashDot",
-        BorderStyle::MediumDashDot => "mediumDashDot",
-        BorderStyle::DashDotDot => "dashDotDot",
-        BorderStyle::MediumDashDotDot => "mediumDashDotDot",
-        BorderStyle::SlantDashDot => "slantDashDot",
-    }
-}
-
 fn read_line(e: Option<&El>, palette: &[u32]) -> BorderLine {
     let Some(e) = e else { return BorderLine::default() };
-    let style = border_style(e.attr("style").unwrap_or("none"));
+    let style = e.attr("style").and_then(BorderStyle::from_xml).unwrap_or_default();
     if style == BorderStyle::None {
         return BorderLine::default();
     }
@@ -247,84 +152,92 @@ pub fn read_border(e: &El, palette: &[u32]) -> Borders {
 }
 
 fn read_alignment(a: &El) -> Alignment {
-    let mut al = Alignment {
-        h: match a.attr("horizontal").unwrap_or("general") {
-            "left" => HAlign::Left,
-            "center" => HAlign::Center,
-            "right" => HAlign::Right,
-            "fill" => HAlign::Fill,
-            "justify" => HAlign::Justify,
-            "centerContinuous" => HAlign::CenterAcross,
-            "distributed" => HAlign::Distributed,
-            _ => HAlign::General,
-        },
-        v: match a.attr("vertical").unwrap_or("bottom") {
-            "top" => VAlign::Top,
-            "center" => VAlign::Center,
-            "justify" => VAlign::Justify,
-            "distributed" => VAlign::Distributed,
-            _ => VAlign::Bottom,
-        },
+    let angle = a.attr_u32("textRotation").and_then(|n| u8::try_from(n).ok()).unwrap_or_default();
+    Alignment {
+        h: a.attr("horizontal").and_then(HAlign::from_xml).unwrap_or_default(),
+        v: a.attr("vertical").and_then(VAlign::from_xml).unwrap_or_default(),
         wrap: a.flag("wrapText", false),
         shrink: a.flag("shrinkToFit", false),
         indent: a.attr_u32("indent").unwrap_or(0).min(250) as u8,
-        rotation: 0,
+        rotation: nodalia_sheet::styles::rotation(angle),
         reading_order: match a.attr_u32("readingOrder") {
             Some(0) => Some(ReadingOrder::Context),
             Some(1) => Some(ReadingOrder::LeftToRight),
             Some(2) => Some(ReadingOrder::RightToLeft),
             _ => None,
         },
-    };
-    if let Some(r) = a.attr_i64("textRotation") {
-        al.rotation = match r {
-            0..=90 => r as i16,
-            91..=180 => -((r - 90) as i16),
-            255 => 255,
-            _ => 0,
-        };
     }
-    al
 }
 
 fn read_protection(p: &El) -> Protection {
     Protection { locked: p.flag("locked", true), hidden: p.flag("hidden", false) }
 }
 
-/// A number format by id. Custom formats are built once and shared (`NumFmt` is an `Arc`), so
-/// many cell formats naming one long code don't each copy it.
-fn num_fmt_code(id: u32, custom: &HashMap<u32, NumFmt>) -> NumFmt {
-    if let Some(c) = custom.get(&id) {
-        return c.clone();
-    }
-    NumFmt::new(builtin_format(id).unwrap_or("General"))
+/// Per-workbook lookup. Only materialize codes when referenced, including
+/// built-ins. An unrecognized id must not add another cache entry.
+struct Formats<'a> {
+    codes: &'a HashMap<u32, String>,
+    cache: HashMap<u32, NumFmt>,
 }
 
-fn read_xf(xf: &El, fonts: &[Font], fills: &[Fill], borders: &[Borders], fmts: &HashMap<u32, NumFmt>, checkboxes: &[bool]) -> Style {
-    let mut s = Style::default();
-    if let Some(f) = xf.attr_u32("fontId").and_then(|i| fonts.get(i as usize)) {
-        s.font = f.clone();
-    } else if let Some(f) = fonts.first() {
-        s.font = f.clone();
+impl Formats<'_> {
+    fn get(&mut self, id: u32) -> NumFmt {
+        if let Some(fmt) = self.cache.get(&id) {
+            return fmt.clone();
+        }
+        let Some(code) = self.codes.get(&id).map(String::as_str).or_else(|| builtin_format(id)) else {
+            return NumFmt::default();
+        };
+        let fmt = NumFmt::new(code);
+        self.cache.insert(id, fmt.clone());
+        fmt
     }
-    if let Some(f) = xf.attr_u32("fillId").and_then(|i| fills.get(i as usize)) {
-        s.fill = *f;
+}
+
+struct Components {
+    fonts: Vec<Font>,
+    fills: Vec<Fill>,
+    borders: Vec<Borders>,
+}
+
+impl Components {
+    /// Resolve named formats first. A cell can then inherit a whole group,
+    /// replace it, or reset it with index zero. There is no recursive lookup.
+    fn resolve(&self, xf: &El, parent: Option<&Style>, formats: &mut Formats<'_>, checkboxes: &[bool]) -> Style {
+        let local = |flag| parent.is_none() || xf.flag(flag, true);
+        let id = |flag, key| if local(flag) { xf.attr_u32(key) } else { None };
+        let font = id("applyFont", "fontId")
+            .and_then(|n| self.fonts.get(n as usize))
+            .or_else(|| parent.map(|p| &p.font))
+            .or_else(|| self.fonts.first())
+            .cloned()
+            .unwrap_or_default();
+        let fill_id = id("applyFill", "fillId");
+        let fill = fill_id.and_then(|n| self.fills.get(n as usize)).copied().or_else(|| parent.map(|p| p.fill)).unwrap_or_default();
+        let borders = id("applyBorder", "borderId")
+            .and_then(|n| self.borders.get(n as usize))
+            .copied()
+            .or_else(|| parent.map(|p| p.borders))
+            .unwrap_or_default();
+        let num_fmt = if crate::feature_bags::xf_is_checkbox(xf, checkboxes) {
+            NumFmt::new("checkbox")
+        } else if let Some(n) = id("applyNumberFormat", "numFmtId") {
+            formats.get(n)
+        } else if let Some(base) = parent {
+            base.num_fmt.clone()
+        } else {
+            formats.get(0)
+        };
+        let alignment = xf.child("alignment").filter(|_| local("applyAlignment"));
+        let align = alignment.map(read_alignment).or_else(|| parent.map(|p| p.align)).unwrap_or_default();
+        let protection = xf
+            .child("protection")
+            .filter(|_| local("applyProtection"))
+            .map(read_protection)
+            .or_else(|| parent.map(|p| p.protection))
+            .unwrap_or_default();
+        Style { font, fill, borders, num_fmt, align, protection, ..Style::default() }
     }
-    if let Some(b) = xf.attr_u32("borderId").and_then(|i| borders.get(i as usize)) {
-        s.borders = *b;
-    }
-    s.num_fmt = num_fmt_code(xf.attr_u32("numFmtId").unwrap_or(0), fmts);
-    // A checkbox cell control (Insert › Checkbox) is a feature-property-bag complement on the xf.
-    if crate::feature_bags::xf_is_checkbox(xf, checkboxes) {
-        s.num_fmt = NumFmt::new("checkbox");
-    }
-    if let Some(a) = xf.child("alignment") {
-        s.align = read_alignment(a);
-    }
-    if let Some(p) = xf.child("protection") {
-        s.protection = read_protection(p);
-    }
-    s
 }
 
 /// `checkboxes`: for each `xfComplement` index, whether it is a checkbox (see
@@ -352,20 +265,7 @@ pub fn read_styles(root: &El, checkboxes: &[bool], minor_font: &str) -> StylesIn
             }
         }
     }
-    // One shared `NumFmt` per custom id a cell format or differential format refers to (`NumFmt`
-    // is an `Arc`); declared but unused codes get no second copy.
-    let mut used: HashSet<u32> = HashSet::new();
-    for list in ["cellXfs", "cellStyleXfs"] {
-        if let Some(x) = root.child(list) {
-            used.extend(x.kids("xf").map(|xf| xf.attr_u32("numFmtId").unwrap_or(0)));
-        }
-    }
-    if let Some(d) = root.child("dxfs") {
-        used.extend(
-            d.kids("dxf").filter_map(|x| x.child("numFmt")).filter(|n| n.attr("formatCode").is_none()).filter_map(|n| n.attr_u32("numFmtId")),
-        );
-    }
-    let shared_fmts: HashMap<u32, NumFmt> = fmts.iter().filter(|(id, _)| used.contains(id)).map(|(&id, code)| (id, NumFmt::new(code))).collect();
+    let mut formats = Formats { codes: &fmts, cache: HashMap::new() };
     // The scheme link only means something on a font in the body face; elsewhere it stays as a new font has it.
     let body_font = |e: &El| {
         let mut f = read_font(e, &palette);
@@ -375,14 +275,20 @@ pub fn read_styles(root: &El, checkboxes: &[bool], minor_font: &str) -> StylesIn
     let fonts: Vec<Font> = root.child("fonts").map(|f| f.kids("font").map(body_font).collect()).unwrap_or_default();
     let fills: Vec<Fill> = root.child("fills").map(|f| f.kids("fill").map(|e| read_fill(e, &palette, false)).collect()).unwrap_or_default();
     let borders: Vec<Borders> = root.child("borders").map(|f| f.kids("border").map(|e| read_border(e, &palette)).collect()).unwrap_or_default();
-    let xfs = root
-        .child("cellXfs")
-        .map(|x| x.kids("xf").map(|xf| read_xf(xf, &fonts, &fills, &borders, &shared_fmts, checkboxes)).collect())
-        .unwrap_or_default();
-    let style_xfs: Vec<Style> = root
-        .child("cellStyleXfs")
-        .map(|x| x.kids("xf").map(|xf| read_xf(xf, &fonts, &fills, &borders, &shared_fmts, &[])).collect())
-        .unwrap_or_default();
+    let components = Components { fonts, fills, borders };
+    let mut style_xfs = Vec::new();
+    if let Some(list) = root.child("cellStyleXfs") {
+        for xf in list.kids("xf") {
+            style_xfs.push(components.resolve(xf, None, &mut formats, &[]));
+        }
+    }
+    let mut xfs = Vec::new();
+    if let Some(list) = root.child("cellXfs") {
+        for xf in list.kids("xf") {
+            let parent = xf.attr_u32("xfId").and_then(|i| style_xfs.get(i as usize));
+            xfs.push(components.resolve(xf, parent, &mut formats, checkboxes));
+        }
+    }
     let mut named = Vec::new();
     if let Some(cs) = root.child("cellStyles") {
         for c in cs.kids("cellStyle") {
@@ -395,12 +301,17 @@ pub fn read_styles(root: &El, checkboxes: &[bool], minor_font: &str) -> StylesIn
     }
     // Inline dxf format codes are interned: a code repeated by many dxfs is one allocation.
     let mut inline_fmts = HashMap::new();
-    let dxfs = root.child("dxfs").map(|d| d.kids("dxf").map(|x| read_dxf(x, &palette, &shared_fmts, &mut inline_fmts)).collect()).unwrap_or_default();
+    let mut dxfs = Vec::new();
+    if let Some(list) = root.child("dxfs") {
+        for dxf in list.kids("dxf") {
+            dxfs.push(read_dxf(dxf, &palette, &mut formats, &mut inline_fmts));
+        }
+    }
     StylesIn { xfs, dxfs, palette, named, num_fmts: fmts }
 }
 
 /// One differential format (`dxf`): the style it sets over a cell's own.
-fn read_dxf<'a>(x: &'a El, palette: &[u32], fmts: &HashMap<u32, NumFmt>, inline_fmts: &mut HashMap<&'a str, NumFmt>) -> Style {
+fn read_dxf<'a>(x: &'a El, palette: &[u32], formats: &mut Formats<'_>, inline_fmts: &mut HashMap<&'a str, NumFmt>) -> Style {
     let mut s = Style::default();
     if let Some(e) = x.child("font") {
         let f = read_font(e, palette);
@@ -425,7 +336,7 @@ fn read_dxf<'a>(x: &'a El, palette: &[u32], fmts: &HashMap<u32, NumFmt>, inline_
         if let Some(code) = n.attr("formatCode") {
             s.num_fmt = inline_fmts.entry(code).or_insert_with(|| NumFmt::new(code)).clone();
         } else if let Some(id) = n.attr_u32("numFmtId") {
-            s.num_fmt = num_fmt_code(id, fmts);
+            s.num_fmt = formats.get(id);
         }
     }
     if let Some(f) = x.child("fill") {
@@ -472,18 +383,13 @@ fn font_xml(f: &Font, dxf: Option<&DxfStated>, minor: bool) -> String {
             let _ = write!(s, "<{tag} val=\"0\"/>");
         }
     }
-    match f.underline {
-        Underline::None if stated.underline => s.push_str("<u val=\"none\"/>"),
-        Underline::None => {}
-        Underline::Single => s.push_str("<u/>"),
-        Underline::Double => s.push_str("<u val=\"double\"/>"),
-        Underline::SingleAccounting => s.push_str("<u val=\"singleAccounting\"/>"),
-        Underline::DoubleAccounting => s.push_str("<u val=\"doubleAccounting\"/>"),
+    if f.underline == Underline::Single {
+        s.push_str("<u/>");
+    } else if stated.underline || f.underline != Underline::None {
+        let _ = write!(s, "<u val=\"{}\"/>", f.underline.xml_name());
     }
-    match f.vert {
-        VertAlign::Baseline => {}
-        VertAlign::Superscript => s.push_str("<vertAlign val=\"superscript\"/>"),
-        VertAlign::Subscript => s.push_str("<vertAlign val=\"subscript\"/>"),
+    if f.vert != VertAlign::Baseline {
+        let _ = write!(s, "<vertAlign val=\"{}\"/>", f.vert.xml_name());
     }
     let def = Font::default();
     if dxf.is_none() || stated.size || f.size != def.size {
@@ -523,7 +429,7 @@ fn fill_xml(f: &Fill, dxf: bool) -> String {
         let c = color_attrs(&f.fg);
         return format!("<fill><patternFill patternType=\"solid\"><fgColor {c}/><bgColor {c}/></patternFill></fill>");
     }
-    let mut s = format!("<fill><patternFill patternType=\"{}\">", pattern_name(f.pattern));
+    let mut s = format!("<fill><patternFill patternType=\"{}\">", f.pattern.xml_name());
     if f.fg != Color::Auto {
         let _ = write!(s, "<fgColor {}/>", color_attrs(&f.fg));
     } else if f.pattern != PatternType::Gray125 {
@@ -543,7 +449,7 @@ fn line_xml(tag: &str, l: &BorderLine) -> String {
         return format!("<{tag}/>");
     }
     let color = if l.color == Color::Auto { "<color indexed=\"64\"/>".to_string() } else { format!("<color {}/>", color_attrs(&l.color)) };
-    format!("<{tag} style=\"{}\">{color}</{tag}>", border_style_name(l.style))
+    format!("<{tag} style=\"{}\">{color}</{tag}>", l.style.xml_name())
 }
 
 fn border_xml(b: &Borders) -> String {
@@ -570,28 +476,11 @@ fn alignment_xml(a: &Alignment) -> Option<String> {
         return None;
     }
     let mut s = String::from("<alignment");
-    let h = match a.h {
-        HAlign::General => None,
-        HAlign::Left => Some("left"),
-        HAlign::Center => Some("center"),
-        HAlign::Right => Some("right"),
-        HAlign::Fill => Some("fill"),
-        HAlign::Justify => Some("justify"),
-        HAlign::CenterAcross => Some("centerContinuous"),
-        HAlign::Distributed => Some("distributed"),
-    };
-    if let Some(h) = h {
-        let _ = write!(s, " horizontal=\"{h}\"");
+    if a.h != HAlign::General {
+        let _ = write!(s, " horizontal=\"{}\"", a.h.xml_name());
     }
-    let v = match a.v {
-        VAlign::Bottom => None,
-        VAlign::Top => Some("top"),
-        VAlign::Center => Some("center"),
-        VAlign::Justify => Some("justify"),
-        VAlign::Distributed => Some("distributed"),
-    };
-    if let Some(v) = v {
-        let _ = write!(s, " vertical=\"{v}\"");
+    if a.v != VAlign::Bottom {
+        let _ = write!(s, " vertical=\"{}\"", a.v.xml_name());
     }
     let rot = match a.rotation {
         255 => 255,
@@ -873,5 +762,83 @@ mod tests {
             assert_eq!(reopened.named, styles.named);
             assert_eq!(reopened.dxfs, styles.dxfs);
         }
+    }
+
+    fn load_styles(xml: &str) -> StylesIn {
+        read_styles(&crate::xml::parse(xml.as_bytes()).unwrap(), &[], "Calibri")
+    }
+
+    #[test]
+    fn named_groups_can_be_inherited_overridden_and_reset_on_save() {
+        let styles = load_styles(
+            r#"<styleSheet>
+              <fonts><font/><font><name val="Example"/><b/><u val="doubleAccounting"/><vertAlign val="superscript"/></font></fonts>
+              <fills><fill/><fill><patternFill patternType="darkGrid"><fgColor rgb="FFAABBCC"/></patternFill></fill></fills>
+              <borders><border/><border><left style="slantDashDot"/></border></borders>
+              <cellXfs>
+                <xf xfId="0" fontId="0" applyFont="0" numFmtId="0" applyNumberFormat="false" fillId="0" applyFill="0"/>
+                <xf xfId="0" fontId="0" numFmtId="0" fillId="0" applyBorder="0" borderId="0" applyProtection="0">
+                  <alignment horizontal="right"/><protection locked="1"/>
+                </xf>
+                <xf xfId="999" numFmtId="10"/>
+              </cellXfs>
+              <cellStyleXfs>
+                <xf fontId="1" borderId="1" fillId="1" numFmtId="14">
+                  <alignment horizontal="centerContinuous" vertical="distributed" textRotation="135"/>
+                  <protection locked="0" hidden="1"/>
+                </xf>
+              </cellStyleXfs>
+            </styleSheet>"#,
+        );
+        let inherited = &styles.xfs[0];
+        assert_eq!(inherited.font.underline, Underline::DoubleAccounting);
+        assert_eq!(inherited.font.vert, VertAlign::Superscript);
+        assert!(inherited.font.bold);
+        assert_eq!(inherited.num_fmt.as_str(), "m/d/yyyy");
+        assert_eq!(inherited.fill.pattern, PatternType::DarkGrid);
+        assert_eq!(inherited.fill.fg, Color::Rgb(0xaabbcc));
+        assert_eq!(inherited.borders.left.style, BorderStyle::SlantDashDot);
+        assert_eq!(inherited.align.h, HAlign::CenterAcross);
+        assert_eq!(inherited.align.v, VAlign::Distributed);
+        assert_eq!(inherited.align.rotation, -45);
+        assert!(!inherited.protection.locked && inherited.protection.hidden);
+        let reset = &styles.xfs[1];
+        assert!(!reset.font.bold);
+        assert_eq!(reset.fill, Fill::default());
+        assert_eq!(reset.num_fmt.as_str(), "General");
+        assert_eq!(reset.borders, inherited.borders);
+        assert_eq!(reset.align.h, HAlign::Right);
+        assert_eq!(reset.protection, inherited.protection);
+        assert_eq!(styles.xfs[2].num_fmt.as_str(), "0.00%");
+        let mut wb = Workbook::new();
+        wb.styles.intern(inherited.clone());
+        let (xml, _) = write_styles(&wb, &[], &[]);
+        let reopened = load_styles(&xml);
+        assert_eq!(&reopened.xfs[1], inherited);
+    }
+
+    #[test]
+    fn builtin_and_custom_codes_share_storage_across_groups() {
+        let styles = load_styles(
+            r#"<styleSheet><numFmts><numFmt numFmtId="173" formatCode="0.00000"/></numFmts>
+            <cellXfs><xf numFmtId="14"/><xf numFmtId="14"/><xf numFmtId="173"/><xf numFmtId="4294967295"/></cellXfs>
+            <dxfs><dxf><numFmt numFmtId="173"/></dxf></dxfs></styleSheet>"#,
+        );
+        let cells = styles.xfs;
+        assert!(std::sync::Arc::ptr_eq(&cells[0].num_fmt.0, &cells[1].num_fmt.0));
+        assert!(std::sync::Arc::ptr_eq(&cells[2].num_fmt.0, &styles.dxfs[0].num_fmt.0));
+        assert_eq!(cells[2].num_fmt.as_str(), "0.00000");
+        assert_eq!(cells[3].num_fmt.as_str(), "General");
+    }
+
+    #[test]
+    fn invalid_argb_and_out_of_range_rotation_do_not_wrap() {
+        let styles = load_styles(
+            r#"<styleSheet><fonts><font><color rgb="GG112233"/></font></fonts>
+            <cellXfs><xf><alignment textRotation="346"/></xf><xf><alignment textRotation="255"/></xf></cellXfs></styleSheet>"#,
+        );
+        assert_eq!(styles.xfs[0].font.color, Color::Auto);
+        assert_eq!(styles.xfs[0].align.rotation, 0);
+        assert_eq!(styles.xfs[1].align.rotation, 255);
     }
 }

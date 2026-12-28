@@ -18,6 +18,7 @@ use celdas_model::{
 };
 use nodalia_xls as x;
 
+use crate::styles::StyleValue;
 use crate::tables::{col_width_to_px, pt_to_px};
 use crate::{FunctionInfo, IoError, ReadReport};
 
@@ -341,75 +342,20 @@ fn font_of(f: &x::Font) -> Font {
     font.bold = f.bold;
     font.italic = f.italic;
     font.strike = f.strike;
-    font.underline = match f.underline {
-        x::Underline::Single => Underline::Single,
-        x::Underline::Double => Underline::Double,
-        x::Underline::SingleAccounting => Underline::SingleAccounting,
-        x::Underline::DoubleAccounting => Underline::DoubleAccounting,
-        _ => Underline::None,
-    };
-    font.vert = match f.script {
-        x::Script::Superscript => VertAlign::Superscript,
-        x::Script::Subscript => VertAlign::Subscript,
-        _ => VertAlign::Baseline,
-    };
+    font.underline = Underline::from_sheet(f.underline);
+    font.vert = VertAlign::from_sheet(f.script);
     font.color = color(f.color);
     font.family = f.family;
     font.charset = f.charset;
     font
 }
 
-fn border_style(s: x::BorderStyle) -> BorderStyle {
-    use x::BorderStyle as B;
-    match s {
-        B::Thin => BorderStyle::Thin,
-        B::Medium => BorderStyle::Medium,
-        B::Dashed => BorderStyle::Dashed,
-        B::Dotted => BorderStyle::Dotted,
-        B::Thick => BorderStyle::Thick,
-        B::Double => BorderStyle::Double,
-        B::Hair => BorderStyle::Hair,
-        B::MediumDashed => BorderStyle::MediumDashed,
-        B::DashDot => BorderStyle::DashDot,
-        B::MediumDashDot => BorderStyle::MediumDashDot,
-        B::DashDotDot => BorderStyle::DashDotDot,
-        B::MediumDashDotDot => BorderStyle::MediumDashDotDot,
-        B::SlantDashDot => BorderStyle::SlantDashDot,
-        _ => BorderStyle::None,
-    }
-}
-
 fn line(l: x::BorderLine) -> BorderLine {
-    let style = border_style(l.style);
+    let style = BorderStyle::from_sheet(l.style);
     if style == BorderStyle::None {
         return BorderLine::default();
     }
     BorderLine { style, color: color(l.color) }
-}
-
-fn pattern(p: x::Pattern) -> PatternType {
-    use x::Pattern as P;
-    match p {
-        P::Solid => PatternType::Solid,
-        P::Gray50 => PatternType::Gray50,
-        P::Gray75 => PatternType::Gray75,
-        P::Gray25 => PatternType::Gray25,
-        P::DarkHorizontal => PatternType::DarkHorizontal,
-        P::DarkVertical => PatternType::DarkVertical,
-        P::DarkDown => PatternType::DarkDown,
-        P::DarkUp => PatternType::DarkUp,
-        P::DarkGrid => PatternType::DarkGrid,
-        P::DarkTrellis => PatternType::DarkTrellis,
-        P::LightHorizontal => PatternType::LightHorizontal,
-        P::LightVertical => PatternType::LightVertical,
-        P::LightDown => PatternType::LightDown,
-        P::LightUp => PatternType::LightUp,
-        P::LightGrid => PatternType::LightGrid,
-        P::LightTrellis => PatternType::LightTrellis,
-        P::Gray125 => PatternType::Gray125,
-        P::Gray0625 => PatternType::Gray0625,
-        _ => PatternType::None,
-    }
 }
 
 /// The model style of one XF.
@@ -421,23 +367,8 @@ fn style_of(f: &x::CellFormat) -> Style {
         num_fmt: if f.number_format.eq_ignore_ascii_case("General") { NumFmt::default() } else { NumFmt::new(&f.number_format) },
         protection: Protection { locked: f.locked, hidden: f.hidden },
         align: Alignment {
-            h: match a.h {
-                x::HAlign::Left => HAlign::Left,
-                x::HAlign::Center => HAlign::Center,
-                x::HAlign::Right => HAlign::Right,
-                x::HAlign::Fill => HAlign::Fill,
-                x::HAlign::Justify => HAlign::Justify,
-                x::HAlign::CenterAcross => HAlign::CenterAcross,
-                x::HAlign::Distributed => HAlign::Distributed,
-                _ => HAlign::General,
-            },
-            v: match a.v {
-                x::VAlign::Top => VAlign::Top,
-                x::VAlign::Center => VAlign::Center,
-                x::VAlign::Justify => VAlign::Justify,
-                x::VAlign::Distributed => VAlign::Distributed,
-                _ => VAlign::Bottom,
-            },
+            h: HAlign::from_sheet(a.h),
+            v: VAlign::from_sheet(a.v),
             wrap: a.wrap,
             shrink: a.shrink,
             indent: a.indent,
@@ -452,7 +383,7 @@ fn style_of(f: &x::CellFormat) -> Style {
             diag_down: line(b.diag_down),
             diag_up: line(b.diag_up),
         },
-        fill: match pattern(f.fill.pattern) {
+        fill: match PatternType::from_sheet(f.fill.pattern) {
             PatternType::None => Fill::default(),
             PatternType::Solid => Fill::solid(color(f.fill.fg)),
             p => Fill { pattern: p, fg: color(f.fill.fg), bg: color(f.fill.bg) },
