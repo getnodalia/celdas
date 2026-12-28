@@ -753,7 +753,7 @@ dependencies = [
  "celdas-mcp",
  "celdas-sandbox",
  "log",
- "quick-xml",
+ "nodalia-xml",
  "serde_json",
  "zip",
 ]
@@ -812,7 +812,7 @@ name = "celdas-functions"
 version = "0.32.0"
 dependencies = [
  "celdas-core",
- "quick-xml",
+ "nodalia-xml",
  "regex",
 ]
 
@@ -958,7 +958,6 @@ dependencies = [
  "nodalia-xlsx",
  "nodalia-xml",
  "nodalia-zip",
- "quick-xml",
  "sha2 0.11.1",
  "thiserror 2.0.21",
  "zip",

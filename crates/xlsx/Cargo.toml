@@ -28,7 +28,6 @@ nodalia-xml = { workspace = true }
 nodalia-xlsx = { workspace = true }
 nodalia-zip = { workspace = true }
 thiserror = { workspace = true }
-quick-xml = { workspace = true }
 zip = { workspace = true }
 sha2 = { workspace = true }
 

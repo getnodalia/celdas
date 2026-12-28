@@ -1,3 +1,5 @@
+use nodalia_xml::{Doctype, Event, Options};
+
 use super::*;
 
 /// Largest package part read while validating a written package.
@@ -16,45 +18,23 @@ pub(super) const REBUILT_KINDS: [&str; 1] = ["calcchain"];
 
 // ---------------------------------------------------------------- package validation
 
-fn local_name(name: &[u8]) -> &[u8] {
-    match name.iter().rposition(|&b| b == b':') {
-        Some(i) => name.get(i + 1..).unwrap_or(name),
-        None => name,
-    }
-}
-
 /// `(element local name, attributes)` for every start/empty element of an XML part.
 type XmlElement = (String, Vec<(String, String)>);
 
 fn xml_elements(xml: &[u8]) -> Result<Vec<XmlElement>, String> {
-    use quick_xml::events::Event;
-    let mut reader = quick_xml::Reader::from_reader(xml);
-    let mut buf = Vec::new();
+    let data = nodalia_xml::to_utf8(xml);
+    let mut events = package_options().events(&data);
     let mut out = Vec::new();
-    loop {
-        match reader.read_event_into(&mut buf) {
-            Ok(Event::Start(e)) | Ok(Event::Empty(e)) => {
-                let attrs = e
-                    .attributes()
-                    .with_checks(false)
-                    .flatten()
-                    .map(|a| {
-                        let v = match a.normalized_value(quick_xml::XmlVersion::Explicit1_0) {
-                            Ok(v) => v.into_owned(),
-                            Err(_) => String::from_utf8_lossy(&a.value).into_owned(),
-                        };
-                        (String::from_utf8_lossy(local_name(a.key.as_ref())).into_owned(), v)
-                    })
-                    .collect();
-                out.push((String::from_utf8_lossy(local_name(e.name().as_ref())).into_owned(), attrs));
-            }
-            Ok(Event::Eof) => break,
-            Ok(_) => {}
-            Err(e) => return Err(format!("invalid XML: {e}")),
+    while let Some(event) = events.next().map_err(|e| format!("invalid XML: {e}"))? {
+        if let Event::Start { name, attrs } = event {
+            out.push((name, attrs));
         }
-        buf.clear();
     }
     Ok(out)
+}
+
+fn package_options() -> Options<'static> {
+    Options { doctype: Doctype::Reject, ..Options::local().strict() }
 }
 
 fn attr<'a>(attrs: &'a [(String, String)], k: &str) -> Option<&'a str> {
@@ -317,15 +297,10 @@ fn rels_source_dir(key: &str) -> Option<String> {
 /// `verdicts` remembers the answer per (part, named content); `budget` is the decompression this
 /// package's remaining checks may cause, and once it is spent the part counts as having content.
 fn holds_something(zip: &mut Zip<'_>, name: &str, kind: &str, verdicts: &mut HashMap<(String, &'static str), bool>, budget: &mut u64) -> bool {
-    let wanted: Option<&'static [u8]> = match kind.to_ascii_lowercase().as_str() {
-        "comments" => Some(b"comment"),
-        "vmldrawing" => Some(b"shape"),
-        _ => None,
-    };
-    let marker = match wanted {
-        Some(b"comment") => "comment",
-        Some(_) => "shape",
-        None => "any",
+    let marker = match kind.to_ascii_lowercase().as_str() {
+        "comments" => "comment",
+        "vmldrawing" => "shape",
+        _ => "any",
     };
     if let Some(v) = verdicts.get(&(name.to_ascii_lowercase(), marker)) {
         return *v;
@@ -336,39 +311,47 @@ fn holds_something(zip: &mut Zip<'_>, name: &str, kind: &str, verdicts: &mut Has
 }
 
 fn holds_something_uncached(zip: &mut Zip<'_>, name: &str, marker: &'static str, budget: &mut u64) -> bool {
-    use quick_xml::events::Event;
     let Ok(f) = zip.by_name(name) else { return true };
     if *budget == 0 {
         return true;
     }
     let take = f.size().min(MAX_XML_PART).min(*budget);
     *budget -= take;
-    let mut reader = quick_xml::Reader::from_reader(std::io::BufReader::new(f.take(take)));
-    let wanted: Option<&'static [u8]> = match marker {
-        "comment" => Some(b"comment"),
-        "shape" => Some(b"shape"),
-        _ => None,
-    };
+    let truncated = take < f.size();
+    let mut input = f.take(take);
     let mut buf = Vec::new();
-    let mut in_root = false;
+    // Scan small prefixes first so the common case stops at the first useful tag.
+    // Doubling bounds total work even if a large part contains no marker.
+    let mut chunk = 8192u64;
     loop {
-        match reader.read_event_into(&mut buf) {
-            Ok(Event::Start(e)) | Ok(Event::Empty(e)) => {
-                let found = match wanted {
-                    Some(w) => local_name(e.name().as_ref()) == w,
-                    None => in_root,
-                };
-                if found {
-                    return true;
-                }
-                in_root = true;
-            }
-            Ok(Event::Eof) => return false,
-            Ok(_) => {}
-            Err(_) => return true,
+        let Ok(n) = input.by_ref().take(chunk).read_to_end(&mut buf) else { return true };
+        let found = has_marker(&buf, marker);
+        if matches!(found, Ok(true)) {
+            return true;
         }
-        buf.clear();
+        if input.limit() == 0 {
+            return truncated || found.unwrap_or(true);
+        }
+        if n == 0 {
+            return true;
+        }
+        chunk *= 2;
     }
+}
+
+fn has_marker(bytes: &[u8], marker: &str) -> Result<bool, nodalia_xml::Error> {
+    let data = nodalia_xml::to_utf8(bytes);
+    let mut events = package_options().events(&data);
+    let mut in_root = false;
+    while let Some(event) = events.next()? {
+        if let Event::Start { name, .. } = event {
+            if (marker == "any" && in_root) || (marker != "any" && name == marker) {
+                return Ok(true);
+            }
+            in_root = true;
+        }
+    }
+    Ok(false)
 }
 
 #[cfg(test)]
@@ -376,6 +359,19 @@ mod tests {
     use std::io::Write as _;
 
     use super::*;
+
+    #[test]
+    fn prefixed_markers_and_package_attributes() {
+        let xml = br#"<v:root xmlns:v="urn:v"><v:shape id="A&amp;B"/></v:root>"#;
+        assert!(has_marker(xml, "shape").unwrap());
+        assert!(has_marker(xml, "any").unwrap());
+        assert!(!has_marker(xml, "comment").unwrap());
+        assert!(!has_marker(b"<root/>", "any").unwrap());
+        let entries = xml_elements(xml).unwrap();
+        assert_eq!(entries[1].0, "shape");
+        assert_eq!(attr(&entries[1].1, "id"), Some("A&B"));
+        assert!(xml_elements(b"<!DOCTYPE x><x/>").is_err());
+    }
 
     /// A package with `count` relationship parts of `size` bytes each, none of them describing an
     /// existing part.

@@ -21,4 +21,4 @@ serde_json = { workspace = true }
 log = { workspace = true }
 # `check`: validating the packages Celdas writes (content types, relationships).
 zip = { workspace = true }
-quick-xml = { workspace = true }
+nodalia-xml = { workspace = true }

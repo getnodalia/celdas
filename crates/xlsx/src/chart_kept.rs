@@ -5,8 +5,7 @@
 
 use std::collections::HashMap;
 
-use quick_xml::Reader;
-use quick_xml::events::{BytesStart, Event};
+use nodalia_xml::Event;
 
 use crate::xml;
 
@@ -310,68 +309,43 @@ fn refresh(n: &mut Node, ours: &HashMap<String, &Node>) {
     }
 }
 
-fn start(e: &BytesStart<'_>) -> Option<Node> {
-    let mut attrs = Vec::new();
-    for a in e.attributes().with_checks(false) {
-        let a = a.ok()?;
-        let key = std::str::from_utf8(a.key.as_ref()).ok()?.to_string();
-        let value = std::str::from_utf8(&a.value).ok()?.replace('"', "&quot;");
-        attrs.push((key, value));
-    }
-    Some(Node { name: std::str::from_utf8(e.name().as_ref()).ok()?.to_string(), attrs, kids: Vec::new(), text: String::new() })
-}
-
 fn parse(text: &str) -> Option<Node> {
-    let mut reader = Reader::from_str(text);
+    let mut events = xml::fragments::events(text, MAX_DEPTH);
     let mut stack: Vec<Node> = Vec::new();
-    let mut nodes = 0usize;
-    loop {
-        match reader.read_event().ok()? {
-            Event::Start(e) => {
+    let mut nodes = 0;
+    let mut root = None;
+    while let Some(event) = events.next().ok()? {
+        match event {
+            Event::Start { name, mut attrs } => {
                 nodes += 1;
-                if stack.len() >= MAX_DEPTH || nodes > MAX_NODES {
+                if nodes > MAX_NODES || root.is_some() {
                     return None;
                 }
-                stack.push(start(&e)?);
-            }
-            Event::Empty(e) => {
-                nodes += 1;
-                if nodes > MAX_NODES {
-                    return None;
+                for (_, v) in &mut attrs {
+                    *v = xml::esc_attr(v);
                 }
-                stack.last_mut()?.kids.push(start(&e)?);
+                stack.push(Node { name, attrs, kids: Vec::new(), text: String::new() });
             }
-            Event::End(_) => {
-                let mut done = stack.pop()?;
-                if !done.kids.is_empty() {
-                    done.text.clear();
+            Event::End { .. } => {
+                let mut node = stack.pop()?;
+                if !node.kids.is_empty() {
+                    node.text.clear();
                 }
-                match stack.last_mut() {
-                    Some(parent) => parent.kids.push(done),
-                    None => return Some(done),
+                if let Some(parent) = stack.last_mut() {
+                    parent.kids.push(node);
+                } else {
+                    root = Some(node);
                 }
             }
-            Event::Text(t) => {
-                if let Some(top) = stack.last_mut() {
-                    top.text.push_str(std::str::from_utf8(&t).ok()?);
+            Event::Text(_) | Event::CData(_) => {
+                if let Some(node) = stack.last_mut() {
+                    node.text.push_str(text.get(events.span())?);
                 }
             }
-            Event::GeneralRef(r) => {
-                let top = stack.last_mut()?;
-                top.text.push('&');
-                top.text.push_str(std::str::from_utf8(&r).ok()?);
-                top.text.push(';');
-            }
-            Event::CData(c) => {
-                let top = stack.last_mut()?;
-                top.text.push_str("<![CDATA[");
-                top.text.push_str(std::str::from_utf8(&c).ok()?);
-                top.text.push_str("]]>");
-            }
-            Event::Eof => return None,
             _ => {}
         }
     }
+    root
 }
 
 fn write(root: &Node) -> String {
@@ -402,4 +376,23 @@ fn element(n: &Node, out: &mut String) {
     out.push_str("</");
     out.push_str(&n.name);
     out.push('>');
+}
+
+#[cfg(test)]
+mod native_tests {
+    use super::*;
+
+    #[test]
+    fn dropping_external_data_keeps_chart_style_and_escapes_once() {
+        let xml = format!(
+            r#"<c:chartSpace xmlns:c="{NS_CHART}" xmlns:a="{NS_MAIN}" xmlns:r="urn:rels">
+        <c:chart><a:solidFill><a:srgbClr val='234567'/></a:solidFill><a:t lang='A&amp;B'>A&amp;B<![CDATA[<]]></a:t></c:chart>
+        <c:externalData r:id="r1"/></c:chartSpace>"#
+        );
+        let saved = prepare(xml.as_bytes()).unwrap();
+        assert!(!saved.contains("externalData"));
+        assert!(saved.contains(r#"<a:srgbClr val="234567"/>"#));
+        assert!(saved.contains(r#"<a:t lang="A&amp;B">A&amp;B<![CDATA[<]]></a:t>"#));
+        assert_eq!(prepare(saved.as_bytes()).as_deref(), Some(saved.as_str()));
+    }
 }
