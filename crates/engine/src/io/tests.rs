@@ -946,6 +946,9 @@ fn ods_local_formulas_recalculate_after_an_input_changes() {
         <t:table-cell t:formula="f:=[.A1]*2" o:value-type="float" o:value="10"/>
         <t:table-cell t:formula="f:=SUM([.A1:.B1])" o:value-type="float" o:value="15"/>
         <t:table-cell t:formula="f:=[Other.A1]" o:value-type="float" o:value="42"/>
+        <t:table-cell t:formula="f:=[.A1]+1" o:value-type="float" o:value="90"/>
+        <t:table-cell t:formula="f:=[.A1]+[.E1]" o:value-type="float" o:value="95"/>
+        <t:table-cell t:formula="f:=[.G1]" o:value-type="float" o:value="8"/>
       </t:table-row></t:table></o:spreadsheet></o:body></o:document-content>"#;
     let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
     for (name, data) in [("mimetype", b"application/vnd.oasis.opendocument.spreadsheet".as_slice()), ("content.xml", xml.as_slice())] {
@@ -953,7 +956,8 @@ fn ods_local_formulas_recalculate_after_an_input_changes() {
         zip.write_all(data).unwrap();
     }
     let bytes = zip.finish().unwrap().into_inner();
-    let (mut book, _) = read_plain("test.ods", &bytes, false).unwrap();
+    let (mut book, warnings) = read_plain("test.ods", &bytes, false).unwrap();
+    assert!(warnings.iter().any(|w| w.contains("recalculation gave different values")));
     let pos = |col| CellRef::new(0, col);
     assert_eq!(book.sheets[0].value(pos(2)), Value::Number(15.0));
     book.sheet_mut(0).unwrap().set_value(pos(0), Value::Number(7.0));
@@ -961,4 +965,18 @@ fn ods_local_formulas_recalculate_after_an_input_changes() {
     assert_eq!(book.sheets[0].value(pos(1)), Value::Number(14.0));
     assert_eq!(book.sheets[0].value(pos(2)), Value::Number(21.0));
     assert_eq!(book.sheets[0].value(pos(3)), Value::Number(42.0));
+    assert_eq!(book.sheets[0].value(pos(4)), Value::Number(90.0));
+    assert_eq!(book.sheets[0].value(pos(5)), Value::Number(97.0));
+    assert_eq!(book.sheets[0].value(pos(6)), Value::Number(8.0));
+    for col in [3, 4, 6] {
+        assert!(book.sheets[0].cell(pos(col)).unwrap().formula.is_none());
+    }
+
+    let saved = save_bytes(&book, "converted.xlsx").unwrap();
+    let (mut reopened, _) = read_plain("converted.xlsx", &saved, false).unwrap();
+    reopened.sheet_mut(0).unwrap().set_value(pos(0), Value::Number(9.0));
+    celdas_calc::Calc::new().recalc_all(&mut reopened);
+    for (col, expected) in [9., 18., 27., 42., 90., 99., 8.].into_iter().enumerate() {
+        assert_eq!(reopened.sheets[0].value(pos(col as u32)), Value::Number(expected));
+    }
 }

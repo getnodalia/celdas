@@ -277,6 +277,48 @@ fn sane_python_output(v: &celdas_core::Value) -> bool {
     }
 }
 
+/// Compare each translated scalar with its saved inputs before activating it.
+/// A mismatching result stays a constant, so a valid dependent can still use it.
+/// Then check the graph as a whole. A cycle can agree with every cached input
+/// when checked one cell at a time, yet fail as soon as the book recalculates.
+fn verify_ods_formulas(wb: &mut Workbook, warnings: &mut Vec<String>) {
+    let mut candidates = Vec::new();
+    let mut dropped = 0;
+    for si in 0..wb.sheets.len() {
+        let Some(sheet) = wb.sheet(si) else { continue };
+        let mut mismatches = Vec::new();
+        for (pos, cell) in sheet.cells.iter() {
+            let Some(formula) = &cell.formula else { continue };
+            if formula.expr.as_deref().is_some_and(|expr| celdas_calc::recalc::evaluate_expr(wb, si, pos, expr) == cell.value) {
+                candidates.push((si, pos, cell.value.clone()));
+            } else {
+                mismatches.push(pos);
+            }
+        }
+        dropped += mismatches.len();
+        for pos in mismatches {
+            if let Some(cell) = wb.sheet_mut(si).and_then(|sheet| sheet.cells.get_mut(pos)) {
+                cell.formula = None;
+            }
+        }
+    }
+    if !candidates.is_empty() {
+        celdas_calc::Calc::new().recalc_all(wb);
+        for (si, pos, saved) in candidates {
+            if let Some(cell) = wb.sheet_mut(si).and_then(|sheet| sheet.cells.get_mut(pos))
+                && cell.value != saved
+            {
+                cell.value = saved;
+                cell.formula = None;
+                dropped += 1;
+            }
+        }
+    }
+    if dropped != 0 {
+        warnings.push(format!("ODS import kept the saved results of {dropped} formula(s) as constants because recalculation gave different values."));
+    }
+}
+
 /// Parses bytes that aren't encrypted, as they are.
 fn read_plain(name: &str, bytes: &[u8], csv_as_text: bool) -> Result<(Workbook, Vec<String>)> {
     let kind = FileKind::from_path(name);
@@ -302,7 +344,10 @@ fn read_plain(name: &str, bytes: &[u8], csv_as_text: bool) -> Result<(Workbook, 
     };
     if let Some(import) = import {
         let read = if import == FileKind::Ods { celdas_xlsx::read_ods_with_formulas } else { celdas_xlsx::read_xlsb };
-        let (wb, report) = read(bytes).map_err(|e| EngineError::Other(format!("We can't import '{name}': {e}")))?;
+        let (mut wb, mut report) = read(bytes).map_err(|e| EngineError::Other(format!("We can't import '{name}': {e}")))?;
+        if import == FileKind::Ods {
+            verify_ods_formulas(&mut wb, &mut report.warnings);
+        }
         return Ok((wb, report.warnings));
     }
     // Text named `.xlsx` is read as text.

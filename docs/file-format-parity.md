@@ -58,7 +58,10 @@ each axis. The low-level `read_ods` API still returns constants. The app uses `r
 The importer reserves up to 50,000 formulas and 4 MiB of source across repetitions, with a limit
 of 8,192 bytes per expression. Each block that exceeds the budget stays cached. Unknown dialects,
 external or cross-sheet references, matrix formulas and unsupported functions retain their saved
-results with a warning. ODS and XLSB export remain unsupported.
+results with a warning. The reader also budgets four million referenced cells across formulas,
+using the largest possible rectangle within each repeated block. Celdas checks each result
+against the saved inputs and then recalculates the graph. A mismatch or circular result
+keeps the original value as a constant and triggers a warning. ODS and XLSB export remain unsupported.
 
 XLSX column declarations are limited to 1,000,000 expanded column assignments per worksheet,
 including repeated overlaps across `<cols>` blocks. Spans are clipped to the grid and records

@@ -444,7 +444,7 @@ impl Import {
                     return Err(IoError::TooLarge("ODS expands beyond the import limit (64 MiB of text)".into()));
                 }
             }
-            let copies = u64::from(row.repeat) * u64::from(draft.repeat);
+            let copies = (row.repeat, draft.repeat);
             let expression = self.formulas.reserve(draft.formula, copies, draft.covered || draft.matrix, &mut self.report);
             row.cells.push(RepeatedCell { col: row.col, repeat: draft.repeat, width, height, cell, expression });
         }
