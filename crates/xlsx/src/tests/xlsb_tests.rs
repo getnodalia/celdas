@@ -76,13 +76,17 @@ fn worksheet(data: &[u8], tail: &[u8]) -> Vec<u8> {
     out
 }
 fn book(date1904: bool) -> Vec<u8> {
+    book_with_states(date1904, 0, 1)
+}
+
+fn book_with_states(date1904: bool, first: u32, second: u32) -> Vec<u8> {
     let mut out = record(131, &[]);
     let mut props = u32::from(date1904).to_le_bytes().to_vec();
     props.extend(0u32.to_le_bytes());
     props.extend(wide(""));
     out.extend(record(153, &props));
     out.extend(record(143, &[]));
-    for (id, rel, name, state) in [(1u32, "one", "Data", 0u32), (2, "two", "Hidden", 1)] {
+    for (id, rel, name, state) in [(1u32, "one", "Data", first), (2, "two", "Hidden", second)] {
         let mut data = state.to_le_bytes().to_vec();
         data.extend(id.to_le_bytes());
         data.extend(wide(rel));
@@ -360,4 +364,39 @@ fn xlsb_part_overrides_win_over_case_insensitive_defaults() {
     let duplicate = RELS.replace(r#"Id="two""#, r#"Id="one""#);
     let malformed = package(&book(false), &data, &sst(), ROOT, &duplicate, &types);
     assert!(read_xlsb(&malformed).unwrap_err().to_string().contains("duplicate relationship ID"));
+}
+
+#[test]
+fn xlsb_sniff_and_import_agree_on_root_metadata() {
+    let sheet = worksheet(&row(0), &[]);
+    let conflicting = TYPES.replace("</Types>", r#"<Override PartName="/records/book.bin" ContentType="application/xml"/></Types>"#);
+    let unknown = ROOT.replace("Target=", r#"TargetMode="Elsewhere" Target="#);
+    let prefixed = ROOT.replace("Id=", "q:Id=");
+    for (root, types) in [(ROOT, conflicting.as_str()), (unknown.as_str(), TYPES), (prefixed.as_str(), TYPES)] {
+        let bytes = package(&book(false), &sheet, &sst(), root, RELS, types);
+        assert_ne!(sniff(&bytes), Format::Xlsb);
+        assert!(read_xlsb(&bytes).is_err());
+    }
+    let missing = ROOT.replace("book.bin", "missing.bin");
+    let types = TYPES.replace("book.bin", "missing.bin");
+    let bytes = package(&book(false), &sheet, &sst(), &missing, RELS, &types);
+    assert_ne!(sniff(&bytes), Format::Xlsb);
+    assert!(read_xlsb(&bytes).unwrap_err().to_string().contains("missing workbook part"));
+    let internal = ROOT.replace("Target=", r#"TargetMode="Internal" Target="#);
+    let bytes = package(&book(false), &sheet, &sst(), &internal, RELS, TYPES);
+    assert_eq!(sniff(&bytes), Format::Xlsb);
+    assert!(read_xlsb(&bytes).is_ok());
+}
+
+#[test]
+fn xlsb_activation_uses_indices_of_imported_worksheets() {
+    let sheet = worksheet(&row(0), &[]);
+    let hidden_first = book_with_states(false, 1, 0);
+    let bytes = package(&hidden_first, &sheet, &sst(), ROOT, RELS, TYPES);
+    assert_eq!(read_xlsb(&bytes).unwrap().0.active_sheet(), 1);
+    let charts = RELS.replacen("/worksheet", "/chartsheet", 1);
+    let bytes = package(&hidden_first, &sheet, &sst(), ROOT, &charts, TYPES);
+    let wb = read_xlsb(&bytes).unwrap().0;
+    assert_eq!(wb.sheets.len(), 1);
+    assert_eq!(wb.active_sheet(), 0);
 }
