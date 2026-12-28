@@ -933,3 +933,32 @@ fn the_merge_index_holds_a_bounded_number_of_cells() {
     sh.merges = vec![RangeRef::new(CellRef::new(0, 0), CellRef::new(1_000_000, 0))];
     assert!(merge_index(&sh, rect).is_none());
 }
+
+#[test]
+fn ods_local_formulas_recalculate_after_an_input_changes() {
+    use celdas_core::Value;
+    use std::io::{Cursor, Write as _};
+    let xml = br#"<o:document-content xmlns:o="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+      xmlns:t="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+      xmlns:f="urn:oasis:names:tc:opendocument:xmlns:of:1.2">
+      <o:body><o:spreadsheet><t:table t:name="Data"><t:table-row>
+        <t:table-cell o:value-type="float" o:value="5"/>
+        <t:table-cell t:formula="f:=[.A1]*2" o:value-type="float" o:value="10"/>
+        <t:table-cell t:formula="f:=SUM([.A1:.B1])" o:value-type="float" o:value="15"/>
+        <t:table-cell t:formula="f:=[Other.A1]" o:value-type="float" o:value="42"/>
+      </t:table-row></t:table></o:spreadsheet></o:body></o:document-content>"#;
+    let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    for (name, data) in [("mimetype", b"application/vnd.oasis.opendocument.spreadsheet".as_slice()), ("content.xml", xml.as_slice())] {
+        zip.start_file(name, zip::write::SimpleFileOptions::default()).unwrap();
+        zip.write_all(data).unwrap();
+    }
+    let bytes = zip.finish().unwrap().into_inner();
+    let (mut book, _) = read_plain("test.ods", &bytes, false).unwrap();
+    let pos = |col| CellRef::new(0, col);
+    assert_eq!(book.sheets[0].value(pos(2)), Value::Number(15.0));
+    book.sheet_mut(0).unwrap().set_value(pos(0), Value::Number(7.0));
+    celdas_calc::Calc::new().recalc_all(&mut book);
+    assert_eq!(book.sheets[0].value(pos(1)), Value::Number(14.0));
+    assert_eq!(book.sheets[0].value(pos(2)), Value::Number(21.0));
+    assert_eq!(book.sheets[0].value(pos(3)), Value::Number(42.0));
+}
