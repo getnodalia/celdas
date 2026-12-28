@@ -13,6 +13,7 @@
 //! by feature.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+#[cfg(test)]
 use std::io::{Cursor, Read as _};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;

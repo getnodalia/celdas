@@ -1,4 +1,5 @@
 use nodalia_xml::{Doctype, Event, Options};
+use nodalia_zip::{Archive as Zip, Limits};
 
 use super::*;
 
@@ -88,50 +89,53 @@ fn resolve_target(source_dir: &str, target: &str) -> String {
     parts.join("/")
 }
 
-type Zip<'a> = zip::ZipArchive<Cursor<&'a [u8]>>;
+fn open(bytes: &[u8], max_total_bytes: u64) -> Result<Zip<'_>, String> {
+    let zip = Zip::open(bytes, Limits { max_entries: MAX_ENTRIES as u64, max_total_bytes }).map_err(|e| format!("not a zip package: {e}"))?;
+    if zip.has_duplicate_names() {
+        return Err("duplicate ZIP part names".into());
+    }
+    Ok(zip)
+}
 
-fn zip_names(zip: &mut Zip<'_>) -> Vec<String> {
-    (0..zip.len().min(MAX_ENTRIES))
-        .filter_map(|i| zip.by_index_raw(i).ok().filter(|f| !f.is_dir()).and_then(|f| f.name().ok().map(|name| name.into_owned())))
-        .collect()
+fn zip_names(zip: &Zip<'_>) -> Vec<String> {
+    zip.names().filter(|name| !name.ends_with('/') && !name.ends_with('\\')).map(|name| name.into_owned()).collect()
 }
 
 fn read_zip_part(zip: &mut Zip<'_>, name: &str) -> Result<Vec<u8>, String> {
-    let f = zip.by_name(name).map_err(|e| format!("{name}: {e}"))?;
-    let mut buf = Vec::new();
-    f.take(MAX_XML_PART).read_to_end(&mut buf).map_err(|e| format!("{name}: {e}"))?;
-    Ok(buf)
+    zip.read(name, MAX_XML_PART).map_err(|e| format!("{name}: {e}"))?.ok_or_else(|| format!("{name}: missing ZIP entry"))
 }
 
+#[derive(Debug)]
 enum PartError {
     /// Reading the part would spend more than the remaining budget.
     OverBudget,
     Unreadable,
 }
 
-/// Reads a part like [`read_zip_part`], charging the decompressed bytes to `budget`.
-fn read_zip_part_within(zip: &mut Zip<'_>, name: &str, budget: &mut u64) -> Result<Vec<u8>, PartError> {
-    let f = zip.by_name(name).map_err(|_| PartError::Unreadable)?;
-    // One byte past what is left shows that the part doesn't fit.
-    let limit = MAX_XML_PART.min(budget.saturating_add(1));
-    let mut buf = Vec::new();
-    // Bytes read before a decompression error still count against the budget.
-    let res = f.take(limit).read_to_end(&mut buf);
-    let read = buf.len() as u64;
-    if read > *budget {
-        *budget = 0;
+/// A failed read can still have expanded bytes. Reserve its allowance as well
+/// so malformed parts cannot trigger a fresh decompression budget on each read.
+fn read_zip_part_within(zip: &mut Zip<'_>, name: &str) -> Result<Vec<u8>, PartError> {
+    let size = zip.declared_size(name).ok_or(PartError::Unreadable)?;
+    if size > zip.budget().remaining() {
         return Err(PartError::OverBudget);
     }
-    *budget -= read;
-    res.map_err(|_| PartError::Unreadable)?;
-    Ok(buf)
+    if size > MAX_XML_PART {
+        return Err(PartError::Unreadable);
+    }
+    match zip.read(name, MAX_XML_PART) {
+        Ok(Some(data)) => Ok(data),
+        _ => {
+            zip.budget_mut().charge(size).map_err(|_| PartError::OverBudget)?;
+            Err(PartError::Unreadable)
+        }
+    }
 }
 
 /// Whether the producer flagged its cached results as stale with `<calcPr fullCalcOnLoad="1">`:
 /// libraries that don't calculate write it, and store 0 or nothing as every formula's value.
 pub(super) fn full_calc_on_load(bytes: &[u8]) -> bool {
-    let Ok(mut zip) = zip::ZipArchive::new(Cursor::new(bytes)) else { return false };
-    let names = zip_names(&mut zip);
+    let Ok(mut zip) = open(bytes, 2 * MAX_XML_PART) else { return false };
+    let names = zip_names(&zip);
     let find = |key: &str| names.iter().find(|n| part_key(n) == key).cloned();
     let mut workbook = "xl/workbook.xml".to_string();
     if let Some(rels) = find("_rels/.rels")
@@ -157,8 +161,8 @@ pub(super) fn full_calc_on_load(bytes: &[u8]) -> bool {
 /// overrides for missing parts, relationship files for missing parts, duplicate relationship ids
 /// and internal relationships pointing at missing parts. `Err` when the package can't be read.
 pub fn validate_package(bytes: &[u8]) -> Result<Vec<String>, String> {
-    let mut zip = zip::ZipArchive::new(Cursor::new(bytes)).map_err(|e| format!("not a zip package: {e}"))?;
-    let names = zip_names(&mut zip);
+    let mut zip = open(bytes, RELATIONSHIP_BUDGET)?;
+    let names = zip_names(&zip);
     let parts: HashSet<String> = names.iter().map(|n| part_key(n)).collect();
     let mut read_part = |name: &str| read_zip_part(&mut zip, name);
     let mut issues = Vec::new();
@@ -247,9 +251,9 @@ pub(super) fn relationship_kinds(bytes: &[u8]) -> Result<BTreeMap<String, String
 
 /// [`relationship_kinds`] reading at most `budget` decompressed bytes. `Err` once the relationship
 /// parts alone need more: their kinds can't be listed completely.
-fn relationship_kinds_within(bytes: &[u8], mut budget: u64) -> Result<BTreeMap<String, String>, String> {
-    let mut zip = zip::ZipArchive::new(Cursor::new(bytes)).map_err(|e| format!("not a zip package: {e}"))?;
-    let names = zip_names(&mut zip);
+fn relationship_kinds_within(bytes: &[u8], budget: u64) -> Result<BTreeMap<String, String>, String> {
+    let mut zip = open(bytes, budget)?;
+    let names = zip_names(&zip);
     let by_key: HashMap<String, &String> = names.iter().map(|n| (part_key(n), n)).collect();
     // Several relationships name the same part; each fresh check decompressed it again, so
     // repeated references to one highly compressible part multiplied the work. The verdict is
@@ -260,7 +264,7 @@ fn relationship_kinds_within(bytes: &[u8], mut budget: u64) -> Result<BTreeMap<S
     let mut kinds = BTreeMap::new();
     for n in names.iter().filter(|n| part_key(n).ends_with(".rels")) {
         let Some(src_dir) = rels_source_dir(&part_key(n)) else { continue };
-        let xml = match read_zip_part_within(&mut zip, n, &mut budget) {
+        let xml = match read_zip_part_within(&mut zip, n) {
             Ok(xml) => xml,
             Err(PartError::OverBudget) => return Err(format!("{n}: relationship check stopped at its decompression limit")),
             Err(PartError::Unreadable) => continue,
@@ -275,7 +279,7 @@ fn relationship_kinds_within(bytes: &[u8], mut budget: u64) -> Result<BTreeMap<S
             let external = attr(attrs, "TargetMode").is_some_and(|m| m.eq_ignore_ascii_case("External"));
             if !external
                 && let Some(part) = by_key.get(&resolve_target(&src_dir, target).to_ascii_lowercase())
-                && !holds_something(&mut zip, part, kind, &mut verdicts, &mut budget)
+                && !holds_something(&mut zip, part, kind, &mut verdicts)
             {
                 continue;
             }
@@ -294,9 +298,9 @@ fn rels_source_dir(key: &str) -> Option<String> {
 
 /// Whether a part has content: an element under its root, or for comments (whose authors list
 /// comes first) a comment, for VML a shape. Read only as far as needed; an unreadable part counts.
-/// `verdicts` remembers the answer per (part, named content); `budget` is the decompression this
-/// package's remaining checks may cause, and once it is spent the part counts as having content.
-fn holds_something(zip: &mut Zip<'_>, name: &str, kind: &str, verdicts: &mut HashMap<(String, &'static str), bool>, budget: &mut u64) -> bool {
+/// Cache the answer per part and marker. An unreadable target or an exhausted
+/// archive budget is treated conservatively as a nonempty part.
+fn holds_something(zip: &mut Zip<'_>, name: &str, kind: &str, verdicts: &mut HashMap<(String, &'static str), bool>) -> bool {
     let marker = match kind.to_ascii_lowercase().as_str() {
         "comments" => "comment",
         "vmldrawing" => "shape",
@@ -305,38 +309,31 @@ fn holds_something(zip: &mut Zip<'_>, name: &str, kind: &str, verdicts: &mut Has
     if let Some(v) = verdicts.get(&(name.to_ascii_lowercase(), marker)) {
         return *v;
     }
-    let v = holds_something_uncached(zip, name, marker, budget);
+    let v = holds_something_uncached(zip, name, marker);
     verdicts.insert((name.to_ascii_lowercase(), marker), v);
     v
 }
 
-fn holds_something_uncached(zip: &mut Zip<'_>, name: &str, marker: &'static str, budget: &mut u64) -> bool {
-    let Ok(f) = zip.by_name(name) else { return true };
-    if *budget == 0 {
-        return true;
-    }
-    let take = f.size().min(MAX_XML_PART).min(*budget);
-    *budget -= take;
-    let truncated = take < f.size();
-    let mut input = f.take(take);
-    let mut buf = Vec::new();
-    // Scan small prefixes first so the common case stops at the first useful tag.
-    // Doubling bounds total work even if a large part contains no marker.
-    let mut chunk = 8192u64;
-    loop {
-        let Ok(n) = input.by_ref().take(chunk).read_to_end(&mut buf) else { return true };
-        let found = has_marker(&buf, marker);
-        if matches!(found, Ok(true)) {
+fn holds_something_uncached(zip: &mut Zip<'_>, name: &str, marker: &'static str) -> bool {
+    let Some(size) = zip.declared_size(name) else { return true };
+    // Large VML and drawing parts normally contain the first object near the
+    // start. A short prefix is conclusive only when that object has been seen.
+    const HEAD: usize = 8192;
+    if size > HEAD as u64 {
+        if zip.budget().remaining() < HEAD as u64 {
             return true;
         }
-        if input.limit() == 0 {
-            return truncated || found.unwrap_or(true);
+        match zip.read_head(name, HEAD) {
+            Ok(Some(data)) if matches!(has_marker(&data, marker), Ok(true)) => return true,
+            Ok(Some(_)) => {}
+            _ => {
+                let _ = zip.budget_mut().charge(HEAD as u64);
+                return true;
+            }
         }
-        if n == 0 {
-            return true;
-        }
-        chunk *= 2;
     }
+    let Ok(data) = read_zip_part_within(zip, name) else { return true };
+    has_marker(&data, marker).unwrap_or(true)
 }
 
 fn has_marker(bytes: &[u8], marker: &str) -> Result<bool, nodalia_xml::Error> {
@@ -371,6 +368,47 @@ mod tests {
         assert_eq!(entries[1].0, "shape");
         assert_eq!(attr(&entries[1].1, "id"), Some("A&B"));
         assert!(xml_elements(b"<!DOCTYPE x><x/>").is_err());
+    }
+
+    #[test]
+    fn native_package_reads_obey_exact_budgets() {
+        let bytes = many_rels(2, 8192);
+        let mut zip = open(&bytes, 16384).unwrap();
+        let names = zip_names(&zip);
+        assert_eq!(names.len(), 2);
+        for name in &names {
+            assert_eq!(read_zip_part_within(&mut zip, name).unwrap().len(), 8192);
+        }
+        assert_eq!(zip.budget().remaining(), 0);
+        assert!(matches!(read_zip_part_within(&mut zip, &names[0]), Err(PartError::OverBudget)));
+    }
+
+    #[test]
+    fn failed_deflate_reads_charge_the_declared_allowance() {
+        let mut bytes = many_rels(1, 8192);
+        // Change the checksum in the directory. Inflating the part still consumes work.
+        let header = bytes.windows(4).rposition(|w| w == b"PK\x01\x02").unwrap();
+        bytes[header + 16] ^= 1;
+        let mut zip = open(&bytes, 8192).unwrap();
+        let name = zip_names(&zip).pop().unwrap();
+        assert!(matches!(read_zip_part_within(&mut zip, &name), Err(PartError::Unreadable)));
+        assert_eq!(zip.budget().remaining(), 0);
+    }
+
+    #[test]
+    fn a_marker_after_the_prefix_still_counts() {
+        let mut writer = nodalia_zip::Writer::new();
+        let padding = " ".repeat(12000);
+        for (name, child) in [("present", "<comment/>"), ("absent", "<authors/>")] {
+            let xml = format!("<comments>{padding}{child}</comments>");
+            writer.add(name, xml.as_bytes(), nodalia_zip::Compression::Deflated).unwrap();
+        }
+        let bytes = writer.finish().unwrap();
+        let mut zip = open(&bytes, RELATIONSHIP_BUDGET).unwrap();
+        assert!(holds_something_uncached(&mut zip, "present", "comment"));
+        assert!(!holds_something_uncached(&mut zip, "absent", "comment"));
+        let mut tiny = open(&bytes, 32).unwrap();
+        assert!(holds_something_uncached(&mut tiny, "absent", "comment"));
     }
 
     /// A package with `count` relationship parts of `size` bytes each, none of them describing an

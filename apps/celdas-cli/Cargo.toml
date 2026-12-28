@@ -20,5 +20,8 @@ celdas-mcp = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }
 # `check`: validating the packages Celdas writes (content types, relationships).
-zip = { workspace = true }
 nodalia-xml = { workspace = true }
+nodalia-zip = { workspace = true }
+
+[dev-dependencies]
+zip = { workspace = true }

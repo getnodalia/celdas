@@ -754,6 +754,7 @@ dependencies = [
  "celdas-sandbox",
  "log",
  "nodalia-xml",
+ "nodalia-zip",
  "serde_json",
  "zip",
 ]

@@ -43,7 +43,9 @@ that separate feature.
 
 Celdas now uses `nodalia-xml` for XLSX worksheets and preserved chart, drawing and control XML,
 for ODS content and manifests, and for XLSB package metadata. The same reader handles `FILTERXML`
-and the CLI package checks. Relationship remapping respects local namespace overrides.
+and the CLI package checks. The CLI uses `nodalia-zip` with a 200,000-entry cap, a 64 MiB limit
+per XML part and a 512 MiB aggregate budget per validation pass. Direct use of `zip` in the CLI
+and the XLSX crate is confined to tests. The shared archive layer still uses it internally. Relationship remapping respects local namespace overrides.
 ODS imports the family default, named parent styles in `styles.xml` and automatic styles in
 `content.xml`. It keeps bold, italic, RGB text and fill, alignment and wrapping alongside date
 and duration formats. Start and end are interpreted left to right. Row and column defaults,
@@ -180,7 +182,7 @@ refresh. Counted under features (Get & Transform, ~10% ready), not here.
 
 | Date | Change | Summary |
 |---|---|---|
-| 2026-12-28 | minor | Workbook readers, FILTERXML and the package checker share Nodalia XML. ODS now imports common and automatic cell styles. No change to measured Excel parity. |
+| 2026-12-28 | minor | Workbook readers, FILTERXML and the package checker share Nodalia XML. ODS now imports common and automatic cell styles. The CLI reads archives through nodalia-zip. No change to measured Excel parity. |
 | 2026-12-23 | minor | XLSX PivotTables: sorting by a value (`autoSortScope`), a field without subtotals (`defaultSubtotal`) and repeated labels (`fillDownLabels`) are read and written; until now a save lost them (`crates/xlsx/src/tests/pivot_tests.rs`) |
 | 2026-12-23 | minor | XLSX: filters by date period (`dynamicFilter`) and by year, month or day (`dateGroupItem`) are read, applied and written back; until now a save lost them (`date_filters_are_kept`) |
 | 2026-12-22 | minor | XLSX: unedited shapes and text boxes keep their own XML, shape theme colours stay theme colours, a chart axis format with quotes no longer leaves unreadable XML; the JSON format stops at 1 GiB with an error. Checked by saving 348 public workbooks from the Apache POI test set and parsing every drawing and chart part; not opened in Excel |

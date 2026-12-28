@@ -336,7 +336,7 @@ The inventory carried over from the 2026-10-07 ROADMAP.md, updated for what land
 
 | Date | Change | Summary |
 |---|---|---|
-| 2026-12-28 | minor | Workbook readers, FILTERXML and the package checker share Nodalia XML. ODS now imports common and automatic cell styles. No change to measured Excel parity. |
+| 2026-12-28 | minor | Workbook readers, FILTERXML and the package checker share Nodalia XML. ODS now imports common and automatic cell styles. The CLI reads archives through nodalia-zip. No change to measured Excel parity. |
 | 2026-12-23 | minor | Automation: VBA `OnTime`, `OnKey` and `CommandBars`, the default property of ranges and `[A1]` (no score change: nothing re-measured against Excel) |
 | 2026-12-23 | minor | Automation: PivotTables from VBA; PivotTables: sorting by a value, subtotals per field, repeated labels, kept in XLSX (no score change: nothing re-measured against Excel) |
 | 2026-12-23 | minor | Automation: VBA files, `WithEvents` on Excel objects, sheets between open workbooks; filtering by date period, date group and icon, kept in XLSX (no score change: nothing re-measured against Excel) |
