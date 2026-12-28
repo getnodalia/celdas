@@ -32,3 +32,29 @@ fn package_starts_with_content_types_rels_and_workbook_before_any_large_part() {
     let at = find(&bytes, b"xl/_rels/workbook.xml.rels");
     assert!(at.is_some_and(|p| p < 2048), "xl/ entry at {at:?}");
 }
+
+#[test]
+fn independent_decoder_reads_every_part_and_its_repack_opens() {
+    use std::io::{Cursor, Read};
+
+    let mut book = Workbook::new();
+    book.props.description = "Símbolos y medidas · Δp & caudal < 4\n".repeat(240) + "fin";
+    let bytes = write_xlsx(&book).unwrap();
+    let mut independent = zip::ZipArchive::new(Cursor::new(&bytes)).unwrap();
+    let limits = nodalia_zip::Limits { max_entries: 256, max_total_bytes: 8 << 20 };
+    let mut native = nodalia_zip::Archive::open(&bytes, limits).unwrap();
+    assert_eq!(native.names().count(), independent.len());
+    let mut parts = Vec::new();
+    for index in 0..independent.len() {
+        let mut entry = independent.by_index(index).unwrap();
+        let name = entry.name().unwrap().into_owned();
+        let mut decoded = Vec::new();
+        entry.read_to_end(&mut decoded).unwrap();
+        assert_eq!(native.read(&name, decoded.len() as u64).unwrap().as_deref(), Some(decoded.as_slice()), "{name}");
+        parts.push((name, decoded));
+    }
+    let references: Vec<_> = parts.iter().map(|(name, data)| (name.as_str(), data.as_slice())).collect();
+    let rebuilt = super::make_zip(&references);
+    let (opened, _) = crate::read_xlsx(&rebuilt).unwrap();
+    assert_eq!(opened.props.description, book.props.description);
+}

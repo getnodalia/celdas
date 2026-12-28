@@ -385,3 +385,25 @@ fn live_ods_leaves_unknown_dialects_external_links_and_matrices_inert() {
     }
     assert!(report.warnings.iter().any(|w| w.contains("remain constants")));
 }
+
+#[test]
+fn stored_ods_type_needs_an_unambiguous_name_and_verified_bytes() {
+    use nodalia_zip::{Compression, Writer};
+
+    let mut writer = Writer::new();
+    writer.add("mimetype", MIME, Compression::Stored).unwrap();
+    writer.add("mimetyp2", b"other", Compression::Stored).unwrap();
+    let mut bytes = writer.finish().unwrap();
+    assert_eq!(sniff(&bytes), Format::Ods);
+    let at = bytes.windows(MIME.len()).position(|field| field == MIME).unwrap();
+    bytes[at] ^= 1;
+    assert_ne!(sniff(&bytes), Format::Ods);
+    bytes[at] ^= 1;
+    // Create a second entry with the same spelling in both headers.
+    for at in 0..=bytes.len() - 8 {
+        if &bytes[at..at + 8] == b"mimetyp2" {
+            bytes[at + 7] = b'e';
+        }
+    }
+    assert_ne!(sniff(&bytes), Format::Ods);
+}

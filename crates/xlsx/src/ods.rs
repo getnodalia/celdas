@@ -37,7 +37,11 @@ pub(crate) fn has_mimetype(bytes: &[u8]) -> bool {
     let size = MIME.len() as u64;
     let limits = nodalia_zip::Limits { max_entries: MAX_ENTRIES as u64, max_total_bytes: size };
     let Ok(mut archive) = nodalia_zip::Archive::open(bytes, limits) else { return false };
-    archive.declared_size("mimetype") == Some(size) && archive.read("mimetype", size).ok().flatten().as_deref() == Some(MIME)
+    if archive.has_duplicate_names() || archive.declared_size("mimetype") != Some(size) {
+        return false;
+    }
+    // A standard ODS stores this value uncompressed, so the bytes can be borrowed.
+    archive.read_cow("mimetype", size).ok().flatten().as_deref() == Some(MIME)
 }
 
 /// Imports ODS sheets, typed values, displayed text, merges and basic cell styles. Cached formula results are
