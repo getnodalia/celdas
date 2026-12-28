@@ -7,6 +7,8 @@
 //! Every formula in the file is a legacy (pre-dynamic-array) one, so it is read with Excel's
 //! implicit `@` (see `array_formula.rs`), like an `.xlsx` formula saved without `cm`.
 
+mod pictures;
+
 use std::sync::Arc;
 
 use celdas_core::{CellError, CellRef, DateSystem, RangeRef, Value};
@@ -114,6 +116,7 @@ pub(crate) fn read_xls_budgeted(bytes: &[u8], limits: x::Limits, functions: Func
         names.push(&s.name);
     }
     let mut unparsed = false;
+    let mut picture_ids = 1..=u32::MAX;
     for s in &book.sheets {
         // Report rules nodalia-xls kept that the adapter cannot represent. nodalia-xls already warns
         // about records it could not decode.
@@ -125,7 +128,10 @@ pub(crate) fn read_xls_budgeted(bytes: &[u8], limits: x::Limits, functions: Func
                 report.warn(warning(&skipped));
             }
         }
-        let sheet = sheet_of(s, &styles, &mut unparsed);
+        let mut sheet = sheet_of(s, &styles, &mut unparsed);
+        if pictures::place(&mut sheet, &s.pictures, &mut picture_ids) {
+            report.warn("Some .xls pictures had invalid anchors and were skipped.");
+        }
         wb.sheets.push(Arc::new(sheet));
     }
     if unparsed {
@@ -147,7 +153,7 @@ pub(crate) fn read_xls_budgeted(bytes: &[u8], limits: x::Limits, functions: Func
     // The overview comes first.
     report.warnings.insert(
         0,
-        "Imported from an Excel 97-2003 (.xls) workbook: values, formulas, cell formatting, merged cells, column widths, row heights, defined names and data validation were read. Charts, pictures, comments and other features are not imported yet. Save as .xlsx; saving .xls is not supported.".into(),
+        "Imported from an Excel 97-2003 (.xls) workbook: values, formulas, cell formatting, merged cells, column widths, row heights, defined names and data validation were read. Supported embedded pictures were kept. Charts, comments and other features are not imported yet. Save as .xlsx; saving .xls is not supported.".into(),
     );
     Ok((wb, report))
 }
