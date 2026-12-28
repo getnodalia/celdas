@@ -153,7 +153,7 @@ pub(crate) fn read_xls_budgeted(bytes: &[u8], limits: x::Limits, functions: Func
     // The overview comes first.
     report.warnings.insert(
         0,
-        "Imported from an Excel 97-2003 (.xls) workbook. Celdas reads values, formulas, formatting, merged cells, column widths, row heights, defined names, data validation and supported embedded pictures. Charts and comments are skipped. Save as .xlsx to keep the imported content.".into(),
+        "Imported from an Excel 97-2003 (.xls) workbook: values, formulas, cell formatting, merged cells, column widths, row heights, defined names and data validation were read. Supported embedded pictures were kept. Charts, comments and other features are not imported yet. Save as .xlsx; saving .xls is not supported.".into(),
     );
     Ok((wb, report))
 }
