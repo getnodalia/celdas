@@ -9,6 +9,7 @@ description = "Celdas egui frontend (Excel-style UI); swappable — nothing belo
 workspace = true
 
 [dependencies]
+nodalia-arco = { git = "https://github.com/getnodalia/nodalia-design", rev = "48b31a2c56e357e1d02616ac48fe7f03220eba20", features = ["color-emoji"] }
 # The shared capture slot (`nodalia_ui::capture`) comes from the one nodalia-libs revision every
 # nodalia-libs dependency uses (see the root Cargo.toml).
 nodalia-ui = { git = "https://github.com/getnodalia/foundation", rev = "16e018374e1d87587e1ff60319a1ebd63cf947c0" }

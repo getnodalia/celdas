@@ -891,6 +891,7 @@ dependencies = [
  "image",
  "log",
  "nodalia-app-icon",
+ "nodalia-arco",
  "nodalia-assistant",
  "nodalia-caption",
  "nodalia-theme",
@@ -2097,6 +2098,7 @@ dependencies = [
  "hashbrown 0.17.1",
  "log",
  "peniko",
+ "png",
  "skrifa",
  "smallvec",
  "vello_common",
@@ -3183,6 +3185,14 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "png",
  "windows-sys 0.59.0",
+]
+
+[[package]]
+name = "nodalia-arco"
+version = "1.250.0"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=48b31a2c56e357e1d02616ac48fe7f03220eba20#48b31a2c56e357e1d02616ac48fe7f03220eba20"
+dependencies = [
+ "epaint",
 ]
 
 [[package]]
@@ -6112,6 +6122,7 @@ dependencies = [
  "guillotiere",
  "log",
  "peniko",
+ "png",
  "smallvec",
  "thiserror 2.0.21",
 ]
@@ -6125,6 +6136,7 @@ dependencies = [
  "bytemuck",
  "glifo",
  "hashbrown 0.17.1",
+ "png",
  "vello_common",
 ]
 
