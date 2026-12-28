@@ -196,25 +196,18 @@ fn binary_scalar(op: BinOp, a: &Value, b: &Value, sys: celdas_core::DateSystem) 
     if let Value::Error(e) = b {
         return Value::Error(*e);
     }
-    let num = |f: fn(f64, f64) -> Value| match (a.to_number_in(sys), b.to_number_in(sys)) {
-        (Ok(x), Ok(y)) => f(x, y),
+    use nodalia_sheet::formula::BinOp as NumericOp;
+    let num = |operation: NumericOp| match (a.to_number_in(sys), b.to_number_in(sys)) {
+        (Ok(x), Ok(y)) => super::arithmetic_value(operation.arithmetic(x, y)),
         (Err(e), _) | (_, Err(e)) => Value::Error(e),
     };
     use std::cmp::Ordering::*;
     match op {
-        BinOp::Add => num(|x, y| Value::number(x + y)),
-        BinOp::Sub => num(|x, y| Value::number(x - y)),
-        BinOp::Mul => num(|x, y| Value::number(x * y)),
-        BinOp::Div => num(|x, y| if y == 0.0 { Value::Error(CellError::Div0) } else { Value::number(x / y) }),
-        BinOp::Pow => num(|x, y| {
-            if x == 0.0 && y == 0.0 {
-                Value::Error(CellError::Num)
-            } else if x == 0.0 && y < 0.0 {
-                Value::Error(CellError::Div0)
-            } else {
-                Value::number(x.powf(y))
-            }
-        }),
+        BinOp::Add => num(NumericOp::Add),
+        BinOp::Sub => num(NumericOp::Sub),
+        BinOp::Mul => num(NumericOp::Mul),
+        BinOp::Div => num(NumericOp::Div),
+        BinOp::Pow => num(NumericOp::Pow),
         BinOp::Concat => match (a.to_text(), b.to_text()) {
             (Ok(x), Ok(y)) => {
                 if x.len() + y.len() > 32767 * 4 {

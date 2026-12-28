@@ -3,7 +3,6 @@
 //! Format reference: ODF 1.3, part 3, sections 6.1 and 9.1:
 //! <https://docs.oasis-open.org/office/OpenDocument/v1.3/os/part3-schema/OpenDocument-v1.3-os-part3-schema.html>.
 
-use std::io::{Cursor, Read};
 use std::sync::Arc;
 
 use celdas_core::date::{days_in_month, serial_from_ymd};
@@ -32,16 +31,10 @@ const MAX_SHEETS: usize = 1024;
 /// Reads only the small, exact mimetype entry, including when the ZIP uses compression.
 /// Looking at a filename or at arbitrary bytes inside the archive is not sufficient.
 pub(crate) fn has_mimetype(bytes: &[u8]) -> bool {
-    let Ok(mut zip) = zip::ZipArchive::new(Cursor::new(bytes)) else { return false };
-    if zip.len() > MAX_ENTRIES {
-        return false;
-    }
-    let Ok(mut file) = zip.by_name("mimetype") else { return false };
-    if file.size() != MIME.len() as u64 {
-        return false;
-    }
-    let mut value = Vec::new();
-    (&mut file).take(MIME.len() as u64 + 1).read_to_end(&mut value).is_ok() && value == MIME
+    let size = MIME.len() as u64;
+    let limits = nodalia_zip::Limits { max_entries: MAX_ENTRIES as u64, max_total_bytes: size };
+    let Ok(mut archive) = nodalia_zip::Archive::open(bytes, limits) else { return false };
+    archive.declared_size("mimetype") == Some(size) && archive.read("mimetype", size).ok().flatten().as_deref() == Some(MIME)
 }
 
 /// Imports ODS sheets, typed values, displayed text and merges. Cached formula results are
@@ -505,7 +498,7 @@ impl Import {
                 format = Some(f);
                 Value::Number(n)
             }),
-            Some("time") => raw.and_then(parse_duration).map(|n| {
+            Some("time") => raw.and_then(nodalia_sheet::ods::duration_days).map(|n| {
                 format = Some("[h]:mm:ss.000");
                 Value::Number(n)
             }),
@@ -634,36 +627,4 @@ fn decimal(s: &str) -> Option<f64> {
         }
     }
     s.parse::<f64>().ok().filter(|n| n.is_finite())
-}
-
-/// A bounded ISO day/time duration. Calendar years/months cannot be represented as days.
-fn parse_duration(s: &str) -> Option<f64> {
-    let (negative, s) = s.strip_prefix('-').map_or((false, s), |s| (true, s));
-    let mut rest = s.strip_prefix('P')?;
-    let mut total = 0.0;
-    let mut any = false;
-    if let Some((days, tail)) = rest.split_once('D') {
-        total += digits(days)?.parse::<f64>().ok()? * 86400.0;
-        rest = tail;
-        any = true;
-    }
-    if let Some(mut time) = rest.strip_prefix('T') {
-        let mut time_any = false;
-        for (unit, factor) in [('H', 3600.0), ('M', 60.0), ('S', 1.0)] {
-            if let Some((n, tail)) = time.split_once(unit) {
-                let value = if unit == 'S' { decimal(n)? } else { digits(n)?.parse::<f64>().ok()? };
-                total += value * factor;
-                time = tail;
-                time_any = true;
-            }
-        }
-        if !time.is_empty() || !time_any {
-            return None;
-        }
-        any = true;
-    } else if !rest.is_empty() {
-        return None;
-    }
-    let days = total / 86400.0;
-    (any && days.is_finite() && days <= 2_958_465.0).then_some(if negative { -days } else { days })
 }

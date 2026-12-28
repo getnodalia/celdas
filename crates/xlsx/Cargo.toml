@@ -22,9 +22,11 @@ nodalia-cfb = { workspace = true }
 nodalia-csv = { workspace = true }
 nodalia-offcrypto = { workspace = true }
 nodalia-opc = { workspace = true }
+nodalia-sheet = { workspace = true }
 nodalia-xls = { workspace = true }
 nodalia-xml = { workspace = true }
 nodalia-xlsx = { workspace = true }
+nodalia-zip = { workspace = true }
 thiserror = { workspace = true }
 quick-xml = { workspace = true }
 zip = { workspace = true }
