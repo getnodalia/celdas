@@ -1,8 +1,9 @@
-//! OpenDocument Spreadsheet values and basic cell styles. Formula caches become constants.
+//! ODS values, basic cell styles and an optional subset of local formulas.
 //! All fixtures are authored in Rust.
 //! Format reference: ODF 1.3, part 3, sections 6.1 and 9.1:
 //! <https://docs.oasis-open.org/office/OpenDocument/v1.3/os/part3-schema/OpenDocument-v1.3-os-part3-schema.html>.
 
+mod formulas;
 mod styles;
 
 use std::sync::Arc;
@@ -43,6 +44,16 @@ pub(crate) fn has_mimetype(bytes: &[u8]) -> bool {
 /// imported as constants, so editing their inputs does not recalculate the original formula.
 /// Always inspect the returned warnings. Saving to ODS is not supported.
 pub fn read_ods(bytes: &[u8]) -> Result<(Workbook, ReadReport), IoError> {
+    import_ods(bytes, false)
+}
+
+/// Restore supported local formulas while retaining each saved value as a cache.
+/// External references, unknown functions and unsupported formulas stay constants.
+pub fn read_ods_with_formulas(bytes: &[u8]) -> Result<(Workbook, ReadReport), IoError> {
+    import_ods(bytes, true)
+}
+
+fn import_ods(bytes: &[u8], live: bool) -> Result<(Workbook, ReadReport), IoError> {
     let mut package = Package::open(bytes)?;
     if !has_mimetype(bytes) {
         return Err(IoError::Format("missing or invalid ODS mimetype".into()));
@@ -51,7 +62,7 @@ pub fn read_ods(bytes: &[u8]) -> Result<(Workbook, ReadReport), IoError> {
         check_manifest(&manifest)?;
     }
     let content = package.read("content.xml")?.ok_or_else(|| IoError::Format("ODS content.xml is missing".into()))?;
-    let mut import = Import::new();
+    let mut import = Import::new(live);
     match package.read_optional_limited("styles.xml", 16 * 1024 * 1024) {
         Ok(None) => {}
         Ok(Some(bytes)) => match styles::Styles::common(&bytes) {
@@ -165,6 +176,7 @@ struct RepeatedCell {
     width: u32,
     height: u32,
     cell: Cell,
+    expression: Option<String>,
 }
 struct CellDraft {
     depth: usize,
@@ -174,7 +186,8 @@ struct CellDraft {
     covered: bool,
     kind: Option<String>,
     raw: Option<String>,
-    formula: bool,
+    formula: Option<String>,
+    matrix: bool,
     style_name: Option<String>,
     text: String,
     paragraph: Option<usize>,
@@ -193,15 +206,22 @@ struct Import {
     merges: u64,
     text: u64,
     styles: styles::Styles,
+    formulas: formulas::ImportMode,
     spreadsheet_seen: bool,
 }
 
 impl Import {
-    fn new() -> Self {
+    fn new(live: bool) -> Self {
         let mut wb = Workbook::new();
         wb.sheets.clear();
         let mut report = ReadReport::default();
-        report.warn("ODS data-only import: formulas become their saved results and will not recalculate. Only basic cell formatting is imported. Charts, images and other features are omitted. Save a new .xlsx file; ODS saving is not supported.");
+        if live {
+            report.warn(
+                "ODS import restores supported local formulas and basic cell styles. Charts and images are omitted. Save as .xlsx to keep edits.",
+            );
+        } else {
+            report.warn("ODS data-only import: formulas become their saved results and will not recalculate. Only basic cell formatting is imported. Charts, images and other features are omitted. Save a new .xlsx file; ODS saving is not supported.");
+        }
         Self {
             wb,
             report,
@@ -213,13 +233,15 @@ impl Import {
             merges: 0,
             text: 0,
             styles: styles::Styles::default(),
+            formulas: formulas::ImportMode::new(live),
             spreadsheet_seen: false,
         }
     }
 
     fn parse(&mut self, bytes: &[u8]) -> Result<(), IoError> {
         let data = crate::xml::to_utf8(bytes);
-        let mut events = crate::xml::qualified(&NAMES).events(&data);
+        let names = Canonical { attr_value: Some(&formulas::normalize), ..NAMES };
+        let mut events = crate::xml::qualified(&names).events(&data);
         while let Some(event) = events.next().map_err(xml_error)? {
             match event {
                 Event::Start { name, .. } if name == "office:automatic-styles" && self.stack == [Tag::Document] && !self.spreadsheet_seen => {
@@ -291,7 +313,10 @@ impl Import {
                     covered: t == Tag::Covered,
                     kind,
                     raw: attr(attrs, key)?,
-                    formula: attr(attrs, "table:formula")?.is_some(),
+                    formula: attr(attrs, "table:formula")?,
+                    matrix: attrs
+                        .iter()
+                        .any(|(name, _)| matches!(name.as_str(), "table:number-matrix-columns-spanned" | "table:number-matrix-rows-spanned")),
                     style_name: attr(attrs, "table:style-name")?,
                     text: String::new(),
                     paragraph: None,
@@ -419,7 +444,9 @@ impl Import {
                     return Err(IoError::TooLarge("ODS expands beyond the import limit (64 MiB of text)".into()));
                 }
             }
-            row.cells.push(RepeatedCell { col: row.col, repeat: draft.repeat, width, height, cell });
+            let copies = (row.repeat, draft.repeat);
+            let expression = self.formulas.reserve(draft.formula, copies, draft.covered || draft.matrix, &mut self.report);
+            row.cells.push(RepeatedCell { col: row.col, repeat: draft.repeat, width, height, cell, expression });
         }
         row.col = end;
         Ok(())
@@ -428,7 +455,7 @@ impl Import {
     fn convert(&mut self, draft: &CellDraft) -> Cell {
         let raw = draft.raw.as_deref();
         use nodalia_sheet::Value as Scalar;
-        let cached = nodalia_sheet::ods::cached_cell(draft.kind.as_deref(), raw, &draft.text, draft.paragraphs > 0, draft.formula);
+        let cached = nodalia_sheet::ods::cached_cell(draft.kind.as_deref(), raw, &draft.text, draft.paragraphs > 0, draft.formula.is_some());
         let (value, format) = match cached {
             Some((Scalar::Number(n), format)) => (Some(Value::Number(n)), format),
             Some((Scalar::Bool(b), _)) => (Some(Value::Bool(b)), None),
@@ -438,7 +465,7 @@ impl Import {
         };
         let value = value.unwrap_or_else(|| {
             self.report.warn("Some ODS values or formula caches were unsupported or missing; their displayed text (or raw value) was kept as text. A formula without either is marked [Unavailable ODS formula result].");
-            let text = if !draft.text.is_empty() { draft.text.as_str() } else if let Some(raw) = raw { raw } else if draft.formula { "[Unavailable ODS formula result]" } else { "[Unsupported ODS value]" };
+            let text = if !draft.text.is_empty() { draft.text.as_str() } else if let Some(raw) = raw { raw } else if draft.formula.is_some() { "[Unavailable ODS formula result]" } else { "[Unsupported ODS value]" };
             Value::Text(Arc::from(text))
         });
         // Default formatting alone must never materialize a sheet's blank padding.
@@ -487,7 +514,8 @@ impl Import {
                 for c in entry.col..entry.col + entry.repeat {
                     let pos = CellRef::new(r, c);
                     if !entry.cell.is_blank() {
-                        sheet.sheet.cells.set(pos, entry.cell.clone());
+                        let cell = formulas::restore(&entry.cell, entry.expression.as_deref(), r - sheet.row, c - entry.col, &mut self.report);
+                        sheet.sheet.cells.set(pos, cell);
                     }
                     if merged {
                         sheet.sheet.merges.push(RangeRef::new(pos, CellRef::new(r + entry.height - 1, c + entry.width - 1)));

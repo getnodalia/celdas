@@ -933,3 +933,74 @@ fn the_merge_index_holds_a_bounded_number_of_cells() {
     sh.merges = vec![RangeRef::new(CellRef::new(0, 0), CellRef::new(1_000_000, 0))];
     assert!(merge_index(&sh, rect).is_none());
 }
+
+#[test]
+fn ods_local_formulas_recalculate_after_an_input_changes() {
+    use celdas_core::Value;
+    use std::io::{Cursor, Write as _};
+    let xml = br#"<o:document-content xmlns:o="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+      xmlns:t="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+      xmlns:f="urn:oasis:names:tc:opendocument:xmlns:of:1.2">
+      <o:body><o:spreadsheet><t:table t:name="Data"><t:table-row>
+        <t:table-cell o:value-type="float" o:value="5"/>
+        <t:table-cell t:formula="f:=[.A1]*2" o:value-type="float" o:value="10"/>
+        <t:table-cell t:formula="f:=SUM([.A1:.B1])" o:value-type="float" o:value="15"/>
+        <t:table-cell t:formula="f:=[Other.A1]" o:value-type="float" o:value="42"/>
+        <t:table-cell t:formula="f:=[.A1]+1" o:value-type="float" o:value="90"/>
+        <t:table-cell t:formula="f:=[.A1]+[.E1]" o:value-type="float" o:value="95"/>
+        <t:table-cell t:formula="f:=[.G1]" o:value-type="float" o:value="8"/>
+      </t:table-row></t:table></o:spreadsheet></o:body></o:document-content>"#;
+    let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    for (name, data) in [("mimetype", b"application/vnd.oasis.opendocument.spreadsheet".as_slice()), ("content.xml", xml.as_slice())] {
+        zip.start_file(name, zip::write::SimpleFileOptions::default()).unwrap();
+        zip.write_all(data).unwrap();
+    }
+    let bytes = zip.finish().unwrap().into_inner();
+    let (mut book, warnings) = read_plain("test.ods", &bytes, false).unwrap();
+    assert!(warnings.iter().any(|w| w.contains("recalculation gave different values")));
+    let pos = |col| CellRef::new(0, col);
+    assert_eq!(book.sheets[0].value(pos(2)), Value::Number(15.0));
+    book.sheet_mut(0).unwrap().set_value(pos(0), Value::Number(7.0));
+    celdas_calc::Calc::new().recalc_all(&mut book);
+    assert_eq!(book.sheets[0].value(pos(1)), Value::Number(14.0));
+    assert_eq!(book.sheets[0].value(pos(2)), Value::Number(21.0));
+    assert_eq!(book.sheets[0].value(pos(3)), Value::Number(42.0));
+    assert_eq!(book.sheets[0].value(pos(4)), Value::Number(90.0));
+    assert_eq!(book.sheets[0].value(pos(5)), Value::Number(97.0));
+    assert_eq!(book.sheets[0].value(pos(6)), Value::Number(8.0));
+    for col in [3, 4, 6] {
+        assert!(book.sheets[0].cell(pos(col)).unwrap().formula.is_none());
+    }
+
+    let saved = save_bytes(&book, "converted.xlsx").unwrap();
+    let (mut reopened, _) = read_plain("converted.xlsx", &saved, false).unwrap();
+    reopened.sheet_mut(0).unwrap().set_value(pos(0), Value::Number(9.0));
+    celdas_calc::Calc::new().recalc_all(&mut reopened);
+    for (col, expected) in [9., 18., 27., 42., 90., 99., 8.].into_iter().enumerate() {
+        assert_eq!(reopened.sheets[0].value(pos(col as u32)), Value::Number(expected));
+    }
+}
+
+#[test]
+fn workbook_commands_accept_data_urls_and_legacy_padding() {
+    assert_eq!(base64_decode("data:image/png;base64,Y=W\tJjZ").as_deref(), Some(b"abc".as_slice()));
+    assert_eq!(base64_decode("Y\x0cW\rJ\nj").as_deref(), Some(b"abc".as_slice()));
+    assert_eq!(base64_encode(&[251, 255]), "+/8=");
+    for value in ["file:,YWJj", "data:YWJj", "data:,-_8=", "YWJj!"] {
+        assert_eq!(base64_decode(value), None);
+    }
+}
+
+#[test]
+fn image_tag_respects_exact_byte_limit_and_never_partially_writes() {
+    for (bytes, encoded) in [(b"".as_slice(), ""), (b"a", "YQ=="), (b"ab", "YWI="), (b"abc", "YWJj")] {
+        let expected = format!(r#"π<img src="data:x&amp;y;base64,{encoded}" alt="é&quot;" style="left:0">"#);
+        let mut out = String::from("π");
+        for limit in [0, expected.len() - 1] {
+            assert!(append_html_image(&mut out, bytes, "x&y", "é\"", "left:0", limit).is_none());
+            assert_eq!(out, "π");
+        }
+        assert!(append_html_image(&mut out, bytes, "x&y", "é\"", "left:0", expected.len()).is_some());
+        assert_eq!(out, expected);
+    }
+}

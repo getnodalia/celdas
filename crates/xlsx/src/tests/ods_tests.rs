@@ -3,7 +3,7 @@
 use celdas_core::{CellRef, RangeRef, Value};
 
 use super::make_zip;
-use crate::{Format, IoError, read_ods, read_xlsx, sniff, write_xlsx};
+use crate::{Format, IoError, read_ods, read_ods_with_formulas, read_xlsx, sniff, write_xlsx};
 
 const MIME: &[u8] = b"application/vnd.oasis.opendocument.spreadsheet";
 const MANIFEST: &[u8] = br#"<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.spreadsheet"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/></manifest:manifest>"#;
@@ -325,4 +325,43 @@ fn broken_optional_styles_do_not_hide_data_or_automatic_formatting() {
     let cell = book.sheets[0].cell(CellRef::new(0, 1)).unwrap();
     assert_eq!(cell.value, text("same"));
     assert!(book.styles.get(cell.style).font.italic);
+}
+
+#[test]
+fn live_ods_moves_mixed_references_across_each_repeat_and_keeps_caches() {
+    let bytes = ods(r#"<table:table table:name="Data" xmlns:f="urn:oasis:names:tc:opendocument:xmlns:of:1.2">
+      <table:table-row table:number-rows-repeated="2">
+        <table:table-cell table:number-columns-repeated="2" table:formula="f:=SUM([.$E1:.F$4];2)" office:value-type="float" office:value="12"/>
+      </table:table-row></table:table>"#);
+    let (book, _) = read_ods_with_formulas(&bytes).unwrap();
+    let (xlsx, _) = read_xlsx(&write_xlsx(&book).unwrap()).unwrap();
+    for wb in [&book, &xlsx] {
+        let sheet = &wb.sheets[0];
+        let expr = |r, c| sheet.cell(CellRef::new(r, c)).unwrap().formula.as_ref().unwrap().text.as_str();
+        assert_eq!(expr(0, 0), "SUM($E1:F$4,2)");
+        assert_eq!(expr(0, 1), "SUM($E1:G$4,2)");
+        assert_eq!(expr(1, 0), "SUM($E2:F$4,2)");
+        assert_eq!(expr(1, 1), "SUM($E2:G$4,2)");
+    }
+    assert_eq!(book.sheets[0].value(CellRef::new(1, 1)), Value::Number(12.0));
+    let (cached, _) = read_ods(&bytes).unwrap();
+    assert!(cached.sheets[0].cell(CellRef::new(0, 0)).unwrap().formula.is_none());
+}
+
+#[test]
+fn live_ods_leaves_unknown_dialects_external_links_and_matrices_inert() {
+    let bytes = row(r#"
+        <table:table-cell xmlns:of="urn:other" table:formula="of:=1+2" office:value-type="float" office:value="3"/>
+        <table:table-cell table:formula="of:=[Other.A1]" office:value-type="float" office:value="3"/>
+        <table:table-cell table:formula="of:=UNKNOWN()" office:value-type="float" office:value="3"/>
+        <table:table-cell table:formula="of:=1+2" table:number-matrix-columns-spanned="2" office:value-type="float" office:value="3"/>
+        <table:table-cell table:formula="of:=1+2" office:value-type="float" office:value="3"/>
+    "#);
+    let (book, report) = read_ods_with_formulas(&bytes).unwrap();
+    for col in 0..5 {
+        let cell = book.sheets[0].cell(CellRef::new(0, col)).unwrap();
+        assert_eq!(cell.value, Value::Number(3.0));
+        assert_eq!(cell.formula.is_some(), col == 4);
+    }
+    assert!(report.warnings.iter().any(|w| w.contains("remain constants")));
 }
