@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Date serial numbers as Excel counts them, and the clock.
 //!
-//! Calendar arithmetic is `chrono`'s; years beyond its range are reached by whole 400-year cycles,
-//! after which the Gregorian calendar repeats.
+//! The shared Gregorian calendar handles date arithmetic. Native time-zone
+//! offsets and the current time still come from the platform clock.
 
-use chrono::{Datelike, NaiveDate};
+pub use nodalia_sheet::calendar::{civil_from_days, days_in_month, is_leap};
 use serde::{Deserialize, Serialize};
 
 /// Which day serial number 0 is.
@@ -34,10 +34,6 @@ pub const MONTHS: [&str; 12] =
     ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 pub const WEEKDAYS: [&str; 7] = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-/// Days in the 400 years after which the calendar repeats.
-const CYCLE_DAYS: i64 = 146_097;
-/// Days from 0001-01-01 (day 1) to 1970-01-01.
-const UNIX_FROM_CE: i64 = 719_163;
 /// Days from 1970-01-01 to the day before serial 1, and to the day that keeps March 1900 on.
 const BEFORE_1900: i64 = -25_568;
 const AFTER_FEBRUARY_1900: i64 = -25_569;
@@ -46,43 +42,7 @@ const DAY_MS: i64 = 86_400_000;
 
 /// Days from 1970-01-01, or 0 when there is no such date.
 pub fn days_from_civil(y: i32, m: u32, d: u32) -> i64 {
-    match NaiveDate::from_ymd_opt(y, m, d) {
-        Some(date) => days_of(date),
-        None => days_outside_chrono(y, m, d),
-    }
-}
-
-fn days_of(date: NaiveDate) -> i64 {
-    i64::from(date.num_days_from_ce()) - UNIX_FROM_CE
-}
-
-#[cold]
-fn days_outside_chrono(y: i32, m: u32, d: u32) -> i64 {
-    let year = 2000 + y.rem_euclid(400);
-    let cycles = (i64::from(y) - i64::from(year)) / 400;
-    NaiveDate::from_ymd_opt(year, m, d).map_or(0, |date| days_of(date) + cycles * CYCLE_DAYS)
-}
-
-/// The date so many days from 1970-01-01. The year saturates at the limits of `i32`.
-pub fn civil_from_days(z: i64) -> (i32, u32, u32) {
-    let rest = UNIX_FROM_CE + z.rem_euclid(CYCLE_DAYS);
-    let Some(date) = NaiveDate::from_num_days_from_ce_opt(rest as i32) else { return (1970, 1, 1) };
-    let year = i64::from(date.year()) + z.div_euclid(CYCLE_DAYS) * 400;
-    (year.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32, date.month(), date.day())
-}
-
-pub fn is_leap(y: i32) -> bool {
-    y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
-}
-
-/// 0 for a month that does not exist.
-pub fn days_in_month(y: i32, m: u32) -> u32 {
-    match m {
-        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
-        4 | 6 | 9 | 11 => 30,
-        2 => 28 + u32::from(is_leap(y)),
-        _ => 0,
-    }
+    nodalia_sheet::calendar::unix_day(y, m, d).unwrap_or(0)
 }
 
 /// Like [`days_in_month`], with the February 1900 of the 1900 date system.
