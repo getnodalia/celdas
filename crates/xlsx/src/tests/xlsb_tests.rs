@@ -324,3 +324,40 @@ fn xlsb_phonetic_runs_use_documented_size_and_tolerate_padding() {
     }
     assert!(read_xlsb(&file(&worksheet(&[row(0), cell(62, 0, &phonetic(2, 12))].concat(), &[]))).is_err());
 }
+
+#[test]
+fn xlsb_inline_text_shares_storage_across_rows_and_keeps_distinct_addresses() {
+    let literal = wide("Eje 🦀");
+    let data = [row(3), cell(6, 0, &literal), row(4), cell(6, 1, &literal), cell(6, 2, &wide("otro"))].concat();
+    let (book, _) = read_xlsb(&file(&worksheet(&data, &[]))).unwrap();
+    let sheet = &book.sheets[0];
+    let first = sheet.value(CellRef::new(3, 0));
+    let second = sheet.value(CellRef::new(4, 1));
+    assert_eq!(first, text("Eje 🦀"));
+    assert!(matches!((&first, &second), (Value::Text(a), Value::Text(b)) if std::sync::Arc::ptr_eq(a, b)));
+    assert_eq!(sheet.value(CellRef::new(4, 2)), text("otro"));
+}
+
+#[test]
+fn xlsb_errors_identify_the_uncompressed_part_and_record() {
+    let data = [row(0), cell(4, 0, &[2])].concat();
+    let bad = file(&worksheet(&data, &[]));
+    let message = read_xlsb(&bad).unwrap_err().to_string();
+    // BeginSheet, WsDim, BeginSheetData and the row header occupy 3 + 19 + 3 + 19 bytes.
+    assert!(message.contains("data/one.bin") && message.contains("byte 44"), "{message}");
+    assert!(message.contains("invalid boolean"), "{message}");
+}
+
+#[test]
+fn xlsb_part_overrides_win_over_case_insensitive_defaults() {
+    let types = TYPES.replace(
+        r#"<Override PartName="/data/one.bin" ContentType="application/vnd.ms-excel.worksheet"/>"#,
+        r#"<Default Extension="BIN" ContentType="application/vnd.ms-excel.worksheet"/>"#,
+    );
+    let data = worksheet(&row(0), &[]);
+    let bytes = package(&book(false), &data, &sst(), ROOT, RELS, &types);
+    assert_eq!(read_xlsb(&bytes).unwrap().0.sheets.len(), 2);
+    let duplicate = RELS.replace(r#"Id="two""#, r#"Id="one""#);
+    let malformed = package(&book(false), &data, &sst(), ROOT, &duplicate, &types);
+    assert!(read_xlsb(&malformed).unwrap_err().to_string().contains("duplicate relationship ID"));
+}
