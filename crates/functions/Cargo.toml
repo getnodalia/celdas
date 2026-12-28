@@ -11,4 +11,4 @@ workspace = true
 [dependencies]
 celdas-core = { workspace = true }
 regex = { workspace = true }
-quick-xml = { workspace = true }
+nodalia-xml = { workspace = true }

@@ -1,26 +1,29 @@
-//! Data-only OpenDocument Spreadsheet import. Formula caches become constants; styles and
-//! other ODF features are deliberately not translated. All fixtures are authored in Rust.
+//! OpenDocument Spreadsheet values and basic cell styles. Formula caches become constants.
+//! All fixtures are authored in Rust.
 //! Format reference: ODF 1.3, part 3, sections 6.1 and 9.1:
 //! <https://docs.oasis-open.org/office/OpenDocument/v1.3/os/part3-schema/OpenDocument-v1.3-os-part3-schema.html>.
+
+mod styles;
 
 use std::sync::Arc;
 
 use celdas_core::{CellRef, MAX_COLS, MAX_ROWS, RangeRef, Value};
-use celdas_model::{Cell, NumFmt, Sheet, StyleId, Workbook};
-use quick_xml::NsReader;
-use quick_xml::XmlVersion;
-use quick_xml::events::{BytesStart, Event};
-use quick_xml::name::ResolveResult;
+use celdas_model::{Cell, Sheet, StyleId, Workbook};
+use nodalia_xml::{Canonical, Event};
 
 use crate::package::{MAX_ENTRIES, Package};
 use crate::{IoError, ReadReport};
 
 const MIME: &[u8] = b"application/vnd.oasis.opendocument.spreadsheet";
-const OFFICE: &[u8] = b"urn:oasis:names:tc:opendocument:xmlns:office:1.0";
-const TABLE: &[u8] = b"urn:oasis:names:tc:opendocument:xmlns:table:1.0";
-const TEXT: &[u8] = b"urn:oasis:names:tc:opendocument:xmlns:text:1.0";
-const CALC_EXT: &[u8] = b"urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0";
-const MANIFEST: &[u8] = b"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0";
+const NAMES: Canonical<'static> = Canonical::new(&[
+    ("style", "urn:oasis:names:tc:opendocument:xmlns:style:1.0"),
+    ("fo", "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"),
+    ("office", "urn:oasis:names:tc:opendocument:xmlns:office:1.0"),
+    ("table", "urn:oasis:names:tc:opendocument:xmlns:table:1.0"),
+    ("text", "urn:oasis:names:tc:opendocument:xmlns:text:1.0"),
+    ("calcext", "urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0"),
+    ("manifest", "urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"),
+]);
 const MAX_CELLS: u64 = 1_000_000;
 const MAX_MERGES: u64 = 100_000;
 const MAX_CELL_TEXT: usize = 1024 * 1024;
@@ -36,7 +39,7 @@ pub(crate) fn has_mimetype(bytes: &[u8]) -> bool {
     archive.declared_size("mimetype") == Some(size) && archive.read("mimetype", size).ok().flatten().as_deref() == Some(MIME)
 }
 
-/// Imports ODS sheets, typed values, displayed text and merges. Cached formula results are
+/// Imports ODS sheets, typed values, displayed text, merges and basic cell styles. Cached formula results are
 /// imported as constants, so editing their inputs does not recalculate the original formula.
 /// Always inspect the returned warnings. Saving to ODS is not supported.
 pub fn read_ods(bytes: &[u8]) -> Result<(Workbook, ReadReport), IoError> {
@@ -49,6 +52,14 @@ pub fn read_ods(bytes: &[u8]) -> Result<(Workbook, ReadReport), IoError> {
     }
     let content = package.read("content.xml")?.ok_or_else(|| IoError::Format("ODS content.xml is missing".into()))?;
     let mut import = Import::new();
+    match package.read_optional_limited("styles.xml", 16 * 1024 * 1024) {
+        Ok(None) => {}
+        Ok(Some(bytes)) => match styles::Styles::common(&bytes) {
+            Ok(styles) => import.styles = styles,
+            Err(_) => import.report.warn("Cannot parse ODS styles.xml. Common styles were skipped."),
+        },
+        Err(_) => import.report.warn("Cannot read ODS styles.xml within the import limits. Common styles were skipped."),
+    }
     import.parse(&content)?;
     if import.wb.sheets.is_empty() {
         return Err(IoError::Format("ODS contains no worksheets".into()));
@@ -56,24 +67,12 @@ pub fn read_ods(bytes: &[u8]) -> Result<(Workbook, ReadReport), IoError> {
     Ok((import.wb, import.report))
 }
 
-fn is_ns(ns: ResolveResult<'_>, expected: &[u8]) -> bool {
-    matches!(ns, ResolveResult::Bound(n) if n.as_ref() == expected)
-}
-
-fn attr(reader: &mut NsReader<&[u8]>, e: &BytesStart<'_>, ns: &[u8], name: &[u8]) -> Result<Option<String>, IoError> {
-    let mut found = None;
-    for a in e.attributes() {
-        let a = a.map_err(|e| IoError::Xml(e.to_string()))?;
-        let (resolved, local) = reader.resolver_mut().resolve_attribute(a.key);
-        if is_ns(resolved, ns) && local.as_ref() == name {
-            let value = a.normalized_value(XmlVersion::Explicit1_0).map_err(|e| IoError::Xml(e.to_string()))?;
-            if value.len() > MAX_CELL_TEXT {
-                return Err(IoError::TooLarge("ODS attribute exceeds 1 MiB".into()));
-            }
-            found = Some(value.into_owned());
-        }
+fn attr(attrs: &[(String, String)], key: &str) -> Result<Option<String>, IoError> {
+    let Some((_, value)) = attrs.iter().find(|(k, _)| k == key) else { return Ok(None) };
+    if value.len() > MAX_CELL_TEXT {
+        return Err(IoError::TooLarge("ODS attribute exceeds 1 MiB".into()));
     }
-    Ok(found)
+    Ok(Some(value.clone()))
 }
 
 fn positive(value: Option<String>, default: u32, limit: u32) -> Result<u32, IoError> {
@@ -92,37 +91,21 @@ fn xml_error(e: impl std::fmt::Display) -> IoError {
 }
 
 fn check_manifest(bytes: &[u8]) -> Result<(), IoError> {
-    let mut reader = NsReader::from_reader(bytes);
-    let mut depth = 0usize;
-    let mut root_seen = false;
-    loop {
-        let event = reader.read_event().map_err(xml_error)?;
-        match &event {
-            Event::Start(e) | Event::Empty(e) => {
-                let (ns, name) = reader.resolver_mut().resolve_element(e.name());
-                if is_ns(ns.clone(), MANIFEST) && name.as_ref() == b"encryption-data" {
-                    return Err(IoError::Format("encrypted ODS files are not supported".into()));
-                }
-                if depth == 0 {
-                    if root_seen || !is_ns(ns, MANIFEST) || name.as_ref() != b"manifest" {
-                        return Err(xml_error("expected one manifest:manifest root"));
-                    }
-                    root_seen = true;
-                }
-                if matches!(event, Event::Start(_)) {
-                    depth += 1;
-                    if depth > crate::xml::MAX_DEPTH {
-                        return Err(xml_error("manifest nested too deeply"));
-                    }
-                }
+    let data = crate::xml::to_utf8(bytes);
+    let mut events = crate::xml::qualified(&NAMES).events(&data);
+    let mut root = false;
+    while let Some(event) = events.next().map_err(xml_error)? {
+        if let Event::Start { name, .. } = event {
+            if name == "manifest:encryption-data" {
+                return Err(IoError::Format("encrypted ODS files are not supported".into()));
             }
-            Event::End(_) => depth = depth.checked_sub(1).ok_or_else(|| xml_error("unexpected manifest closing element"))?,
-            Event::DocType(_) => return Err(xml_error("DOCTYPE is not supported")),
-            Event::Eof => break,
-            _ => {}
+            if !root && name != "manifest:manifest" {
+                return Err(xml_error("expected one manifest:manifest root"));
+            }
+            root = true;
         }
     }
-    if !root_seen || depth != 0 {
+    if !root {
         return Err(xml_error("incomplete manifest"));
     }
     Ok(())
@@ -146,38 +129,23 @@ enum Tag {
     Other,
 }
 
-fn tag(reader: &mut NsReader<&[u8]>, e: &BytesStart<'_>) -> Tag {
-    let (ns, name) = reader.resolver_mut().resolve_element(e.name());
-    let local = name.as_ref();
-    if is_ns(ns.clone(), OFFICE) {
-        return match local {
-            b"document-content" => Tag::Document,
-            b"body" => Tag::Body,
-            b"spreadsheet" => Tag::Spreadsheet,
-            _ => Tag::Other,
-        };
+fn tag(name: &str) -> Tag {
+    match name {
+        "office:document-content" => Tag::Document,
+        "office:body" => Tag::Body,
+        "office:spreadsheet" => Tag::Spreadsheet,
+        "table:table" => Tag::Table,
+        "table:table-row-group" | "table:table-header-rows" | "table:table-rows" => Tag::Rows,
+        "table:table-row" => Tag::Row,
+        "table:table-cell" => Tag::Cell,
+        "table:covered-table-cell" => Tag::Covered,
+        "text:p" | "text:h" => Tag::Paragraph,
+        "text:span" | "text:a" | "text:meta" | "text:meta-field" | "text:ruby" | "text:ruby-base" => Tag::Inline,
+        "text:s" => Tag::Space,
+        "text:tab" => Tag::Tab,
+        "text:line-break" => Tag::Break,
+        _ => Tag::Other,
     }
-    if is_ns(ns.clone(), TABLE) {
-        return match local {
-            b"table" => Tag::Table,
-            b"table-row-group" | b"table-header-rows" | b"table-rows" => Tag::Rows,
-            b"table-row" => Tag::Row,
-            b"table-cell" => Tag::Cell,
-            b"covered-table-cell" => Tag::Covered,
-            _ => Tag::Other,
-        };
-    }
-    if is_ns(ns, TEXT) {
-        return match local {
-            b"p" | b"h" => Tag::Paragraph,
-            b"span" | b"a" | b"meta" | b"meta-field" | b"ruby" | b"ruby-base" => Tag::Inline,
-            b"s" => Tag::Space,
-            b"tab" => Tag::Tab,
-            b"line-break" => Tag::Break,
-            _ => Tag::Other,
-        };
-    }
-    Tag::Other
 }
 
 struct SheetDraft {
@@ -207,6 +175,7 @@ struct CellDraft {
     kind: Option<String>,
     raw: Option<String>,
     formula: bool,
+    style_name: Option<String>,
     text: String,
     paragraph: Option<usize>,
     paragraphs: usize,
@@ -223,7 +192,7 @@ struct Import {
     cells: u64,
     merges: u64,
     text: u64,
-    formats: Vec<(&'static str, StyleId)>,
+    styles: styles::Styles,
     spreadsheet_seen: bool,
 }
 
@@ -232,70 +201,49 @@ impl Import {
         let mut wb = Workbook::new();
         wb.sheets.clear();
         let mut report = ReadReport::default();
-        report.warn("ODS data-only import: formulas become their saved results and will not recalculate. Source formatting, charts, images and other features are not imported. Save a new .xlsx file; ODS saving is not supported.");
-        Self { wb, report, stack: vec![], sheet: None, row: None, cell: None, cells: 0, merges: 0, text: 0, formats: vec![], spreadsheet_seen: false }
+        report.warn("ODS data-only import: formulas become their saved results and will not recalculate. Only basic cell formatting is imported. Charts, images and other features are omitted. Save a new .xlsx file; ODS saving is not supported.");
+        Self {
+            wb,
+            report,
+            stack: vec![],
+            sheet: None,
+            row: None,
+            cell: None,
+            cells: 0,
+            merges: 0,
+            text: 0,
+            styles: styles::Styles::default(),
+            spreadsheet_seen: false,
+        }
     }
 
     fn parse(&mut self, bytes: &[u8]) -> Result<(), IoError> {
-        let mut reader = NsReader::from_reader(bytes);
-        let mut root_seen = false;
-        loop {
-            match reader.read_event().map_err(xml_error)? {
-                Event::Start(e) => {
-                    if self.stack.len() >= crate::xml::MAX_DEPTH {
-                        return Err(xml_error("XML nested too deeply"));
-                    }
-                    if self.stack.is_empty() {
-                        if root_seen || tag(&mut reader, &e) != Tag::Document {
-                            return Err(xml_error("expected one office:document-content root"));
-                        }
-                        root_seen = true;
-                    }
-                    self.start(&mut reader, &e)?;
+        let data = crate::xml::to_utf8(bytes);
+        let mut events = crate::xml::qualified(&NAMES).events(&data);
+        while let Some(event) = events.next().map_err(xml_error)? {
+            match event {
+                Event::Start { name, .. } if name == "office:automatic-styles" && self.stack == [Tag::Document] && !self.spreadsheet_seen => {
+                    self.styles.collection(&mut events, true)?;
                 }
-                Event::Empty(e) => {
-                    if self.stack.is_empty() {
-                        return Err(xml_error("expected office:document-content with a spreadsheet"));
+                Event::Start { name, attrs } => {
+                    let t = tag(&name);
+                    if self.stack.is_empty() && t != Tag::Document {
+                        return Err(xml_error("expected one office:document-content root"));
                     }
-                    self.start(&mut reader, &e)?;
-                    self.end()?;
+                    self.start(t, &attrs)?;
                 }
-                Event::End(_) => self.end()?,
-                Event::Text(t) => {
-                    let text = t.xml_content(XmlVersion::Explicit1_0).map_err(xml_error)?;
-                    if self.stack.is_empty() && !text.trim().is_empty() {
-                        return Err(xml_error("text outside the document"));
-                    }
-                    self.append(&text)?;
-                }
-                Event::CData(t) => self.append(&t.decode().map_err(xml_error)?)?,
-                Event::GeneralRef(r) => {
-                    let ch = match r.resolve_char_ref().map_err(xml_error)? {
-                        Some(c) => c,
-                        None => match &*r {
-                            b"amp" => '&',
-                            b"lt" => '<',
-                            b"gt" => '>',
-                            b"apos" => '\'',
-                            b"quot" => '"',
-                            _ => return Err(xml_error("unsupported XML entity")),
-                        },
-                    };
-                    self.append(ch.encode_utf8(&mut [0; 4]))?;
-                }
-                Event::DocType(_) => return Err(xml_error("DOCTYPE is not supported")),
-                Event::Eof => break,
-                _ => {}
+                Event::End { .. } => self.end()?,
+                Event::Text(text) | Event::CData(text) => self.append(&text)?,
+                Event::Comment(_) | Event::Pi { .. } => {}
             }
         }
-        if !root_seen || !self.stack.is_empty() || !self.spreadsheet_seen {
+        if !self.stack.is_empty() || !self.spreadsheet_seen {
             return Err(xml_error("incomplete ODS document"));
         }
         Ok(())
     }
 
-    fn start(&mut self, reader: &mut NsReader<&[u8]>, e: &BytesStart<'_>) -> Result<(), IoError> {
-        let t = tag(reader, e);
+    fn start(&mut self, t: Tag, attrs: &[(String, String)]) -> Result<(), IoError> {
         let depth = self.stack.len();
         match t {
             Tag::Spreadsheet if self.stack == [Tag::Document, Tag::Body] => {
@@ -308,7 +256,7 @@ impl Import {
                 if self.wb.sheets.len() >= MAX_SHEETS {
                     return Err(IoError::TooLarge("ODS contains more than 1024 sheets".into()));
                 }
-                let original = attr(reader, e, TABLE, b"name")?.unwrap_or_default();
+                let original = attr(attrs, "table:name")?.unwrap_or_default();
                 let mut name = crate::read::SheetNames::of(&self.wb).unique(original.trim_matches('\''), self.wb.sheets.len());
                 if self.wb.check_sheet_name(&name, None).is_err() {
                     name = self.wb.next_sheet_name();
@@ -320,30 +268,31 @@ impl Import {
             }
             Tag::Row if self.sheet.as_ref().is_some_and(|s| self.stack.get(s.depth + 1..).is_some_and(|p| p.iter().all(|t| *t == Tag::Rows))) => {
                 self.row =
-                    Some(RowDraft { depth, repeat: positive(attr(reader, e, TABLE, b"number-rows-repeated")?, 1, u32::MAX)?, col: 0, cells: vec![] });
+                    Some(RowDraft { depth, repeat: positive(attr(attrs, "table:number-rows-repeated")?, 1, u32::MAX)?, col: 0, cells: vec![] });
             }
             Tag::Cell | Tag::Covered if self.row.as_ref().is_some_and(|r| depth == r.depth + 1) => {
-                let kind = if attr(reader, e, CALC_EXT, b"value-type")?.as_deref() == Some("error") {
+                let kind = if attr(attrs, "calcext:value-type")?.as_deref() == Some("error") {
                     Some("error".into())
                 } else {
-                    attr(reader, e, OFFICE, b"value-type")?
+                    attr(attrs, "office:value-type")?
                 };
-                let key: &[u8] = match kind.as_deref() {
-                    Some("boolean") => b"boolean-value",
-                    Some("date") => b"date-value",
-                    Some("time") => b"time-value",
-                    Some("string") => b"string-value",
-                    _ => b"value",
+                let key = match kind.as_deref() {
+                    Some("boolean") => "office:boolean-value",
+                    Some("date") => "office:date-value",
+                    Some("time") => "office:time-value",
+                    Some("string") => "office:string-value",
+                    _ => "office:value",
                 };
                 self.cell = Some(CellDraft {
                     depth,
-                    repeat: positive(attr(reader, e, TABLE, b"number-columns-repeated")?, 1, u32::MAX)?,
-                    width: positive(attr(reader, e, TABLE, b"number-columns-spanned")?, 1, MAX_COLS)?,
-                    height: positive(attr(reader, e, TABLE, b"number-rows-spanned")?, 1, MAX_ROWS)?,
+                    repeat: positive(attr(attrs, "table:number-columns-repeated")?, 1, u32::MAX)?,
+                    width: positive(attr(attrs, "table:number-columns-spanned")?, 1, MAX_COLS)?,
+                    height: positive(attr(attrs, "table:number-rows-spanned")?, 1, MAX_ROWS)?,
                     covered: t == Tag::Covered,
                     kind,
-                    raw: attr(reader, e, OFFICE, key)?,
-                    formula: attr(reader, e, TABLE, b"formula")?.is_some(),
+                    raw: attr(attrs, key)?,
+                    formula: attr(attrs, "table:formula")?.is_some(),
+                    style_name: attr(attrs, "table:style-name")?,
                     text: String::new(),
                     paragraph: None,
                     paragraphs: 0,
@@ -364,7 +313,7 @@ impl Import {
             }
             Tag::Space | Tag::Tab | Tag::Break if self.captures_text() => {
                 let count = if t == Tag::Space {
-                    let n = attr(reader, e, TEXT, b"c")?.map(|s| s.parse::<u32>()).transpose().map_err(xml_error)?.unwrap_or(1);
+                    let n = attr(attrs, "text:c")?.map(|s| s.parse::<u32>()).transpose().map_err(xml_error)?.unwrap_or(1);
                     if n as usize > MAX_CELL_TEXT {
                         return Err(IoError::TooLarge("ODS repeated spaces exceed 1 MiB".into()));
                     }
@@ -492,16 +441,11 @@ impl Import {
             let text = if !draft.text.is_empty() { draft.text.as_str() } else if let Some(raw) = raw { raw } else if draft.formula { "[Unavailable ODS formula result]" } else { "[Unsupported ODS value]" };
             Value::Text(Arc::from(text))
         });
-        let style = match format {
-            Some(code) => match self.formats.iter().find(|(f, _)| *f == code) {
-                Some((_, id)) => *id,
-                None => {
-                    let id = self.wb.styles.derive(StyleId::DEFAULT, |s| s.num_fmt = NumFmt::new(code));
-                    self.formats.push((code, id));
-                    id
-                }
-            },
-            None => StyleId::DEFAULT,
+        // Default formatting alone must never materialize a sheet's blank padding.
+        let style = if value.is_empty() && (draft.style_name.is_none() || draft.covered) {
+            StyleId::DEFAULT
+        } else {
+            self.styles.id(&mut self.wb.styles, draft.style_name.as_deref(), format)
         };
         Cell { style, ..Cell::value(value) }
     }
@@ -562,4 +506,19 @@ fn push_text(out: &mut String, text: &str) -> Result<(), IoError> {
     }
     out.push_str(text);
     Ok(())
+}
+
+#[cfg(test)]
+mod native_tests {
+    use super::*;
+
+    #[test]
+    fn strict_manifest_checks_aliases_and_rejects_doctypes() {
+        let body = r#"<m:manifest xmlns:m="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"><m:file-entry/></m:manifest>"#;
+        assert!(check_manifest(body.as_bytes()).is_ok());
+        assert!(check_manifest(format!("<!DOCTYPE manifest>{body}").as_bytes()).is_err());
+        let encrypted = body.replace("file-entry", "encryption-data");
+        assert!(matches!(check_manifest(encrypted.as_bytes()), Err(IoError::Format(_))));
+        assert!(check_manifest(body.replace("file-entry", "file-entry k='&unknown;'").as_bytes()).is_err());
+    }
 }

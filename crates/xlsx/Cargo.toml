@@ -28,10 +28,10 @@ nodalia-xml = { workspace = true }
 nodalia-xlsx = { workspace = true }
 nodalia-zip = { workspace = true }
 thiserror = { workspace = true }
-quick-xml = { workspace = true }
-zip = { workspace = true }
 sha2 = { workspace = true }
 
 [dev-dependencies]
+# Independent ZIP fixtures for interoperability tests.
+zip = { workspace = true }
 # Every registered function name, for the formula file-spelling test.
 celdas-functions = { workspace = true }

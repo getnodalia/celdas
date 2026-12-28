@@ -264,3 +264,65 @@ fn ods_blank_repeats_past_the_sheet_edge_are_clipped() {
     );
     assert!(matches!(read_ods(&late), Err(IoError::TooLarge(_))));
 }
+
+fn styled_ods(common: &str) -> Vec<u8> {
+    let automatic = r##"<office:automatic-styles xmlns:s="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:f="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0">
+    <s:style s:name="detail" s:family="table-cell" s:parent-style-name="base">
+        <s:text-properties f:font-weight="normal" f:font-style="italic"/>
+        <s:table-cell-properties f:wrap-option="no-wrap" s:vertical-align="middle"/>
+        <s:paragraph-properties f:text-align="center"/>
+    </s:style>
+    <s:style s:name="reset" s:family="table-cell" s:parent-style-name="base">
+        <s:table-cell-properties f:background-color="transparent"/>
+    </s:style></office:automatic-styles><office:body>"##;
+    let xml = content(r#"<table:table table:name="Data"><table:table-row>
+      <table:table-cell table:style-name="detail" office:value-type="date" office:date-value="2026-12-28"/>
+      <table:table-cell table:style-name="detail" table:number-columns-repeated="2" office:value-type="string"><text:p>same</text:p></table:table-cell>
+      <table:table-cell table:style-name="base" office:value-type="float" office:value="3" table:formula="of:=1+2"/>
+      <table:table-cell table:style-name="reset" office:value-type="float" office:value="4"/>
+      <table:table-cell table:number-columns-repeated="16379"/>
+    </table:table-row></table:table>"#).replace("<office:body>",automatic);
+    make_zip(&[("mimetype", MIME), ("styles.xml", common.as_bytes()), ("content.xml", xml.as_bytes())])
+}
+
+#[test]
+fn ods_common_and_automatic_styles_survive_xlsx_with_number_formats() {
+    use celdas_model::{Color, Fill, HAlign, VAlign};
+    let common = r##"<o:document-styles xmlns:o="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:s="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:f="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0">
+        <o:styles>
+        <s:default-style s:family="table-cell"><s:text-properties f:color="#113355"/></s:default-style>
+        <s:style s:name="base" s:family="paragraph"><s:text-properties f:color="#ff0000"/></s:style>
+        <s:style s:name="base" s:family="table-cell">
+            <s:text-properties f:font-weight="bold"/>
+            <s:table-cell-properties f:background-color="#336699" f:wrap-option="wrap"/>
+        </s:style>
+        </o:styles></o:document-styles>"##;
+    let (book, _) = read_ods(&styled_ods(common)).unwrap();
+    let (xlsx, _) = read_xlsx(&write_xlsx(&book).unwrap()).unwrap();
+    for wb in [&book, &xlsx] {
+        let sheet = &wb.sheets[0];
+        let style = |c| wb.styles.get(sheet.cell(CellRef::new(0, c)).unwrap().style);
+        assert_eq!(sheet.cells.len(), 5);
+        assert!(style(0).font.italic && !style(0).font.bold && !style(0).align.wrap);
+        assert_eq!(style(0).font.color, Color::Rgb(0x113355));
+        assert_eq!(style(0).fill.fg, Color::Rgb(0x336699));
+        assert_eq!(style(0).align.h, HAlign::Center);
+        assert_eq!(style(0).align.v, VAlign::Center);
+        assert_eq!(style(0).num_fmt.as_str(), "yyyy-mm-dd");
+        assert_ne!(style(0).num_fmt, style(1).num_fmt);
+        assert_eq!(style(1), style(2));
+        assert!(style(3).font.bold && style(3).align.wrap);
+        assert_eq!(sheet.value(CellRef::new(0, 3)), Value::Number(3.0));
+        assert!(sheet.cell(CellRef::new(0, 3)).unwrap().formula.is_none());
+        assert_eq!(style(4).fill, Fill::default());
+    }
+}
+
+#[test]
+fn broken_optional_styles_do_not_hide_data_or_automatic_formatting() {
+    let (book, report) = read_ods(&styled_ods("<broken>")).unwrap();
+    assert!(report.warnings.iter().any(|w| w.contains("styles.xml")));
+    let cell = book.sheets[0].cell(CellRef::new(0, 1)).unwrap();
+    assert_eq!(cell.value, text("same"));
+    assert!(book.styles.get(cell.style).font.italic);
+}

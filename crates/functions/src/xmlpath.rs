@@ -3,9 +3,7 @@
 //! predicates `[n]`, `[last()]`, `[@a]`, `[@a='v']` and `[name='v']`.
 
 use celdas_core::CellError;
-use quick_xml::XmlVersion;
-use quick_xml::events::Event;
-use quick_xml::reader::Reader;
+use nodalia_xml::{Doctype, Event, Limits, Options};
 
 const MAX_NODES: usize = 100_000;
 const MAX_DEPTH: usize = 256;
@@ -18,68 +16,26 @@ struct Node {
 }
 
 fn parse(xml: &str) -> Result<Vec<Node>, CellError> {
-    let mut reader = Reader::from_str(xml);
+    let options = Options { doctype: Doctype::Reject, limits: Limits { max_depth: MAX_DEPTH, ..Limits::default() }, ..Options::local().strict() };
+    let mut events = options.events(xml.as_bytes());
     let mut nodes = vec![Node { name: String::new(), attrs: vec![], children: vec![], text: String::new() }];
     let mut stack = vec![0usize];
-    let new_node = |nodes: &mut Vec<Node>, stack: &[usize], e: &quick_xml::events::BytesStart| -> Result<usize, CellError> {
-        if nodes.len() >= MAX_NODES {
-            return Err(CellError::Value);
-        }
-        let name = String::from_utf8_lossy(e.local_name().as_ref()).into_owned();
-        let mut attrs = Vec::new();
-        for a in e.attributes().with_checks(false).flatten() {
-            let key = String::from_utf8_lossy(a.key.local_name().as_ref()).into_owned();
-            let value = a.normalized_value(XmlVersion::Explicit1_0).map_err(|_| CellError::Value)?.into_owned();
-            attrs.push((key, value));
-        }
-        let id = nodes.len();
-        nodes.push(Node { name, attrs, children: vec![], text: String::new() });
+    while let Some(event) = events.next().map_err(|_| CellError::Value)? {
         let parent = *stack.last().ok_or(CellError::Value)?;
-        nodes[parent].children.push(id);
-        Ok(id)
-    };
-    loop {
-        match reader.read_event().map_err(|_| CellError::Value)? {
-            Event::Start(e) => {
-                let id = new_node(&mut nodes, &stack, &e)?;
-                if stack.len() >= MAX_DEPTH {
+        match event {
+            Event::Start { name, attrs } => {
+                if nodes.len() >= MAX_NODES {
                     return Err(CellError::Value);
                 }
+                let id = nodes.len();
+                nodes[parent].children.push(id);
+                nodes.push(Node { name, attrs, children: vec![], text: String::new() });
                 stack.push(id);
             }
-            Event::Empty(e) => {
-                new_node(&mut nodes, &stack, &e)?;
-            }
-            Event::End(_) => {
-                if stack.len() <= 1 {
-                    return Err(CellError::Value);
-                }
+            Event::End { .. } => {
                 stack.pop();
             }
-            Event::Text(t) => {
-                let s = t.xml_content(XmlVersion::Explicit1_0).map_err(|_| CellError::Value)?;
-                append(&mut nodes, &stack, &s);
-            }
-            Event::CData(t) => {
-                let s = t.decode().map_err(|_| CellError::Value)?;
-                append(&mut nodes, &stack, &s);
-            }
-            Event::GeneralRef(r) => {
-                let ch = match r.resolve_char_ref().map_err(|_| CellError::Value)? {
-                    Some(c) => c,
-                    None => match &*r {
-                        b"amp" => '&',
-                        b"lt" => '<',
-                        b"gt" => '>',
-                        b"apos" => '\'',
-                        b"quot" => '"',
-                        _ => return Err(CellError::Value),
-                    },
-                };
-                append(&mut nodes, &stack, ch.encode_utf8(&mut [0; 4]));
-            }
-            Event::DocType(_) => return Err(CellError::Value),
-            Event::Eof => break,
+            Event::Text(s) | Event::CData(s) => nodes[parent].text.push_str(&s),
             _ => {}
         }
     }
@@ -87,12 +43,6 @@ fn parse(xml: &str) -> Result<Vec<Node>, CellError> {
         return Err(CellError::Value);
     }
     Ok(nodes)
-}
-
-fn append(nodes: &mut [Node], stack: &[usize], s: &str) {
-    if let Some(&top) = stack.last() {
-        nodes[top].text.push_str(s);
-    }
 }
 
 /// The string value of an element: its own text plus its descendants', in document order.
@@ -309,6 +259,16 @@ mod tests {
         assert_eq!(filter_xml(X, "/r/i[n='b&c']/@id").unwrap(), ["2"]);
         assert_eq!(filter_xml(X, "//k/@v").unwrap(), ["z"]);
         assert_eq!(filter_xml(X, "/r/i[1]/n/text()").unwrap(), ["a"]);
+    }
+
+    #[test]
+    fn local_names_and_escaped_values_use_the_same_reader() {
+        let xml = "<r xmlns:t='urn:test'><t:i t:id='1&amp;2'>&#65;<![CDATA[<]]>&amp;</t:i></r>";
+        assert_eq!(filter_xml(xml, "/r/i/@id").unwrap(), ["1&2"]);
+        assert_eq!(filter_xml(xml, "//i").unwrap(), ["A<&"]);
+        for invalid in ["<r>&bogus;</r>", "<r/><r/>", "<r><i></r>"] {
+            assert_eq!(filter_xml(invalid, "//r"), Err(CellError::Value));
+        }
     }
 
     #[test]

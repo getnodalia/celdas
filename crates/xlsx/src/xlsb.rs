@@ -6,10 +6,7 @@ use std::sync::Arc;
 
 use celdas_core::{CellError, CellRef, DateSystem, MAX_COLS, MAX_ROWS, RangeRef, Value};
 use celdas_model::{Cell, Sheet, Visibility, Workbook};
-use quick_xml::NsReader;
-use quick_xml::XmlVersion;
-use quick_xml::events::Event;
-use quick_xml::name::ResolveResult;
+use nodalia_xml::Event;
 
 use crate::package::{Package, Rel, normalize, resolve, split_dir};
 use crate::{IoError, ReadReport};
@@ -18,8 +15,8 @@ const MAIN: &str = "application/vnd.ms-excel.main";
 const BINARY_MAIN: &str = "application/vnd.ms-excel.sheet.binary.macroEnabled.main";
 const WORKSHEET: &str = "application/vnd.ms-excel.worksheet";
 const STRINGS: &str = "application/vnd.ms-excel.sharedStrings";
-const CT_NS: &[u8] = b"http://schemas.openxmlformats.org/package/2006/content-types";
-const REL_NS: &[u8] = b"http://schemas.openxmlformats.org/package/2006/relationships";
+const CT_NS: &str = "http://schemas.openxmlformats.org/package/2006/content-types";
+const REL_NS: &str = "http://schemas.openxmlformats.org/package/2006/relationships";
 const REL_TYPE: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
 const STRICT_REL_TYPE: &str = "http://purl.oclc.org/ooxml/officeDocument/relationships/";
 const MS_REL_TYPE: &str = "http://schemas.microsoft.com/office/2006/relationships/";
@@ -152,48 +149,35 @@ impl Entry {
 
 /// The two package metadata parts are flat, namespace-qualified XML documents. Keep only
 /// direct child entries, and reject truncated XML instead of guessing a partial relationship.
-fn metadata(bytes: &[u8], ns: &[u8], root_name: &[u8]) -> Result<Vec<Entry>, IoError> {
-    let mut reader = NsReader::from_reader(bytes);
+fn metadata(bytes: &[u8], ns: &str, root_name: &str) -> Result<Vec<Entry>, IoError> {
+    let data = crate::xml::to_utf8(bytes);
+    let options = nodalia_xml::Options { doctype: nodalia_xml::Doctype::Reject, ..Default::default() }.strict();
+    let mut events = options.events(&data);
+    let mut root_attrs = Vec::new();
     let mut depth = 0usize;
     let mut seen = false;
-    let mut entries = vec![];
-    loop {
-        let event = reader.read_event().map_err(|e| IoError::Xml(e.to_string()))?;
-        match &event {
-            Event::Start(e) | Event::Empty(e) => {
-                let (namespace, local) = reader.resolver_mut().resolve_element(e.name());
-                let valid_ns = matches!(namespace, ResolveResult::Bound(n) if n.as_ref() == ns);
-                if depth == 0 {
-                    if seen || !valid_ns || local.as_ref() != root_name {
-                        return Err(invalid("invalid package metadata root"));
-                    }
-                    seen = true;
-                } else if depth == 1 && valid_ns {
-                    let mut attrs = vec![];
-                    for a in e.attributes() {
-                        let a = a.map_err(|e| IoError::Xml(e.to_string()))?;
-                        if !a.key.as_ref().contains(&b':') {
-                            attrs.push((
-                                String::from_utf8_lossy(a.key.as_ref()).into_owned(),
-                                a.normalized_value(XmlVersion::Explicit1_0).map_err(|e| IoError::Xml(e.to_string()))?.into_owned(),
-                            ));
+    let mut entries = Vec::new();
+    while let Some(event) = events.next()? {
+        match event {
+            Event::Start { name, mut attrs } => {
+                if depth <= 1 {
+                    let (prefix, local) = name.split_once(':').unwrap_or(("", &name));
+                    let binding = if prefix.is_empty() { "xmlns".to_owned() } else { format!("xmlns:{prefix}") };
+                    let matches = attrs.iter().chain(&root_attrs).find(|(k, _)| k == &binding).is_some_and(|(_, uri)| uri == ns);
+                    if depth == 0 {
+                        if !matches || local != root_name {
+                            return Err(invalid("invalid package metadata root"));
                         }
-                    }
-                    entries.push(Entry { name: String::from_utf8_lossy(local.as_ref()).into_owned(), attrs });
-                }
-                if matches!(event, Event::Start(_)) {
-                    depth += 1;
-                    if depth > crate::xml::MAX_DEPTH {
-                        return Err(invalid("package metadata is nested too deeply"));
+                        root_attrs = attrs;
+                        seen = true;
+                    } else if matches {
+                        attrs.retain(|(key, _)| !key.contains(':') && key != "xmlns");
+                        entries.push(Entry { name: local.to_owned(), attrs });
                     }
                 }
+                depth += 1;
             }
-            Event::End(_) => depth = depth.checked_sub(1).ok_or_else(|| invalid("unexpected metadata end"))?,
-            Event::Text(t) if depth == 0 && !t.xml_content(XmlVersion::Explicit1_0).map_err(|e| IoError::Xml(e.to_string()))?.trim().is_empty() => {
-                return Err(invalid("text outside package metadata"));
-            }
-            Event::DocType(_) => return Err(invalid("DOCTYPE in package metadata is unsupported")),
-            Event::Eof => break,
+            Event::End { .. } => depth = depth.checked_sub(1).ok_or_else(|| invalid("unexpected metadata end"))?,
             _ => {}
         }
     }
@@ -205,7 +189,7 @@ fn metadata(bytes: &[u8], ns: &[u8], root_name: &[u8]) -> Result<Vec<Entry>, IoE
 
 fn content_types(package: &mut Package<'_>) -> Result<Vec<Entry>, IoError> {
     let data = package.read_limited("[Content_Types].xml", MAX_META)?.ok_or_else(|| invalid("missing content types"))?;
-    metadata(&data, CT_NS, b"Types")
+    metadata(&data, CT_NS, "Types")
 }
 
 fn check_type(types: &[Entry], path: &str, expected: &str) -> Result<(), IoError> {
@@ -226,7 +210,7 @@ fn relationships(package: &mut Package<'_>, path: &str) -> Result<Vec<Rel>, IoEr
     let relpath = if dir.is_empty() { format!("_rels/{file}.rels") } else { format!("{dir}/_rels/{file}.rels") };
     let data = package.read_limited(&relpath, MAX_META)?.ok_or_else(|| invalid(format!("missing relationships for {path}")))?;
     let mut out: Vec<Rel> = vec![];
-    for e in metadata(&data, REL_NS, b"Relationships")? {
+    for e in metadata(&data, REL_NS, "Relationships")? {
         if e.name != "Relationship" {
             continue;
         }
@@ -671,4 +655,25 @@ fn worksheet(bytes: &[u8], name: &str, strings: &[Arc<str>], budget: &mut Budget
         }
     }
     Err(invalid("missing worksheet end record"))
+}
+
+#[cfg(test)]
+mod metadata_tests {
+    use super::*;
+
+    #[test]
+    fn only_direct_relationships_and_unqualified_attributes_count() {
+        let data = format!(
+            r#"<p:Relationships xmlns:p="{REL_NS}" xmlns:q="other">
+            <q:Relationship Id="bad"/>
+            <p:Relationship xmlns:p="other" Id="shadowed"/>
+            <p:Relationship q:Id="wrong" Id="r&#49;"/>
+            <wrapper><p:Relationship Id="nested"/></wrapper>
+        </p:Relationships>"#
+        );
+        let entries = metadata(data.as_bytes(), REL_NS, "Relationships").unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].attr("Id"), Some("r1"));
+        assert!(metadata(data.trim_end_matches("</p:Relationships>").as_bytes(), REL_NS, "Relationships").is_err());
+    }
 }

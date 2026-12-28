@@ -6,19 +6,16 @@
 //! relationship (a picture fill, a hyperlink) and a bounded size. Any other is written from the
 //! model.
 
-use std::borrow::Cow;
 use std::collections::HashMap;
 
 use celdas_model::Shape;
-use quick_xml::events::attributes::Attribute;
-use quick_xml::events::{BytesStart, Event};
-use quick_xml::name::QName;
-use quick_xml::{Reader, Writer};
+use nodalia_xml::Event;
 
 use super::Obj;
 use crate::IoError;
 use crate::passthrough::{map_rel_ids, with_decls};
 use crate::read::Ctx;
+use crate::xml::fragments;
 use crate::xml::{self, El};
 
 const NS_DRAWING: &str = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
@@ -42,61 +39,41 @@ pub fn sources(cx: &mut Ctx<'_>, part: &str, x: &El) -> Result<Vec<Vec<Option<St
 fn scan(bytes: &[u8]) -> Option<Vec<Vec<Option<String>>>> {
     let data = xml::to_utf8(bytes);
     let text = std::str::from_utf8(&data).ok()?;
-    let mut reader = Reader::from_str(text);
-    let mut decls: Vec<(String, String)> = Vec::new();
+    let mut reader = fragments::events(text, xml::MAX_DEPTH);
+    let mut decls = Vec::new();
     let mut anchors: Vec<Vec<Option<String>>> = Vec::new();
     let mut depth = 0usize;
     let mut total = 0usize;
-    loop {
-        let start = usize::try_from(reader.buffer_position()).ok()?;
-        match reader.read_event().ok()? {
-            Event::Eof => return Some(anchors),
-            Event::Start(e) => match depth {
-                0 => {
-                    decls = declared(&e)?;
-                    depth = 1;
+    while let Some(event) = reader.next().ok()? {
+        match event {
+            Event::Start { attrs, .. } if depth == 0 => {
+                if attrs.iter().any(|(key, _)| key == "xmlns") {
+                    return None;
                 }
-                1 => {
-                    anchors.push(Vec::new());
-                    depth = 2;
-                }
-                _ => {
-                    let shape = matches!(e.local_name().as_ref(), b"sp" | b"cxnSp");
-                    reader.read_to_end(e.name()).ok()?;
-                    let end = usize::try_from(reader.buffer_position()).ok()?;
-                    let frag = text.get(start..end).filter(|f| shape && f.len() <= MAX_SHAPE && total.saturating_add(f.len()) <= MAX_DRAWING);
-                    let kept = frag.and_then(|f| standalone(f, &decls));
-                    total = total.saturating_add(kept.as_ref().map_or(0, String::len));
-                    anchors.last_mut()?.push(kept);
-                }
-            },
-            Event::Empty(_) => match depth {
-                0 => return None,
-                1 => anchors.push(Vec::new()),
-                _ => anchors.last_mut()?.push(None),
-            },
-            Event::End(_) => depth = depth.checked_sub(1)?,
+                decls = fragments::namespaces(&attrs);
+                depth = 1;
+            }
+            Event::Start { .. } if depth == 1 => {
+                anchors.push(Vec::new());
+                depth = 2;
+            }
+            Event::Start { name, .. } => {
+                let start = reader.span().start;
+                let end = fragments::skip(&mut reader)?;
+                let shape = matches!(fragments::local(&name), "sp" | "cxnSp");
+                let kept = text
+                    .get(start..end)
+                    .filter(|f| shape && f.len() <= MAX_SHAPE && total.saturating_add(f.len()) <= MAX_DRAWING)
+                    .and_then(|f| standalone(f, &decls))
+                    .filter(|f| f.len() <= MAX_SHAPE && total.saturating_add(f.len()) <= MAX_DRAWING);
+                total = total.saturating_add(kept.as_ref().map_or(0, String::len));
+                anchors.last_mut()?.push(kept);
+            }
+            Event::End { .. } => depth = depth.checked_sub(1)?,
             _ => {}
         }
     }
-}
-
-/// The prefixes the root declares; `None` for a default namespace, which a fragment can't carry
-/// into our drawing.
-fn declared(root: &BytesStart<'_>) -> Option<Vec<(String, String)>> {
-    let mut out = Vec::new();
-    for a in root.attributes().with_checks(false) {
-        let a = a.ok()?;
-        let key = a.key.as_ref();
-        if key == b"xmlns" {
-            return None;
-        }
-        if let Some(p) = key.strip_prefix(b"xmlns:") {
-            let v = std::str::from_utf8(&a.value).ok().filter(|v| !v.contains('"'))?;
-            out.push((std::str::from_utf8(p).ok()?.to_string(), v.to_string()));
-        }
-    }
-    Some(out)
+    Some(anchors)
 }
 
 /// The fragment with the root's namespaces, when nothing in it points outside.
@@ -123,66 +100,60 @@ pub fn new_ids(objs: &[Obj<'_>]) -> HashMap<String, Option<usize>> {
 }
 
 fn own_id(source: &str) -> Option<String> {
-    let mut reader = Reader::from_str(source);
-    loop {
-        match reader.read_event().ok()? {
-            Event::Eof => return None,
-            Event::Start(e) | Event::Empty(e) if e.local_name().as_ref() == b"cNvPr" => {
-                let a = e.attributes().with_checks(false).flatten().find(|a| a.key.as_ref() == b"id")?;
-                return String::from_utf8(a.value.into_owned()).ok();
-            }
-            _ => {}
+    let mut events = fragments::events(source, xml::MAX_DEPTH);
+    while let Some(event) = events.next().ok()? {
+        if let Event::Start { name, attrs } = event
+            && fragments::local(&name) == "cNvPr"
+        {
+            return attrs.into_iter().find(|(k, _)| k == "id").map(|(_, v)| v);
         }
     }
+    None
 }
 
-/// An unedited shape's XML numbered `id`. `None` when there is none, or when a connector is tied to
-/// a shape whose number is not known.
+/// Renumber a preserved shape and its connectors. A stale cell link is cleared.
+/// If a connector has no known destination, let the model write the shape.
 pub fn write(sh: &Shape, id: usize, ids: &HashMap<String, Option<usize>>) -> Option<String> {
-    let source = sh.unedited_source()?;
-    let mut reader = Reader::from_str(source);
-    let mut writer = Writer::new(Vec::with_capacity(source.len()));
     let mut numbered = false;
-    loop {
-        let (e, empty) = match reader.read_event().ok()? {
-            Event::Eof => break,
-            Event::Start(e) => (e, false),
-            Event::Empty(e) => (e, true),
-            ev => {
-                writer.write_event(ev).ok()?;
-                continue;
-            }
+    let xml = fragments::edit(sh.unedited_source()?, xml::MAX_DEPTH, |_, name, attrs| {
+        let key = match name {
+            "sp" => "textlink",
+            "cNvPr" if !numbered => "id",
+            "stCxn" | "endCxn" => "id",
+            _ => return Some(false),
         };
-        let change = match e.local_name().as_ref() {
-            b"cNvPr" if !numbered => {
+        let Some((_, value)) = attrs.iter_mut().find(|(k, _)| k == key) else {
+            return (name == "sp").then_some(false);
+        };
+        match name {
+            "sp" => value.clear(),
+            "cNvPr" => {
                 numbered = true;
-                Some((&b"id"[..], id.to_string()))
+                *value = id.to_string();
             }
-            b"stCxn" | b"endCxn" => {
-                let old = e.attributes().with_checks(false).flatten().find(|a| a.key.as_ref() == b"id")?;
-                let new = (*ids.get(std::str::from_utf8(&old.value).ok()?)?)?;
-                Some((&b"id"[..], new.to_string()))
-            }
-            // The link to a cell would go stale when the cell moves: Celdas doesn't follow it.
-            b"sp" => Some((&b"textlink"[..], String::new())),
-            _ => None,
-        };
-        let e = match change {
-            Some((key, value)) => with_attr(&e, key, &value)?,
-            None => e.into_owned(),
-        };
-        writer.write_event(if empty { Event::Empty(e) } else { Event::Start(e) }).ok()?;
-    }
-    String::from_utf8(writer.into_inner()).ok().filter(|_| numbered)
+            _ => *value = ids.get(value.as_str()).copied().flatten()?.to_string(),
+        }
+        Some(true)
+    })?;
+    numbered.then_some(xml)
 }
 
-/// `e` with its attribute `key`, if it has one, set to `value` (plain text without markup).
-fn with_attr(e: &BytesStart<'_>, key: &[u8], value: &str) -> Option<BytesStart<'static>> {
-    let mut out = BytesStart::new(String::from_utf8(e.name().as_ref().to_vec()).ok()?);
-    for a in e.attributes().with_checks(false) {
-        let a = a.ok()?;
-        let value = if a.key.as_ref() == key { Cow::Borrowed(value.as_bytes()) } else { a.value.clone() };
-        out.push_attribute(Attribute { key: QName(a.key.as_ref()), value });
+#[cfg(test)]
+mod native_tests {
+    use super::*;
+
+    #[test]
+    fn anchors_keep_positions_and_do_not_retain_linked_shapes() {
+        let xml = format!(
+            r#"<d:wsDr xmlns:d="{NS_DRAWING}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+        <d:oneCellAnchor><d:from/><d:sp><d:cNvPr id='4' name='A&amp;B'/></d:sp><d:clientData/></d:oneCellAnchor>
+        <d:twoCellAnchor><d:sp><d:link r:id='r1'/></d:sp></d:twoCellAnchor></d:wsDr>"#
+        );
+        let anchors = scan(xml.as_bytes()).unwrap();
+        assert_eq!(anchors.len(), 2);
+        assert_eq!(anchors[0].len(), 3);
+        assert_eq!(anchors[0][1].as_deref().and_then(own_id).as_deref(), Some("4"));
+        assert!(anchors[0][1].as_ref().is_some_and(|x| x.contains("name='A&amp;B'")));
+        assert_eq!(anchors[1], [None]);
     }
-    Some(out)
 }
