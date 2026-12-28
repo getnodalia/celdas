@@ -543,12 +543,6 @@ pub(super) fn font_definitions_impl(
     bound.retain(|f| fonts.families.get(&FontFamily::Name(f.as_str().into())).is_some_and(|c| !c.is_empty()));
     crate::fonts::set_bound(bound);
     nodalia_arco::install!(egui, fonts, UI);
-    if let Some(stack) = fonts.families.get(&egui::FontFamily::Proportional).cloned() {
-        fonts.families.insert(egui::FontFamily::Name(UI.into()), stack);
-    }
-    if let Some(stack) = fonts.families.get(&egui::FontFamily::Monospace).cloned() {
-        fonts.families.insert(egui::FontFamily::Name(MONO.into()), stack);
-    }
     fonts
 }
 
