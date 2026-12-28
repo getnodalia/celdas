@@ -5,8 +5,7 @@
 
 use std::sync::Arc;
 
-use celdas_core::date::{days_in_month, serial_from_ymd};
-use celdas_core::{CellRef, DateSystem, MAX_COLS, MAX_ROWS, RangeRef, Value};
+use celdas_core::{CellRef, MAX_COLS, MAX_ROWS, RangeRef, Value};
 use celdas_model::{Cell, NumFmt, Sheet, StyleId, Workbook};
 use quick_xml::NsReader;
 use quick_xml::XmlVersion;
@@ -479,31 +478,14 @@ impl Import {
 
     fn convert(&mut self, draft: &CellDraft) -> Cell {
         let raw = draft.raw.as_deref();
-        let mut format = None;
-        let value = match draft.kind.as_deref() {
-            Some("float" | "percentage" | "currency") => raw.and_then(|s| s.parse::<f64>().ok()).filter(|n| n.is_finite()).map(|n| {
-                if draft.kind.as_deref() == Some("percentage") {
-                    format = Some("0.00%");
-                }
-                Value::Number(n)
-            }),
-            Some("boolean") => match raw {
-                Some("true" | "1") => Some(Value::Bool(true)),
-                Some("false" | "0") => Some(Value::Bool(false)),
-                _ => None,
-            },
-            Some("string") if raw.is_some() || draft.paragraphs > 0 || !draft.formula => Some(Value::Text(Arc::from(raw.unwrap_or(&draft.text)))),
-            Some("void") if !draft.formula => Some(Value::Empty),
-            Some("date") => raw.and_then(parse_date).map(|(n, f)| {
-                format = Some(f);
-                Value::Number(n)
-            }),
-            Some("time") => raw.and_then(nodalia_sheet::ods::duration_days).map(|n| {
-                format = Some("[h]:mm:ss.000");
-                Value::Number(n)
-            }),
-            None if !draft.formula => Some(if draft.text.is_empty() { Value::Empty } else { Value::Text(Arc::from(draft.text.as_str())) }),
-            _ => None,
+        use nodalia_sheet::Value as Scalar;
+        let cached = nodalia_sheet::ods::cached_cell(draft.kind.as_deref(), raw, &draft.text, draft.paragraphs > 0, draft.formula);
+        let (value, format) = match cached {
+            Some((Scalar::Number(n), format)) => (Some(Value::Number(n)), format),
+            Some((Scalar::Bool(b), _)) => (Some(Value::Bool(b)), None),
+            Some((Scalar::Text(s), _)) => (Some(Value::Text(s)), None),
+            Some((Scalar::Empty, _)) => (Some(Value::Empty), None),
+            Some((Scalar::Error(_), _)) | None => (None, None),
         };
         let value = value.unwrap_or_else(|| {
             self.report.warn("Some ODS values or formula caches were unsupported or missing; their displayed text (or raw value) was kept as text. A formula without either is marked [Unavailable ODS formula result].");
@@ -580,51 +562,4 @@ fn push_text(out: &mut String, text: &str) -> Result<(), IoError> {
     }
     out.push_str(text);
     Ok(())
-}
-
-/// Support unzoned ISO calendar dates and times. A timezone, invalid date or out-of-range
-/// calendar year remains text; never silently discard an offset or roll an invalid date.
-fn parse_date(s: &str) -> Option<(f64, &'static str)> {
-    let (date, time) = s.split_once('T').map_or((s, None), |(d, t)| (d, Some(t)));
-    if date.len() != 10 || date.get(4..5)? != "-" || date.get(7..8)? != "-" {
-        return None;
-    }
-    let year: i32 = digits(date.get(..4)?)?.parse().ok()?;
-    let month: u32 = digits(date.get(5..7)?)?.parse().ok()?;
-    let day: u32 = digits(date.get(8..10)?)?.parse().ok()?;
-    if !(1900..=9999).contains(&year) || !(1..=12).contains(&month) || day == 0 || day > days_in_month(year, month) {
-        return None;
-    }
-    let day = serial_from_ymd(DateSystem::D1900, year.into(), month.into(), day.into())?;
-    let Some(time) = time else { return Some((day, "yyyy-mm-dd")) };
-    let mut parts = time.split(':');
-    let h = parts.next()?;
-    let m = parts.next()?;
-    let sec = parts.next()?;
-    if parts.next().is_some() || h.len() != 2 || m.len() != 2 || sec.split('.').next()?.len() != 2 {
-        return None;
-    }
-    let h: u32 = digits(h)?.parse().ok()?;
-    let m: u32 = digits(m)?.parse().ok()?;
-    let sec = decimal(sec)?;
-    if h >= 24 || m >= 60 || sec >= 60.0 {
-        return None;
-    }
-    Some((day + (h as f64 * 3600.0 + m as f64 * 60.0 + sec) / 86400.0, "yyyy-mm-dd hh:mm:ss.000"))
-}
-
-fn digits(s: &str) -> Option<&str> {
-    (!s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())).then_some(s)
-}
-fn decimal(s: &str) -> Option<f64> {
-    match s.split_once('.') {
-        Some((a, b)) => {
-            digits(a)?;
-            digits(b)?;
-        }
-        None => {
-            digits(s)?;
-        }
-    }
-    s.parse::<f64>().ok().filter(|n| n.is_finite())
 }
