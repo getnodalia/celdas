@@ -51,7 +51,8 @@ use `nodalia-inflate` with a 64 MiB limit per picture and 256 MiB per workbook. 
 record is skipped with a warning and later picture indices stay aligned. The conversion keeps all
 three placements (move and size, move only, fixed). Cropping, rotation and vector rendering
 remain outside this conversion. A synthetic two-sheet fixture checks bytes, placement and
-geometry through XLSX, without opening Excel.
+geometry through XLSX, without opening Excel. When saving workbook JSON, Celdas streams images
+and optional project data through the same Foundation Base64 writer in chunks of at most 1 KiB.
 
 XLSX uses `nodalia-sheet` to encode and decode SpreadsheetML strings, interpret formula types
 and shift shared references. The parser and writer use the same address rules as ODS formulas.
