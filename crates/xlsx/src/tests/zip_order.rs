@@ -34,27 +34,29 @@ fn package_starts_with_content_types_rels_and_workbook_before_any_large_part() {
 }
 
 #[test]
-fn independent_decoder_reads_every_part_and_its_repack_opens() {
-    use std::io::{Cursor, Read};
+fn independent_decoder_reads_every_part_and_its_repack_opens() -> Result<(), Box<dyn std::error::Error>> {
+    use std::io::{Cursor, Read, Write};
 
     let mut book = Workbook::new();
     book.props.description = "Símbolos y medidas · Δp & caudal < 4\n".repeat(240) + "fin";
-    let bytes = write_xlsx(&book).unwrap();
-    let mut independent = zip::ZipArchive::new(Cursor::new(&bytes)).unwrap();
+    let bytes = write_xlsx(&book)?;
     let limits = nodalia_zip::Limits { max_entries: 256, max_total_bytes: 8 << 20 };
-    let mut native = nodalia_zip::Archive::open(&bytes, limits).unwrap();
-    assert_eq!(native.names().count(), independent.len());
-    let mut parts = Vec::new();
-    for index in 0..independent.len() {
-        let mut entry = independent.by_index(index).unwrap();
-        let name = entry.name().unwrap().into_owned();
-        let mut decoded = Vec::new();
-        entry.read_to_end(&mut decoded).unwrap();
-        assert_eq!(native.read(&name, decoded.len() as u64).unwrap().as_deref(), Some(decoded.as_slice()), "{name}");
-        parts.push((name, decoded));
+    let index = nodalia_zip::Archive::open(&bytes, limits)?;
+    let mut native = index.clone();
+    let mut independent = zip::ZipArchive::new(Cursor::new(&bytes))?;
+    assert_eq!(index.names().count(), independent.len());
+    let mut repack = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    let mut decoded = Vec::new();
+    for name in index.names() {
+        let label = name.as_ref();
+        decoded.clear();
+        independent.by_name(label)?.read_to_end(&mut decoded)?;
+        let checked = native.read_cow(label, decoded.len() as u64)?;
+        assert_eq!(checked.as_deref(), Some(decoded.as_slice()), "{name}");
+        repack.start_file(label, zip::write::SimpleFileOptions::default())?;
+        repack.write_all(&decoded)?;
     }
-    let references: Vec<_> = parts.iter().map(|(name, data)| (name.as_str(), data.as_slice())).collect();
-    let rebuilt = super::make_zip(&references);
-    let (opened, _) = crate::read_xlsx(&rebuilt).unwrap();
+    let (opened, _) = crate::read_xlsx(&repack.finish()?.into_inner())?;
     assert_eq!(opened.props.description, book.props.description);
+    Ok(())
 }
