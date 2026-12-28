@@ -14,6 +14,6 @@ concurrency:
 
 jobs:
   provenance:
-    uses: getnodalia/foundation/.github/workflows/provenance.yml@507972630d95d6950f8a5736820b43a8f0805f70
+    uses: getnodalia/foundation/.github/workflows/provenance.yml@d93c9ee3c3ae4754cc03045cb44b734990757db8
     with:
       app: celdas
