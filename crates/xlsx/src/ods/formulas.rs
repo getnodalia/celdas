@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use celdas_model::{Cell, Formula};
-use nodalia_sheet::formula::{RefKind, ods_references, ods_to_a1};
+use nodalia_sheet::formula::OdsFormula;
 use nodalia_xml::Scope;
 
 use crate::ReadReport;
@@ -31,28 +31,17 @@ pub(super) fn normalize(_: &str, key: &str, value: &str, scope: &Scope<'_>) -> O
     Some(String::new())
 }
 
-/// Bound recalculation work as well as parser input. When only one end
-/// moves, the largest span occurs at the first or the last copy on that axis.
-/// Charge this upper bound for every copy before expanding the block.
-fn reference_cost(source: &str, rows: u32, cols: u32) -> Option<u64> {
-    fn span(a: u32, fixed_a: bool, b: u32, fixed_b: bool, count: u32) -> u64 {
-        let shifted = |v: u32, fixed| u64::from(v) + if fixed { 0 } else { u64::from(count.saturating_sub(1)) };
-        u64::from(a.abs_diff(b)).max(shifted(a, fixed_a).abs_diff(shifted(b, fixed_b))) + 1
-    }
-    let mut total = 0u64;
-    for item in ods_references(source) {
-        let area = match item.ok()? {
-            RefKind::Cell(_) => 1,
-            RefKind::Range(a, b) => {
-                let height = span(a.row, a.row_abs, b.row, b.row_abs, rows);
-                let width = span(a.col, a.col_abs, b.col, b.col_abs, cols);
-                height.saturating_mul(width)
-            }
-            _ => return None,
-        };
-        total = total.saturating_add(area);
-    }
-    Some(total.saturating_mul(u64::from(rows) * u64::from(cols)))
+/// An invariant expression can share its syntax tree, even when only one
+/// axis is fixed. Each cell retains its own saved value and formatting.
+pub(super) enum Expression {
+    Shared(Arc<Formula>),
+    Relative(OdsFormula),
+}
+
+fn parse_at(plan: &OdsFormula, row: u32, col: u32) -> Option<Arc<Formula>> {
+    let a1 = plan.to_a1(row, col)?;
+    let parsed = Formula::new(&a1);
+    parsed.expr.is_some().then(|| Arc::new(parsed))
 }
 
 pub(super) struct ImportMode {
@@ -69,7 +58,13 @@ impl ImportMode {
 
     /// Charge all repeats before retaining the expression. A single block
     /// either receives the full allowance or stays cached.
-    pub(super) fn reserve(&mut self, source: Option<String>, (rows, cols): (u32, u32), unsupported: bool, report: &mut ReadReport) -> Option<String> {
+    pub(super) fn reserve(
+        &mut self,
+        source: Option<String>,
+        (rows, cols): (u32, u32),
+        unsupported: bool,
+        report: &mut ReadReport,
+    ) -> Option<Expression> {
         let source = source?;
         if !self.live {
             return None;
@@ -78,30 +73,45 @@ impl ImportMode {
             report.warn(FALLBACK);
             return None;
         }
-        let Some(cost) = reference_cost(&source, rows, cols) else {
+        let copies = u64::from(rows) * u64::from(cols);
+        let bytes = copies.saturating_mul(source.len() as u64);
+        if copies > self.cells || bytes > self.bytes {
+            report.warn(LIMIT);
+            return None;
+        }
+        let Some(plan) = OdsFormula::parse(&source) else {
             report.warn(FALLBACK);
             return None;
         };
-        let copies = u64::from(rows) * u64::from(cols);
-        let bytes = copies.saturating_mul(source.len() as u64);
-        if copies > self.cells || bytes > self.bytes || cost > self.references {
+        let cost = plan.reference_cost(rows, cols);
+        if cost > self.references {
             report.warn(LIMIT);
             return None;
         }
         self.cells -= copies;
         self.bytes -= bytes;
         self.references -= cost;
-        Some(source)
+        if !plan.is_invariant(rows, cols) {
+            return Some(Expression::Relative(plan));
+        }
+        let parsed = parse_at(&plan, 0, 0);
+        if parsed.is_none() {
+            report.warn(FALLBACK);
+        }
+        parsed.map(Expression::Shared)
     }
 }
 
 /// Keep the saved scalar, format and other cell metadata even when translation fails.
-pub(super) fn restore(cached: &Cell, expression: Option<&str>, row: u32, col: u32, report: &mut ReadReport) -> Cell {
+pub(super) fn restore(cached: &Cell, expression: Option<&Expression>, row: u32, col: u32, report: &mut ReadReport) -> Cell {
     let mut cell = cached.clone();
-    if let Some(raw) = expression {
-        let formula = ods_to_a1(raw, row, col).map(|a1| Formula::new(&a1)).filter(|f| f.expr.is_some());
+    if let Some(expr) = expression {
+        let formula = match expr {
+            Expression::Shared(parsed) => Some(Arc::clone(parsed)),
+            Expression::Relative(plan) => parse_at(plan, row, col),
+        };
         if let Some(parsed) = formula {
-            cell.formula = Some(Arc::new(parsed));
+            cell.formula = Some(parsed);
         } else {
             report.warn(FALLBACK);
         }
@@ -123,9 +133,22 @@ mod tests {
     }
 
     #[test]
+    fn charge_growing_ranges_without_rejecting_blocks_that_fit() {
+        let mut mode = ImportMode::new(true);
+        let mut report = ReadReport::default();
+        let range = "=SUM([.A$1:.A1])";
+        assert!(mode.reserve(Some(range.into()), (3000, 1), false, &mut report).is_none());
+        assert_eq!(mode.references, 4_000_000);
+        assert!(mode.reserve(Some(range.into()), (2500, 1), false, &mut report).is_some());
+        assert_eq!(mode.references, 4_000_000 - 3_126_250);
+        assert_eq!(mode.cells, 47_500);
+    }
+
+    #[test]
     fn charge_repeated_ranges_before_expansion() {
-        assert_eq!(reference_cost("=SUM([.A$1:.B1])", 10, 3), Some(600));
-        assert_eq!(reference_cost("=SUM([.$B4:.A$1])", 2, 6), Some(300));
+        let reference_cost = |raw: &str, rows, cols| OdsFormula::parse(raw).map(|p| p.reference_cost(rows, cols));
+        assert_eq!(reference_cost("=SUM([.A$1:.B1])", 10, 3), Some(330));
+        assert_eq!(reference_cost("=SUM([.$B4:.A$1])", 2, 6), Some(153));
         assert_eq!(reference_cost("=SUM([.A1:.B3];[.C1])", 2, 6), Some(84));
         assert_eq!(reference_cost(r#"="[.A1:.XFD1048576]""#, 2, 3), Some(0));
         let mut mode = ImportMode::new(true);

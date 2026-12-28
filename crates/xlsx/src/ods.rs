@@ -176,7 +176,7 @@ struct RepeatedCell {
     width: u32,
     height: u32,
     cell: Cell,
-    expression: Option<String>,
+    expression: Option<formulas::Expression>,
 }
 struct CellDraft {
     depth: usize,
@@ -514,7 +514,7 @@ impl Import {
                 for c in entry.col..entry.col + entry.repeat {
                     let pos = CellRef::new(r, c);
                     if !entry.cell.is_blank() {
-                        let cell = formulas::restore(&entry.cell, entry.expression.as_deref(), r - sheet.row, c - entry.col, &mut self.report);
+                        let cell = formulas::restore(&entry.cell, entry.expression.as_ref(), r - sheet.row, c - entry.col, &mut self.report);
                         sheet.sheet.cells.set(pos, cell);
                     }
                     if merged {

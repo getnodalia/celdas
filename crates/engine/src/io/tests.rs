@@ -949,6 +949,7 @@ fn ods_local_formulas_recalculate_after_an_input_changes() {
         <t:table-cell t:formula="f:=[.A1]+1" o:value-type="float" o:value="90"/>
         <t:table-cell t:formula="f:=[.A1]+[.E1]" o:value-type="float" o:value="95"/>
         <t:table-cell t:formula="f:=[.G1]" o:value-type="float" o:value="8"/>
+        <t:table-cell t:formula="f:=IF(AND([.A1]&gt;=7;NOT([.A1]=9));[.B1];[.C1])" o:value-type="float" o:value="15"/>
       </t:table-row></t:table></o:spreadsheet></o:body></o:document-content>"#;
     let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
     for (name, data) in [("mimetype", b"application/vnd.oasis.opendocument.spreadsheet".as_slice()), ("content.xml", xml.as_slice())] {
@@ -968,6 +969,7 @@ fn ods_local_formulas_recalculate_after_an_input_changes() {
     assert_eq!(book.sheets[0].value(pos(4)), Value::Number(90.0));
     assert_eq!(book.sheets[0].value(pos(5)), Value::Number(97.0));
     assert_eq!(book.sheets[0].value(pos(6)), Value::Number(8.0));
+    assert_eq!(book.sheets[0].value(pos(7)), Value::Number(14.0));
     for col in [3, 4, 6] {
         assert!(book.sheets[0].cell(pos(col)).unwrap().formula.is_none());
     }
@@ -976,7 +978,7 @@ fn ods_local_formulas_recalculate_after_an_input_changes() {
     let (mut reopened, _) = read_plain("converted.xlsx", &saved, false).unwrap();
     reopened.sheet_mut(0).unwrap().set_value(pos(0), Value::Number(9.0));
     celdas_calc::Calc::new().recalc_all(&mut reopened);
-    for (col, expected) in [9., 18., 27., 42., 90., 99., 8.].into_iter().enumerate() {
+    for (col, expected) in [9., 18., 27., 42., 90., 99., 8., 27.].into_iter().enumerate() {
         assert_eq!(reopened.sheets[0].value(pos(col as u32)), Value::Number(expected));
     }
 }
