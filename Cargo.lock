@@ -805,6 +805,7 @@ name = "celdas-formula"
 version = "0.32.0"
 dependencies = [
  "celdas-core",
+ "nodalia-sheet",
  "serde",
  "thiserror 2.0.21",
 ]
@@ -958,7 +959,6 @@ dependencies = [
  "nodalia-opc",
  "nodalia-sheet",
  "nodalia-xls",
- "nodalia-xlsx",
  "nodalia-xml",
  "nodalia-zip",
  "sha2 0.11.1",
@@ -3257,17 +3257,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "nodalia-drawingml"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=21b617de62b890b58cdbfd92b47cb41b70498f01#21b617de62b890b58cdbfd92b47cb41b70498f01"
-dependencies = [
- "kurbo",
- "log",
- "nodalia-xml",
- "serde",
-]
-
-[[package]]
 name = "nodalia-fonts-build"
 version = "1.0.0"
 source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
@@ -3387,7 +3376,7 @@ dependencies = [
 [[package]]
 name = "nodalia-sheet"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=4ea0443a520feb54973023f10c4d09f5cd29fe0f#4ea0443a520feb54973023f10c4d09f5cd29fe0f"
+source = "git+https://github.com/getnodalia/foundation?rev=f1f258e24c1bbcd5ee1f9b6d78ed3cd6db9b7b4f#f1f258e24c1bbcd5ee1f9b6d78ed3cd6db9b7b4f"
 
 [[package]]
 name = "nodalia-stream-codecs"
@@ -3494,18 +3483,6 @@ dependencies = [
  "nodalia-cfb",
  "nodalia-sheet",
  "sha1 0.10.7",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "nodalia-xlsx"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=21b617de62b890b58cdbfd92b47cb41b70498f01#21b617de62b890b58cdbfd92b47cb41b70498f01"
-dependencies = [
- "nodalia-drawingml",
- "nodalia-opc",
- "nodalia-sheet",
- "nodalia-xml",
  "thiserror 2.0.21",
 ]
 

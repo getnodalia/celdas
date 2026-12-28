@@ -10,6 +10,7 @@ use celdas_model::{
     NoteBox, NoteCorner, Orientation, PageOrder, PasswordHash, Sheet, SheetProtection, Sparkline, SparklineKind, Table, TableColumn, TotalsFn,
     Validation, ValidationKind, XmlColumnPr,
 };
+use nodalia_sheet::formula::FormulaKind;
 
 use crate::IoError;
 use crate::fmla::{from_file, unwrap_google_sheets};
@@ -683,8 +684,8 @@ fn read_formula_text(cx: &mut Ctx<'_>, st: &mut RowState, f: &El, pos: CellRef, 
         *unwrapped = true;
     }
     let text = model.as_str();
-    match f.attr("t").unwrap_or("normal") {
-        "shared" => {
+    match FormulaKind::from_xml(f.attr("t")) {
+        FormulaKind::Shared => {
             let si = f.attr_u32("si")?;
             if !text.is_empty() {
                 let expr = celdas_formula::parse(text).ok();
@@ -722,7 +723,7 @@ fn read_formula_text(cx: &mut Ctx<'_>, st: &mut RowState, f: &El, pos: CellRef, 
                 })
             }
         }
-        "array" => {
+        FormulaKind::Array => {
             if text.is_empty() {
                 return None;
             }
@@ -736,11 +737,11 @@ fn read_formula_text(cx: &mut Ctx<'_>, st: &mut RowState, f: &El, pos: CellRef, 
             }
             Some(fm)
         }
-        "dataTable" => {
+        FormulaKind::DataTable => {
             cx.warn("what-if data tables are not supported; kept their values");
             None
         }
-        _ => {
+        FormulaKind::Normal => {
             if text.is_empty() {
                 None
             } else {

@@ -244,24 +244,10 @@ pub fn push_u64(o: &mut String, mut n: u64) {
 
 /// Appends the `A1`-style text of `c` ([`celdas_core::CellRef::a1`]).
 pub fn push_a1(o: &mut String, c: celdas_core::CellRef) {
-    let mut letters = [0u8; 8];
-    let mut i = letters.len();
-    let mut n = u64::from(c.col) + 1;
-    while n > 0 && i > 0 {
-        i -= 1;
-        if let Some(l) = letters.get_mut(i) {
-            *l = b'A' + ((n - 1) % 26) as u8;
-        }
-        n = (n - 1) / 26;
-    }
-    for &l in letters.get(i..).unwrap_or_default() {
-        o.push(char::from(l));
-    }
-    push_u64(o, u64::from(c.row) + 1);
+    nodalia_sheet::CellRef::new(c.row, c.col).push_a1(o);
 }
 
-// Existing call sites and regression coverage use the production shared codec.
-pub use nodalia_xlsx::{decode_xstring, encode_xstring};
+pub use nodalia_sheet::xlsx::{decode_xstring, encode_xstring};
 
 /// `<t>` element with `xml:space="preserve"` when needed.
 pub fn t_el(s: &str) -> String {

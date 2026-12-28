@@ -47,8 +47,9 @@ nodalia-cfb = { git = "https://github.com/getnodalia/foundation", rev = "21b617d
 nodalia-offcrypto = { git = "https://github.com/getnodalia/foundation", rev = "21b617de62b890b58cdbfd92b47cb41b70498f01", version = "0.1.0" }
 # Legacy 8-bit code pages (Mac OS Roman, Windows pages): a VBA project stores its source in one.
 nodalia-codepage = { git = "https://github.com/getnodalia/foundation", rev = "98a42a44e8260daa522c950fb3f2a79a62761b12", version = "=1.0.0" }
+# Grid and formula references, SpreadsheetML strings, styles and workbook readers.
+nodalia-sheet = { git = "https://github.com/getnodalia/foundation", rev = "f1f258e24c1bbcd5ee1f9b6d78ed3cd6db9b7b4f", version = "=1.0.0" }
 # OPC zip packages (parts, relationships, the zip writer) under `crates/xlsx/src/package.rs`.
-nodalia-sheet = { git = "https://github.com/getnodalia/foundation", rev = "4ea0443a520feb54973023f10c4d09f5cd29fe0f", version = "=1.0.0" }
 nodalia-zip = { git = "https://github.com/getnodalia/foundation", rev = "21b617de62b890b58cdbfd92b47cb41b70498f01", version = "0.1.0" }
 nodalia-opc = { git = "https://github.com/getnodalia/foundation", rev = "21b617de62b890b58cdbfd92b47cb41b70498f01", version = "0.1.0" }
 # Delimited text (CSV, TSV) and SYLK; `crates/xlsx/src/csv.rs` and `crates/engine/src/io/sylk.rs`
@@ -58,10 +59,8 @@ nodalia-csv = { git = "https://github.com/getnodalia/foundation", rev = "5793379
 nodalia-base64 = { git = "https://github.com/getnodalia/foundation", rev = "2a920ccbb35e681511fd3509dd21e83c74408e51", version = "=1.0.0" }
 # The native JSON workbook (`.json`, `.scjson`): read, written, and kept newer macros written back.
 nodalia-celdas-format = { git = "https://github.com/getnodalia/foundation", rev = "d68f03caf6b9fa5db01ab7d62fc5720d17ebf37f", version = "0.1.0" }
-# Excel 97-2003 (.xls, BIFF8) workbooks; `crates/xlsx/src/xls.rs` maps them onto the model.
-# SpreadsheetML string encoding/decoding; workbook model mapping stays in celdas-xlsx.
-nodalia-xlsx = { git = "https://github.com/getnodalia/foundation", rev = "21b617de62b890b58cdbfd92b47cb41b70498f01", version = "0.1.0" }
 nodalia-xml = { git = "https://github.com/getnodalia/foundation", rev = "98a42a44e8260daa522c950fb3f2a79a62761b12", version = "=1.0.0" }
+# Excel 97-2003 (.xls, BIFF8) workbooks; `crates/xlsx/src/xls.rs` maps them onto the model.
 nodalia-xls = { git = "https://github.com/getnodalia/foundation", rev = "21b617de62b890b58cdbfd92b47cb41b70498f01", version = "0.1.0" }
 
 # foundation

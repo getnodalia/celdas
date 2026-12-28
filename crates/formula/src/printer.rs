@@ -4,124 +4,48 @@ use std::fmt::Write;
 
 use celdas_core::{CellRef, number_to_text};
 
-use crate::ast::{Anchor, BinOp, Expr, RefKind, Reference, SheetSel, StructItem, StructRef, UnOp};
+use crate::ast::{BinOp, Expr, RefKind, Reference, SheetSel, StructItem, StructRef, UnOp};
 
 pub use celdas_core::{quote_sheet, sheet_needs_quotes as needs_quotes};
 
-fn sheet_prefix(s: &SheetSel) -> String {
-    match s {
-        SheetSel::Current => String::new(),
-        SheetSel::Named(n) => format!("{}!", quote_sheet(n)),
-        SheetSel::Span(a, b) => {
-            let joined = format!("{a}:{b}");
-            if needs_quotes(a) || needs_quotes(b) { format!("'{}'!", joined.replace('\'', "''")) } else { format!("{joined}!") }
-        }
-    }
-}
-
-fn push_anchor_a1(s: &mut String, a: &Anchor) {
-    if a.col_abs {
-        s.push('$');
-    }
-    push_col(s, a.col);
-    if a.row_abs {
-        s.push('$');
-    }
-    let _ = write!(s, "{}", a.row as u64 + 1);
-}
-
-/// Appends [`celdas_core::col_to_letters`]`(col)` without allocating.
-fn push_col(s: &mut String, col: u32) {
-    let mut letters = [0u8; 8];
-    let mut i = letters.len();
-    let mut n = col as u64 + 1;
-    while n > 0 && i > 0 {
-        i -= 1;
-        if let Some(l) = letters.get_mut(i) {
-            *l = b'A' + ((n - 1) % 26) as u8;
-        }
-        n = (n - 1) / 26;
-    }
-    for &l in letters.get(i..).unwrap_or_default() {
-        s.push(char::from(l));
-    }
-}
-
 pub fn reference_a1(r: &Reference) -> String {
-    range_a1(r, ":")
-}
-
-/// A1 text with `sep` between the two ends of a range (`:` or a trim operator).
-fn range_a1(r: &Reference, sep: &str) -> String {
-    let mut s = String::new();
-    push_range_a1(&mut s, r, sep);
-    s
-}
-
-/// Appends [`range_a1`]`(r, sep)` to `s`.
-fn push_range_a1(s: &mut String, r: &Reference, sep: &str) {
-    match &r.sheet {
-        SheetSel::Current => {}
-        SheetSel::Named(n) => {
-            s.push_str(&quote_sheet(n));
-            s.push('!');
-        }
-        sheet @ SheetSel::Span(_, _) => s.push_str(&sheet_prefix(sheet)),
-    }
-    let dollar = |abs: bool| if abs { "$" } else { "" };
-    match &r.kind {
-        RefKind::Cell(a) => push_anchor_a1(s, a),
-        RefKind::Range(a, b) => {
-            push_anchor_a1(s, a);
-            s.push_str(sep);
-            push_anchor_a1(s, b);
-        }
-        RefKind::Rows(r0, a0, r1, a1) => {
-            let _ = write!(s, "{}{}{sep}{}{}", dollar(*a0), r0 + 1, dollar(*a1), r1 + 1);
-        }
-        RefKind::Cols(c0, a0, c1, a1) => {
-            s.push_str(dollar(*a0));
-            push_col(s, *c0);
-            s.push_str(sep);
-            s.push_str(dollar(*a1));
-            push_col(s, *c1);
-        }
-    }
-}
-
-fn r1c1_part(letter: char, v: u32, abs: bool, base: u32) -> String {
-    if abs {
-        format!("{letter}{}", v + 1)
-    } else {
-        let d = v as i64 - base as i64;
-        if d == 0 { letter.to_string() } else { format!("{letter}[{d}]") }
-    }
-}
-
-fn anchor_r1c1(a: &Anchor, at: CellRef) -> String {
-    format!("{}{}", r1c1_part('R', a.row, a.row_abs, at.row), r1c1_part('C', a.col, a.col_abs, at.col))
+    let mut out = String::new();
+    push_reference(&mut out, r, ":", None);
+    out
 }
 
 pub fn reference_r1c1(r: &Reference, at: CellRef) -> String {
-    range_r1c1(r, at, ":")
+    let mut out = String::new();
+    push_reference(&mut out, r, ":", Some(at));
+    out
 }
 
-/// R1C1 text with `sep` between the two ends of a range; a trim operator never collapses
-/// `R1:R1` to `R1`.
-fn range_r1c1(r: &Reference, at: CellRef, sep: &str) -> String {
-    let body = match &r.kind {
-        RefKind::Cell(a) => anchor_r1c1(a, at),
-        RefKind::Range(a, b) => format!("{}{sep}{}", anchor_r1c1(a, at), anchor_r1c1(b, at)),
-        RefKind::Rows(r0, a0, r1, a1) => {
-            let (x, y) = (r1c1_part('R', *r0, *a0, at.row), r1c1_part('R', *r1, *a1, at.row));
-            if x == y && sep == ":" { x } else { format!("{x}{sep}{y}") }
+/// The host owns sheet qualifiers. Foundation prints the coordinates directly
+/// into the expression, keeping both ends even for a trim of one row or column.
+fn push_reference(out: &mut String, r: &Reference, sep: &str, host: Option<CellRef>) {
+    match &r.sheet {
+        SheetSel::Current => {}
+        SheetSel::Named(n) => {
+            if needs_quotes(n) {
+                out.push_str(&quote_sheet(n));
+            } else {
+                out.push_str(n);
+            }
+            out.push('!');
         }
-        RefKind::Cols(c0, a0, c1, a1) => {
-            let (x, y) = (r1c1_part('C', *c0, *a0, at.col), r1c1_part('C', *c1, *a1, at.col));
-            if x == y && sep == ":" { x } else { format!("{x}{sep}{y}") }
+        SheetSel::Span(a, b) => {
+            if needs_quotes(a) || needs_quotes(b) {
+                let _ = write!(out, "'{}:{}'!", a.replace('\'', "''"), b.replace('\'', "''"));
+            } else {
+                let _ = write!(out, "{a}:{b}!");
+            }
         }
-    };
-    format!("{}{}", sheet_prefix(&r.sheet), body)
+    }
+    let kind = r.kind.grid();
+    match host {
+        Some(at) => kind.push_r1c1(out, sep, nodalia_sheet::CellRef::new(at.row, at.col)),
+        None => kind.push_a1(out, sep),
+    }
 }
 
 pub fn struct_ref(s: &StructRef) -> String {
@@ -254,10 +178,7 @@ fn write_expr(s: &mut String, e: &Expr, r1c1: Option<CellRef>) {
             }
             s.push('}');
         }
-        Expr::Ref(r) => match r1c1 {
-            Some(at) => s.push_str(&reference_r1c1(r, at)),
-            None => push_range_a1(s, r, ":"),
-        },
+        Expr::Ref(r) => push_reference(s, r, ":", r1c1),
         Expr::Name(n) => match sheet_split(n) {
             // A sheet-qualified name is stored with the bare sheet name (`My Sheet!Total`): quote it so it parses back.
             Some((sheet, name)) => {
@@ -293,10 +214,7 @@ fn write_expr(s: &mut String, e: &Expr, r1c1: Option<CellRef>) {
                 }
             }
             UnOp::Trim(mode) => match &**x {
-                Expr::Ref(r) if !matches!(r.kind, RefKind::Cell(_)) => match r1c1 {
-                    Some(at) => s.push_str(&range_r1c1(r, at, mode.symbol())),
-                    None => push_range_a1(s, r, mode.symbol()),
-                },
+                Expr::Ref(r) if !matches!(r.kind, RefKind::Cell(_)) => push_reference(s, r, mode.symbol(), r1c1),
                 Expr::Binary(BinOp::Range, a, b) => {
                     write_expr(s, a, r1c1);
                     s.push_str(mode.symbol());

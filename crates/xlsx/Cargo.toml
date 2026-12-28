@@ -25,7 +25,6 @@ nodalia-opc = { workspace = true }
 nodalia-sheet = { workspace = true }
 nodalia-xls = { workspace = true }
 nodalia-xml = { workspace = true }
-nodalia-xlsx = { workspace = true }
 nodalia-zip = { workspace = true }
 thiserror = { workspace = true }
 sha2 = { workspace = true }

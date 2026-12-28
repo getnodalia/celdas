@@ -2,8 +2,7 @@
 
 use std::sync::Arc;
 
-use celdas_core::addr::{letters_to_col, parse_a1_prefix};
-use celdas_core::{CellError, MAX_ROWS};
+use celdas_core::{CellError, MAX_ROWS, letters_to_col};
 
 use crate::ast::{Anchor, BinOp, Expr, RefKind, Reference, SheetSel, StructItem, StructRef, TrimMode, UnOp};
 use crate::lexer::{Tok, Token, tokenize_locale};
@@ -145,11 +144,7 @@ fn word_is_row(w: &str) -> Option<(u32, bool)> {
 }
 
 fn word_is_cell(w: &str) -> Option<Anchor> {
-    let (col, row, col_abs, row_abs, rest) = parse_a1_prefix(w)?;
-    if !rest.is_empty() {
-        return None;
-    }
-    Some(Anchor { row, col, row_abs, col_abs })
+    nodalia_sheet::formula::Anchor::parse(w).map(Anchor::from)
 }
 
 /// `_xlfn.XLOOKUP` → `XLOOKUP`. `_xludf.` is kept (`_xludf.SUM`): it marks a user-defined
