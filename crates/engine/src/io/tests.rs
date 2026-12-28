@@ -980,3 +980,27 @@ fn ods_local_formulas_recalculate_after_an_input_changes() {
         assert_eq!(reopened.sheets[0].value(pos(col as u32)), Value::Number(expected));
     }
 }
+
+#[test]
+fn workbook_commands_accept_data_urls_and_legacy_padding() {
+    assert_eq!(base64_decode("data:image/png;base64,Y=W\tJjZ").as_deref(), Some(b"abc".as_slice()));
+    assert_eq!(base64_decode("Y\x0cW\rJ\nj").as_deref(), Some(b"abc".as_slice()));
+    assert_eq!(base64_encode(&[251, 255]), "+/8=");
+    for value in ["file:,YWJj", "data:YWJj", "data:,-_8=", "YWJj!"] {
+        assert_eq!(base64_decode(value), None);
+    }
+}
+
+#[test]
+fn image_tag_respects_exact_byte_limit_and_never_partially_writes() {
+    for (bytes, encoded) in [(b"".as_slice(), ""), (b"a", "YQ=="), (b"ab", "YWI="), (b"abc", "YWJj")] {
+        let expected = format!(r#"π<img src="data:x&amp;y;base64,{encoded}" alt="é&quot;" style="left:0">"#);
+        let mut out = String::from("π");
+        for limit in [0, expected.len() - 1] {
+            assert!(append_html_image(&mut out, bytes, "x&y", "é\"", "left:0", limit).is_none());
+            assert_eq!(out, "π");
+        }
+        assert!(append_html_image(&mut out, bytes, "x&y", "é\"", "left:0", expected.len()).is_some());
+        assert_eq!(out, expected);
+    }
+}

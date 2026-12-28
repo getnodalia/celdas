@@ -1,44 +1,8 @@
-//! Minimal base64 for serde (image bytes in JSON).
+//! Serde adapters for Celdas workbook payloads.
 
 use serde::{Deserialize, Deserializer, Serializer};
 
-const A: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-pub fn encode(data: &[u8]) -> String {
-    let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
-    for chunk in data.chunks(3) {
-        let b = [chunk.first().copied().unwrap_or(0), chunk.get(1).copied().unwrap_or(0), chunk.get(2).copied().unwrap_or(0)];
-        let n = ((b[0] as u32) << 16) | ((b[1] as u32) << 8) | b[2] as u32;
-        for i in 0..4 {
-            if i <= chunk.len() {
-                out.push(A[((n >> (18 - 6 * i)) & 63) as usize] as char);
-            } else {
-                out.push('=');
-            }
-        }
-    }
-    out
-}
-
-pub fn decode(s: &str) -> Option<Vec<u8>> {
-    let mut out = Vec::with_capacity(s.len() / 4 * 3);
-    let mut buf = 0u32;
-    let mut bits = 0;
-    for c in s.bytes() {
-        if c == b'=' || c.is_ascii_whitespace() {
-            continue;
-        }
-        let v = A.iter().position(|&x| x == c)? as u32;
-        buf = (buf << 6) | v;
-        bits += 6;
-        if bits >= 8 {
-            bits -= 8;
-            out.push((buf >> bits) as u8);
-            buf &= (1 << bits) - 1;
-        }
-    }
-    Some(out)
-}
+pub use nodalia_base64::{decode_workbook as decode, encode};
 
 pub fn serialize<S: Serializer>(v: &[u8], s: S) -> Result<S::Ok, S::Error> {
     s.serialize_str(&encode(v))
@@ -95,6 +59,28 @@ mod tests {
             assert_eq!(super::decode(&super::encode(data)).ok_or("none")?, data);
         }
         assert_eq!(super::encode(b"Man"), "TWFu");
+        Ok(())
+    }
+
+    #[test]
+    fn shared_images_and_optional_projects_preserve_the_wire_format() -> Result<(), Box<dyn std::error::Error>> {
+        use std::sync::Arc;
+        #[derive(serde::Serialize, serde::Deserialize)]
+        struct Blobs {
+            #[serde(with = "super::shared")]
+            image: Arc<Vec<u8>>,
+            #[serde(default, with = "super::opt")]
+            project: Option<Arc<Vec<u8>>>,
+        }
+        let old: Blobs = serde_json::from_str(r#"{"image":"Y=W\tJjZ","project":"+/8"}"#)?;
+        assert_eq!(serde_json::to_string(&old)?, r#"{"image":"YWJj","project":"+/8="}"#);
+        for source in [r#"{"image":""}"#, r#"{"image":"","project":null}"#] {
+            let item: Blobs = serde_json::from_str(source)?;
+            assert!(item.image.is_empty() && item.project.is_none());
+        }
+        for source in [r#"{"image":"data:,YWJj"}"#, r#"{"image":"","project":"-_8="}"#] {
+            assert!(serde_json::from_str::<Blobs>(source).is_err());
+        }
         Ok(())
     }
 }

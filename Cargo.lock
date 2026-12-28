@@ -789,6 +789,7 @@ dependencies = [
  "celdas-xlsx",
  "image",
  "log",
+ "nodalia-base64",
  "nodalia-celdas-format",
  "nodalia-csv",
  "serde",
@@ -843,6 +844,7 @@ dependencies = [
  "celdas-core",
  "celdas-formula",
  "celdas-math",
+ "nodalia-base64",
  "serde",
  "serde_json",
  "sha2 0.11.1",
@@ -3211,6 +3213,11 @@ dependencies = [
  "serde_json",
  "ureq",
 ]
+
+[[package]]
+name = "nodalia-base64"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=2a920ccbb35e681511fd3509dd21e83c74408e51#2a920ccbb35e681511fd3509dd21e83c74408e51"
 
 [[package]]
 name = "nodalia-caption"

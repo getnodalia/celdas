@@ -54,6 +54,8 @@ nodalia-opc = { git = "https://github.com/getnodalia/foundation", rev = "c25532a
 # Delimited text (CSV, TSV) and SYLK; `crates/xlsx/src/csv.rs` and `crates/engine/src/io/sylk.rs`
 # turn them into workbooks.
 nodalia-csv = { git = "https://github.com/getnodalia/foundation", rev = "57933793e2a2ef8904338640547fdfd673cbc0f9", version = "0.1.0" }
+# Binary attachments and command payloads.
+nodalia-base64 = { git = "https://github.com/getnodalia/foundation", rev = "2a920ccbb35e681511fd3509dd21e83c74408e51", version = "=1.0.0" }
 # The native JSON workbook (`.json`, `.scjson`): read, written, and kept newer macros written back.
 nodalia-celdas-format = { git = "https://github.com/getnodalia/foundation", rev = "d68f03caf6b9fa5db01ab7d62fc5720d17ebf37f", version = "0.1.0" }
 # Excel 97-2003 (.xls, BIFF8) workbooks; `crates/xlsx/src/xls.rs` maps them onto the model.
