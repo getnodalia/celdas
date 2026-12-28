@@ -328,6 +328,26 @@ fn broken_optional_styles_do_not_hide_data_or_automatic_formatting() {
 }
 
 #[test]
+fn live_ods_shares_only_invariant_formulas_and_checks_both_branches() {
+    let bytes = row(r#"
+        <table:table-cell table:number-columns-repeated="3" table:formula="of:=IF([.$F1]&gt;0;[.$F1];0)" office:value-type="float" office:value="7"/>
+        <table:table-cell table:number-columns-repeated="2" table:formula="of:=IF([.A1]&gt;0;[.A1];0)" office:value-type="float" office:value="7"/>
+        <table:table-cell office:value-type="float" office:value="7"/>
+        <table:table-cell table:formula="of:=IF(1=1;7;[Other.A1])" office:value-type="float" office:value="7"/>
+    "#);
+    let (book, report) = read_ods_with_formulas(&bytes).unwrap();
+    let sheet = &book.sheets[0];
+    let formula = |c| sheet.cell(CellRef::new(0, c)).unwrap().formula.as_ref().unwrap();
+    assert!(std::sync::Arc::ptr_eq(formula(0), formula(2)));
+    assert_eq!(formula(0).text, "IF($F1>0,$F1,0)");
+    assert_eq!(formula(3).text, "IF(A1>0,A1,0)");
+    assert_eq!(formula(4).text, "IF(B1>0,B1,0)");
+    assert!(sheet.cell(CellRef::new(0, 6)).unwrap().formula.is_none());
+    assert_eq!(sheet.value(CellRef::new(0, 6)), Value::Number(7.0));
+    assert!(report.warnings.iter().any(|w| w.contains("remain constants")));
+}
+
+#[test]
 fn live_ods_moves_mixed_references_across_each_repeat_and_keeps_caches() {
     let bytes = ods(r#"<table:table table:name="Data" xmlns:f="urn:oasis:names:tc:opendocument:xmlns:of:1.2">
       <table:table-row table:number-rows-repeated="2">
