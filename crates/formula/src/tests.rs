@@ -266,6 +266,25 @@ fn moves_between_sheets() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 #[test]
+fn copy_and_defined_names_disagree_at_the_edge_without_overflow() -> Result<(), Box<dyn std::error::Error>> {
+    use crate::adjust::shift_relative_wrapping;
+    let refs = parse("B2+$C2+B$4+$E$5")?;
+    assert_eq!(print(&shift_relative(refs.clone(), i64::MAX, i64::MIN)), "#REF!+#REF!+#REF!+$E$5");
+    assert_eq!(print(&shift_relative_wrapping(refs, i64::MAX, i64::MIN)), "B1+$C1+B$4+$E$5");
+    assert_eq!(print(&shift_relative_wrapping(parse("A1")?, -1, -1)), "XFD1048576");
+    assert_eq!(print(&shift_relative(parse("B2:C3")?, i64::MAX, 0)), "#REF!");
+    Ok(())
+}
+
+#[test]
+fn shared_reference_writer_keeps_quoted_sheets_and_mixed_axes() -> Result<(), Box<dyn std::error::Error>> {
+    let e = parse("SUM('A''s team'!$A2:B$5)+SUM($C:D)")?;
+    assert_eq!(print_r1c1(&e, celdas_core::CellRef::new(1, 1)), "SUM('A''s team'!RC1:R5C)+SUM(C3:C[2])");
+    assert_eq!(print(&shift_relative(e, 1, 2)), "SUM('A''s team'!$A3:D$5)+SUM($C:F)");
+    Ok(())
+}
+
+#[test]
 fn r1c1() -> Result<(), Box<dyn std::error::Error>> {
     let e = parse("A1+$B$2+SUM(C:C)")?;
     assert_eq!(print_r1c1(&e, celdas_core::CellRef::new(1, 1)), "R[-1]C[-1]+R2C2+SUM(C[1])");

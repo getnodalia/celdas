@@ -5,90 +5,13 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-pub const MAX_ROWS: u32 = 1_048_576;
-pub const MAX_COLS: u32 = 16_384;
-
-/// Room for the letters of any `u32` column (7) or those and the digits of a row (10).
-const TEXT: usize = 24;
-
-/// Writes `value` in decimal, ending before `end`; returns where it starts.
-fn put_number(buf: &mut [u8; TEXT], mut end: usize, mut value: u64) -> usize {
-    loop {
-        end -= 1;
-        if let Some(slot) = buf.get_mut(end) {
-            *slot = b'0' + (value % 10) as u8;
-        }
-        value /= 10;
-        if value == 0 || end == 0 {
-            return end;
-        }
-    }
-}
-
-/// Writes the letters of a zero-based column, ending before `end`; returns where they start.
-fn put_letters(buf: &mut [u8; TEXT], mut end: usize, col: u32) -> usize {
-    let mut n = u64::from(col) + 1;
-    while n > 0 && end > 0 {
-        n -= 1;
-        end -= 1;
-        if let Some(slot) = buf.get_mut(end) {
-            *slot = b'A' + (n % 26) as u8;
-        }
-        n /= 26;
-    }
-    end
-}
-
-fn text_from(buf: &[u8; TEXT], start: usize) -> String {
-    buf.get(start..).and_then(|b| std::str::from_utf8(b).ok()).unwrap_or_default().to_string()
-}
-
-/// The letters of a zero-based column: `A`, ..., `Z`, `AA`.
-pub fn col_to_letters(col: u32) -> String {
-    let mut buf = [0; TEXT];
-    let start = put_letters(&mut buf, TEXT, col);
-    text_from(&buf, start)
-}
-
-/// The column of one to three letters, up to `XFD`.
-pub fn letters_to_col(s: &str) -> Option<u32> {
-    if s.is_empty() || s.len() > 3 {
-        return None;
-    }
-    let n = s.bytes().try_fold(0u32, |n, b| b.is_ascii_alphabetic().then(|| n * 26 + u32::from(b.to_ascii_uppercase() - b'A') + 1))?;
-    (n <= MAX_COLS).then(|| n - 1)
-}
-
-/// Splits off a leading `$`.
-fn dollar(s: &str) -> (bool, &str) {
-    s.strip_prefix('$').map_or((false, s), |rest| (true, rest))
-}
-
-/// Splits off the column letters.
-fn column_prefix(s: &str) -> Option<(u32, &str)> {
-    let len = s.bytes().take(4).take_while(u8::is_ascii_alphabetic).count();
-    let (letters, rest) = s.split_at_checked(len)?;
-    Some((letters_to_col(letters)?, rest))
-}
-
-/// Splits off the row digits, giving the zero-based row.
-fn row_prefix(s: &str) -> Option<(u32, &str)> {
-    let len = s.bytes().take(8).take_while(u8::is_ascii_digit).count();
-    if !(1..=7).contains(&len) {
-        return None;
-    }
-    let (digits, rest) = s.split_at_checked(len)?;
-    let row = digits.bytes().fold(0u32, |n, b| n * 10 + u32::from(b - b'0'));
-    (1..=MAX_ROWS).contains(&row).then(|| (row - 1, rest))
-}
+use nodalia_sheet::{CellRef as Position, Range as Rectangle};
+pub use nodalia_sheet::{MAX_COLS, MAX_ROWS, col_from_letters as letters_to_col, col_letters as col_to_letters, quote_sheet, sheet_needs_quotes};
 
 /// A reference at the start of `s`: column, row, whether each has a `$`, and what follows.
 pub fn parse_a1_prefix(s: &str) -> Option<(u32, u32, bool, bool, &str)> {
-    let (col_fixed, s) = dollar(s);
-    let (col, s) = column_prefix(s)?;
-    let (row_fixed, s) = dollar(s);
-    let (row, rest) = row_prefix(s)?;
-    Some((col, row, col_fixed, row_fixed, rest))
+    let (a, rest) = nodalia_sheet::formula::Anchor::parse_prefix(s)?;
+    Some((a.col, a.row, a.col_abs, a.row_abs, rest))
 }
 
 /// A cell, zero-based. Ordered by row, then column.
@@ -103,12 +26,13 @@ impl CellRef {
         CellRef { row, col }
     }
 
+    fn position(self) -> Position {
+        Position::new(self.row, self.col)
+    }
+
     /// `B3`.
     pub fn a1(&self) -> String {
-        let mut buf = [0; TEXT];
-        let digits = put_number(&mut buf, TEXT, u64::from(self.row) + 1);
-        let start = put_letters(&mut buf, digits, self.col);
-        text_from(&buf, start)
+        self.position().a1()
     }
 
     pub fn is_valid(&self) -> bool {
@@ -130,16 +54,13 @@ impl CellRef {
 
     /// A whole reference such as `B3` or `$B$3`.
     pub fn parse(s: &str) -> Option<CellRef> {
-        match parse_a1_prefix(s)? {
-            (col, row, _, _, "") => Some(CellRef { row, col }),
-            _ => None,
-        }
+        Position::parse(s).map(|p| Self::new(p.row, p.col))
     }
 }
 
 impl fmt::Display for CellRef {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.a1())
+        self.position().fmt(f)
     }
 }
 
@@ -152,7 +73,11 @@ pub struct RangeRef {
 
 impl RangeRef {
     pub fn new(a: CellRef, b: CellRef) -> RangeRef {
-        RangeRef { start: CellRef::new(a.row.min(b.row), a.col.min(b.col)), end: CellRef::new(a.row.max(b.row), a.col.max(b.col)) }
+        Self::from_grid(Rectangle::new(a.position(), b.position()))
+    }
+
+    fn from_grid(r: Rectangle) -> Self {
+        Self { start: CellRef::new(r.first.row, r.first.col), end: CellRef::new(r.last.row, r.last.col) }
     }
 
     pub fn cell(c: CellRef) -> RangeRef {
@@ -237,79 +162,22 @@ impl RangeRef {
 
     /// `A1`, `A1:B2`, `A:C` or `3:5`.
     pub fn a1(&self) -> String {
-        match (self.is_full_rows(), self.is_full_cols()) {
-            (true, false) => format!("{}:{}", u64::from(self.start.row) + 1, u64::from(self.end.row) + 1),
-            (false, true) => format!("{}:{}", col_to_letters(self.start.col), col_to_letters(self.end.col)),
-            _ if self.is_single() => self.start.a1(),
-            _ => {
-                let mut out = self.start.a1();
-                out.push(':');
-                out.push_str(&self.end.a1());
-                out
-            }
-        }
+        self.to_string()
     }
 
     pub fn parse(s: &str) -> Option<RangeRef> {
-        let s = s.trim();
-        let Some((a, b)) = s.split_once(':') else { return CellRef::parse(s).map(RangeRef::cell) };
-        if let (Some(a), Some(b)) = (CellRef::parse(a), CellRef::parse(b)) {
-            return Some(RangeRef::new(a, b));
-        }
-        let column = |s: &str| column_prefix(dollar(s).1).and_then(|(c, rest)| rest.is_empty().then_some(c));
-        if let (Some(a), Some(b)) = (column(a), column(b)) {
-            return Some(RangeRef::cols(a, b));
-        }
-        let row = |s: &str| row_prefix(dollar(s).1).and_then(|(r, rest)| rest.is_empty().then_some(r));
-        Some(RangeRef::rows(row(a)?, row(b)?))
+        Rectangle::parse(s).map(Self::from_grid)
     }
 }
 
 impl fmt::Display for RangeRef {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.a1())
-    }
-}
-
-/// `R`, `C`, `R1`, `R1C1` and the like, which a formula could read as an R1C1 reference.
-fn looks_like_r1c1(name: &str) -> bool {
-    let digits = |s: &str| s.len() - s.trim_start_matches(|c: char| c.is_ascii_digit()).len();
-    let part = |s: &str, letter: char| {
-        let rest = s.strip_prefix([letter, letter.to_ascii_uppercase()])?;
-        s.get(s.len() - rest.len() + digits(rest)..).map(str::to_owned)
-    };
-    let after_row = part(name, 'r');
-    let rest = after_row.as_deref().unwrap_or(name);
-    match part(rest, 'c') {
-        Some(end) => end.is_empty(),
-        None => after_row.is_some() && rest.is_empty(),
-    }
-}
-
-/// Whether a formula must write the sheet name in quotes.
-pub fn sheet_needs_quotes(name: &str) -> bool {
-    name.chars().next().is_none_or(|c| c.is_ascii_digit() || c == '.')
-        || name.chars().any(|c| !(c.is_alphanumeric() || c == '_' || c == '.'))
-        || CellRef::parse(name).is_some()
-        || looks_like_r1c1(name)
-        || name.eq_ignore_ascii_case("true")
-        || name.eq_ignore_ascii_case("false")
-}
-
-pub fn quote_sheet(name: &str) -> String {
-    if !sheet_needs_quotes(name) {
-        return name.to_string();
-    }
-    let mut out = String::with_capacity(name.len() + 4);
-    out.push('\'');
-    for (i, part) in name.split('\'').enumerate() {
-        if i > 0 {
-            out.push_str("''");
+        match (self.is_full_rows(), self.is_full_cols()) {
+            (true, false) => write!(f, "{}:{}", u64::from(self.start.row) + 1, u64::from(self.end.row) + 1),
+            (false, true) => write!(f, "{}:{}", col_to_letters(self.start.col), col_to_letters(self.end.col)),
+            _ => Rectangle { first: self.start.position(), last: self.end.position() }.fmt(f),
         }
-        out.push_str(part);
     }
-    out.push('\'');
-    out
 }
 
 /// The name inside `'...'`, or the text itself when it is not quoted.

@@ -10,5 +10,6 @@ workspace = true
 
 [dependencies]
 celdas-core = { workspace = true }
+nodalia-sheet = { workspace = true }
 serde = { workspace = true }
 thiserror = { workspace = true }

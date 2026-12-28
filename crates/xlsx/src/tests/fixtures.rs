@@ -40,6 +40,24 @@ fn scalar_import_distinguishes_invalid_values_and_keeps_wall_time() {
 }
 
 #[test]
+fn mixed_shared_references_and_literal_escapes_survive_save() -> Result<(), Box<dyn std::error::Error>> {
+    let body = r#"<sheetData>
+        <row r="1"><c r="A1" t="inlineStr"><is><t>_x005F_x0041_&amp;_xD83D__xDE00__x000D_</t></is></c></row>
+        <row r="2"><c r="C2"><f t="shared" ref="C2:D3" si="7">$A2+B$1+$A$1</f><v>4</v></c></row>
+        <row r="3"><c r="D3"><f t="shared" si="7"/><v>8</v></c></row>
+    </sheetData>"#;
+    let (book, _) = read_xlsx(&minimal(body, &[], "", ""))?;
+    let (saved, _) = read_xlsx(&crate::write_xlsx(&book)?)?;
+    for wb in [&book, &saved] {
+        let sheet = wb.sheet(0).ok_or("missing sheet")?;
+        assert_eq!(sheet.value(at("A1")), Value::text("_x0041_&😀\r"));
+        let formula = sheet.cell(at("D3")).and_then(|cell| cell.formula.as_ref()).ok_or("missing formula")?;
+        assert_eq!(formula.text, "$A3+C$1+$A$1");
+    }
+    Ok(())
+}
+
+#[test]
 fn shared_formulas_and_value_types() {
     let body = r#"<sheetData>
         <row r="1"><c r="A1"><v>1</v></c><c r="B1"><f t="shared" ref="B1:B3" si="0">A1*2+$A$1</f><v>3</v></c></row>
