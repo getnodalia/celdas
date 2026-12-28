@@ -43,25 +43,25 @@ nodalia-typography = { git = "https://github.com/getnodalia/nodalia-design", rev
 nodalia-pdf = { git = "https://github.com/getnodalia/foundation", rev = "a2a0bb63def6bf4bbb74562dc7462983f3aa13df", version = "0.1.0", default-features = false }
 nodalia-stream-codecs = { git = "https://github.com/getnodalia/foundation", rev = "2fb829b020925c63593aec1ac1b0880c55b3f96a", version = "0.1.0" }
 # Compound files ([MS-CFB]) and password-encrypted OOXML packages ([MS-OFFCRYPTO]).
-nodalia-cfb = { git = "https://github.com/getnodalia/foundation", rev = "ccf04ad41b88df0b084adc3dc63f849ae395bcec", version = "0.1.0" }
-nodalia-offcrypto = { git = "https://github.com/getnodalia/foundation", rev = "ccf04ad41b88df0b084adc3dc63f849ae395bcec", version = "0.1.0" }
+nodalia-cfb = { git = "https://github.com/getnodalia/foundation", rev = "7fb6af132f4c9bf7b763fc61a40da4aa23554970", version = "0.1.0" }
+nodalia-offcrypto = { git = "https://github.com/getnodalia/foundation", rev = "7fb6af132f4c9bf7b763fc61a40da4aa23554970", version = "0.1.0" }
 # Legacy 8-bit code pages (Mac OS Roman, Windows pages): a VBA project stores its source in one.
-nodalia-codepage = { git = "https://github.com/getnodalia/foundation", rev = "98a42a44e8260daa522c950fb3f2a79a62761b12", version = "=1.0.0" }
+nodalia-codepage = { git = "https://github.com/getnodalia/foundation", rev = "507972630d95d6950f8a5736820b43a8f0805f70", version = "=1.0.0" }
 # Grid and formula references, SpreadsheetML strings, styles and workbook readers.
-nodalia-sheet = { git = "https://github.com/getnodalia/foundation", rev = "f1f258e24c1bbcd5ee1f9b6d78ed3cd6db9b7b4f", version = "=1.0.0" }
+nodalia-sheet = { git = "https://github.com/getnodalia/foundation", rev = "507972630d95d6950f8a5736820b43a8f0805f70", version = "=1.0.0" }
 # OPC zip packages (parts, relationships, the zip writer) under `crates/xlsx/src/package.rs`.
-nodalia-zip = { git = "https://github.com/getnodalia/foundation", rev = "ccf04ad41b88df0b084adc3dc63f849ae395bcec", version = "0.1.0" }
-nodalia-opc = { git = "https://github.com/getnodalia/foundation", rev = "ccf04ad41b88df0b084adc3dc63f849ae395bcec", version = "0.1.0" }
+nodalia-zip = { git = "https://github.com/getnodalia/foundation", rev = "7fb6af132f4c9bf7b763fc61a40da4aa23554970", version = "0.1.0" }
+nodalia-opc = { git = "https://github.com/getnodalia/foundation", rev = "7fb6af132f4c9bf7b763fc61a40da4aa23554970", version = "0.1.0" }
 # Delimited text (CSV, TSV) and SYLK; `crates/xlsx/src/csv.rs` and `crates/engine/src/io/sylk.rs`
 # turn them into workbooks.
-nodalia-csv = { git = "https://github.com/getnodalia/foundation", rev = "57933793e2a2ef8904338640547fdfd673cbc0f9", version = "0.1.0" }
+nodalia-csv = { git = "https://github.com/getnodalia/foundation", rev = "507972630d95d6950f8a5736820b43a8f0805f70", version = "=1.0.0" }
 # Binary attachments and command payloads.
 nodalia-base64 = { git = "https://github.com/getnodalia/foundation", rev = "42999566347b6d04c76c573ab829954d4942172e", version = "=1.0.0" }
 # The native JSON workbook (`.json`, `.scjson`): read, written, and kept newer macros written back.
 nodalia-celdas-format = { git = "https://github.com/getnodalia/foundation", rev = "d68f03caf6b9fa5db01ab7d62fc5720d17ebf37f", version = "0.1.0" }
 nodalia-xml = { git = "https://github.com/getnodalia/foundation", rev = "98a42a44e8260daa522c950fb3f2a79a62761b12", version = "=1.0.0" }
 # Excel 97-2003 (.xls, BIFF8) workbooks; `crates/xlsx/src/xls.rs` maps them onto the model.
-nodalia-xls = { git = "https://github.com/getnodalia/foundation", rev = "ccf04ad41b88df0b084adc3dc63f849ae395bcec", version = "0.1.0" }
+nodalia-xls = { git = "https://github.com/getnodalia/foundation", rev = "7fb6af132f4c9bf7b763fc61a40da4aa23554970", version = "0.1.0" }
 
 # foundation
 thiserror = "2"
