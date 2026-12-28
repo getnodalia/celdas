@@ -48,9 +48,10 @@ that separate feature.
 The BIFF8 adapter places embedded PNG, JPEG, BMP, EMF and WMF pictures using imported row
 and column dimensions. It shares picture data across repeated placements. Compressed metafiles
 use `nodalia-inflate` with a 64 MiB limit per picture and 256 MiB per workbook. A malformed
-record is skipped with a warning and later picture indices stay aligned. Anchors use the default
-move-and-size mode. Cropping, rotation, placement flags and vector rendering are outside this
-conversion. The synthetic fixture checks bytes and geometry through XLSX, without opening Excel.
+record is skipped with a warning and later picture indices stay aligned. The conversion keeps all
+three placements (move and size, move only, fixed). Cropping, rotation and vector rendering
+remain outside this conversion. A synthetic two-sheet fixture checks bytes, placement and
+geometry through XLSX, without opening Excel.
 
 XLSX uses `nodalia-sheet` to encode and decode SpreadsheetML strings, interpret formula types
 and shift shared references. The parser and writer use the same address rules as ODS formulas.

@@ -43,5 +43,12 @@ fn bounds(sheet: &Sheet, columns: &LineIndex, rows: &LineIndex, a: ClientAnchor)
     if width < 0.0 || height < 0.0 {
         return None;
     }
-    Some(Anchor { cell, dx, dy, width: width as f32, height: height as f32, mode: AnchorMode::MoveAndSize })
+    // [MS-XLS] 2.5.193: fMove implies fSize. Even when the second bit
+    // is missing, keep a fixed picture at its original position.
+    let mode = match a.flags {
+        0 => AnchorMode::MoveAndSize,
+        2 => AnchorMode::MoveOnly,
+        _ => AnchorMode::Absolute,
+    };
+    Some(Anchor { cell, dx, dy, width: width as f32, height: height as f32, mode })
 }

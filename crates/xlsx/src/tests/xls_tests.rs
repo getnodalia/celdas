@@ -884,9 +884,9 @@ fn illustrated_workbook(declared: u32, corrupt: bool) -> Vec<u8> {
     fn art(vi: u16, kind: u16, bytes: &[u8]) -> Vec<u8> {
         cat(&[&u16s(&[vi, kind]), &(bytes.len() as u32).to_le_bytes(), bytes])
     }
-    fn shape(index: u32, col: u16, dx: u16) -> Vec<u8> {
+    fn shape(index: u32, col: u16, dx: u16, flags: u16) -> Vec<u8> {
         let options = art(0x13, 0xf00b, &cat(&[&0x4104u16.to_le_bytes(), &index.to_le_bytes()]));
-        let anchor = art(0, 0xf010, &u16s(&[0, col, dx, 1, 128, col + 2, 0, 4, 0]));
+        let anchor = art(0, 0xf010, &u16s(&[flags, col, dx, 1, 128, col + 2, 0, 4, 0]));
         art(15, 0xf004, &cat(&[&options, &anchor]))
     }
 
@@ -904,14 +904,21 @@ fn illustrated_workbook(declared: u32, corrupt: bool) -> Vec<u8> {
     let entry = |blip: &[u8]| art(0x62, 0xf007, &cat(&[&[0; 36], blip]));
     let store = art(0x2f, 0xf001, &cat(&[&entry(&emf), &entry(&png)]));
     let group = rec(0xeb, &art(15, 0xf000, &store));
+    let drawing = |shapes: &[u8]| rec(0xec, &art(15, 0xf002, &art(15, 0xf003, shapes)));
+    let shapes = cat(&[&shape(1, 1, 512, 0), &shape(2, 4, 4096, 0), &shape(2, 6, 0, 0x8002), &shape(2, 9, 0, 3)]);
+    let first = cat(&[&bof(0x10), &drawing(&shapes), &eof()]);
+    let second = cat(&[
+        &bof(0x10),
+        &rec(0x007D, &u16s(&[1, 1, 20 * 256, 0, 2, 0])),
+        &rec(0x0208, &cat(&[&u16s(&[1, 0, 4, 600, 0, 0]), &0x0140u32.to_le_bytes()])),
+        &drawing(&shape(2, 1, 512, 3)),
+        &eof(),
+    ]);
     let globals = |pos: u32| {
-        let bound = rec(0x85, &cat(&[&pos.to_le_bytes(), &[0, 0, 6, 0], b"Sheet1"]));
-        cat(&[&bof(5), &bound, &group, &eof()])
+        let bound = |id: u32, name: &[u8]| rec(0x85, &cat(&[&id.to_le_bytes(), &[0, 0, 6, 0], name]));
+        cat(&[&bof(5), &bound(pos, b"Sheet1"), &bound(pos + first.len() as u32, b"Sheet2"), &group, &eof()])
     };
-    let shapes = cat(&[&shape(1, 1, 512), &shape(2, 4, 4096), &shape(2, 6, 0), &shape(2, 9, 0)]);
-    let drawing = rec(0xec, &art(15, 0xf002, &art(15, 0xf003, &shapes)));
-    let sheet = cat(&[&bof(0x10), &drawing, &eof()]);
-    compound("Workbook", &cat(&[&globals(globals(0).len() as u32), &sheet]))
+    compound("Workbook", &cat(&[&globals(globals(0).len() as u32), &first, &second]))
 }
 
 #[test]
@@ -922,6 +929,9 @@ fn xls_pictures_share_storage_and_keep_offsets_through_xlsx() -> Result<(), IoEr
     assert_eq!(original.len(), 3);
     assert!(std::sync::Arc::ptr_eq(&original[1].data, &original[2].data));
     assert_ne!(original[1].id, original[2].id);
+    let resized = &book.sheets[1].images[0];
+    assert!(std::sync::Arc::ptr_eq(&original[1].data, &resized.data));
+    assert!(original.iter().all(|image| image.id != resized.id));
     let (saved, _) = read_xlsx(&write_xlsx(&book)?)?;
     for wb in [&book, &saved] {
         let images = &wb.sheets[0].images;
@@ -933,6 +943,12 @@ fn xls_pictures_share_storage_and_keep_offsets_through_xlsx() -> Result<(), IoEr
         assert_eq!((a.dx, a.dy, a.width, a.height), (32.0, 10.0, 96.0, 50.0));
         assert_eq!(images[1].data.as_slice(), b"\x89PNG\r\n\x1a\n");
         assert_eq!(images[1].anchor.cell, CellRef::new(1, 6));
+        assert_eq!(a.mode, celdas_model::AnchorMode::MoveAndSize);
+        assert_eq!(images[1].anchor.mode, celdas_model::AnchorMode::MoveOnly);
+        assert_eq!(images[2].anchor.mode, celdas_model::AnchorMode::Absolute);
+        let b = wb.sheets[1].images[0].anchor;
+        assert_eq!((b.dx, b.dy, b.width, b.height), (70.0, 20.0, 134.0, 60.0));
+        assert_eq!(b.mode, celdas_model::AnchorMode::Absolute);
     }
     Ok(())
 }
