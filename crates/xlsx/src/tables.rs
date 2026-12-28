@@ -1,59 +1,8 @@
 //! Fixed lookup tables: built-in number formats, the legacy indexed colour palette, paper sizes,
 //! functions that need the `_xlfn.` prefix in files, and unit conversions.
 
-/// Built-in number format codes (en-US) by id. Ids not listed (23–36 are East Asian
-/// locale formats) read as General.
-const BUILTIN_FORMATS: [(u32, &str); 36] = [
-    (0, "General"),
-    (1, "0"),
-    (2, "0.00"),
-    (3, "#,##0"),
-    (4, "#,##0.00"),
-    (5, "\"$\"#,##0_);\\(\"$\"#,##0\\)"),
-    (6, "\"$\"#,##0_);[Red]\\(\"$\"#,##0\\)"),
-    (7, "\"$\"#,##0.00_);\\(\"$\"#,##0.00\\)"),
-    (8, "\"$\"#,##0.00_);[Red]\\(\"$\"#,##0.00\\)"),
-    (9, "0%"),
-    (10, "0.00%"),
-    (11, "0.00E+00"),
-    (12, "# ?/?"),
-    (13, "# ??/??"),
-    (14, "m/d/yyyy"),
-    (15, "d-mmm-yy"),
-    (16, "d-mmm"),
-    (17, "mmm-yy"),
-    (18, "h:mm AM/PM"),
-    (19, "h:mm:ss AM/PM"),
-    (20, "h:mm"),
-    (21, "h:mm:ss"),
-    (22, "m/d/yyyy h:mm"),
-    (37, "#,##0 ;(#,##0)"),
-    (38, "#,##0 ;[Red](#,##0)"),
-    (39, "#,##0.00;(#,##0.00)"),
-    (40, "#,##0.00;[Red](#,##0.00)"),
-    (41, "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"_);_(@_)"),
-    (42, "_(\"$\"* #,##0_);_(\"$\"* \\(#,##0\\);_(\"$\"* \"-\"_);_(@_)"),
-    (43, "_(* #,##0.00_);_(* \\(#,##0.00\\);_(* \"-\"??_);_(@_)"),
-    (44, "_(\"$\"* #,##0.00_);_(\"$\"* \\(#,##0.00\\);_(\"$\"* \"-\"??_);_(@_)"),
-    (45, "mm:ss"),
-    (46, "[h]:mm:ss"),
-    (47, "mmss.0"),
-    (48, "##0.0E+0"),
-    (49, "@"),
-];
-
-pub fn builtin_format(id: u32) -> Option<&'static str> {
-    BUILTIN_FORMATS.iter().find(|(i, _)| *i == id).map(|(_, c)| *c)
-}
-
-/// Id to write for a format code when it is a locale-independent built-in. The currency formats
-/// 5–8 and the accounting formats with a currency, 42 and 44, are written as custom formats because
-/// their meaning depends on the reader's locale.
-pub fn builtin_id(code: &str) -> Option<u32> {
-    BUILTIN_FORMATS.iter().find(|(i, c)| *c == code && !matches!(i, 5..=8 | 42 | 44)).map(|(i, _)| *i)
-}
-
 pub use celdas_core::color::INDEXED;
+pub use nodalia_sheet::{builtin_format, builtin_format_id as builtin_id};
 
 /// Paper sizes (`pageSetup paperSize`) we name. ID 12/13 are the JIS B4/B5 that
 /// `pageLayout.pageSetup` calls `B4`/`B5`; 42 is ISO B4, and 43–88 are the Japanese postcards,
