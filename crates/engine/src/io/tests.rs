@@ -820,6 +820,17 @@ fn sylk_r1c1_formulas_become_a1() {
 }
 
 #[test]
+fn sylk_resolves_a_later_master_at_the_dependent_cell() {
+    let src = b"ID;Ptest\r\nC;X3;Y2;K12;S;R1;C3\r\nC;X3;Y1;K8;ERC[-1]*R1C1\r\nE\r\n";
+    let (book, warnings) = open_bytes("forward.slk", src).unwrap();
+    assert!(warnings.is_empty());
+    let sheet = book.sheet(0).unwrap();
+    let at = CellRef::new(1, 2);
+    assert_eq!(sheet.value(at), celdas_core::Value::Number(12.0));
+    assert_eq!(sheet.cell(at).unwrap().formula.as_ref().unwrap().text.as_str(), "B2*$A$1");
+}
+
+#[test]
 fn sylk_rejects_other_files_and_survives_damage() {
     assert!(open_bytes("not.slk", b"A,B\n1,2\n").is_err(), "a SYLK file starts with ID");
     // Positions off the sheet, broken numbers, a missing end and a format past the list.
