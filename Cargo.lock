@@ -953,7 +953,7 @@ dependencies = [
  "nodalia-opc",
  "nodalia-xls",
  "nodalia-xlsx",
- "nodalia-xml 1.0.0",
+ "nodalia-xml",
  "quick-xml",
  "sha2 0.11.1",
  "thiserror 2.0.21",
@@ -3230,7 +3230,7 @@ dependencies = [
 [[package]]
 name = "nodalia-cfb"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=57933793e2a2ef8904338640547fdfd673cbc0f9#57933793e2a2ef8904338640547fdfd673cbc0f9"
+source = "git+https://github.com/getnodalia/foundation?rev=0e1ce87d97231331d1cf6068885b5c960641f971#0e1ce87d97231331d1cf6068885b5c960641f971"
 
 [[package]]
 name = "nodalia-codepage"
@@ -3248,20 +3248,12 @@ dependencies = [
 [[package]]
 name = "nodalia-drawingml"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=57933793e2a2ef8904338640547fdfd673cbc0f9#57933793e2a2ef8904338640547fdfd673cbc0f9"
+source = "git+https://github.com/getnodalia/foundation?rev=0e1ce87d97231331d1cf6068885b5c960641f971#0e1ce87d97231331d1cf6068885b5c960641f971"
 dependencies = [
  "kurbo",
  "log",
- "nodalia-xml 0.1.0",
+ "nodalia-xml",
  "serde",
-]
-
-[[package]]
-name = "nodalia-fonts-build"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=1dee88b886156b2c81a104b6a43820135b26ae7a#1dee88b886156b2c81a104b6a43820135b26ae7a"
-dependencies = [
- "nodalia-fonts-build 1.0.0",
 ]
 
 [[package]]
@@ -3276,14 +3268,6 @@ source = "git+https://github.com/getnodalia/nodalia-design?rev=fa9f561bd22930a4f
 dependencies = [
  "serde",
  "zbus",
-]
-
-[[package]]
-name = "nodalia-i18n"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=1dee88b886156b2c81a104b6a43820135b26ae7a#1dee88b886156b2c81a104b6a43820135b26ae7a"
-dependencies = [
- "nodalia-i18n 1.0.0",
 ]
 
 [[package]]
@@ -3311,14 +3295,14 @@ dependencies = [
 [[package]]
 name = "nodalia-offcrypto"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=57933793e2a2ef8904338640547fdfd673cbc0f9#57933793e2a2ef8904338640547fdfd673cbc0f9"
+source = "git+https://github.com/getnodalia/foundation?rev=0e1ce87d97231331d1cf6068885b5c960641f971#0e1ce87d97231331d1cf6068885b5c960641f971"
 dependencies = [
  "aes",
  "base64 0.23.1",
  "getrandom 0.3.4",
  "hmac",
  "nodalia-cfb",
- "nodalia-xml 0.1.0",
+ "nodalia-xml",
  "sha1 0.11.0",
  "sha2 0.11.1",
  "thiserror 2.0.21",
@@ -3328,10 +3312,10 @@ dependencies = [
 [[package]]
 name = "nodalia-opc"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=57933793e2a2ef8904338640547fdfd673cbc0f9#57933793e2a2ef8904338640547fdfd673cbc0f9"
+source = "git+https://github.com/getnodalia/foundation?rev=0e1ce87d97231331d1cf6068885b5c960641f971#0e1ce87d97231331d1cf6068885b5c960641f971"
 dependencies = [
  "log",
- "nodalia-xml 0.1.0",
+ "nodalia-xml",
  "nodalia-zip",
  "thiserror 2.0.21",
 ]
@@ -3387,7 +3371,7 @@ dependencies = [
 [[package]]
 name = "nodalia-sheet"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=57933793e2a2ef8904338640547fdfd673cbc0f9#57933793e2a2ef8904338640547fdfd673cbc0f9"
+source = "git+https://github.com/getnodalia/foundation?rev=0e1ce87d97231331d1cf6068885b5c960641f971#0e1ce87d97231331d1cf6068885b5c960641f971"
 
 [[package]]
 name = "nodalia-stream-codecs"
@@ -3416,14 +3400,14 @@ source = "git+https://github.com/getnodalia/nodalia-design?rev=b074532239ef2316d
 [[package]]
 name = "nodalia-ui"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=16e018374e1d87587e1ff60319a1ebd63cf947c0#16e018374e1d87587e1ff60319a1ebd63cf947c0"
+source = "git+https://github.com/getnodalia/foundation?rev=db3e01a9e0d8bade0b5c10c141d4591fa9876498#db3e01a9e0d8bade0b5c10c141d4591fa9876498"
 dependencies = [
  "egui",
  "epaint",
  "js-sys",
  "log",
- "nodalia-fonts-build 0.1.0",
- "nodalia-i18n 0.1.0",
+ "nodalia-fonts-build",
+ "nodalia-i18n",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",
@@ -3487,7 +3471,7 @@ dependencies = [
 [[package]]
 name = "nodalia-xls"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=57933793e2a2ef8904338640547fdfd673cbc0f9#57933793e2a2ef8904338640547fdfd673cbc0f9"
+source = "git+https://github.com/getnodalia/foundation?rev=0e1ce87d97231331d1cf6068885b5c960641f971#0e1ce87d97231331d1cf6068885b5c960641f971"
 dependencies = [
  "md-5",
  "miniz_oxide 0.9.1",
@@ -3500,21 +3484,13 @@ dependencies = [
 [[package]]
 name = "nodalia-xlsx"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=57933793e2a2ef8904338640547fdfd673cbc0f9#57933793e2a2ef8904338640547fdfd673cbc0f9"
+source = "git+https://github.com/getnodalia/foundation?rev=0e1ce87d97231331d1cf6068885b5c960641f971#0e1ce87d97231331d1cf6068885b5c960641f971"
 dependencies = [
  "nodalia-drawingml",
  "nodalia-opc",
  "nodalia-sheet",
- "nodalia-xml 0.1.0",
+ "nodalia-xml",
  "thiserror 2.0.21",
-]
-
-[[package]]
-name = "nodalia-xml"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=1dee88b886156b2c81a104b6a43820135b26ae7a#1dee88b886156b2c81a104b6a43820135b26ae7a"
-dependencies = [
- "nodalia-xml 1.0.0",
 ]
 
 [[package]]
@@ -3529,7 +3505,7 @@ dependencies = [
 [[package]]
 name = "nodalia-zip"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=57933793e2a2ef8904338640547fdfd673cbc0f9#57933793e2a2ef8904338640547fdfd673cbc0f9"
+source = "git+https://github.com/getnodalia/foundation?rev=0e1ce87d97231331d1cf6068885b5c960641f971#0e1ce87d97231331d1cf6068885b5c960641f971"
 dependencies = [
  "flate2",
  "thiserror 2.0.21",
