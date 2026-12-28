@@ -1,5 +1,5 @@
 #![allow(clippy::unwrap_used)]
-use std::io::Write as _;
+use std::io::{Cursor, Read as _, Write as _};
 use std::sync::Arc;
 
 use celdas_engine::model::Formula;

@@ -1,7 +1,7 @@
 use nodalia_xml::{Doctype, Event, Options};
 use nodalia_zip::{Archive as Zip, Limits};
 
-use super::*;
+use super::{BTreeMap, HashMap, HashSet};
 
 /// Largest package part read while validating a written package.
 const MAX_XML_PART: u64 = 64 * 1024 * 1024;
@@ -353,7 +353,7 @@ fn has_marker(bytes: &[u8], marker: &str) -> Result<bool, nodalia_xml::Error> {
 
 #[cfg(test)]
 mod tests {
-    use std::io::Write as _;
+    use std::io::{Cursor, Write as _};
 
     use super::*;
 
