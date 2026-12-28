@@ -731,6 +731,7 @@ dependencies = [
  "celdas-model",
  "celdas-numfmt",
  "log",
+ "nodalia-sheet",
 ]
 
 [[package]]
@@ -951,9 +952,11 @@ dependencies = [
  "nodalia-csv",
  "nodalia-offcrypto",
  "nodalia-opc",
+ "nodalia-sheet",
  "nodalia-xls",
  "nodalia-xlsx",
  "nodalia-xml",
+ "nodalia-zip",
  "quick-xml",
  "sha2 0.11.1",
  "thiserror 2.0.21",
@@ -3230,7 +3233,7 @@ dependencies = [
 [[package]]
 name = "nodalia-cfb"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=7fe875bb8b2a38ffc935596fd1cc73b4a726d4d6#7fe875bb8b2a38ffc935596fd1cc73b4a726d4d6"
+source = "git+https://github.com/getnodalia/foundation?rev=f71c7b18dcefd7673402b3238f12a245163e9bc8#f71c7b18dcefd7673402b3238f12a245163e9bc8"
 
 [[package]]
 name = "nodalia-codepage"
@@ -3248,7 +3251,7 @@ dependencies = [
 [[package]]
 name = "nodalia-drawingml"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=7fe875bb8b2a38ffc935596fd1cc73b4a726d4d6#7fe875bb8b2a38ffc935596fd1cc73b4a726d4d6"
+source = "git+https://github.com/getnodalia/foundation?rev=f71c7b18dcefd7673402b3238f12a245163e9bc8#f71c7b18dcefd7673402b3238f12a245163e9bc8"
 dependencies = [
  "kurbo",
  "log",
@@ -3295,12 +3298,12 @@ dependencies = [
 [[package]]
 name = "nodalia-inflate"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d2e0c55d5e9037a7db17940604a44fcb8705418a#d2e0c55d5e9037a7db17940604a44fcb8705418a"
+source = "git+https://github.com/getnodalia/foundation?rev=5d447a22d1eafa5aab693f7a0eebae50a4c8979d#5d447a22d1eafa5aab693f7a0eebae50a4c8979d"
 
 [[package]]
 name = "nodalia-offcrypto"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=7fe875bb8b2a38ffc935596fd1cc73b4a726d4d6#7fe875bb8b2a38ffc935596fd1cc73b4a726d4d6"
+source = "git+https://github.com/getnodalia/foundation?rev=f71c7b18dcefd7673402b3238f12a245163e9bc8#f71c7b18dcefd7673402b3238f12a245163e9bc8"
 dependencies = [
  "aes",
  "base64 0.23.1",
@@ -3317,7 +3320,7 @@ dependencies = [
 [[package]]
 name = "nodalia-opc"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=7fe875bb8b2a38ffc935596fd1cc73b4a726d4d6#7fe875bb8b2a38ffc935596fd1cc73b4a726d4d6"
+source = "git+https://github.com/getnodalia/foundation?rev=f71c7b18dcefd7673402b3238f12a245163e9bc8#f71c7b18dcefd7673402b3238f12a245163e9bc8"
 dependencies = [
  "log",
  "nodalia-xml",
@@ -3376,7 +3379,7 @@ dependencies = [
 [[package]]
 name = "nodalia-sheet"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=3cbe9b82e56bfdf2605c394d001b6ed7066cd088#3cbe9b82e56bfdf2605c394d001b6ed7066cd088"
+source = "git+https://github.com/getnodalia/foundation?rev=e4b7523abf9550e9c53e5a86c12ad154041fafc7#e4b7523abf9550e9c53e5a86c12ad154041fafc7"
 
 [[package]]
 name = "nodalia-stream-codecs"
@@ -3476,7 +3479,7 @@ dependencies = [
 [[package]]
 name = "nodalia-xls"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=7fe875bb8b2a38ffc935596fd1cc73b4a726d4d6#7fe875bb8b2a38ffc935596fd1cc73b4a726d4d6"
+source = "git+https://github.com/getnodalia/foundation?rev=f71c7b18dcefd7673402b3238f12a245163e9bc8#f71c7b18dcefd7673402b3238f12a245163e9bc8"
 dependencies = [
  "md-5",
  "miniz_oxide 0.9.1",
@@ -3489,7 +3492,7 @@ dependencies = [
 [[package]]
 name = "nodalia-xlsx"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=7fe875bb8b2a38ffc935596fd1cc73b4a726d4d6#7fe875bb8b2a38ffc935596fd1cc73b4a726d4d6"
+source = "git+https://github.com/getnodalia/foundation?rev=f71c7b18dcefd7673402b3238f12a245163e9bc8#f71c7b18dcefd7673402b3238f12a245163e9bc8"
 dependencies = [
  "nodalia-drawingml",
  "nodalia-opc",
@@ -3510,7 +3513,7 @@ dependencies = [
 [[package]]
 name = "nodalia-zip"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=7fe875bb8b2a38ffc935596fd1cc73b4a726d4d6#7fe875bb8b2a38ffc935596fd1cc73b4a726d4d6"
+source = "git+https://github.com/getnodalia/foundation?rev=f71c7b18dcefd7673402b3238f12a245163e9bc8#f71c7b18dcefd7673402b3238f12a245163e9bc8"
 dependencies = [
  "flate2",
  "nodalia-inflate",
