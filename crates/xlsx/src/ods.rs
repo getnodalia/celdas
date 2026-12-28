@@ -1,12 +1,14 @@
-//! Data-only OpenDocument Spreadsheet import. Formula caches become constants; styles and
-//! other ODF features are deliberately not translated. All fixtures are authored in Rust.
+//! OpenDocument Spreadsheet values and basic cell styles. Formula caches become constants.
+//! All fixtures are authored in Rust.
 //! Format reference: ODF 1.3, part 3, sections 6.1 and 9.1:
 //! <https://docs.oasis-open.org/office/OpenDocument/v1.3/os/part3-schema/OpenDocument-v1.3-os-part3-schema.html>.
+
+mod styles;
 
 use std::sync::Arc;
 
 use celdas_core::{CellRef, MAX_COLS, MAX_ROWS, RangeRef, Value};
-use celdas_model::{Cell, NumFmt, Sheet, StyleId, Workbook};
+use celdas_model::{Cell, Sheet, StyleId, Workbook};
 use nodalia_xml::{Canonical, Event};
 
 use crate::package::{MAX_ENTRIES, Package};
@@ -14,6 +16,8 @@ use crate::{IoError, ReadReport};
 
 const MIME: &[u8] = b"application/vnd.oasis.opendocument.spreadsheet";
 const NAMES: Canonical<'static> = Canonical::new(&[
+    ("style", "urn:oasis:names:tc:opendocument:xmlns:style:1.0"),
+    ("fo", "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"),
     ("office", "urn:oasis:names:tc:opendocument:xmlns:office:1.0"),
     ("table", "urn:oasis:names:tc:opendocument:xmlns:table:1.0"),
     ("text", "urn:oasis:names:tc:opendocument:xmlns:text:1.0"),
@@ -35,7 +39,7 @@ pub(crate) fn has_mimetype(bytes: &[u8]) -> bool {
     archive.declared_size("mimetype") == Some(size) && archive.read("mimetype", size).ok().flatten().as_deref() == Some(MIME)
 }
 
-/// Imports ODS sheets, typed values, displayed text and merges. Cached formula results are
+/// Imports ODS sheets, typed values, displayed text, merges and basic cell styles. Cached formula results are
 /// imported as constants, so editing their inputs does not recalculate the original formula.
 /// Always inspect the returned warnings. Saving to ODS is not supported.
 pub fn read_ods(bytes: &[u8]) -> Result<(Workbook, ReadReport), IoError> {
@@ -48,6 +52,14 @@ pub fn read_ods(bytes: &[u8]) -> Result<(Workbook, ReadReport), IoError> {
     }
     let content = package.read("content.xml")?.ok_or_else(|| IoError::Format("ODS content.xml is missing".into()))?;
     let mut import = Import::new();
+    match package.read_optional_limited("styles.xml", 16 * 1024 * 1024) {
+        Ok(None) => {}
+        Ok(Some(bytes)) => match styles::Styles::common(&bytes) {
+            Ok(styles) => import.styles = styles,
+            Err(_) => import.report.warn("Cannot parse ODS styles.xml. Common styles were skipped."),
+        },
+        Err(_) => import.report.warn("Cannot read ODS styles.xml within the import limits. Common styles were skipped."),
+    }
     import.parse(&content)?;
     if import.wb.sheets.is_empty() {
         return Err(IoError::Format("ODS contains no worksheets".into()));
@@ -163,6 +175,7 @@ struct CellDraft {
     kind: Option<String>,
     raw: Option<String>,
     formula: bool,
+    style_name: Option<String>,
     text: String,
     paragraph: Option<usize>,
     paragraphs: usize,
@@ -179,7 +192,7 @@ struct Import {
     cells: u64,
     merges: u64,
     text: u64,
-    formats: Vec<(&'static str, StyleId)>,
+    styles: styles::Styles,
     spreadsheet_seen: bool,
 }
 
@@ -188,8 +201,20 @@ impl Import {
         let mut wb = Workbook::new();
         wb.sheets.clear();
         let mut report = ReadReport::default();
-        report.warn("ODS data-only import: formulas become their saved results and will not recalculate. Source formatting, charts, images and other features are not imported. Save a new .xlsx file; ODS saving is not supported.");
-        Self { wb, report, stack: vec![], sheet: None, row: None, cell: None, cells: 0, merges: 0, text: 0, formats: vec![], spreadsheet_seen: false }
+        report.warn("ODS data-only import: formulas become their saved results and will not recalculate. Only basic cell formatting is imported. Charts, images and other features are omitted. Save a new .xlsx file; ODS saving is not supported.");
+        Self {
+            wb,
+            report,
+            stack: vec![],
+            sheet: None,
+            row: None,
+            cell: None,
+            cells: 0,
+            merges: 0,
+            text: 0,
+            styles: styles::Styles::default(),
+            spreadsheet_seen: false,
+        }
     }
 
     fn parse(&mut self, bytes: &[u8]) -> Result<(), IoError> {
@@ -197,6 +222,9 @@ impl Import {
         let mut events = crate::xml::qualified(&NAMES).events(&data);
         while let Some(event) = events.next().map_err(xml_error)? {
             match event {
+                Event::Start { name, .. } if name == "office:automatic-styles" && self.stack == [Tag::Document] && !self.spreadsheet_seen => {
+                    self.styles.collection(&mut events, true)?;
+                }
                 Event::Start { name, attrs } => {
                     let t = tag(&name);
                     if self.stack.is_empty() && t != Tag::Document {
@@ -264,6 +292,7 @@ impl Import {
                     kind,
                     raw: attr(attrs, key)?,
                     formula: attr(attrs, "table:formula")?.is_some(),
+                    style_name: attr(attrs, "table:style-name")?,
                     text: String::new(),
                     paragraph: None,
                     paragraphs: 0,
@@ -412,16 +441,11 @@ impl Import {
             let text = if !draft.text.is_empty() { draft.text.as_str() } else if let Some(raw) = raw { raw } else if draft.formula { "[Unavailable ODS formula result]" } else { "[Unsupported ODS value]" };
             Value::Text(Arc::from(text))
         });
-        let style = match format {
-            Some(code) => match self.formats.iter().find(|(f, _)| *f == code) {
-                Some((_, id)) => *id,
-                None => {
-                    let id = self.wb.styles.derive(StyleId::DEFAULT, |s| s.num_fmt = NumFmt::new(code));
-                    self.formats.push((code, id));
-                    id
-                }
-            },
-            None => StyleId::DEFAULT,
+        // Default formatting alone must never materialize a sheet's blank padding.
+        let style = if value.is_empty() && (draft.style_name.is_none() || draft.covered) {
+            StyleId::DEFAULT
+        } else {
+            self.styles.id(&mut self.wb.styles, draft.style_name.as_deref(), format)
         };
         Cell { style, ..Cell::value(value) }
     }
