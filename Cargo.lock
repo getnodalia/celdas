@@ -3246,12 +3246,12 @@ source = "git+https://github.com/getnodalia/foundation?rev=0cb6bce13e18999c9b6d1
 [[package]]
 name = "nodalia-codepage"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62#ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62"
+source = "git+https://github.com/getnodalia/foundation?rev=742e5237fef18a99cbb02079e533f5215b128762#742e5237fef18a99cbb02079e533f5215b128762"
 
 [[package]]
 name = "nodalia-csv"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62#ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62"
+source = "git+https://github.com/getnodalia/foundation?rev=742e5237fef18a99cbb02079e533f5215b128762#742e5237fef18a99cbb02079e533f5215b128762"
 dependencies = [
  "nodalia-codepage",
  "nodalia-sheet",
@@ -3260,7 +3260,7 @@ dependencies = [
 [[package]]
 name = "nodalia-deflate"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62#ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62"
+source = "git+https://github.com/getnodalia/foundation?rev=742e5237fef18a99cbb02079e533f5215b128762#742e5237fef18a99cbb02079e533f5215b128762"
 
 [[package]]
 name = "nodalia-fonts-build"
@@ -3301,7 +3301,7 @@ dependencies = [
 [[package]]
 name = "nodalia-inflate"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62#ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62"
+source = "git+https://github.com/getnodalia/foundation?rev=742e5237fef18a99cbb02079e533f5215b128762#742e5237fef18a99cbb02079e533f5215b128762"
 
 [[package]]
 name = "nodalia-offcrypto"
@@ -3382,7 +3382,7 @@ dependencies = [
 [[package]]
 name = "nodalia-sheet"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62#ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62"
+source = "git+https://github.com/getnodalia/foundation?rev=742e5237fef18a99cbb02079e533f5215b128762#742e5237fef18a99cbb02079e533f5215b128762"
 
 [[package]]
 name = "nodalia-stream-codecs"
@@ -3504,7 +3504,7 @@ dependencies = [
 [[package]]
 name = "nodalia-zip"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62#ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62"
+source = "git+https://github.com/getnodalia/foundation?rev=742e5237fef18a99cbb02079e533f5215b128762#742e5237fef18a99cbb02079e533f5215b128762"
 dependencies = [
  "nodalia-codepage",
  "nodalia-deflate",

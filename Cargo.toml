@@ -46,15 +46,15 @@ nodalia-stream-codecs = { git = "https://github.com/getnodalia/foundation", rev 
 nodalia-cfb = { git = "https://github.com/getnodalia/foundation", rev = "0cb6bce13e18999c9b6d1836280f34f19ad40d02", version = "0.1.0" }
 nodalia-offcrypto = { git = "https://github.com/getnodalia/foundation", rev = "0cb6bce13e18999c9b6d1836280f34f19ad40d02", version = "0.1.0" }
 # Legacy 8-bit code pages (Mac OS Roman, Windows pages): a VBA project stores its source in one.
-nodalia-codepage = { git = "https://github.com/getnodalia/foundation", rev = "ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62", version = "=1.0.0" }
+nodalia-codepage = { git = "https://github.com/getnodalia/foundation", rev = "742e5237fef18a99cbb02079e533f5215b128762", version = "=1.0.0" }
 # Grid and formula references, SpreadsheetML strings, styles and workbook readers.
-nodalia-sheet = { git = "https://github.com/getnodalia/foundation", rev = "ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62", version = "=1.0.0" }
+nodalia-sheet = { git = "https://github.com/getnodalia/foundation", rev = "742e5237fef18a99cbb02079e533f5215b128762", version = "=1.0.0" }
 # OPC zip packages (parts, relationships, the zip writer) under `crates/xlsx/src/package.rs`.
-nodalia-zip = { git = "https://github.com/getnodalia/foundation", rev = "ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62", version = "=1.0.0" }
+nodalia-zip = { git = "https://github.com/getnodalia/foundation", rev = "742e5237fef18a99cbb02079e533f5215b128762", version = "=1.0.0" }
 nodalia-opc = { git = "https://github.com/getnodalia/foundation", rev = "0cb6bce13e18999c9b6d1836280f34f19ad40d02", version = "0.1.0" }
 # Delimited text (CSV, TSV) and SYLK; `crates/xlsx/src/csv.rs` and `crates/engine/src/io/sylk.rs`
 # turn them into workbooks.
-nodalia-csv = { git = "https://github.com/getnodalia/foundation", rev = "ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62", version = "=1.0.0" }
+nodalia-csv = { git = "https://github.com/getnodalia/foundation", rev = "742e5237fef18a99cbb02079e533f5215b128762", version = "=1.0.0" }
 # Binary attachments and command payloads.
 nodalia-base64 = { git = "https://github.com/getnodalia/foundation", rev = "42999566347b6d04c76c573ab829954d4942172e", version = "=1.0.0" }
 # The native JSON workbook (`.json`, `.scjson`): read, written, and kept newer macros written back.
