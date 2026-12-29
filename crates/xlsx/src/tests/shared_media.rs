@@ -36,6 +36,26 @@ fn text(bytes: &[u8], name: &str) -> String {
 }
 
 #[test]
+fn packed_media_is_borrowed_and_xml_stays_deflated() -> Result<(), Box<dyn std::error::Error>> {
+    use std::borrow::Cow;
+
+    let image = png(42);
+    let wb = Workbook { sheets: vec![sheet_with("One", &[(1, &image)])], ..Default::default() };
+    let bytes = write_xlsx(&wb)?;
+    let limits = nodalia_zip::Limits { max_entries: 256, max_total_bytes: 8 << 20 };
+    let mut archive = nodalia_zip::Archive::open(&bytes, limits)?;
+    let name = "xl/media/image1.png";
+    let payload = archive.read_cow(name, image.len() as u64)?;
+    assert!(matches!(payload, Some(Cow::Borrowed(data)) if data == image.as_slice()));
+    assert!(matches!(archive.read_cow("[Content_Types].xml", 1 << 20)?, Some(Cow::Owned(_))));
+    let mut independent = zip::ZipArchive::new(std::io::Cursor::new(&bytes))?;
+    let mut decoded = Vec::new();
+    independent.by_name(name)?.read_to_end(&mut decoded)?;
+    assert_eq!(decoded, image);
+    Ok(())
+}
+
+#[test]
 fn a_picture_on_several_sheets_is_one_media_part() {
     let (a, b) = (png(1), png(2));
     // `a` on three sheets (and twice on one of them), `b` on one: two media parts, not five.

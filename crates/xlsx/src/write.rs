@@ -470,18 +470,18 @@ pub fn write_xlsx_named_with(wb: &Workbook, kind: XlsxKind, book_name: Option<&s
     crate::passthrough::write_package_rels(&mut root, &mut out);
     out.part("_rels/.rels", None, root.xml().into_bytes());
 
-    // Content types first, then the parts in creation order.
-    let mut ct = format!("{XML_DECL}<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">");
-    for (ext, t) in &out.defaults {
-        // Kept parts bring their content types (and extensions) from the input file: escape them.
-        let _ = write!(ct, "<Default Extension=\"{}\" ContentType=\"{}\"/>", esc_attr(ext), esc_attr(t));
-    }
-    for (part, t) in &out.overrides {
-        let _ = write!(ct, "<Override PartName=\"{}\" ContentType=\"{}\"/>", esc_attr(part), esc_attr(t));
-    }
-    ct.push_str("</Types>");
+    // Stream the manifest first, including the escaped types of preserved parts.
     let mut zip = ZipOut::new();
-    zip.add("[Content_Types].xml", ct.as_bytes())?;
+    zip.add_with("[Content_Types].xml", |ct| {
+        write!(ct, "{XML_DECL}<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">")?;
+        for (ext, t) in &out.defaults {
+            write!(ct, "<Default Extension=\"{}\" ContentType=\"{}\"/>", esc_attr(ext), esc_attr(t))?;
+        }
+        for (part, t) in &out.overrides {
+            write!(ct, "<Override PartName=\"{}\" ContentType=\"{}\"/>", esc_attr(part), esc_attr(t))?;
+        }
+        ct.write_all(b"</Types>")
+    })?;
     // Excel's order: rels, workbook rels, workbook, the rest, document properties last. libmagic (PHP
     // `finfo`, `file`) recognises an OOXML package only when an `xl/` entry name appears within the
     // first few KB, so no user-sized part (document properties, a long description) may precede it.
@@ -493,9 +493,12 @@ pub fn write_xlsx_named_with(wb: &Workbook, kind: XlsxKind, book_name: Option<&s
         _ => 3,
     };
     let mut parts = std::mem::take(&mut out.parts);
+    // Release the shared string and media indexes before packing. Consume
+    // each part so its source buffer can be freed as soon as it is written.
+    drop(out);
     parts.sort_by_key(|(n, _)| rank(n));
-    for (name, data) in &parts {
-        zip.add(name, data)?;
+    for (name, data) in parts {
+        zip.add(&name, &data)?;
     }
     zip.finish()
 }

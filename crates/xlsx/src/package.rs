@@ -1,5 +1,5 @@
 //! OPC package access through `nodalia-opc`: zip parts read against Celdas's limits,
-//! relationships with Celdas's `Rel`, part-name resolution, and a deterministic zip writer.
+//! relationships with Celdas's `Rel` and part-name resolution. Output streams into `nodalia-zip`.
 //! Parts are parsed with this crate's XML reader.
 
 use crate::IoError;
@@ -113,26 +113,59 @@ fn prefix(part: &str, e: IoError) -> IoError {
 
 // ---------------------------------------------------------------- writing
 
-/// A zip package being written: every entry deflated, with one fixed timestamp.
+/// Deterministic output. The shared OPC policy selects which parts to store.
 pub struct ZipOut {
-    zip: nodalia_opc::ZipOut,
+    zip: nodalia_zip::Writer,
+}
+
+fn write_error(e: nodalia_zip::Error) -> IoError {
+    match e {
+        nodalia_zip::Error::Write(message) => IoError::Zip(message),
+        other => IoError::Zip(other.to_string()),
+    }
 }
 
 impl ZipOut {
     pub fn new() -> ZipOut {
-        ZipOut { zip: nodalia_opc::ZipOut::new() }
+        ZipOut { zip: nodalia_zip::Writer::new() }
     }
+
+    pub fn add_with(&mut self, name: &str, write: impl FnOnce(&mut dyn std::io::Write) -> std::io::Result<()>) -> Result<(), IoError> {
+        let method = match nodalia_opc::compression_for(name) {
+            nodalia_opc::Compression::Deflate => nodalia_zip::Compression::Deflated,
+            nodalia_opc::Compression::Store => nodalia_zip::Compression::Stored,
+        };
+        self.zip.add_with(name, method, write).map_err(write_error)
+    }
+
     pub fn add(&mut self, name: &str, data: &[u8]) -> Result<(), IoError> {
-        self.zip.add(name, data, nodalia_opc::Compression::Deflate).map_err(error)
+        self.add_with(name, |stream| stream.write_all(data))
     }
+
     pub fn finish(self) -> Result<Vec<u8>, IoError> {
-        self.zip.finish().map_err(error)
+        self.zip.finish().map_err(write_error)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_failed_part_is_rolled_back_before_retry() -> Result<(), Box<dyn std::error::Error>> {
+        let mut zip = ZipOut::new();
+        let name = "[Content_Types].xml";
+        let failed = zip.add_with(name, |stream| {
+            stream.write_all(&vec![b'x'; 200_000])?;
+            Err(std::io::Error::other("interrupted"))
+        });
+        assert!(matches!(failed, Err(IoError::Zip(_))));
+        zip.add(name, b"<Types/>")?;
+        let mut clean = ZipOut::new();
+        clean.add(name, b"<Types/>")?;
+        assert_eq!(zip.finish()?, clean.finish()?);
+        Ok(())
+    }
 
     #[test]
     fn resolving() {
