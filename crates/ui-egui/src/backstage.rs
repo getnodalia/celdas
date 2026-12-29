@@ -8,6 +8,9 @@
 //! that is asked of the file system on a thread of its own, never while drawing, and only the
 //! files' metadata is read. No workbook is opened until the user picks one.
 
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) mod cloud;
+
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -542,6 +545,11 @@ fn new_page(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
 }
 
 fn open_page(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcome) {
+    #[cfg(not(target_arch = "wasm32"))]
+    if cloud::open(app, ui) {
+        out.close = true;
+        return;
+    }
     let lang = app.ui.language;
     if primary(ui, Icon::OpenFolder, lang.tr("Browse…"), true).clicked() {
         let before = app.session.active().map(|d| d.uid);
@@ -628,6 +636,8 @@ fn info(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage) {
 
 /// Draws the Save As type picker and action: xlsx opens the `saveAs` dialog, other types export, and the page closes when the save/export succeeds (or a web download handles it).
 fn save_as(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcome) {
+    #[cfg(not(target_arch = "wasm32"))]
+    cloud::save(app, ui);
     let lang = app.ui.language;
     summary(app, ui);
     dim(ui, lang.tr("Save the workbook under another name or in another folder."));

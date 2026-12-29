@@ -129,6 +129,8 @@ fn general_pane(app: &mut SheetApp, ui: &mut Ui, lang: Language, look: &office::
         }
         ui.weak(app.recent_thumbs.cache_size());
     });
+    #[cfg(not(target_arch = "wasm32"))]
+    nodalia_cloud_ui::preferences(ui, "celdas", lang.code());
 }
 
 /// The interface sizes the dropdown offers, as (percent, label); 100 is the desktop's own size.

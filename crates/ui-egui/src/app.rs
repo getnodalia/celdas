@@ -46,6 +46,8 @@ impl SheetApp {
             message: None,
             toast: None,
             notice: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            cloud_saves: Default::default(),
             services,
             printing: Default::default(),
             print_feedback_seen: None,
@@ -235,6 +237,8 @@ impl SheetApp {
         }
         // The language the widgets translate with this frame (see `i18n::current`).
         i18n::set_current(&ctx, self.ui.language);
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::backstage::cloud::tick(self, &ctx);
         crate::macro_bars::keys(self, &ctx);
         #[cfg(not(target_arch = "wasm32"))]
         updates_ui::show(self, &ctx);
