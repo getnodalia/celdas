@@ -218,11 +218,12 @@ impl Calc {
         let mut out: Vec<Key> =
             self.circular.iter().copied().filter(|k| index.get(k).is_some_and(|&i| on_loop(i) || self.graph.dynamic.contains(k))).collect();
         let mut covered: HashSet<usize> = out.iter().filter_map(|k| index.get(k)).filter_map(|&i| comp.get(i).copied()).collect();
-        let mut order: Vec<usize> = (0..n).collect();
-        order.sort_by_key(|&i| circ.get(i).map(|(s, c)| (*s, c.row, c.col)));
+        // A single cycle can propagate #CIRC! to thousands of downstream formulas.
+        // Only actual loop members without a listed representative need ordering.
+        let mut order: Vec<usize> = (0..n).filter(|&i| on_loop(i) && comp.get(i).is_some_and(|c| !covered.contains(c))).collect();
+        order.sort_unstable_by_key(|&i| circ.get(i).map(|(s, c)| (*s, c.row, c.col)));
         for i in order {
             if let (Some(&c), Some(&k)) = (comp.get(i), circ.get(i))
-                && on_loop(i)
                 && covered.insert(c)
             {
                 out.push(k);
@@ -732,6 +733,23 @@ pub(crate) mod tests {
     use celdas_model::{Cell, Formula, Workbook};
 
     use super::{Calc, HashMap, Host, Intervals, Key, PassHost, index_spills};
+
+    #[test]
+    fn rebuild_only_lists_cycle_members_and_keeps_existing_representatives() {
+        let mut wb = Workbook::new();
+        let key = |at: &str| (0, CellRef::parse(at).unwrap());
+        for (at, input) in [("A1", "=B1"), ("B1", "=C2"), ("C2", "=B1"), ("D1", "=D1"), ("A2", "=A1+D1")] {
+            let mut cell = Cell::formula(Formula::new(input));
+            cell.value = Value::Error(celdas_core::CellError::Circ);
+            wb.sheet_mut(0).unwrap().cells.set(key(at).1, cell);
+        }
+        let mut calc = Calc::new();
+        calc.rebuild(&wb);
+        assert_eq!(calc.circular, vec![key("B1"), key("D1")]);
+        calc.circular = vec![key("A1"), key("C2")];
+        calc.rebuild(&wb);
+        assert_eq!(calc.circular, vec![key("C2"), key("D1")]);
+    }
 
     /// xorshift64 for repeatable pseudo-random cases.
     fn rng(state: &mut u64) -> u64 {
