@@ -21,10 +21,8 @@ pub(super) fn open(app: &mut SheetApp, ui: &mut Ui) -> bool {
     let lang = app.ui.language.code();
     nodalia_cloud_ui::copies::open_document(ui, "celdas", lang, "xlsx", |name, data, remote| {
         read_copy(app, name, data)?;
-        if let Some(remote) = remote {
-            if let Some(doc) = app.session.active() {
-                app.cloud_saves.bind(doc.uid, remote);
-            }
+        if let (Some(remote), Some(doc)) = (remote, app.session.active()) {
+            app.cloud_saves.bind(doc.uid, remote);
         }
         Ok(())
     })
