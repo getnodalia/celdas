@@ -176,3 +176,32 @@ fn comments_and_inline_strings_still_ignore_phonetic_runs() {
     // Neither path has a shared string table entry to key phonetic data by.
     assert!(wb.phonetics.is_empty());
 }
+
+#[test]
+fn shared_strings_cross_blocks_and_keep_references_and_readings() -> Result<(), Box<dyn std::error::Error>> {
+    use std::io::Read as _;
+
+    let (mut wb, _) = read_xlsx(&package(SST))?;
+    let sheet = wb.sheet_mut(0).unwrap();
+    for row in 2..=4097 {
+        text_cell(sheet, &format!("A{row}"), &format!(" {row} & <_x0041_> 🧭 "));
+        text_cell(sheet, &format!("B{row}"), "東京都");
+    }
+    let bytes = write_xlsx(&wb)?;
+    assert_eq!(bytes, write_xlsx(&wb)?);
+    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(&bytes))?;
+    let mut xml = String::new();
+    archive.by_name("xl/sharedStrings.xml")?.read_to_string(&mut xml)?;
+    assert!(xml.contains(r#"count="8194" uniqueCount="4098""#));
+    assert_eq!(xml.matches("<si>").count(), 4098);
+    assert_eq!(xml.matches("<t>東京都</t>").count(), 1);
+    assert!(xml.contains(r#"<t xml:space="preserve"> 4097 &amp; &lt;_x005F_x0041_&gt; 🧭 </t>"#));
+    let (again, _) = read_xlsx(&bytes)?;
+    assert_eq!(again.phonetics, wb.phonetics);
+    let sheet = again.sheet(0).unwrap();
+    for row in 2..=4097 {
+        assert_eq!(sheet.value(at(&format!("A{row}"))), Value::text(format!(" {row} & <_x0041_> 🧭 ").as_str()));
+        assert_eq!(sheet.value(at(&format!("B{row}"))), Value::text("東京都"));
+    }
+    Ok(())
+}

@@ -2,6 +2,8 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
+use std::io::{self, BufWriter, Write as _};
+use std::sync::Arc;
 
 use celdas_core::RangeRef;
 use celdas_formula::quote_sheet;
@@ -87,8 +89,9 @@ impl Rels {
 /// Shared string table being built.
 #[derive(Default)]
 pub struct Sst {
-    list: Vec<String>,
-    map: HashMap<String, u32>,
+    // The lookup table and first-use order share one allocation per distinct text.
+    list: Vec<Arc<str>>,
+    map: HashMap<Arc<str>, u32>,
     pub count: u64,
 }
 
@@ -99,15 +102,35 @@ impl Sst {
             return i;
         }
         let i = self.list.len() as u32;
-        self.list.push(s.to_string());
-        self.map.insert(s.to_string(), i);
+        let text = Arc::<str>::from(s);
+        self.list.push(Arc::clone(&text));
+        self.map.insert(text, i);
         i
     }
 }
 
+enum Part {
+    Bytes(Vec<u8>),
+    SharedStrings { count: u64, list: Vec<Arc<str>> },
+}
+
+// Keep the original part order, but build only one <si> at a time. Buffer small writes
+// and propagate the last flush error so ZIP can roll back an incomplete member.
+fn write_strings(dest: &mut dyn io::Write, count: u64, list: Vec<Arc<str>>, readings: &[PhoneticString]) -> io::Result<()> {
+    let phonetics: HashMap<&str, &PhoneticString> = readings.iter().map(|p| (p.text.as_str(), p)).collect();
+    let mut xml = BufWriter::with_capacity(16 * 1024, dest);
+    write!(xml, "{XML_DECL}<sst xmlns=\"{NS_MAIN}\" count=\"{count}\" uniqueCount=\"{}\">", list.len())?;
+    for text in list {
+        let reading = phonetics.get(text.as_ref()).copied();
+        write!(xml, "<si>{}</si>", crate::xml::si_body(&text, reading))?;
+    }
+    xml.write_all(b"</sst>")?;
+    xml.flush()
+}
+
 /// Package being assembled.
 pub struct Out {
-    parts: Vec<(String, Vec<u8>)>,
+    parts: Vec<(String, Part)>,
     overrides: Vec<(String, String)>,
     defaults: BTreeMap<String, String>,
     pub dxfs: Vec<Style>,
@@ -154,7 +177,7 @@ impl Out {
         if let Some((ext, file)) = name.strip_prefix("xl/media/").filter(|f| f.starts_with("image")).and_then(|f| Some((f.rsplit_once('.')?.1, f))) {
             self.media.entry((ext.to_string(), sha2::Sha256::digest(&data).into())).or_insert_with(|| file.to_string());
         }
-        self.parts.push((name.to_string(), data));
+        self.parts.push((name.to_string(), Part::Bytes(data)));
     }
     /// The `xl/media` file name (`imageN.ext`) holding `data`. A picture used on several sheets,
     /// or twice on one, is written once and every drawing points to that part, as in Excel.
@@ -166,7 +189,7 @@ impl Out {
         self.images += 1;
         let file = format!("image{}.{ext}", self.images);
         // Not through `part`: that would hash the same bytes again to index them.
-        self.parts.push((format!("xl/media/{file}"), data.to_vec()));
+        self.parts.push((format!("xl/media/{file}"), Part::Bytes(data.to_vec())));
         self.media.insert(key, file.clone());
         file
     }
@@ -397,15 +420,10 @@ pub fn write_xlsx_named_with(wb: &Workbook, kind: XlsxKind, book_name: Option<&s
         crate::theme::write_theme(&wb.theme).into_bytes(),
     );
     wb_rels.add("theme", "theme/theme1.xml");
-    // Phonetic (furigana) data is kept per string text: the table below holds each text once, so
-    // the runs of the entry with that text are written next to it (`Workbook::phonetics`).
-    let phonetics: HashMap<&str, &PhoneticString> = wb.phonetics.iter().map(|p| (p.text.as_str(), p)).collect();
-    let mut sst = format!("{XML_DECL}<sst xmlns=\"{NS_MAIN}\" count=\"{}\" uniqueCount=\"{}\">", out.sst.count, out.sst.list.len());
-    for t in &out.sst.list {
-        let _ = write!(sst, "<si>{}</si>", crate::xml::si_body(t, phonetics.get(t.as_str()).copied()));
-    }
-    sst.push_str("</sst>");
-    out.part("xl/sharedStrings.xml", Some("application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"), sst.into_bytes());
+    // All sheet references are known. Release the lookup map before packing the workbook.
+    let Sst { list, count, .. } = std::mem::take(&mut out.sst);
+    out.overrides.push(("/xl/sharedStrings.xml".into(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml".into()));
+    out.parts.push(("xl/sharedStrings.xml".into(), Part::SharedStrings { count, list }));
     wb_rels.add("sharedStrings", "sharedStrings.xml");
     if !out.cell_pictures.is_empty() {
         crate::richdata::write(&mut out, &mut wb_rels)?;
@@ -493,12 +511,15 @@ pub fn write_xlsx_named_with(wb: &Workbook, kind: XlsxKind, book_name: Option<&s
         _ => 3,
     };
     let mut parts = std::mem::take(&mut out.parts);
-    // Release the shared string and media indexes before packing. Consume
+    // Release the media index before packing. Consume
     // each part so its source buffer can be freed as soon as it is written.
     drop(out);
     parts.sort_by_key(|(n, _)| rank(n));
-    for (name, data) in parts {
-        zip.add(&name, &data)?;
+    for (name, part) in parts {
+        match part {
+            Part::Bytes(data) => zip.add(&name, &data)?,
+            Part::SharedStrings { count, list } => zip.add_with(&name, |stream| write_strings(stream, count, list, &wb.phonetics))?,
+        }
     }
     zip.finish()
 }
@@ -609,4 +630,29 @@ const METADATA: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"ye
 /// Writes a workbook with a caller-supplied file name and the default function facts.
 pub fn write_xlsx_named(wb: &Workbook, kind: XlsxKind, book_name: Option<&str>) -> Result<Vec<u8>, IoError> {
     write_xlsx_named_with(wb, kind, book_name, FunctionInfo::default())
+}
+
+#[cfg(test)]
+mod string_tests {
+    use super::{Arc, Sst, io, write_strings};
+
+    #[test]
+    fn one_allocation_per_text_and_stable_first_use_order() {
+        let mut sst = Sst::default();
+        for (text, id) in [("Z", 0), ("A", 1), ("Z", 0)] {
+            assert_eq!(sst.index(text), id);
+        }
+        assert_eq!(sst.count, 3);
+        assert_eq!(sst.list.len(), 2);
+        for text in &sst.list {
+            assert!(sst.map.get_key_value(text.as_ref()).is_some_and(|(key, _)| Arc::ptr_eq(key, text)));
+        }
+    }
+
+    #[test]
+    fn the_last_buffered_write_must_succeed() {
+        let mut short = [0; 8];
+        let result = write_strings(&mut short.as_mut_slice(), 1, vec![Arc::from("first")], &[]);
+        assert_eq!(result.map_err(|e| e.kind()), Err(io::ErrorKind::WriteZero));
+    }
 }
