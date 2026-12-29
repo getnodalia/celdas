@@ -19,7 +19,15 @@ fn write_copy(app: &mut SheetApp) -> Result<Vec<u8>, String> {
 
 pub(super) fn open(app: &mut SheetApp, ui: &mut Ui) -> bool {
     let lang = app.ui.language.code();
-    nodalia_cloud_ui::copies::open_copy(ui, "celdas", lang, "xlsx", |name, data| read_copy(app, name, data))
+    nodalia_cloud_ui::copies::open_document(ui, "celdas", lang, "xlsx", |name, data, remote| {
+        read_copy(app, name, data)?;
+        if let Some(remote) = remote {
+            if let Some(doc) = app.session.active() {
+                app.cloud_saves.bind(doc.uid, remote);
+            }
+        }
+        Ok(())
+    })
 }
 
 pub(super) fn save(app: &mut SheetApp, ui: &mut Ui) {
@@ -30,6 +38,34 @@ pub(super) fn save(app: &mut SheetApp, ui: &mut Ui) {
         }
         write_copy(app)
     });
+}
+
+pub(crate) fn tick(app: &mut SheetApp, ctx: &egui::Context) {
+    app.cloud_saves.retain(|key| app.session.documents().iter().any(|d| d.uid == key && d.path.is_none()));
+    let Some(id) = app.session.active().map(|d| d.uid) else { return };
+    let lang = app.ui.language.code();
+    if let Some((saved, message)) = app.cloud_saves.poll(ctx, "celdas", id, lang) {
+        if let Some(doc) = app.session.active_mut()
+            && saved == Some(doc.revision)
+        {
+            doc.saved = doc.wb.clone();
+        }
+        app.toast = Some((message, crate::now_ms()));
+    }
+    if app.dialog.is_some() || app.message.is_some() || app.ide.is_some() || app.backstage.is_some() {
+        return;
+    }
+    let Some(_name) = app.cloud_saves.shortcut(ctx, id) else { return };
+    if !app.commit_edit(0, 0, false, false) {
+        return;
+    }
+    let Some(revision) = app.session.active().filter(|d| d.uid == id).map(|d| d.revision) else { return };
+    match write_copy(app) {
+        Ok(data) => app.cloud_saves.save(ctx, "celdas", id, revision, data),
+        Err(message) => {
+            app.toast = Some((message, crate::now_ms()));
+        }
+    }
 }
 
 #[test]

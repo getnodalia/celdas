@@ -36,7 +36,7 @@ nodalia-region = { git = "https://github.com/getnodalia/nodalia-design", rev = "
 nodalia-caption = { git = "https://github.com/getnodalia/nodalia-design", rev = "e862fd8e6151bde3903a45d0f659fd0087652011" }
 nodalia-open = { git = "https://github.com/getnodalia/nodalia-design", rev = "69d8d90ee236f9a7bdad4b472ad7b3cae3358442" }
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00", features = ["egui"] }
-nodalia-cloud-ui = { git = "https://github.com/getnodalia/nodalia-design", rev = "f03a3dd26c83af8c2741ebfa63a9677a77f08777" }
+nodalia-cloud-ui = { git = "https://github.com/getnodalia/nodalia-design", rev = "3951224e15809704aa8a22923f6fda76e3d76a8c" }
 nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979", features = ["egui"] }
 # Nodalia Design for egui: the palette, Celdas's accent, the icon set and the window controls.
 nodalia-app-icon = { git = "https://github.com/getnodalia/nodalia-design", rev = "39bd314b7a2cb09b6634251e7f200e9ddbad7ec3", features = ["egui"] }

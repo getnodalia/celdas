@@ -9,7 +9,7 @@
 //! files' metadata is read. No workbook is opened until the user picks one.
 
 #[cfg(not(target_arch = "wasm32"))]
-mod cloud;
+pub(crate) mod cloud;
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
