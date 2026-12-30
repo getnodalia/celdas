@@ -45,6 +45,18 @@ pub(super) fn table_columns(t: &Table) -> Vec<String> {
         .collect()
 }
 
+/// The text operators macros and agents set, as the wildcard patterns a file holds: there is no
+/// "begins with" or "contains" operator in one.
+fn filter_pattern<'a>(op: &'a str, value: &str) -> (&'a str, String) {
+    match op.trim() {
+        "beginsWith" => ("=", format!("{value}*")),
+        "endsWith" => ("=", format!("*{value}")),
+        "contains" => ("=", format!("*{value}*")),
+        "notContains" => ("<>", format!("*{value}*")),
+        _ => (op, value.to_string()),
+    }
+}
+
 fn filter_operator(op: &str) -> &'static str {
     match op.trim() {
         "<" => " operator=\"lessThan\"",
@@ -95,7 +107,8 @@ pub(super) fn autofilter_xml(range: RangeRef, criteria: &[(u32, FilterCriterion)
             FilterCriterion::Custom { a, b, and } => {
                 let _ = write!(s, "<customFilters{}>", if *and { " and=\"1\"" } else { "" });
                 for (op, v) in std::iter::once(a).chain(b.iter()) {
-                    let _ = write!(s, "<customFilter{} val=\"{}\"/>", filter_operator(op), esc_attr(v));
+                    let (op, v) = filter_pattern(op, v);
+                    let _ = write!(s, "<customFilter{} val=\"{}\"/>", filter_operator(op), esc_attr(&v));
                 }
                 s.push_str("</customFilters>");
             }

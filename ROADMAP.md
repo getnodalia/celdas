@@ -135,6 +135,7 @@ Ranked; estimates in Opus 5.5 agent-hours. Detail and the full beta-gate list in
 
 | Date | What landed |
 |---|---|
+| 2026-12-30 | Text, Number and Date Filters in the filter menu, with the Custom AutoFilter and Top 10 dialogs. |
 | 2026-12-30 | The filter menu lists a column of dates as years, months and days, in every language. |
 | 2026-12-29 | Rebuild the circular reference list with Foundation’s ordered dependency shortcut. Only sort uncovered loop members, preserving displayed representatives after undo. |
 | 2026-12-29 | Write shared strings directly to the shared DEFLATE encoder. Retain one copy per distinct text and release the lookup index before packing. |

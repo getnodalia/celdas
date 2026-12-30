@@ -15,6 +15,7 @@ use crate::theme;
 
 mod about;
 mod analysis;
+pub(crate) mod autofilter;
 mod charts;
 mod command_search;
 mod cond_format_rules;
@@ -1006,6 +1007,8 @@ impl Dialog {
                 json!({"kind": "blanks"}),
             ),
             "sort" => sort_dialog::open(app, &params)?,
+            "customAutoFilter" => autofilter::open_custom(app, &params),
+            "top10Filter" => autofilter::open_top(&params),
             "nameManager" => Dialog::custom("nameManager", "Name Manager", json!({})),
             "pasteName" => {
                 // F3 opens it only when the workbook has names to paste, as in Excel.
