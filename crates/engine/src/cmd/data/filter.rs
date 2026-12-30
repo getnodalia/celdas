@@ -375,6 +375,73 @@ pub fn filters_dates(wb: &Workbook, sheet: usize, col: u32) -> bool {
     dates > filled / 2
 }
 
+/// A day in the tree of dates of a filter column, and whether the filter shows it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FilterDay {
+    pub year: u32,
+    pub month: u32,
+    pub day: u32,
+    pub on: bool,
+}
+
+/// What the dropdown of a column of dates lists: its days, oldest first, and apart from them the
+/// values that are not dates, as [`filter_values`] gives them.
+pub fn filter_date_list(wb: &Workbook, sheet: usize, col: u32) -> (Vec<FilterDay>, Vec<(String, bool)>) {
+    let none = (Vec::new(), Vec::new());
+    let Some(sh) = wb.sheet(sheet) else { return none };
+    let Some(af) = &sh.autofilter else { return none };
+    let off = col.saturating_sub(af.range.start.col);
+    let selected: Option<&FilterCriterion> = af.criteria.iter().find(|(o, _)| *o == off).map(|(_, c)| c);
+    let mut days = std::collections::BTreeMap::new();
+    let mut others = std::collections::BTreeSet::new();
+    for row in af.range.start.row + 1..=af.range.end.row.min(af.range.start.row + 1_000_000) {
+        let c = CellRef::new(row, col);
+        let v = sh.value(c);
+        let date = v
+            .as_f64()
+            .filter(|_| crate::fill::is_date_format(wb.styles.get(sh.style_id(c)).num_fmt.as_str()))
+            .and_then(|n| celdas_core::date::datetime_from_serial(wb.date_system, n))
+            .and_then(|d| u32::try_from(d.year).ok().filter(|y| *y >= 1900).map(|y| (y, d.month, d.day)));
+        let shown = |text: &str| match selected {
+            Some(FilterCriterion::Values { values, blanks }) => listed(&v, text, values, *blanks),
+            Some(FilterCriterion::Dates { groups, values, blanks }) => listed(&v, text, values, *blanks) || in_groups(groups, &v, wb.date_system),
+            _ => true,
+        };
+        match date {
+            // A day with several times is on if any of them is shown.
+            Some(day) => {
+                let on = days.entry(day).or_insert(false);
+                *on = *on || shown(&crate::display::cell_text(wb, sh, c));
+            }
+            None => {
+                others.insert(if filter_blank(&v) { "(Blanks)".to_string() } else { crate::display::cell_text(wb, sh, c) });
+            }
+        }
+    }
+    let values = filter_values(wb, sheet, col).into_iter().filter(|(t, _)| others.contains(t)).collect();
+    (days.into_iter().map(|((year, month, day), on)| FilterDay { year, month, day, on }).collect(), values)
+}
+
+/// The checked days as the shortest list of `dates` of `data.filterBy`: a year or a month that is
+/// whole is named alone. `days` must be in order.
+pub fn date_groups(days: &[FilterDay]) -> Vec<String> {
+    let mut groups = Vec::new();
+    for year in days.chunk_by(|a, b| a.year == b.year) {
+        if year.iter().all(|d| d.on) {
+            groups.extend(year.first().map(|d| d.year.to_string()));
+            continue;
+        }
+        for month in year.chunk_by(|a, b| a.month == b.month) {
+            if month.iter().all(|d| d.on) {
+                groups.extend(month.first().map(|d| format!("{}-{:02}", d.year, d.month)));
+            } else {
+                groups.extend(month.iter().filter(|d| d.on).map(|d| format!("{}-{:02}-{:02}", d.year, d.month, d.day)));
+            }
+        }
+    }
+    groups
+}
+
 /// Distinct display values of a filter column (for the dropdown list).
 pub fn filter_values(wb: &Workbook, sheet: usize, col: u32) -> Vec<(String, bool)> {
     let Some(sh) = wb.sheet(sheet) else { return vec![] };

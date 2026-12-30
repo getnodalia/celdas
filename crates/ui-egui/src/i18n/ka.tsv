@@ -2079,3 +2079,17 @@ File name:	ფაილის სახელი:
 The number is not valid.	რიცხვი არასწორია.
 The reference is not valid.	მითითება არასწორია.
 The entry is not valid.	შეყვანილი მნიშვნელობა არასწორია.
+Month|January	იანვარი
+Month|February	თებერვალი
+Month|March	მარტი
+Month|April	აპრილი
+Month|May	მაისი
+Month|June	ივნისი
+Month|July	ივლისი
+Month|August	აგვისტო
+Month|September	სექტემბერი
+Month|October	ოქტომბერი
+Month|November	ნოემბერი
+Month|December	დეკემბერი
+Expand {name}	{name} — გაშლა
+Collapse {name}	{name} — აკეცვა

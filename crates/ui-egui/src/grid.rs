@@ -26,6 +26,7 @@ mod active_row;
 pub use active_row::active_row_band;
 mod cell_paint;
 mod cursor;
+mod date_tree;
 mod editor;
 mod geo;
 mod interact;
@@ -42,6 +43,8 @@ pub(crate) use cell_paint::paint_border;
 pub(crate) use cell_paint::{cell_text_y, rotated_text_pos, wrapped_cell_text_y};
 #[cfg(test)]
 use cell_paint::{center_across_end, display_text, look, numfmt_color, painted_halign};
+#[cfg(test)]
+pub(crate) use date_tree::MONTH_KEYS;
 pub(crate) use editor::popup_dismissed;
 pub use editor::validation_arrow;
 #[cfg(test)]

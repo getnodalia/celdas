@@ -2079,3 +2079,17 @@ File name:	Име на файл:
 The number is not valid.	Числото не е валидно.
 The reference is not valid.	Препратката не е валидна.
 The entry is not valid.	Въведеното не е валидно.
+Month|January	Януари
+Month|February	Февруари
+Month|March	Март
+Month|April	Април
+Month|May	Май
+Month|June	Юни
+Month|July	Юли
+Month|August	Август
+Month|September	Септември
+Month|October	Октомври
+Month|November	Ноември
+Month|December	Декември
+Expand {name}	Разгъване на {name}
+Collapse {name}	Свиване на {name}

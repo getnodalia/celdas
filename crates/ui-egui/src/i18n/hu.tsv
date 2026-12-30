@@ -2079,3 +2079,17 @@ File name:	Fájlnév:
 The number is not valid.	A szám érvénytelen.
 The reference is not valid.	A hivatkozás érvénytelen.
 The entry is not valid.	A bejegyzés érvénytelen.
+Month|January	Január
+Month|February	Február
+Month|March	Március
+Month|April	Április
+Month|May	Május
+Month|June	Június
+Month|July	Július
+Month|August	Augusztus
+Month|September	Szeptember
+Month|October	Október
+Month|November	November
+Month|December	December
+Expand {name}	{name} kibontása
+Collapse {name}	{name} összecsukása

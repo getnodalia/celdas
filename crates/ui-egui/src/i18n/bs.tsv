@@ -2079,3 +2079,17 @@ File name:	Naziv datoteke:
 The number is not valid.	Broj nije ispravan.
 The reference is not valid.	Referenca nije ispravna.
 The entry is not valid.	Unos nije ispravan.
+Month|January	Januar
+Month|February	Februar
+Month|March	Mart
+Month|April	April
+Month|May	Maj
+Month|June	Juni
+Month|July	Juli
+Month|August	August
+Month|September	Septembar
+Month|October	Oktobar
+Month|November	Novembar
+Month|December	Decembar
+Expand {name}	Proširi {name}
+Collapse {name}	Sažmi {name}

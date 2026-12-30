@@ -2079,3 +2079,17 @@ File name:	檔案名稱：
 The number is not valid.	數字無效。
 The reference is not valid.	參照無效。
 The entry is not valid.	輸入的內容無效。
+Month|January	一月
+Month|February	二月
+Month|March	三月
+Month|April	四月
+Month|May	五月
+Month|June	六月
+Month|July	七月
+Month|August	八月
+Month|September	九月
+Month|October	十月
+Month|November	十一月
+Month|December	十二月
+Expand {name}	展開 {name}
+Collapse {name}	摺疊 {name}

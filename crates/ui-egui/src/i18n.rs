@@ -794,10 +794,17 @@ mod tests {
 
     #[test]
     fn date_filters_are_translated_in_every_catalog() {
-        for (_, key) in crate::grid::DATE_FILTERS.into_iter().chain([("", "Date Filters"), ("", "(Select All)"), ("", "(Select All Search Results)")])
-        {
+        let labels =
+            crate::grid::DATE_FILTERS.into_iter().map(|(_, label)| label).chain(["Date Filters", "(Select All)", "(Select All Search Results)"]);
+        for key in labels {
             for language in Language::ALL.into_iter().filter(|l| *l != Language::En) {
                 assert_ne!(language.tr(key), key, "{} falls back to English for {key:?}", language.code());
+            }
+        }
+        // Month names and the tree's buttons: a month may read the same as in English.
+        for key in crate::grid::MONTH_KEYS.into_iter().chain(["Expand {name}", "Collapse {name}"]) {
+            for language in Language::ALL.into_iter().filter(|l| *l != Language::En) {
+                assert!(language.translated(key).is_some(), "{}: no row for {key:?}", language.code());
             }
         }
     }
