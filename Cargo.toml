@@ -38,7 +38,7 @@ nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev 
 # Nodalia Design for egui: the palette, Celdas's accent, the icon set and the window controls.
 nodalia-app-icon = { git = "https://github.com/getnodalia/nodalia-design", rev = "39bd314b7a2cb09b6634251e7f200e9ddbad7ec3", features = ["egui"] }
 nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "763908e87f9f785b7ed23dad483d801605269328", features = ["egui", "creator"] }
-nodalia-typography = { git = "https://github.com/getnodalia/nodalia-design", rev = "b074532239ef2316d963b1cbf36b00eb3a7d4159" }
+nodalia-arco = { git = "https://github.com/getnodalia/nodalia-design", rev = "3d989dea7be34935298499a29b784ec4d9ae8a40" }
 # PDF RunLength encoding; this revision also fixes the vendored JBIG2 dependency for Git consumers.
 nodalia-pdf = { git = "https://github.com/getnodalia/foundation", rev = "a2a0bb63def6bf4bbb74562dc7462983f3aa13df", version = "0.1.0", default-features = false }
 nodalia-stream-codecs = { git = "https://github.com/getnodalia/foundation", rev = "2fb829b020925c63593aec1ac1b0880c55b3f96a", version = "0.1.0" }

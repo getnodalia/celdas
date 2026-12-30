@@ -527,6 +527,8 @@ pub(super) fn font_definitions_impl(
     if let Some(ui) = fonts.families.get(&FontFamily::Name(UI.into())).cloned() {
         fonts.families.insert(FontFamily::Proportional, ui);
     }
+    // Korean, Arabic and Armenian in Arco's own drawing, right behind it.
+    nodalia_arco::scripts!(egui, fonts);
     // Installed workbook fonts, so a cell's chosen font actually renders in it. They are bound
     // after the proportional chain has the script faces, which their chains end with.
     for (family, faces) in installed {
@@ -598,16 +600,13 @@ fn build_role_chain(
     chain
 }
 
-/// The interface typeface of Nodalia Design: Inter leads the UI chains (regular, and semibold for
-/// the bold role), so the interface looks the same on every desktop. The system face stays behind it
-/// for what Inter lacks.
+/// The interface typeface of Nodalia Design: Nodalia Arco leads the UI chains (regular, and semibold
+/// for the bold role), so the interface looks the same on every desktop. The system face stays
+/// behind it for what Arco lacks. Cells keep the workbook's fonts.
 fn add_ndl_ui_faces(fonts: &mut FontDefinitions) {
-    for (key, weight, role) in
-        [("ndl-inter-400", nodalia_typography::weight::REGULAR, UI), ("ndl-inter-600", nodalia_typography::weight::SEMIBOLD, UI_BOLD)]
-    {
-        let mut data = FontData::from_static(nodalia_typography::INTER);
-        data.tweak.coords = egui::epaint::text::VariationCoords::new([(*b"wght", weight)]);
-        fonts.font_data.insert(key.to_string(), Arc::new(data));
+    let [regular, _, semibold, _] = nodalia_arco::UI;
+    for (key, face, role) in [("ndl-arco-400", regular, UI), ("ndl-arco-600", semibold, UI_BOLD)] {
+        fonts.font_data.insert(key.to_string(), Arc::new(FontData::from_static(face)));
         if let Some(chain) = fonts.families.get_mut(&FontFamily::Name(role.into())) {
             chain.insert(0, key.to_string());
         }

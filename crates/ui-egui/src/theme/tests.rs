@@ -490,18 +490,18 @@ fn fedora_package_folders_are_searched_after_the_other_linux_layouts() {
     assert!(noto.is_some() && noto.unwrap_or(0) + 1 == mono.len(), "Fedora's default Noto Sans Mono must be the last resort: {mono:?}");
 }
 
-/// The interface typeface is Nodalia's Inter on every desktop: it leads the regular and bold UI
+/// The interface typeface is Nodalia Arco on every desktop: it leads the regular and bold UI
 /// chains, with the system face behind it.
 #[test]
-fn the_interface_chains_lead_with_inter() {
+fn the_interface_chains_lead_with_arco() {
     let fonts = font_definitions();
-    for (role, key) in [(super::font_setup::UI, "ndl-inter-400"), (super::font_setup::UI_BOLD, "ndl-inter-600")] {
+    for (role, key) in [(super::font_setup::UI, "ndl-arco-400"), (super::font_setup::UI_BOLD, "ndl-arco-600")] {
         let chain = fonts.families.get(&FontFamily::Name(role.into())).expect("role chain");
-        assert_eq!(chain.first().map(String::as_str), Some(key), "{role} should lead with Inter");
+        assert_eq!(chain.first().map(String::as_str), Some(key), "{role} should lead with Arco");
         assert!(fonts.font_data.contains_key(key));
     }
     let proportional = fonts.families.get(&FontFamily::Proportional).expect("proportional");
-    assert_eq!(proportional.first().map(String::as_str), Some("ndl-inter-400"));
+    assert_eq!(proportional.first().map(String::as_str), Some("ndl-arco-400"));
 }
 
 /// An empty checkbox and a slider rail are a fill with no outline, so they must differ from the
