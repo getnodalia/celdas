@@ -42,6 +42,7 @@ pub(crate) use show::build_params;
 pub(crate) use show::dialog_header;
 pub use show::show;
 pub(crate) use sort_dialog::{grid_sense, refuse_sheet_change};
+pub(crate) use zoom::ZoomView;
 use zoom::zoom_preset;
 
 /// A range as an absolute reference (`$A$1:$B$2`).

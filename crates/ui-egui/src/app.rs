@@ -40,6 +40,7 @@ impl SheetApp {
             editor: None,
             text_box_editor: None,
             dialog: None,
+            zoom_view: None,
             backstage: None,
             starting: false,
             ide: None,

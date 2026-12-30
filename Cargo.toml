@@ -86,6 +86,8 @@ ratex-font = "=0.1.14"
 
 # ui
 egui = "0.37"
+nodui-kit-core = { git = "https://github.com/getnodalia/nodui", rev = "f5d358a32bc209075b087b17cf9ccfec803c7e81" }
+nodui-kit-egui = { git = "https://github.com/getnodalia/nodui", rev = "f5d358a32bc209075b087b17cf9ccfec803c7e81" }
 egui_extras = { version = "0.37", default-features = false }
 eframe = { version = "0.37", default-features = false }
 egui_kittest = "0.37"

@@ -18,6 +18,8 @@ celdas-chart = { workspace = true }
 # this feature. The UI draws ✕, ◀, ↘ and 📋 as text; without these faces the strict kittest
 # harness (and a host with no symbol font) renders them as tofu.
 egui = { workspace = true, features = ["default_fonts", "monochrome_emoji_fonts"] }
+nodui-kit-core = { workspace = true }
+nodui-kit-egui = { workspace = true }
 egui_extras = { workspace = true }
 nodalia-caption = { workspace = true }
 nodalia-app-icon = { workspace = true }

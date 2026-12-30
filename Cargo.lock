@@ -904,6 +904,8 @@ dependencies = [
  "nodalia-ui",
  "nodalia-update",
  "nodalia-window",
+ "nodui-kit-core",
+ "nodui-kit-egui",
  "serde",
  "serde_json",
  "skrifa",
@@ -3509,6 +3511,20 @@ dependencies = [
  "nodalia-codepage",
  "nodalia-deflate",
  "nodalia-inflate",
+]
+
+[[package]]
+name = "nodui-kit-core"
+version = "0.1.0"
+source = "git+https://github.com/getnodalia/nodui?rev=f5d358a32bc209075b087b17cf9ccfec803c7e81#f5d358a32bc209075b087b17cf9ccfec803c7e81"
+
+[[package]]
+name = "nodui-kit-egui"
+version = "0.1.0"
+source = "git+https://github.com/getnodalia/nodui?rev=f5d358a32bc209075b087b17cf9ccfec803c7e81#f5d358a32bc209075b087b17cf9ccfec803c7e81"
+dependencies = [
+ "egui",
+ "nodui-kit-core",
 ]
 
 [[package]]

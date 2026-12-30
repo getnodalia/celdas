@@ -47,6 +47,7 @@ mod nodalia_fonts_policy;
 pub mod objects;
 pub mod opening;
 pub mod outline;
+mod own;
 pub mod panes;
 pub mod paper_view;
 pub mod pivot_pane;
@@ -303,6 +304,8 @@ pub struct SheetApp {
     pub editor: Option<editor::EditState>,
     pub text_box_editor: Option<text_box::EditState>,
     pub dialog: Option<dialogs::Dialog>,
+    /// The Zoom dialog's components, while it is open.
+    zoom_view: Option<Box<dialogs::ZoomView>>,
     /// The File tab's Backstage view, when open (UI-only; replaces the ribbon, grid and tabs).
     pub backstage: Option<backstage::Backstage>,
     /// The Start screen shows because no workbook has been opened yet (see [`SheetApp::start`]).
