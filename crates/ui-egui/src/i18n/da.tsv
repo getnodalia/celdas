@@ -2079,3 +2079,17 @@ File name:	Filnavn:
 The number is not valid.	Tallet er ikke gyldigt.
 The reference is not valid.	Referencen er ikke gyldig.
 The entry is not valid.	Indtastningen er ikke gyldig.
+Month|January	Januar
+Month|February	Februar
+Month|March	Marts
+Month|April	April
+Month|May	Maj
+Month|June	Juni
+Month|July	Juli
+Month|August	August
+Month|September	September
+Month|October	Oktober
+Month|November	November
+Month|December	December
+Expand {name}	Udvid {name}
+Collapse {name}	Skjul {name}

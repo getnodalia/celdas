@@ -520,3 +520,17 @@ Subtotal…	小計…
 Text to Columns…	区切り位置…
 Settings…	設定…
 Quit Celdas	Celdas を終了
+Month|January	1月
+Month|February	2月
+Month|March	3月
+Month|April	4月
+Month|May	5月
+Month|June	6月
+Month|July	7月
+Month|August	8月
+Month|September	9月
+Month|October	10月
+Month|November	11月
+Month|December	12月
+Expand {name}	{name} を展開
+Collapse {name}	{name} を折りたたむ

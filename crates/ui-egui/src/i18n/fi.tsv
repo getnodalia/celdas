@@ -2079,3 +2079,17 @@ File name:	Tiedostonimi:
 The number is not valid.	Luku ei kelpaa.
 The reference is not valid.	Viittaus ei kelpaa.
 The entry is not valid.	Syöte ei kelpaa.
+Month|January	Tammikuu
+Month|February	Helmikuu
+Month|March	Maaliskuu
+Month|April	Huhtikuu
+Month|May	Toukokuu
+Month|June	Kesäkuu
+Month|July	Heinäkuu
+Month|August	Elokuu
+Month|September	Syyskuu
+Month|October	Lokakuu
+Month|November	Marraskuu
+Month|December	Joulukuu
+Expand {name}	Laajenna {name}
+Collapse {name}	Tiivistä {name}

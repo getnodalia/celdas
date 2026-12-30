@@ -2079,3 +2079,17 @@ File name:	اسم الملف:
 The number is not valid.	الرقم غير صالح.
 The reference is not valid.	المرجع غير صالح.
 The entry is not valid.	الإدخال غير صالح.
+Month|January	يناير
+Month|February	فبراير
+Month|March	مارس
+Month|April	أبريل
+Month|May	مايو
+Month|June	يونيو
+Month|July	يوليو
+Month|August	أغسطس
+Month|September	سبتمبر
+Month|October	أكتوبر
+Month|November	نوفمبر
+Month|December	ديسمبر
+Expand {name}	توسيع {name}
+Collapse {name}	طي {name}

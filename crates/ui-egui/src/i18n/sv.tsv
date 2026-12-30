@@ -2079,3 +2079,17 @@ File name:	Filnamn:
 The number is not valid.	Talet är inte giltigt.
 The reference is not valid.	Referensen är inte giltig.
 The entry is not valid.	Posten är inte giltig.
+Month|January	Januari
+Month|February	Februari
+Month|March	Mars
+Month|April	April
+Month|May	Maj
+Month|June	Juni
+Month|July	Juli
+Month|August	Augusti
+Month|September	September
+Month|October	Oktober
+Month|November	November
+Month|December	December
+Expand {name}	Expandera {name}
+Collapse {name}	Komprimera {name}
