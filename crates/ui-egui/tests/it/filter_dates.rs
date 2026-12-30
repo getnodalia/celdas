@@ -46,13 +46,15 @@ fn hidden(h: &Harness) -> Vec<bool> {
 fn a_period_filters_the_column_and_can_be_cleared() {
     let mut h = menu_on(0);
     h.get_by_label("Date Filters").click();
-    h.run_steps(2);
+    // The menu grows to hold the periods; a click needs it to have settled.
+    h.run_steps(4);
     h.get_by_label("Tomorrow").click();
     h.run_steps(3);
     assert_eq!(hidden(&h), [true, false, true]);
     assert!(h.state().grid.filter_menu.is_none(), "picking a period closes the menu");
     // Opened again, the menu shows the periods, and the filter can go.
     open(&mut h, 0);
+    h.run_steps(2);
     h.get_by_label("Clear Filter").click();
     h.run_steps(3);
     assert_eq!(hidden(&h), [false, false, false]);
@@ -125,4 +127,22 @@ fn criterion(h: &Harness) -> Option<(Vec<Vec<u32>>, Vec<String>)> {
         celdas_engine::model::FilterCriterion::Dates { groups, values, .. } => Some((groups.clone(), values.clone())),
         _ => None,
     }
+}
+
+#[test]
+fn before_takes_a_typed_date_and_shows_it_again() {
+    let mut h = tree_menu();
+    click(&mut h, "Date Filters");
+    click(&mut h, "Before…");
+    h.get_all_by_role_and_label(egui::Role::TextInput, "Show rows where:").next().unwrap().click();
+    h.run_steps(2);
+    h.event(egui::Event::Text("2025-02-01".into()));
+    h.run_steps(2);
+    click(&mut h, "   OK   ");
+    assert_eq!(hidden4(&h), [false, true, true, true]);
+    open(&mut h, 0);
+    click(&mut h, "Date Filters");
+    click(&mut h, "Custom Filter…");
+    let shown = h.get_all_by_role_and_label(egui::Role::TextInput, "Show rows where:").next().unwrap().value();
+    assert_eq!(shown.as_deref(), Some("2025-02-01"));
 }

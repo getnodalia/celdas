@@ -360,19 +360,30 @@ pub(super) fn reapply(s: &mut Session, p: &Json) -> Result<Json> {
 
 /// Whether most of what a filter column holds is dates, so that filtering by period makes sense.
 pub fn filters_dates(wb: &Workbook, sheet: usize, col: u32) -> bool {
+    mostly(wb, sheet, col, |v, format| v.as_f64().is_some() && crate::fill::is_date_format(format))
+}
+
+/// Whether most of what a filter column holds is numbers, which offers Number Filters rather than
+/// Text Filters.
+pub fn filters_numbers(wb: &Workbook, sheet: usize, col: u32) -> bool {
+    mostly(wb, sheet, col, |v, _| v.as_f64().is_some())
+}
+
+/// Whether most of the filled cells of a filter column pass `test`, given each value and number format.
+fn mostly(wb: &Workbook, sheet: usize, col: u32, test: impl Fn(&Value, &str) -> bool) -> bool {
     let Some(sh) = wb.sheet(sheet) else { return false };
     let Some(af) = &sh.autofilter else { return false };
     // Enough to know: the menu asks on every frame.
     let rows = af.range.start.row.saturating_add(1)..=af.range.end.row.min(af.range.start.row.saturating_add(200));
-    let (mut dates, mut filled) = (0_u32, 0_u32);
+    let (mut hits, mut filled) = (0_u32, 0_u32);
     for c in rows.map(|row| CellRef::new(row, col)) {
         let v = sh.value(c);
         if !filter_blank(&v) {
             filled += 1;
-            dates += u32::from(v.as_f64().is_some() && crate::fill::is_date_format(wb.styles.get(sh.style_id(c)).num_fmt.as_str()));
+            hits += u32::from(test(&v, wb.styles.get(sh.style_id(c)).num_fmt.as_str()));
         }
     }
-    dates > filled / 2
+    hits > filled / 2
 }
 
 /// A day in the tree of dates of a filter column, and whether the filter shows it.
