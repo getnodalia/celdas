@@ -502,6 +502,11 @@ fn the_interface_chains_lead_with_arco() {
     }
     let proportional = fonts.families.get(&FontFamily::Proportional).expect("proportional");
     assert_eq!(proportional.first().map(String::as_str), Some("ndl-arco-400"));
+    // Code leads with Arco Mono; cells and equations keep the system's monospaced face.
+    let code = fonts.families.get(&FontFamily::Monospace).expect("monospace");
+    assert_eq!(code.first().map(String::as_str), Some("ndl-arco-mono"));
+    let cells = fonts.families.get(&FontFamily::Name(super::MONO.into())).expect("mono role");
+    assert!(!cells.iter().any(|key| key == "ndl-arco-mono"));
 }
 
 /// An empty checkbox and a slider rail are a fill with no outline, so they must differ from the

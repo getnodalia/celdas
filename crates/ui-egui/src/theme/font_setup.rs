@@ -527,6 +527,12 @@ pub(super) fn font_definitions_impl(
     if let Some(ui) = fonts.families.get(&FontFamily::Name(UI.into())).cloned() {
         fonts.families.insert(FontFamily::Proportional, ui);
     }
+    // Code (macros, shortcuts) leads with Arco Mono. `MONO` stays the system's face: cells and
+    // equations draw with it.
+    let mut code = vec!["ndl-arco-mono".to_string()];
+    code.extend(fonts.families.get(&FontFamily::Name(MONO.into())).cloned().unwrap_or_default());
+    fonts.font_data.insert("ndl-arco-mono".to_string(), Arc::new(FontData::from_static(nodalia_arco::MONO)));
+    fonts.families.insert(FontFamily::Monospace, code);
     // Korean, Arabic and Armenian in Arco's own drawing, right behind it.
     nodalia_arco::scripts!(egui, fonts);
     // Installed workbook fonts, so a cell's chosen font actually renders in it. They are bound

@@ -165,7 +165,7 @@ fn shift_tab_in_the_editor_dedents_rather_than_indents() {
     let mut h = egui_kittest::Harness::builder().with_size(egui::vec2(400.0, 300.0)).build_ui_state(
         |ui, text: &mut String| {
             if ui.ctx().cumulative_pass_nr() == 0 {
-                ui.ctx().set_fonts(theme::pinned_font_definitions());
+                ui.ctx().set_fonts(crate::theme::pinned_font_definitions());
                 return;
             }
             let id = egui::Id::unique("code");
@@ -187,7 +187,7 @@ fn shift_tab_in_the_editor_dedents_rather_than_indents() {
 
 /// Gives the context the deterministic font set, including the editor's monospace family.
 fn install_mono(ctx: &egui::Context) {
-    ctx.set_fonts(theme::pinned_font_definitions());
+    ctx.set_fonts(crate::theme::pinned_font_definitions());
 }
 
 /// Builds a 400x300 code-editor harness with pinned mono fonts, focus, two passes and an accessibility check.
