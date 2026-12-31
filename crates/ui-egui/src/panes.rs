@@ -6,9 +6,12 @@ use serde_json::{Value as Json, json};
 use celdas_engine::model::{ObjKind, ObjRef};
 
 use crate::SheetApp;
+use crate::grid::button_strip;
 use crate::theme::{self, Tokens};
 
 mod chart_axes;
+pub(crate) mod object_list;
+pub(crate) mod watch_table;
 
 /// A task pane is an island beside the sheet's (Nodalia Design), ending level with it. The gap to
 /// the sheet is the sheet's own margin.
@@ -117,7 +120,12 @@ fn comments(app: &mut SheetApp, ui: &mut Ui) {
 
 /// Adds the active cell, lists watch values and formulas, and removes watched entries.
 fn watch(app: &mut SheetApp, ui: &mut Ui) {
-    if ui.button(crate::i18n::ui_tr(ui, "Add Watch (active cell)")).clicked()
+    let add = crate::i18n::ui_tr(ui, "Add Watch (active cell)").to_string();
+    let mut kept = app.watch_add.take();
+    let id = ui.scope_id().with("watch_add");
+    let added = button_strip::show(&mut kept, ui, id, vec![(add, false)], button_strip::Shape::Stacked).is_some();
+    app.watch_add = kept;
+    if added
         && let Some(d) = app.session.active()
         && let Some(sh) = d.wb.active()
     {
@@ -125,23 +133,20 @@ fn watch(app: &mut SheetApp, ui: &mut Ui) {
         let _ = app.session.run("formulas.watchWindow", json!({"add": r}));
     }
     let list = app.session.run("formulas.watchWindow", json!({})).unwrap_or(Json::Null);
-    egui::Grid::new("watch_grid").striped(true).num_columns(4).show(ui, |ui| {
-        ui.strong(crate::i18n::ui_tr(ui, "Cell"));
-        ui.strong(crate::i18n::ui_tr(ui, "Value"));
-        ui.strong(crate::i18n::ui_tr(ui, "Formula"));
-        ui.label("");
-        ui.end_row();
-        for w in list.as_array().cloned().unwrap_or_default() {
-            let cell = w["cell"].as_str().unwrap_or("").to_string();
-            ui.label(&cell);
-            ui.label(w["value"].as_str().unwrap_or(""));
-            ui.label(w["formula"].as_str().unwrap_or(""));
-            if crate::widgets::icon_button(ui, crate::icons::Icon::Close, Tokens::get(ui.ctx()).text_dim, "Delete", vec2(18.0, 18.0)).clicked() {
-                let _ = app.session.run("formulas.watchWindow", json!({"remove": cell}));
-            }
-            ui.end_row();
-        }
-    });
+    let rows: Vec<[String; 3]> = list
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .iter()
+        .map(|w| ["cell", "value", "formula"].map(|key| w[key].as_str().unwrap_or("").to_string()))
+        .collect();
+    let headings = ["Cell", "Value", "Formula"].map(|name| crate::i18n::ui_tr(ui, name).to_string());
+    let mut kept = app.watch_table.take();
+    let forget = watch_table::show(&mut kept, ui, &headings, &rows);
+    app.watch_table = kept;
+    if let Some([cell, ..]) = forget.and_then(|row| rows.get(row)) {
+        let _ = app.session.run("formulas.watchWindow", json!({"remove": cell}));
+    }
 }
 
 /// Lists the sheet's objects and dispatches select, bring-forward, send-backward and delete.
@@ -151,26 +156,28 @@ fn selection(app: &mut SheetApp, ui: &mut Ui) {
     if items.is_empty() {
         ui.label(egui::RichText::new(crate::i18n::ui_tr(ui, "There are no shapes, pictures or charts on this sheet.")).italics());
     }
-    let dim = Tokens::get(ui.ctx()).text_dim;
-    for it in items.iter().rev() {
-        let kind = it["kind"].as_str().unwrap_or("").to_string();
-        let id = it["id"].as_u64().unwrap_or(0) as u32;
-        let obj = ObjKind::parse(&kind).map(|k| ObjRef::new(k, id));
-        ui.horizontal(|ui| {
-            let sel = obj.is_some() && app.selected_object == obj;
-            if ui.selectable_label(sel, it["name"].as_str().unwrap_or("")).clicked() {
-                app.selected_object = obj;
-            }
-            if crate::widgets::icon_button(ui, crate::icons::Icon::ChevronUp, dim, "Bring Forward", vec2(18.0, 18.0)).clicked() {
-                app.run_or_alert("arrange.bringForward", json!({"kind": kind, "id": id}));
-            }
-            if crate::widgets::icon_button(ui, crate::icons::Icon::Chevron, dim, "Send Backward", vec2(18.0, 18.0)).clicked() {
-                app.run_or_alert("arrange.sendBackward", json!({"kind": kind, "id": id}));
-            }
-            if crate::widgets::icon_button(ui, crate::icons::Icon::Close, dim, "Delete", vec2(18.0, 18.0)).clicked() {
-                app.run_or_alert("object.delete", json!({"kind": kind, "id": id}));
-            }
-        });
+    let objects: Vec<object_list::Object> = items
+        .iter()
+        .rev()
+        .map(|it| {
+            let kind = it["kind"].as_str().unwrap_or("").to_string();
+            let id = it["id"].as_u64().unwrap_or(0) as u32;
+            let name = it["name"].as_str().unwrap_or("").to_string();
+            let chosen = ObjKind::parse(&kind).is_some_and(|k| app.selected_object == Some(ObjRef::new(k, id)));
+            object_list::Object { kind, id, name, chosen }
+        })
+        .collect();
+    let mut kept = app.object_list.take();
+    let asked = object_list::show(&mut kept, ui, &objects);
+    app.object_list = kept;
+    let Some((row, ask)) = asked else { return };
+    let Some(object) = objects.get(row) else { return };
+    let args = json!({"kind": object.kind, "id": object.id});
+    match ask {
+        object_list::Ask::Select => app.selected_object = ObjKind::parse(&object.kind).map(|k| ObjRef::new(k, object.id)),
+        object_list::Ask::Forward => app.run_or_alert("arrange.bringForward", args),
+        object_list::Ask::Backward => app.run_or_alert("arrange.sendBackward", args),
+        object_list::Ask::Delete => app.run_or_alert("object.delete", args),
     }
 }
 

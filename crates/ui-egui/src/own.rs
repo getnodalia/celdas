@@ -357,11 +357,12 @@ impl Look {
     /// A button, as egui draws it: `size` over, its name in the middle. A `flat` one is bare until
     /// the pointer or the keyboard is on it, and names itself from its left edge; `on` paints it as
     /// the chosen one.
-    pub fn button(self, label: &str, size: Size, flat: Option<f32>, on: bool, on_press: impl Fn() + 'static) -> View {
+    pub fn button(self, label: &str, size: Size, flat: Option<f32>, on: Signal<bool>, on_press: impl Fn() + 'static) -> View {
         let name: std::rc::Rc<str> = label.into();
         button(label, on_press, move |state| {
             canvas("", size, move |painter, size| {
                 let (hovered, held) = (state.hovered.get(), state.pressed.get() || state.focused.get());
+                let on = on.get();
                 let visuals = self.mark(hovered, held);
                 let grow = visuals.expansion;
                 let area = |inset: f32| Rect::new(inset - grow, inset - grow, size.width - inset + grow, size.height - inset + grow);
