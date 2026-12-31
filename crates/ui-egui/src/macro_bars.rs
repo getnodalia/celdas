@@ -159,6 +159,11 @@ impl Extra {
         Extra::of(app, if rows { "Row" } else { "Column" })
     }
 
+    /// Whether no macro added anything.
+    pub(crate) fn is_empty(&self) -> bool {
+        self.items.is_empty()
+    }
+
     /// Before each of the menu's own entries: draws those that go there.
     pub(crate) fn next(&mut self, ui: &mut Ui) {
         self.own = self.own.saturating_add(1);

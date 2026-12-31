@@ -263,7 +263,7 @@ fn paste_menu_items_paste_the_system_clipboard() {
         h.run_steps(2);
     }
     assert!(h.state().grid.context_menu.is_some());
-    click_menu_paste(&h);
+    h.get_by_role_and_label(Role::MenuItem, "Paste").click();
     h.run_steps(2);
     assert_eq!(value_at(&h, "F6"), Some(Value::from("from cell menu")));
     assert_eq!(clipboard.borrow().1, 2);

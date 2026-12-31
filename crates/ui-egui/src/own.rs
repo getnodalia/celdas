@@ -5,8 +5,8 @@ use egui::style::WidgetVisuals;
 use nodui_kit_core::field::{FieldColors, TextField};
 use nodui_kit_core::geometry::{Point, Rect, Size};
 use nodui_kit_core::reactive::{Memo, Signal};
-use nodui_kit_core::scene::{Color, Painter, Stroke, TextStyle};
-use nodui_kit_core::view::{Align, FrameStyle, View, canvas, empty, frame, radio, row_with, sized, styled_text, toggle};
+use nodui_kit_core::scene::{Align as Aligned, Color, Direction, Painter, Paragraph, Stroke, TextStyle};
+use nodui_kit_core::view::{Align, FrameStyle, View, canvas, column_with, empty, frame, menu_item, radio, row_with, sized, styled_text, toggle};
 
 use crate::theme::Tokens;
 
@@ -208,6 +208,139 @@ impl Look {
                 frame(Point::default(), style, empty())
             });
         sized(Some(NUMBER_WIDTH), Some(ROW), field)
+    }
+}
+
+/// The height of an entry of a menu, the space between entries, and of the line between groups.
+const ENTRY: f32 = 22.0;
+const MENU_GAP: f32 = 4.0;
+const SEPARATOR: f32 = 6.0;
+
+/// The space at each side of an entry's name.
+const ENTRY_PADDING: f32 = 6.0;
+
+/// How a menu is drawn: kept while it is open, and built again when what it shows changes.
+pub(crate) struct OwnMenu {
+    host: nodui_kit_egui::Host,
+    /// The name of the menu, its entries, how wide they are at least, and whether they light up.
+    built: (&'static str, Vec<Option<String>>, [f32; 2], bool),
+    look: [WidgetVisuals; 3],
+    line: egui::Stroke,
+    size: egui::Vec2,
+    picked: Signal<usize>,
+    shown: (egui::ViewportId, u64),
+}
+
+/// Nothing was chosen.
+const NONE: usize = usize::MAX;
+
+/// A menu of entries, drawn and worked by Nodui's own components inside the popup `ui` draws.
+/// `None` is a line between groups. `widths` are the narrowest the menu and an entry may be, and
+/// with `lights` an entry is highlighted under the pointer. Returns the place of the entry chosen.
+pub(crate) fn menu(
+    slot: &mut Option<OwnMenu>,
+    ui: &mut egui::Ui,
+    name: &'static str,
+    entries: &[Option<String>],
+    widths: [f32; 2],
+    lights: bool,
+) -> Option<usize> {
+    let widgets = &ui.visuals().widgets;
+    let look = [widgets.inactive, widgets.hovered, widgets.active];
+    let line = widgets.noninteractive.bg_stroke;
+    let built = (name, entries.to_vec(), widths, lights);
+    let fresh = slot.as_ref().is_some_and(|m| m.built == built && m.look == look && m.line == line && still_shown(ui, m.shown));
+    if !fresh {
+        *slot = Some(OwnMenu::new(ui, built, look, line));
+    }
+    let kept = slot.as_mut()?;
+    kept.shown = this_pass(ui);
+    kept.host.show(ui, kept.size);
+    let picked = kept.picked.get();
+    (picked != NONE).then(|| {
+        kept.picked.set(NONE);
+        picked
+    })
+}
+
+impl OwnMenu {
+    fn new(ui: &egui::Ui, built: (&'static str, Vec<Option<String>>, [f32; 2], bool), look: [WidgetVisuals; 3], line: egui::Stroke) -> Self {
+        let (_, entries, [narrowest, entry_narrowest], lights) = &built;
+        let (narrowest, entry_narrowest, lights) = (*narrowest, *entry_narrowest, *lights);
+        let font = egui::TextStyle::Button.resolve(ui.style());
+        let widths: Vec<f32> = entries
+            .iter()
+            .map(|entry| {
+                entry.as_ref().map_or(0.0, |text| {
+                    let galley = ui.fonts_mut(|f| f.layout_no_wrap(text.clone(), font.clone(), Color32::WHITE));
+                    entry_narrowest.max(galley.size().x + 2.0 * ENTRY_PADDING)
+                })
+            })
+            .collect();
+        let wide = widths.iter().copied().fold(narrowest, f32::max);
+        let picked = Signal::new(NONE);
+        let mut height = 0.0;
+        let rows: Vec<View> = entries
+            .iter()
+            .zip(&widths)
+            .enumerate()
+            .map(|(at, (entry, &width))| {
+                height += if entry.is_some() { ENTRY } else { SEPARATOR } + if at == 0 { 0.0 } else { MENU_GAP };
+                match entry {
+                    Some(text) => {
+                        let (chosen, shown) = (picked.clone(), text.clone());
+                        let font = font.clone();
+                        menu_item(
+                            text.as_str(),
+                            move || chosen.set(at),
+                            move |state| {
+                                let entry = canvas("", Size::new(width, ENTRY), move |painter, size| {
+                                    let [rest, hover, active] = look;
+                                    let visuals = if state.pressed.get() {
+                                        active
+                                    } else if state.hovered.get() {
+                                        hover
+                                    } else {
+                                        rest
+                                    };
+                                    if lights && (state.pressed.get() || state.hovered.get()) {
+                                        let area = Rect::new(0.0, 0.0, size.width, size.height);
+                                        let radius = f32::from(visuals.corner_radius.nw);
+                                        painter.fill(area, radius, color(visuals.weak_bg_fill));
+                                        let edge = visuals.bg_stroke;
+                                        if edge.width > 0.0 {
+                                            painter.border(area, radius, Stroke { width: edge.width, color: color(edge.color) });
+                                        }
+                                    }
+                                    let words = painter.lay(&Paragraph {
+                                        text: &shown,
+                                        size: font.size,
+                                        face: crate::ink::face(&font),
+                                        wrap_width: f32::INFINITY,
+                                        align: Aligned::Start,
+                                        direction: Direction::Auto,
+                                    });
+                                    let tall = words.bounds().height();
+                                    let at = Point::new(ENTRY_PADDING, (size.height - tall) / 2.0);
+                                    painter.laid(at, 0.0, words, color(visuals.fg_stroke.color));
+                                });
+                                sized(Some(width), Some(ENTRY), entry)
+                            },
+                        )
+                    }
+                    None => {
+                        let rule = canvas("", Size::new(wide, SEPARATOR), move |painter, size| {
+                            let y = size.height / 2.0;
+                            let pen = Stroke { width: line.width, color: color(line.color) };
+                            painter.line(vec![Point::new(0.0, y), Point::new(size.width, y)], pen);
+                        });
+                        sized(Some(wide), Some(SEPARATOR), rule)
+                    }
+                }
+            })
+            .collect();
+        let host = nodui_kit_egui::Host::new(column_with(MENU_GAP, Align::Start, rows));
+        Self { host, built, look, line, size: egui::vec2(wide, height), picked, shown: (egui::ViewportId::ROOT, 0) }
     }
 }
 

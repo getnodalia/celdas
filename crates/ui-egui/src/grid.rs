@@ -279,6 +279,8 @@ pub struct GridState {
     pub context_menu: Option<Pos2>,
     /// The frame a right-click opened `context_menu` in: that click's own press doesn't close it.
     pub context_menu_frame: u64,
+    /// The entries of the menu that is open, as Nodui draws them.
+    pub(crate) own_menu: Option<crate::own::OwnMenu>,
     /// After a right-drag of the fill handle: the source, the dragged range and where to open the menu.
     pub fill_menu: Option<(RangeRef, RangeRef, Pos2)>,
     /// After a left-drag of the fill handle: the Auto Fill Options button beside the filled cells.
