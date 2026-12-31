@@ -170,25 +170,49 @@ impl Look {
     /// One of several choices that exclude each other, with its mark and its name.
     pub fn choice(self, label: &str, value: usize, chosen: Signal<usize>) -> View {
         radio(label, value, chosen, |state, on| {
-            let mark = canvas("", Size::new(2.0 * MARK, ROW), move |painter, size| {
-                let middle = size.height / 2.0;
-                let visuals = self.mark(state.hovered.get(), state.pressed.get());
-                let disc = |painter: &mut Painter, radius: f32, fill: Color32| {
-                    let area = Rect::new(MARK - radius, middle - radius, MARK + radius, middle + radius);
-                    painter.fill(area, radius, color(fill));
-                };
-                let radius = MARK + visuals.expansion;
-                let edge = visuals.bg_stroke;
-                if edge.width > 0.0 {
-                    disc(painter, radius + edge.width / 2.0, edge.color);
-                }
-                disc(painter, radius - edge.width / 2.0, visuals.bg_fill);
-                if on.get() {
-                    disc(painter, DOT, visuals.fg_stroke.color);
-                }
-            });
+            let held = state.clone();
+            let mark = canvas("", Size::new(2.0 * MARK, ROW), move |painter, size| self.disc(painter, size.height, &held, on.get()));
             self.marked(mark, label, state.focused.clone())
         })
+    }
+
+    /// The round mark of a choice, filled in the middle while it is the chosen one.
+    fn disc(self, painter: &mut Painter, height: f32, state: &PressState, on: bool) {
+        let middle = height / 2.0;
+        let visuals = self.mark(state.hovered.get(), state.pressed.get());
+        let disc = |painter: &mut Painter, radius: f32, fill: Color32| {
+            let area = Rect::new(MARK - radius, middle - radius, MARK + radius, middle + radius);
+            painter.fill(area, radius, color(fill));
+        };
+        let radius = MARK + visuals.expansion;
+        let edge = visuals.bg_stroke;
+        if edge.width > 0.0 {
+            disc(painter, radius + edge.width / 2.0, edge.color);
+        }
+        disc(painter, radius - edge.width / 2.0, visuals.bg_fill);
+        if on {
+            disc(painter, DOT, visuals.fg_stroke.color);
+        }
+    }
+
+    /// A [`choice`](Self::choice) laid out as [`entry`](Self::entry) is: `wide` across and `tall` high.
+    pub fn option(self, label: &str, chosen: Signal<usize>, wide: f32, tall: f32) -> View {
+        let name: std::rc::Rc<str> = label.into();
+        radio(label, 1, chosen, move |state, on| {
+            let held = state.clone();
+            let mark = canvas("", Size::new(2.0 * MARK, tall), move |painter, size| self.disc(painter, size.height, &held, on.get()));
+            let text = styled_text(name.to_string(), TextStyle::new(self.size), color(self.tokens.text));
+            let text = sized(Some(wide - 2.0 * MARK - MARK_GAP), None, text);
+            let words = row_with(0.0, Align::Center, [sized(Some(0.0), Some(tall), empty()), text]);
+            sized(Some(wide), Some(tall), row_with(MARK_GAP, Align::Start, [mark, words]))
+        })
+    }
+
+    /// A [`button`](Self::button) filled with `fill`, its name in `ink`: the one a dialog is for.
+    pub fn accented(mut self, label: &str, size: Size, fill: Color32, ink: Color32, on_press: impl Fn() + 'static) -> View {
+        self.picked = fill;
+        self.chosen = ink;
+        self.button(label, size, None, Signal::new(true), on_press)
     }
 
     /// A button that shows the chosen one of `options` and drops a list of them all.

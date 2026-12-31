@@ -27,6 +27,8 @@ pub(crate) struct Control {
     on: Signal<bool>,
     pressed: Signal<bool>,
     text: Signal<String>,
+    /// 1 while the choice it draws is the chosen one.
+    which: Signal<usize>,
     shown: (egui::ViewportId, u64),
 }
 
@@ -36,16 +38,18 @@ fn keep<'a>(
     ui: &egui::Ui,
     id: egui::Id,
     shape: Shape,
-    view: impl FnOnce(&Signal<bool>, &Signal<bool>, &Signal<String>) -> View,
+    view: impl FnOnce(&Signal<bool>, &Signal<bool>, &Signal<String>, &Signal<usize>) -> View,
 ) -> &'a mut Control {
     let fits = kept.get(&id).is_some_and(|c| c.shape == shape && still_shown(ui, c.shown));
     let control = match kept.entry(id) {
         std::collections::hash_map::Entry::Occupied(entry) if fits => entry.into_mut(),
         entry => {
             let (on, pressed, text) = (Signal::new(false), Signal::new(false), Signal::new(String::new()));
-            let view = view(&on, &pressed, &text);
+            let which = Signal::new(0);
+            let view = view(&on, &pressed, &text, &which);
             let view = if shape.enabled { view } else { enabled(false, view) };
-            let control = Box::new(Control { host: nodui_kit_egui::Host::new(view), shape, on, pressed, text, shown: (egui::ViewportId::ROOT, 0) });
+            let control =
+                Box::new(Control { host: nodui_kit_egui::Host::new(view), shape, on, pressed, text, which, shown: (egui::ViewportId::ROOT, 0) });
             match entry {
                 std::collections::hash_map::Entry::Occupied(mut entry) => {
                     entry.insert(control);
@@ -94,7 +98,7 @@ pub(crate) fn choice(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name:
     let size = egui::vec2(words.x + 2.0 * padding.x, (words.y + 2.0 * padding.y).max(ui.spacing().interact_size.y));
     let look = Look::of(ui);
     let shape = Shape { name: name.to_string(), look, size, enabled: true };
-    let control = keep(kept, ui, id, shape, |is_on, pressed, _| {
+    let control = keep(kept, ui, id, shape, |is_on, pressed, _, _| {
         let pressed = pressed.clone();
         look.choice_of(name, Size::new(size.x, size.y), padding.x, is_on.clone(), move || pressed.set(true))
     });
@@ -120,7 +124,7 @@ fn filled(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name: &str, at_l
     let size = egui::vec2(words.x + 2.0 * padding.x, (words.y + around).max(at_least));
     let look = Look::of(ui);
     let shape = Shape { name: name.to_string(), look, size, enabled: true };
-    let control = keep(kept, ui, id, shape, |_, pressed, _| {
+    let control = keep(kept, ui, id, shape, |_, pressed, _, _| {
         let pressed = pressed.clone();
         look.button(name, Size::new(size.x, size.y), None, Signal::new(false), move || pressed.set(true))
     });
@@ -145,12 +149,48 @@ pub(crate) fn opener(
     let mut look = Look::of(ui);
     look.size = text;
     let shape = Shape { name: format!("{name}\u{0}{fill:?}"), look, size, enabled: true };
-    let control = keep(kept, ui, id, shape, |_, pressed, _| {
+    let control = keep(kept, ui, id, shape, |_, pressed, _, _| {
         let pressed = pressed.clone();
         look.opener(name, Size::new(size.x, size.y), padding.x, fill, move || pressed.set(true))
     });
     let response = control.host.show_as(ui, id, size);
     (control.take_press(ui), response)
+}
+
+/// The button a dialog is for, filled with the accent. Says whether it was pressed.
+pub(crate) fn accented(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name: &str) -> bool {
+    let padding = ui.spacing().button_padding;
+    let words = galley_size(ui, name);
+    let size = egui::vec2(words.x + 2.0 * padding.x, (words.y + 2.0 * padding.y).max(ui.spacing().interact_size.y));
+    let look = Look::of(ui);
+    let tokens = crate::theme::Tokens::get(ui.ctx());
+    let shape = Shape { name: name.to_string(), look, size, enabled: true };
+    let control = keep(kept, ui, id, shape, |_, pressed, _, _| {
+        let pressed = pressed.clone();
+        look.accented(name, Size::new(size.x, size.y), tokens.accent, tokens.on_accent, move || pressed.set(true))
+    });
+    control.pressed(ui, id)
+}
+
+/// One of several choices that exclude each other, `on` while it is the chosen one. Says whether
+/// it was chosen.
+pub(crate) fn radio(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name: &str, on: bool) -> bool {
+    let spacing = ui.spacing();
+    let (mark, gap, tall) = (spacing.icon_width, spacing.icon_spacing, spacing.interact_size.y);
+    let text = egui::TextStyle::Body.resolve(ui.style()).size;
+    let words = galley(ui, name, text);
+    let size = egui::vec2(mark + gap + words.x, tall.max(words.y));
+    let mut look = Look::of(ui);
+    look.size = text;
+    let shape = Shape { name: name.to_string(), look, size, enabled: true };
+    let control = keep(kept, ui, id, shape, |_, _, _, which| look.option(name, which.clone(), size.x, size.y));
+    control.which.set(usize::from(on));
+    control.host.show_as(ui, id, size);
+    let chosen = !on && control.which.get() == 1;
+    if chosen {
+        ui.ctx().request_repaint();
+    }
+    chosen
 }
 
 /// A tick box with its name. Says whether it was switched, leaving the new state in `value`.
@@ -176,7 +216,7 @@ pub(crate) fn ticked(
     let mut look = Look::of(ui);
     look.size = text;
     let shape = Shape { name: name.to_string(), look, size, enabled: usable };
-    let control = keep(kept, ui, id, shape, |on, _, _| look.entry(name, on.clone(), Signal::new(false), size.x, size.y));
+    let control = keep(kept, ui, id, shape, |on, _, _, _| look.entry(name, on.clone(), Signal::new(false), size.x, size.y));
     control.on.set(*value);
     let response = control.host.show_as(ui, id, size);
     let now = control.on.get();
@@ -202,7 +242,7 @@ pub(crate) fn committed(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, cu
     let size = egui::vec2(width.min(ui.available_width()), tall);
     let look = Look::of(ui);
     let shape = Shape { name: name.to_string(), look, size, enabled: true };
-    let control = keep(kept, ui, id, shape, |_, _, text| sized(Some(size.x), Some(size.y), look.pane_box(name, text.clone(), size.x)));
+    let control = keep(kept, ui, id, shape, |_, _, text, _| sized(Some(size.x), Some(size.y), look.pane_box(name, text.clone(), size.x)));
     // Read on both sides of drawing it: egui takes the keyboard away on a click elsewhere while
     // the box is being drawn.
     let focused = ui.memory(|m| m.has_focus(id));
@@ -225,7 +265,7 @@ pub(crate) fn field(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name: 
     let size = egui::vec2(width.min(ui.available_width()), tall);
     let look = Look::of(ui);
     let shape = Shape { name: name.to_string(), look, size, enabled: true };
-    let control = keep(kept, ui, id, shape, |_, _, text| {
+    let control = keep(kept, ui, id, shape, |_, _, text, _| {
         // Filled before the field exists, so that all of it starts chosen.
         text.set(value.clone());
         look.dialog_box(name, text.clone(), size.x, first)

@@ -124,6 +124,7 @@ mod sheet_tabs;
 mod show_objects;
 mod shrink_to_fit;
 mod sort_dialog_columns;
+mod spelling_dialog;
 mod status_bar_menu;
 mod support;
 mod symbol_glyphs;
