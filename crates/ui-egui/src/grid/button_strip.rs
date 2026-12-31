@@ -51,7 +51,7 @@ impl ButtonStrip {
                 size = egui::vec2(size.x.max(one.x), size.y + between.y + one.y);
             }
             let pressed = pressed.clone();
-            let button = look.button(name, Size::new(one.x, one.y), flat, *on, move || pressed.set(Some(place)));
+            let button = look.button(name, Size::new(one.x, one.y), flat, Signal::new(*on), move || pressed.set(Some(place)));
             buttons.push(sized(Some(one.x), Some(one.y), button));
         }
         let view = if shape == Shape::Across { row_with(gap.x, Align::Start, buttons) } else { column_with(gap.y, Align::Start, buttons) };

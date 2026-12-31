@@ -9,6 +9,7 @@ use crate::SheetApp;
 use crate::theme::{self, Tokens};
 
 mod chart_axes;
+pub(crate) mod object_list;
 
 /// A task pane is an island beside the sheet's (Nodalia Design), ending level with it. The gap to
 /// the sheet is the sheet's own margin.
@@ -151,26 +152,28 @@ fn selection(app: &mut SheetApp, ui: &mut Ui) {
     if items.is_empty() {
         ui.label(egui::RichText::new(crate::i18n::ui_tr(ui, "There are no shapes, pictures or charts on this sheet.")).italics());
     }
-    let dim = Tokens::get(ui.ctx()).text_dim;
-    for it in items.iter().rev() {
-        let kind = it["kind"].as_str().unwrap_or("").to_string();
-        let id = it["id"].as_u64().unwrap_or(0) as u32;
-        let obj = ObjKind::parse(&kind).map(|k| ObjRef::new(k, id));
-        ui.horizontal(|ui| {
-            let sel = obj.is_some() && app.selected_object == obj;
-            if ui.selectable_label(sel, it["name"].as_str().unwrap_or("")).clicked() {
-                app.selected_object = obj;
-            }
-            if crate::widgets::icon_button(ui, crate::icons::Icon::ChevronUp, dim, "Bring Forward", vec2(18.0, 18.0)).clicked() {
-                app.run_or_alert("arrange.bringForward", json!({"kind": kind, "id": id}));
-            }
-            if crate::widgets::icon_button(ui, crate::icons::Icon::Chevron, dim, "Send Backward", vec2(18.0, 18.0)).clicked() {
-                app.run_or_alert("arrange.sendBackward", json!({"kind": kind, "id": id}));
-            }
-            if crate::widgets::icon_button(ui, crate::icons::Icon::Close, dim, "Delete", vec2(18.0, 18.0)).clicked() {
-                app.run_or_alert("object.delete", json!({"kind": kind, "id": id}));
-            }
-        });
+    let objects: Vec<object_list::Object> = items
+        .iter()
+        .rev()
+        .map(|it| {
+            let kind = it["kind"].as_str().unwrap_or("").to_string();
+            let id = it["id"].as_u64().unwrap_or(0) as u32;
+            let name = it["name"].as_str().unwrap_or("").to_string();
+            let chosen = ObjKind::parse(&kind).is_some_and(|k| app.selected_object == Some(ObjRef::new(k, id)));
+            object_list::Object { kind, id, name, chosen }
+        })
+        .collect();
+    let mut kept = app.object_list.take();
+    let asked = object_list::show(&mut kept, ui, &objects);
+    app.object_list = kept;
+    let Some((row, ask)) = asked else { return };
+    let Some(object) = objects.get(row) else { return };
+    let args = json!({"kind": object.kind, "id": object.id});
+    match ask {
+        object_list::Ask::Select => app.selected_object = ObjKind::parse(&object.kind).map(|k| ObjRef::new(k, object.id)),
+        object_list::Ask::Forward => app.run_or_alert("arrange.bringForward", args),
+        object_list::Ask::Backward => app.run_or_alert("arrange.sendBackward", args),
+        object_list::Ask::Delete => app.run_or_alert("object.delete", args),
     }
 }
 
