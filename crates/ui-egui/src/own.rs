@@ -17,6 +17,10 @@ pub(crate) const ROW: f32 = 24.0;
 /// The width of a box for a short number.
 const NUMBER_WIDTH: f32 = 56.0;
 
+/// The height of a box of several lines, and the lines it holds.
+pub(crate) const AREA: f32 = 70.0;
+const AREA_ROWS: usize = 4;
+
 /// The size of a box for a number that is dragged or written.
 pub(crate) const VALUE: Size = Size::new(40.0, 22.0);
 
@@ -161,15 +165,20 @@ impl Look {
 
     /// A one-line box of text `wide` across, shaped and coloured as the theme's own.
     pub fn line(self, label: &str, text: Signal<String>, wide: f32, first: bool) -> View {
-        self.boxed(label, text, wide, first, None)
+        self.boxed(label, text, wide, first, None, 0)
+    }
+
+    /// A box for a text of several lines, [`AREA`] high.
+    pub fn area(self, label: &str, text: Signal<String>, wide: f32, first: bool) -> View {
+        self.boxed(label, text, wide, first, None, AREA_ROWS)
     }
 
     /// A box for a password: dots, until `shown` is ticked.
     pub fn password(self, label: &str, text: Signal<String>, wide: f32, shown: Signal<bool>) -> View {
-        self.boxed(label, text, wide, false, Some(shown))
+        self.boxed(label, text, wide, false, Some(shown), 0)
     }
 
-    fn boxed(self, label: &str, text: Signal<String>, wide: f32, first: bool, shown: Option<Signal<bool>>) -> View {
+    fn boxed(self, label: &str, text: Signal<String>, wide: f32, first: bool, shown: Option<Signal<bool>>, rows: usize) -> View {
         let t = self.tokens;
         let field = TextField::new(text)
             .label(label)
@@ -183,6 +192,7 @@ impl Look {
             })
             .padding(Point::new(4.0, 2.0));
         let field = if first { field.autofocus() } else { field };
+        let field = if rows > 0 { field.many_lines(rows) } else { field };
         let field = match shown {
             Some(shown) => field.masked(Memo::new(move || !shown.get())),
             None => field,
@@ -195,7 +205,7 @@ impl Look {
             });
             frame(Point::default(), style, empty())
         });
-        sized(Some(wide), Some(BOX), field)
+        sized(Some(wide), Some(if rows > 0 { AREA } else { BOX }), field)
     }
 
     /// A name with a number beside it, that is dragged, stepped or written.

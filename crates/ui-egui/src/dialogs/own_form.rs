@@ -5,7 +5,7 @@ use nodui_kit_core::view::{Align, View, column_with, empty, sized};
 
 use super::{Dialog, Field, Json, json};
 use crate::SheetApp;
-use crate::own::{BESIDE, BOX, HEADING, Look, ROW, VALUE, still_shown, this_pass};
+use crate::own::{AREA, BESIDE, BOX, HEADING, Look, ROW, VALUE, still_shown, this_pass};
 
 /// Space between the lines.
 const GAP: f32 = 2.0;
@@ -44,9 +44,7 @@ pub(super) fn fits(d: &Dialog) -> bool {
         && d.fields.iter().all(|f| match f {
             Field::Check { .. } => true,
             Field::Choice { key, .. } => *key != "pageOrder",
-            // Comments and notes are many lines long.
-            Field::Text { key, .. } => *key != "text",
-            Field::Password { .. } | Field::Number { .. } => true,
+            Field::Text { .. } | Field::Password { .. } | Field::Number { .. } => true,
             Field::Note(text) => !text.contains('\n'),
             _ => false,
         })
@@ -90,7 +88,13 @@ impl OwnForm {
                     let text = Signal::new(shown.clone());
                     let name = language.tr(label);
                     add(&mut lines, look.caption(name), HEADING);
-                    add(&mut lines, look.line(name, text.clone(), WIDE, texts.is_empty() && numbers.is_empty() && d.focus_first_field), BOX);
+                    let first = texts.is_empty() && numbers.is_empty() && d.focus_first_field;
+                    // Comments and notes are many lines long.
+                    if *key == "text" {
+                        add(&mut lines, look.area(name, text.clone(), WIDE, first), AREA);
+                    } else {
+                        add(&mut lines, look.line(name, text.clone(), WIDE, first), BOX);
+                    }
                     texts.push((*key, text, shown));
                 }
                 Field::Number { key, label } => {

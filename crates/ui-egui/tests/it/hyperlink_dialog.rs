@@ -4,6 +4,7 @@ use celdas_engine::core::CellRef;
 use celdas_engine::model::{Cell, Hyperlink};
 use celdas_ui_egui::SheetApp;
 use celdas_ui_egui::control::{Outcome, handle};
+use egui::accesskit::Role;
 use egui_kittest::kittest::Queryable as _;
 use serde_json::{Value as Json, json};
 
@@ -44,8 +45,9 @@ fn existing_external_and_internal_links_prefill_their_fields() {
         assert_eq!(dialog.values["target"], target);
         assert_eq!(dialog.values["text"], "Original label");
         assert_eq!(dialog.values["tooltip"], "Original tip");
-        assert!(h.query_by_label("Display:").is_some());
-        assert!(h.query_by_label("ScreenTip:").is_some());
+        // The boxes themselves, by name: the name over each one is text of its own.
+        assert!(h.query_by_role_and_label(Role::MultilineTextInput, "Display:").is_some());
+        assert!(h.query_by_role_and_label(Role::TextInput, "ScreenTip:").is_some());
     }
 }
 
