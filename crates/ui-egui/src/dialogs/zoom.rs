@@ -4,7 +4,7 @@ use nodui_kit_core::view::{Align, column_with, row_with};
 use super::show::ok_cancel;
 use super::{Dialog, Json, json};
 use crate::SheetApp;
-use crate::own::{Look, ROW};
+use crate::own::{Look, ROW, still_shown, this_pass};
 
 /// Zoom's Magnification presets, as `preset` values and labels, in Excel's order.
 const ZOOM_PRESETS: [(&str, &str); 5] = [("200", "200%"), ("100", "100%"), ("75", "75%"), ("50", "50%"), ("25", "25%")];
@@ -30,7 +30,7 @@ pub(crate) struct ZoomView {
     typed: String,
     look: Look,
     language: crate::i18n::Language,
-    /// The window and pass it was last shown in: after a gap the dialog has been opened again.
+    /// The window and pass it was last shown in.
     shown: (egui::ViewportId, u64),
 }
 
@@ -99,11 +99,9 @@ pub(super) fn zoom(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confir
     let language = crate::i18n::current(ui.ctx());
     let size = egui::TextStyle::Body.resolve(ui.style()).size;
     let look = Look { tokens: crate::theme::Tokens::get(ui.ctx()), size };
-    let now = (ui.ctx().viewport_id(), ui.ctx().cumulative_pass_nr());
-    let kept =
-        app.zoom_view.take().filter(|v| v.look == look && v.language == language && v.shown.0 == now.0 && now.1.saturating_sub(v.shown.1) <= 1);
+    let kept = app.zoom_view.take().filter(|v| v.look == look && v.language == language && still_shown(ui, v.shown));
     let mut view = kept.unwrap_or_else(|| Box::new(ZoomView::new(look, language, percent_of(d))));
-    view.shown = now;
+    view.shown = this_pass(ui);
     view.show(ui, d);
     app.zoom_view = Some(view);
     ok_cancel(ui, confirm, open);
