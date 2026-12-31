@@ -19,6 +19,9 @@ const NUMBER_WIDTH: f32 = 56.0;
 /// The height of the name of a group of choices.
 pub(crate) const HEADING: f32 = 21.0;
 
+/// The height of a box of text.
+pub(crate) const BOX: f32 = 21.0;
+
 /// The radius of the mark of a choice.
 const MARK: f32 = 7.0;
 
@@ -35,6 +38,9 @@ pub(crate) struct Look {
     /// The marks at rest, under the pointer and held down: the same as the theme's, so that a form
     /// looks as it did before it moved.
     marks: [WidgetVisuals; 3],
+    /// The ground and the corners of a box of text.
+    field: Color32,
+    corner: f32,
 }
 
 fn color(c: Color32) -> Color {
@@ -52,6 +58,8 @@ impl Look {
             size: egui::TextStyle::Body.resolve(ui.style()).size,
             strong: visuals.strong_text_color(),
             marks: [w.inactive, w.hovered, w.active],
+            field: visuals.text_edit_bg_color(),
+            corner: f32::from(w.inactive.corner_radius.nw),
         }
     }
 
@@ -139,6 +147,32 @@ impl Look {
             });
             self.marked(mark, label, state.focused.clone())
         })
+    }
+
+    /// A one-line box of text `wide` across, shaped and coloured as the theme's own.
+    pub fn line(self, label: &str, text: Signal<String>, wide: f32, first: bool) -> View {
+        let t = self.tokens;
+        let field = TextField::new(text)
+            .label(label)
+            .style(self.style())
+            .colors(FieldColors { text: color(t.text), hint: color(t.text_dim), selection: color(t.accent_soft), caret: color(t.text) })
+            .padding(Point::new(4.0, 2.0));
+        let field = if first { field.autofocus() } else { field };
+        let field = field.view_with(move |state| {
+            let style = Memo::new(move || FrameStyle {
+                fill: color(self.field),
+                stroke: if state.focused.get() { Stroke { width: 1.0, color: color(t.accent) } } else { Stroke::default() },
+                radius: self.corner,
+            });
+            frame(Point::default(), style, empty())
+        });
+        sized(Some(wide), Some(BOX), field)
+    }
+
+    /// The name over a box.
+    pub fn caption(self, text: &str) -> View {
+        let words = styled_text(text, self.style(), color(self.tokens.text));
+        sized(None, Some(HEADING), row_with(0.0, Align::Center, [sized(Some(0.0), Some(HEADING), empty()), words]))
     }
 
     /// A box for a whole number of up to `digits` figures.
