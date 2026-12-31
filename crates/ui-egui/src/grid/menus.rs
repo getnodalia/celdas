@@ -273,7 +273,9 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
                 && days.iter().filter(|d| date_tree::matches(ui, d, &needle)).all(|d| d.on);
             let mut all_new = all;
             let label = if needle.is_empty() { "(Select All)" } else { "(Select All Search Results)" };
-            if ui.checkbox(&mut all_new, crate::i18n::ui_tr(ui, label)).changed() {
+            let every = [filter_list::Row::plain(crate::i18n::ui_tr(ui, label))];
+            filter_list::show(&mut app.filter_all, ui, every.to_vec(), std::slice::from_mut(&mut all_new), &[]);
+            if all_new != all {
                 for c in checks.iter_mut().filter(|(v, _)| matches(v)) {
                     c.1 = all_new;
                 }
@@ -284,8 +286,8 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
             // Full width: shrunk to the longest value, the scroll bar sat mid-menu and the wheel only
             // worked over the values themselves (#432).
             egui::ScrollArea::vertical().max_height(220.0).auto_shrink([false, true]).show(ui, |ui| {
-                date_tree::show(ui, &mut days, &mut open_nodes, &needle);
-                filter_list::show(&mut app.filter_list, ui, checks.iter_mut().filter(|(v, _)| matches(v)));
+                date_tree::show(&mut app.filter_tree, ui, &mut days, &mut open_nodes, &needle);
+                filter_list::values(&mut app.filter_list, ui, checks.iter_mut().filter(|(v, _)| matches(v)));
             });
             ui.ctx().data_mut(|d| {
                 d.insert_temp(key, checks.clone());

@@ -309,7 +309,10 @@ pub struct SheetApp {
     zoom_view: Option<Box<dialogs::ZoomView>>,
     /// The components of an open form that has moved to Nodui's own.
     own_form: Option<Box<dialogs::OwnForm>>,
+    /// The filter menu's lists: its values, its date tree and "Select All".
     filter_list: Option<Box<grid::filter_list::FilterList>>,
+    filter_tree: Option<Box<grid::filter_list::FilterList>>,
+    filter_all: Option<Box<grid::filter_list::FilterList>>,
     /// The File tab's Backstage view, when open (UI-only; replaces the ribbon, grid and tabs).
     pub backstage: Option<backstage::Backstage>,
     /// The Start screen shows because no workbook has been opened yet (see [`SheetApp::start`]).

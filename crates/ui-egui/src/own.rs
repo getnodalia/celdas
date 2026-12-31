@@ -346,16 +346,44 @@ impl Look {
         })
     }
 
-    /// A tick box of a list, as egui draws it: as wide as the list, `tall` high, its name on as
-    /// many lines as it takes.
-    pub fn entry(self, label: &str, checked: Signal<bool>, wide: f32, tall: f32) -> View {
+    /// A tick box of a list, as egui draws it: `wide` across and `tall` high, its name on as many
+    /// lines as it takes, with a dash while `mixed`.
+    pub fn entry(self, label: &str, checked: Signal<bool>, mixed: Signal<bool>, wide: f32, tall: f32) -> View {
         let name: std::rc::Rc<str> = label.into();
         toggle(label, checked, move |state, on| {
-            let mark = canvas("", Size::new(2.0 * MARK, tall), move |painter, size| self.tick(painter, size.height, &state, &on));
+            let mixed = mixed.clone();
+            let mark = canvas("", Size::new(2.0 * MARK, tall), move |painter, size| {
+                self.tick(painter, size.height, &state, &on);
+                if mixed.get() && !on.get() {
+                    let middle = size.height / 2.0;
+                    let pen = self.mark(state.hovered.get(), state.pressed.get()).fg_stroke;
+                    let dash = [Point::new(3.0, middle), Point::new(11.0, middle)];
+                    painter.line(dash.to_vec(), Stroke { width: pen.width, color: color(pen.color) });
+                }
+            });
             let text = styled_text(name.to_string(), TextStyle::new(self.size), color(self.tokens.text));
             let text = sized(Some(wide - 2.0 * MARK - MARK_GAP), None, text);
             let words = row_with(0.0, Align::Center, [sized(Some(0.0), Some(tall), empty()), text]);
             sized(Some(wide), Some(tall), row_with(MARK_GAP, Align::Start, [mark, words]))
+        })
+    }
+
+    /// The triangle of a year or a month, pointing down while what it holds is listed.
+    pub fn triangle(self, open: bool, wide: f32, tall: f32, state: PressState) -> View {
+        canvas("", Size::new(wide, tall), move |painter, size| {
+            let visuals = self.mark(state.hovered.get(), state.pressed.get());
+            let sign = if open { "⏷" } else { "⏵" };
+            let words = painter.lay(&Paragraph {
+                text: sign,
+                size: self.size,
+                face: crate::ink::face(&egui::FontId::proportional(self.size)),
+                wrap_width: f32::INFINITY,
+                align: Aligned::Start,
+                direction: Direction::Auto,
+            });
+            let area = words.bounds();
+            let at = Point::new((size.width - area.width()) / 2.0, (size.height - area.height()) / 2.0);
+            painter.laid(at, 0.0, words, color(visuals.fg_stroke.color));
         })
     }
 
