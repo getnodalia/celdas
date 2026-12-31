@@ -2,7 +2,8 @@
 
 use std::sync::Arc;
 
-use celdas_core::{CellError, CellRef, MAX_COLS, MAX_ROWS, RangeRef};
+use celdas_core::{CellError, CellRef, RangeRef};
+use nodalia_sheet::formula as grid;
 use serde::{Deserialize, Serialize};
 
 /// One end of a reference, with `$` anchors.
@@ -28,6 +29,39 @@ pub enum RefKind {
     Rows(u32, bool, u32, bool),
     /// Whole columns `A:C`.
     Cols(u32, bool, u32, bool),
+}
+
+// Keep the workbook's serializable types independent of the shared engine.
+impl From<Anchor> for grid::Anchor {
+    fn from(a: Anchor) -> Self {
+        Self { row: a.row, col: a.col, row_abs: a.row_abs, col_abs: a.col_abs }
+    }
+}
+
+impl From<grid::Anchor> for Anchor {
+    fn from(a: grid::Anchor) -> Self {
+        Self { row: a.row, col: a.col, row_abs: a.row_abs, col_abs: a.col_abs }
+    }
+}
+
+impl RefKind {
+    pub(crate) fn grid(&self) -> grid::RefKind {
+        match *self {
+            Self::Cell(a) => grid::RefKind::Cell(a.into()),
+            Self::Range(a, b) => grid::RefKind::Range(a.into(), b.into()),
+            Self::Rows(a, x, b, y) => grid::RefKind::Rows(a, x, b, y),
+            Self::Cols(a, x, b, y) => grid::RefKind::Cols(a, x, b, y),
+        }
+    }
+
+    pub(crate) fn shifted(&self, dr: i64, dc: i64, mode: grid::Shift) -> Option<Self> {
+        Some(match self.grid().shifted(dr, dc, mode)? {
+            grid::RefKind::Cell(a) => Self::Cell(a.into()),
+            grid::RefKind::Range(a, b) => Self::Range(a.into(), b.into()),
+            grid::RefKind::Rows(a, x, b, y) => Self::Rows(a, x, b, y),
+            grid::RefKind::Cols(a, x, b, y) => Self::Cols(a, x, b, y),
+        })
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -369,8 +403,4 @@ impl PartialEq for Expr {
         };
         equal && right_operands.into_iter().rev().all(|(b1, b2)| b1 == b2)
     }
-}
-
-pub(crate) fn clamp_anchor(row: i64, col: i64) -> Option<(u32, u32)> {
-    if (0..MAX_ROWS as i64).contains(&row) && (0..MAX_COLS as i64).contains(&col) { Some((row as u32, col as u32)) } else { None }
 }

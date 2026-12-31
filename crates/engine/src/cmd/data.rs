@@ -24,9 +24,9 @@ mod sort;
 mod tools;
 mod validation;
 
+pub use filter::{FilterDay, date_groups, filter_date_list, filter_values, filters_dates, filters_numbers};
 pub(crate) use filter::{apply_filter, grow_autofilter};
 use filter::{clear_filter, filter_by, reapply, toggle_filter};
-pub use filter::{filter_values, filters_dates};
 use grouping::{detail, group, outline_settings, show_levels, subtotal};
 pub use sort::sort_context;
 use sort::{quick_sort, sort};

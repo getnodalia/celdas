@@ -17,9 +17,9 @@ pub const MAX_LINES: usize = 5;
 pub const MAX_DRAG_LINES: usize = 100;
 /// How far the bar's bottom edge reaches up into the bar as a resize handle (its bottom margin).
 const HANDLE: f32 = 4.0;
-/// What an expanded bar leaves below it: the status bar (26) and sheet tabs (32), and the
+/// What an expanded bar leaves below it: the status bar (28) and sheet tabs (32), and the
 /// worksheet's column headings and two rows, so the grid never disappears in a short window.
-const KEEP_BELOW: f32 = 26.0 + 32.0 + crate::grid::COL_HEADER_H + 2.0 * celdas_engine::model::DEFAULT_ROW_HEIGHT;
+const KEEP_BELOW: f32 = 28.0 + 32.0 + crate::grid::COL_HEADER_H + 2.0 * celdas_engine::model::DEFAULT_ROW_HEIGHT;
 /// The bar's height at one line.
 const ONE_LINE: f32 = 30.0;
 /// What the bar adds around the field's rows: the panel's margins (3 + 3), the field's (3 + 3)

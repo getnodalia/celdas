@@ -522,3 +522,50 @@ Settings…	Instellingen…
 Quit Celdas	Celdas afsluiten
 blank translation for {english:?}	lege vertaling voor {english:?}
 empty translation for {english:?}	lege vertaling voor {english:?}
+Month|January	Januari
+Month|February	Februari
+Month|March	Maart
+Month|April	April
+Month|May	Mei
+Month|June	Juni
+Month|July	Juli
+Month|August	Augustus
+Month|September	September
+Month|October	Oktober
+Month|November	November
+Month|December	December
+Expand {name}	{name} uitvouwen
+Collapse {name}	{name} samenvouwen
+Text Filters	Tekstfilters
+Number Filters	Getalfilters
+Equals…	Is gelijk aan…
+Does Not Equal…	Is niet gelijk aan…
+Begins With…	Begint met…
+Ends With…	Eindigt op…
+Contains…	Bevat…
+Does Not Contain…	Bevat niet…
+Custom Filter…	Aangepast filter…
+Greater Than Or Equal To…	Is groter dan of gelijk aan…
+Less Than Or Equal To…	Is kleiner dan of gelijk aan…
+Before…	Vóór…
+After…	Na…
+Top 10…	Top 10…
+Custom AutoFilter	Aangepast AutoFilter
+Top 10 AutoFilter	Top 10 AutoFilter
+Show rows where:	Rijen weergeven waarin:
+Use ? for any one character and * for any run of characters.	Gebruik ? voor één willekeurig teken en * voor een reeks tekens.
+does not equal	is niet gelijk aan
+is greater than or equal to	is groter dan of gelijk aan
+is less than or equal to	is kleiner dan of gelijk aan
+is after	is na
+is after or equal to	is na of gelijk aan
+is before	is vóór
+is before or equal to	is vóór of gelijk aan
+begins with	begint met
+does not begin with	begint niet met
+ends with	eindigt op
+does not end with	eindigt niet op
+does not contain	bevat niet
+And	En
+Or	Of
+Items	Items

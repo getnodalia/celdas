@@ -522,3 +522,50 @@ Settings…	설정…
 Quit Celdas	Celdas 종료
 blank translation for {english:?}	{english:?}의 빈 번역
 empty translation for {english:?}	{english:?}의 빈 번역
+Month|January	1월
+Month|February	2월
+Month|March	3월
+Month|April	4월
+Month|May	5월
+Month|June	6월
+Month|July	7월
+Month|August	8월
+Month|September	9월
+Month|October	10월
+Month|November	11월
+Month|December	12월
+Expand {name}	{name} 펼치기
+Collapse {name}	{name} 접기
+Text Filters	텍스트 필터
+Number Filters	숫자 필터
+Equals…	같음…
+Does Not Equal…	같지 않음…
+Begins With…	시작 문자…
+Ends With…	끝 문자…
+Contains…	포함…
+Does Not Contain…	포함하지 않음…
+Custom Filter…	사용자 지정 필터…
+Greater Than Or Equal To…	크거나 같음…
+Less Than Or Equal To…	작거나 같음…
+Before…	이전…
+After…	이후…
+Top 10…	상위 10…
+Custom AutoFilter	사용자 지정 자동 필터
+Top 10 AutoFilter	상위 10 자동 필터
+Show rows where:	찾을 조건:
+Use ? for any one character and * for any run of characters.	? 는 한 문자를, * 는 여러 문자를 나타냅니다.
+does not equal	같지 않음
+is greater than or equal to	크거나 같음
+is less than or equal to	작거나 같음
+is after	이후
+is after or equal to	이후 또는 같음
+is before	이전
+is before or equal to	이전 또는 같음
+begins with	시작 문자
+does not begin with	시작 문자가 아님
+ends with	끝 문자
+does not end with	끝 문자가 아님
+does not contain	포함하지 않음
+And	그리고
+Or	또는
+Items	항목

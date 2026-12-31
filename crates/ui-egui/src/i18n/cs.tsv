@@ -522,3 +522,50 @@ Settings…	Nastavení…
 Quit Celdas	Ukončit Celdas
 blank translation for {english:?}	prázdný překlad pro {english:?}
 empty translation for {english:?}	prázdný překlad pro {english:?}
+Month|January	Leden
+Month|February	Únor
+Month|March	Březen
+Month|April	Duben
+Month|May	Květen
+Month|June	Červen
+Month|July	Červenec
+Month|August	Srpen
+Month|September	Září
+Month|October	Říjen
+Month|November	Listopad
+Month|December	Prosinec
+Expand {name}	Rozbalit {name}
+Collapse {name}	Sbalit {name}
+Text Filters	Filtry textu
+Number Filters	Filtry čísel
+Equals…	Rovná se…
+Does Not Equal…	Nerovná se…
+Begins With…	Začíná na…
+Ends With…	Končí na…
+Contains…	Obsahuje…
+Does Not Contain…	Neobsahuje…
+Custom Filter…	Vlastní filtr…
+Greater Than Or Equal To…	Větší nebo rovno…
+Less Than Or Equal To…	Menší nebo rovno…
+Before…	Před…
+After…	Po…
+Top 10…	Prvních 10…
+Custom AutoFilter	Vlastní automatický filtr
+Top 10 AutoFilter	Automatický filtr prvních 10
+Show rows where:	Zobrazit řádky, kde:
+Use ? for any one character and * for any run of characters.	Znak ? nahrazuje jeden libovolný znak a * libovolný počet znaků.
+does not equal	nerovná se
+is greater than or equal to	je větší nebo rovno
+is less than or equal to	je menší nebo rovno
+is after	je po
+is after or equal to	je po nebo rovno
+is before	je před
+is before or equal to	je před nebo rovno
+begins with	začíná na
+does not begin with	nezačíná na
+ends with	končí na
+does not end with	nekončí na
+does not contain	neobsahuje
+And	A
+Or	Nebo
+Items	Položky

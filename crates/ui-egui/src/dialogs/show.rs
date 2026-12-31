@@ -21,6 +21,7 @@ use celdas_engine::model::PageOrder;
 pub(crate) fn build_params(d: &Dialog) -> Json {
     let mut v = Json::Object(d.values.clone());
     match d.name.as_str() {
+        "customAutoFilter" | "top10Filter" => v = super::autofilter::params(&d.name, &d.values),
         "insertLink" => {
             if d.original_link_text.as_deref().is_some_and(|text| d.values.get("text").and_then(Json::as_str) == Some(text))
                 && let Some(m) = v.as_object_mut()
@@ -157,6 +158,7 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
         "recommendedCharts" => 600.0,
         "analysisToolPak" => 420.0,
         "solver" => 460.0,
+        "customAutoFilter" => 400.0,
         "assignAction" => 440.0,
         "zoom" => 220.0,
         "pasteSpecial" => 480.0,
@@ -196,7 +198,7 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                 "insertFunction" => insert_function(app, ui, &mut d, &mut confirm),
                 "find" => find(app, ui, &mut d),
                 "goTo" => go_to(app, ui, &mut d, &mut confirm),
-                "zoom" => zoom(ui, &mut d, &mut confirm, &mut open),
+                "zoom" => zoom(app, ui, &mut d, &mut confirm, &mut open),
                 "sort" => sort(app, ui, &mut d, &mut confirm),
                 "nameManager" => name_manager(app, ui, &mut d, &mut open),
                 "pasteName" => paste_name(app, ui, &mut d, &mut confirm, &mut open),
@@ -204,6 +206,8 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                 "recommendedCharts" => recommended_charts(app, ui, &mut d, &mut confirm, &mut open),
                 "selectData" => select_data(app, ui, &mut d, &mut confirm, &mut open),
                 "commandSearch" => command_search(app, ui, &mut d, &mut confirm),
+                "customAutoFilter" => super::autofilter::custom(ui, &mut d, &mut confirm, &mut open),
+                "top10Filter" => super::autofilter::top(ui, &mut d, &mut confirm, &mut open),
                 "goalSeek" => goal_seek(app, ui, &mut d, &mut confirm, &mut open),
                 "equation" => crate::equation::editor(app, ui, &mut d, &mut confirm, &mut open),
                 "pasteSpecial" => paste_special(app, ui, &mut d, &mut confirm, &mut open),
@@ -532,8 +536,12 @@ pub(super) fn ok_cancel(ui: &mut egui::Ui, confirm: &mut bool, open: &mut bool) 
     });
 }
 
-fn form(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
-    form_fields(app, ui, d);
+fn form(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
+    if super::own_form::fits(d) {
+        super::own_form::own_form(app, ui, d);
+    } else {
+        form_fields(app, ui, d);
+    }
     ok_cancel(ui, confirm, open);
 }
 

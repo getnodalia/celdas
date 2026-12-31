@@ -2079,3 +2079,50 @@ File name:	Filnamn:
 The number is not valid.	Talet är inte giltigt.
 The reference is not valid.	Referensen är inte giltig.
 The entry is not valid.	Posten är inte giltig.
+Month|January	Januari
+Month|February	Februari
+Month|March	Mars
+Month|April	April
+Month|May	Maj
+Month|June	Juni
+Month|July	Juli
+Month|August	Augusti
+Month|September	September
+Month|October	Oktober
+Month|November	November
+Month|December	December
+Expand {name}	Expandera {name}
+Collapse {name}	Komprimera {name}
+Text Filters	Textfilter
+Number Filters	Talfilter
+Equals…	Är lika med…
+Does Not Equal…	Är inte lika med…
+Begins With…	Börjar med…
+Ends With…	Slutar med…
+Contains…	Innehåller…
+Does Not Contain…	Innehåller inte…
+Custom Filter…	Anpassat filter…
+Greater Than Or Equal To…	Är större än eller lika med…
+Less Than Or Equal To…	Är mindre än eller lika med…
+Before…	Före…
+After…	Efter…
+Top 10…	De 10 översta…
+Custom AutoFilter	Anpassat autofilter
+Top 10 AutoFilter	Autofilter för de 10 översta
+Show rows where:	Visa rader där:
+Use ? for any one character and * for any run of characters.	Använd ? för ett valfritt tecken och * för en valfri teckenföljd.
+does not equal	är inte lika med
+is greater than or equal to	är större än eller lika med
+is less than or equal to	är mindre än eller lika med
+is after	är efter
+is after or equal to	är efter eller lika med
+is before	är före
+is before or equal to	är före eller lika med
+begins with	börjar med
+does not begin with	börjar inte med
+ends with	slutar med
+does not end with	slutar inte med
+does not contain	innehåller inte
+And	Och
+Or	Eller
+Items	Objekt

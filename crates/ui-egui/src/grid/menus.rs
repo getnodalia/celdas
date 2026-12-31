@@ -1,8 +1,10 @@
+use super::date_tree;
 use super::editor::popup_dismissed;
 use super::geo::Geo;
 use super::tables::filter_table_range;
 use super::{Arc, Drag, FillTag, RangeRef, Rect, Sense, Sheet, SheetApp, Stroke, Tokens, col_to_letters, json, pos2, vec2};
 use crate::macro_bars::Extra;
+use celdas_engine::cmd::data::FilterDay;
 
 /// The periods of the filter menu of a column of dates, and their labels.
 pub(crate) const DATE_FILTERS: [(&str, &str); 16] = [
@@ -36,7 +38,7 @@ fn period_now(sh: &Sheet, col: u32) -> Option<String> {
 
 /// "Date Filters" and, once it is open, the periods in place of the list of values. The one that
 /// was picked is what the column shows.
-fn date_filters(ui: &mut egui::Ui, open: &mut bool, now: Option<&str>) -> Option<&'static str> {
+fn date_filters(ui: &mut egui::Ui, open: &mut bool, now: Option<&str>, preset: &mut Option<Preset>) -> Option<&'static str> {
     if ui.selectable_label(*open, crate::i18n::ui_tr(ui, "Date Filters")).clicked() {
         *open = !*open;
     }
@@ -44,8 +46,14 @@ fn date_filters(ui: &mut egui::Ui, open: &mut bool, now: Option<&str>) -> Option
         return None;
     }
     let mut picked = None;
-    egui::ScrollArea::vertical().max_height(240.0).auto_shrink([false, true]).show(ui, |ui| {
+    egui::ScrollArea::vertical().max_height(rows_height(ui)).auto_shrink([false, true]).show(ui, |ui| {
         ui.with_layout(egui::Layout::top_down_justified(egui::Align::LEFT), |ui| {
+            for (label, row) in DATE_CONDITIONS {
+                if ui.selectable_label(false, crate::i18n::ui_tr(ui, label)).clicked() {
+                    *preset = Some(row);
+                }
+            }
+            ui.separator();
             for (period, label) in DATE_FILTERS {
                 if ui.selectable_label(now == Some(period), crate::i18n::ui_tr(ui, label)).clicked() {
                     picked = Some(period);
@@ -54,6 +62,88 @@ fn date_filters(ui: &mut egui::Ui, open: &mut bool, now: Option<&str>) -> Option
         });
     });
     picked
+}
+
+/// What a row of Text, Number or Date Filters does.
+#[derive(Clone, Copy)]
+enum Preset {
+    /// Opens Custom AutoFilter with these operators ([`crate::dialogs::autofilter`]).
+    Conditions(&'static str, &'static str),
+    /// Opens Custom AutoFilter showing the column's filter.
+    Custom,
+    Top,
+    Average(bool),
+}
+
+const TEXT_FILTERS: [(&str, Preset); 7] = [
+    ("Equals…", Preset::Conditions("eq", "")),
+    ("Does Not Equal…", Preset::Conditions("ne", "")),
+    ("Begins With…", Preset::Conditions("begins", "")),
+    ("Ends With…", Preset::Conditions("ends", "")),
+    ("Contains…", Preset::Conditions("contains", "")),
+    ("Does Not Contain…", Preset::Conditions("notContains", "")),
+    ("Custom Filter…", Preset::Custom),
+];
+
+const NUMBER_FILTERS: [(&str, Preset); 11] = [
+    ("Equals…", Preset::Conditions("eq", "")),
+    ("Does Not Equal…", Preset::Conditions("ne", "")),
+    ("Greater Than…", Preset::Conditions("gt", "")),
+    ("Greater Than Or Equal To…", Preset::Conditions("ge", "")),
+    ("Less Than…", Preset::Conditions("lt", "")),
+    ("Less Than Or Equal To…", Preset::Conditions("le", "")),
+    ("Between…", Preset::Conditions("ge", "le")),
+    ("Top 10…", Preset::Top),
+    ("Above Average", Preset::Average(true)),
+    ("Below Average", Preset::Average(false)),
+    ("Custom Filter…", Preset::Custom),
+];
+
+/// The conditions of Date Filters, listed above its periods.
+const DATE_CONDITIONS: [(&str, Preset); 5] = [
+    ("Equals…", Preset::Conditions("eq", "")),
+    ("Before…", Preset::Conditions("lt", "")),
+    ("After…", Preset::Conditions("gt", "")),
+    ("Between…", Preset::Conditions("ge", "le")),
+    ("Custom Filter…", Preset::Custom),
+];
+
+/// The height of the rows of Text, Number and Date Filters: all of them where the window has room,
+/// leaving what is above and below them in view where it hasn't.
+fn rows_height(ui: &egui::Ui) -> f32 {
+    (ui.ctx().content_rect().height() - 260.0).clamp(160.0, 360.0)
+}
+
+/// The "Text Filters" or "Number Filters" line and, while `open`, its rows. Gives the row picked.
+fn value_filters(ui: &mut egui::Ui, open: &mut bool, title: &str, rows: &[(&str, Preset)]) -> Option<Preset> {
+    if ui.selectable_label(*open, crate::i18n::ui_tr(ui, title)).clicked() {
+        *open = !*open;
+    }
+    if !*open {
+        return None;
+    }
+    let mut picked = None;
+    egui::ScrollArea::vertical().max_height(rows_height(ui)).auto_shrink([false, true]).show(ui, |ui| {
+        ui.with_layout(egui::Layout::top_down_justified(egui::Align::LEFT), |ui| {
+            for (label, preset) in rows {
+                if ui.selectable_label(false, crate::i18n::ui_tr(ui, label)).clicked() {
+                    picked = Some(*preset);
+                }
+            }
+        });
+    });
+    picked
+}
+
+/// Runs a row of Text, Number or Date Filters on column `col`: at once, or through its dialog.
+fn run_preset(app: &mut SheetApp, col: u32, kind: &str, preset: Preset) {
+    let column = col_to_letters(col);
+    match preset {
+        Preset::Conditions(op1, op2) => app.open_dialog("customAutoFilter", json!({"column": column, "kind": kind, "op1": op1, "op2": op2})),
+        Preset::Custom => app.open_dialog("customAutoFilter", json!({"column": column, "kind": kind})),
+        Preset::Top => app.open_dialog("top10Filter", json!({"column": column})),
+        Preset::Average(above) => app.run_or_alert("data.filterBy", json!({"column": column, "aboveAverage": above})),
+    }
 }
 
 /// Draws the filter-header popup: sort, search/select-all, apply/clear, a lazily installed table autofilter, new-open search focus and dismissal.
@@ -84,12 +174,14 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
         }
     }
     let wb = app.session.active().map(|d| d.wb.clone()).unwrap_or(wb);
-    let values = celdas_engine::cmd::data::filter_values(&wb, si, col);
     let dates = celdas_engine::cmd::data::filters_dates(&wb, si, col);
     let period = wb.sheet(si).and_then(|sh| period_now(sh, col));
     let dates_key = egui::Id::unique(("filter_dates", col));
+    let presets_key = egui::Id::unique(("filter_presets", col));
     let key = egui::Id::unique(("filter_sel", col));
     let search_key = egui::Id::unique(("filter_search", col));
+    let days_key = egui::Id::unique(("filter_days", col));
+    let open_key = egui::Id::unique(("filter_open", col));
     let buttons_key = egui::Id::unique(("filter_buttons", col));
     // Enter is the menu's OK, as in Excel: taken before the search box (which would only drop its
     // focus) and the value checkboxes (which would toggle) see it. A focused button keeps it as its click.
@@ -114,8 +206,13 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
             ui.separator();
             if dates {
                 let mut open = ui.ctx().data_mut(|d| d.get_temp(dates_key)).unwrap_or(period.is_some());
-                if let Some(period) = date_filters(ui, &mut open, period.as_deref()) {
+                let mut preset = None;
+                if let Some(period) = date_filters(ui, &mut open, period.as_deref(), &mut preset) {
                     let _ = app.run("data.filterBy", json!({"column": col_to_letters(col), "period": period}));
+                    close = true;
+                }
+                if let Some(preset) = preset {
+                    run_preset(app, col, crate::dialogs::autofilter::KIND_DATE, preset);
                     close = true;
                 }
                 ui.ctx().data_mut(|d| d.insert_temp(dates_key, open));
@@ -128,9 +225,41 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
                     }
                     return;
                 }
+            } else {
+                let (title, kind, rows): (&str, &str, &[(&str, Preset)]) = if celdas_engine::cmd::data::filters_numbers(&wb, si, col) {
+                    ("Number Filters", crate::dialogs::autofilter::KIND_NUMBER, &NUMBER_FILTERS)
+                } else {
+                    ("Text Filters", crate::dialogs::autofilter::KIND_TEXT, &TEXT_FILTERS)
+                };
+                let mut open = ui.ctx().data_mut(|d| d.get_temp(presets_key)).unwrap_or(false);
+                if let Some(preset) = value_filters(ui, &mut open, title, rows) {
+                    run_preset(app, col, kind, preset);
+                    close = true;
+                }
+                ui.ctx().data_mut(|d| d.insert_temp(presets_key, open));
+                ui.separator();
+                // Like the date periods, the rows take the place of the value list while open.
+                if open {
+                    ui.ctx().data_mut(|d| d.insert_temp(buttons_key, vec![ascending.id, descending.id]));
+                    return;
+                }
             }
             ui.label(egui::RichText::new(crate::i18n::ui_tr(ui, "Filter")).strong());
-            let mut checks: Vec<(String, bool)> = ui.ctx().data_mut(|d| d.get_temp::<Vec<(String, bool)>>(key)).unwrap_or(values.clone());
+            let mut checks: Option<Vec<(String, bool)>> = ui.ctx().data_mut(|d| d.get_temp(key));
+            // A column of dates lists its days as a tree, and apart from it what is not a date.
+            let mut days: Option<Vec<FilterDay>> = ui.ctx().data_mut(|d| d.get_temp(days_key));
+            let mut open_nodes: date_tree::Open = ui.ctx().data_mut(|d| d.get_temp(open_key)).unwrap_or_default();
+            if checks.is_none() {
+                if dates {
+                    let (list, others) = celdas_engine::cmd::data::filter_date_list(&wb, si, col);
+                    days = Some(list);
+                    checks = Some(others);
+                } else {
+                    checks = Some(celdas_engine::cmd::data::filter_values(&wb, si, col));
+                }
+            }
+            let mut checks = checks.unwrap_or_default();
+            let mut days = days.unwrap_or_default();
             // A search narrows the list; Select All and Apply then only cover the matches.
             let mut search: String = ui.ctx().data_mut(|d| d.get_temp(search_key)).unwrap_or_default();
             let field = ui.add(egui::TextEdit::singleline(&mut search).hint_text(crate::i18n::ui_tr(ui, "Search")).desired_width(f32::INFINITY));
@@ -139,17 +268,22 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
             }
             let needle = search.trim().to_lowercase();
             let matches = |v: &str| needle.is_empty() || v.to_lowercase().contains(&needle);
-            let all = checks.iter().filter(|(v, _)| matches(v)).all(|(_, b)| *b);
+            let all = checks.iter().filter(|(v, _)| matches(v)).all(|(_, b)| *b)
+                && days.iter().filter(|d| date_tree::matches(ui, d, &needle)).all(|d| d.on);
             let mut all_new = all;
             let label = if needle.is_empty() { "(Select All)" } else { "(Select All Search Results)" };
             if ui.checkbox(&mut all_new, crate::i18n::ui_tr(ui, label)).changed() {
                 for c in checks.iter_mut().filter(|(v, _)| matches(v)) {
                     c.1 = all_new;
                 }
+                for d in date_tree::listed_mut(ui, &mut days, &needle) {
+                    d.on = all_new;
+                }
             }
             // Full width: shrunk to the longest value, the scroll bar sat mid-menu and the wheel only
             // worked over the values themselves (#432).
             egui::ScrollArea::vertical().max_height(220.0).auto_shrink([false, true]).show(ui, |ui| {
+                date_tree::show(ui, &mut days, &mut open_nodes, &needle);
                 for (v, on) in checks.iter_mut().filter(|(v, _)| matches(v)) {
                     ui.checkbox(on, v.as_str());
                 }
@@ -157,8 +291,14 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
             ui.ctx().data_mut(|d| {
                 d.insert_temp(key, checks.clone());
                 d.insert_temp(search_key, search.clone());
+                if dates {
+                    d.insert_temp(days_key, days.clone());
+                    d.insert_temp(open_key, open_nodes.clone());
+                }
             });
+            // While searching, only what the search lists stays.
             let checks: Vec<(String, bool)> = checks.iter().map(|(v, on)| (v.clone(), *on && matches(v))).collect();
+            let days: Vec<FilterDay> = days.iter().map(|d| FilterDay { on: d.on && date_tree::matches(ui, d, &needle), ..d.clone() }).collect();
             ui.separator();
             ui.horizontal(|ui| {
                 let clear = ui.button(crate::i18n::ui_tr(ui, "Clear Filter"));
@@ -167,17 +307,21 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
                     close = true;
                 }
                 // Nothing checked would hide every row, so Enter (unlike a click on Apply) does nothing then.
-                let any = checks.iter().any(|(_, on)| *on);
+                let any = checks.iter().any(|(_, on)| *on) || days.iter().any(|d| d.on);
                 let apply = ui.button(crate::i18n::ui_tr(ui, "Apply"));
                 ui.ctx().data_mut(|d| d.insert_temp(buttons_key, vec![ascending.id, descending.id, clear.id, apply.id]));
                 if apply.clicked() || (enter && any) {
                     let blanks = checks.iter().any(|(v, on)| v == "(Blanks)" && *on);
                     let vals: Vec<String> = checks.iter().filter(|(v, on)| *on && v != "(Blanks)").map(|(v, _)| v.clone()).collect();
-                    let p = if checks.iter().all(|(_, b)| *b) {
+                    let mut p = if checks.iter().all(|(_, b)| *b) && days.iter().all(|d| d.on) {
                         json!({"column": col_to_letters(col), "clear": true})
                     } else {
                         json!({"column": col_to_letters(col), "values": vals, "blanks": blanks})
                     };
+                    let groups = celdas_engine::cmd::data::date_groups(&days);
+                    if !groups.is_empty() && p.get("clear").is_none() {
+                        p["dates"] = json!(groups);
+                    }
                     let _ = app.run("data.filterBy", p);
                     close = true;
                 }
@@ -189,6 +333,9 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
             d.remove::<Vec<(String, bool)>>(key);
             d.remove::<String>(search_key);
             d.remove::<bool>(dates_key);
+            d.remove::<bool>(presets_key);
+            d.remove::<Vec<FilterDay>>(days_key);
+            d.remove::<date_tree::Open>(open_key);
             d.remove::<Vec<egui::Id>>(buttons_key);
         });
         app.grid.filter_menu = None;

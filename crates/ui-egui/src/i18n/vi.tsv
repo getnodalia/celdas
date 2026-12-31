@@ -522,3 +522,50 @@ Settings…	Cài đặt…
 Quit Celdas	Thoát Celdas
 blank translation for {english:?}	bản dịch trống cho {english:?}
 empty translation for {english:?}	bản dịch rỗng cho {english:?}
+Month|January	Tháng Một
+Month|February	Tháng Hai
+Month|March	Tháng Ba
+Month|April	Tháng Tư
+Month|May	Tháng Năm
+Month|June	Tháng Sáu
+Month|July	Tháng Bảy
+Month|August	Tháng Tám
+Month|September	Tháng Chín
+Month|October	Tháng Mười
+Month|November	Tháng Mười Một
+Month|December	Tháng Mười Hai
+Expand {name}	Mở rộng {name}
+Collapse {name}	Thu gọn {name}
+Text Filters	Bộ lọc Văn bản
+Number Filters	Bộ lọc Số
+Equals…	Bằng…
+Does Not Equal…	Không Bằng…
+Begins With…	Bắt đầu Bằng…
+Ends With…	Kết thúc Bằng…
+Contains…	Chứa…
+Does Not Contain…	Không Chứa…
+Custom Filter…	Bộ lọc Tùy chỉnh…
+Greater Than Or Equal To…	Lớn hơn hoặc Bằng…
+Less Than Or Equal To…	Nhỏ hơn hoặc Bằng…
+Before…	Trước…
+After…	Sau…
+Top 10…	10 Mục đầu…
+Custom AutoFilter	Tự động Lọc Tùy chỉnh
+Top 10 AutoFilter	Tự động Lọc 10 Mục đầu
+Show rows where:	Hiện các hàng mà:
+Use ? for any one character and * for any run of characters.	Dùng ? cho một ký tự bất kỳ và * cho một chuỗi ký tự bất kỳ.
+does not equal	không bằng
+is greater than or equal to	lớn hơn hoặc bằng
+is less than or equal to	nhỏ hơn hoặc bằng
+is after	sau
+is after or equal to	sau hoặc bằng
+is before	trước
+is before or equal to	trước hoặc bằng
+begins with	bắt đầu bằng
+does not begin with	không bắt đầu bằng
+ends with	kết thúc bằng
+does not end with	không kết thúc bằng
+does not contain	không chứa
+And	Và
+Or	Hoặc
+Items	Mục

@@ -15,3 +15,4 @@ celdas-functions = { workspace = true }
 celdas-numfmt = { workspace = true }
 celdas-model = { workspace = true }
 log = { workspace = true }
+nodalia-sheet = { workspace = true }

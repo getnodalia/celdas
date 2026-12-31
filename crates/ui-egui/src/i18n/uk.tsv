@@ -522,3 +522,50 @@ Settings…	Параметри…
 Quit Celdas	Вийти з Celdas
 blank translation for {english:?}	порожній переклад для {english:?}
 empty translation for {english:?}	порожній переклад для {english:?}
+Month|January	Січень
+Month|February	Лютий
+Month|March	Березень
+Month|April	Квітень
+Month|May	Травень
+Month|June	Червень
+Month|July	Липень
+Month|August	Серпень
+Month|September	Вересень
+Month|October	Жовтень
+Month|November	Листопад
+Month|December	Грудень
+Expand {name}	Розгорнути {name}
+Collapse {name}	Згорнути {name}
+Text Filters	Текстові фільтри
+Number Filters	Числові фільтри
+Equals…	Дорівнює…
+Does Not Equal…	Не дорівнює…
+Begins With…	Починається з…
+Ends With…	Закінчується на…
+Contains…	Містить…
+Does Not Contain…	Не містить…
+Custom Filter…	Користувацький фільтр…
+Greater Than Or Equal To…	Більше або дорівнює…
+Less Than Or Equal To…	Менше або дорівнює…
+Before…	До…
+After…	Після…
+Top 10…	Перші 10…
+Custom AutoFilter	Користувацький автофільтр
+Top 10 AutoFilter	Автофільтр перших 10
+Show rows where:	Показати лише рядки, де:
+Use ? for any one character and * for any run of characters.	Знак ? замінює будь-який один символ, а * — будь-яку кількість символів.
+does not equal	не дорівнює
+is greater than or equal to	більше або дорівнює
+is less than or equal to	менше або дорівнює
+is after	після
+is after or equal to	після або дорівнює
+is before	до
+is before or equal to	до або дорівнює
+begins with	починається з
+does not begin with	не починається з
+ends with	закінчується на
+does not end with	не закінчується на
+does not contain	не містить
+And	І
+Or	Або
+Items	Елементи

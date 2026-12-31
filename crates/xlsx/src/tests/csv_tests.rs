@@ -395,3 +395,19 @@ fn csv_used_range_limit_is_enforced_while_reading() {
     // No limit by default.
     assert!(read_csv(dense, &CsvOptions::default()).is_ok());
 }
+
+#[test]
+fn text_import_keeps_literal_fields_after_a_skipped_multiline_tail() -> Result<(), IoError> {
+    let mut text = String::from("\u{feff}\"León\",\"línea 1\r\nlínea 2\",0008");
+    text.push_str(&",".repeat(MAX_COLS as usize));
+    text.push_str("\"hidden\r\nfield\"\r\n\"a\"\"b\",=1+1,fin");
+    let opts = CsvOptions { parse_values: false, max_used_cells: Some(6), ..Default::default() };
+    let wb = read_csv(text.as_bytes(), &opts)?;
+    assert_eq!(v(&wb, 0, 0), Value::text("León"));
+    assert_eq!(v(&wb, 0, 1), Value::text("línea 1\r\nlínea 2"));
+    assert_eq!(v(&wb, 0, 2), Value::text("0008"));
+    assert_eq!(v(&wb, 1, 0), Value::text("a\"b"));
+    assert_eq!(v(&wb, 1, 1), Value::text("=1+1"));
+    assert_eq!(v(&wb, 1, 2), Value::text("fin"));
+    Ok(())
+}

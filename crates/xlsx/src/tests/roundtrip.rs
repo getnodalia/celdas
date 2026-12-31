@@ -2112,3 +2112,23 @@ fn date_filters_are_kept() {
     assert!(rep.warnings.is_empty(), "{:?}", rep.warnings);
     assert_eq!(back.sheet(0).unwrap().autofilter, Some(filter));
 }
+
+/// Begins with, contains and the like (set by macros and agents) are wildcard patterns in a file,
+/// as Excel writes them; written as they are they would come back as "equals".
+#[test]
+fn text_filter_operators_are_saved_as_wildcard_patterns() {
+    let pair = |op: &str, v: &str| (op.to_string(), v.to_string());
+    let mut wb = sample();
+    let crit = |a, b| FilterCriterion::Custom { a, b, and: false };
+    wb.sheet_mut(0).unwrap().autofilter = Some(AutoFilter {
+        range: rr("K1:N20"),
+        criteria: vec![
+            (0, crit(pair("beginsWith", "ab"), Some(pair("endsWith", "yz")))),
+            (1, crit(pair("contains", "m"), Some(pair("notContains", "n")))),
+        ],
+    });
+    let (back, _) = read_xlsx(&write_xlsx(&wb).unwrap()).unwrap();
+    let filter = back.sheet(0).unwrap().autofilter.clone().unwrap();
+    assert_eq!(filter.criteria[0].1, crit(pair("=", "ab*"), Some(pair("=", "*yz"))));
+    assert_eq!(filter.criteria[1].1, crit(pair("=", "*m*"), Some(pair("<>", "*n*"))));
+}

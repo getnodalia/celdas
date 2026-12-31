@@ -11,6 +11,53 @@ fn at(a: &str) -> CellRef {
 }
 
 #[test]
+fn scalar_import_distinguishes_invalid_values_and_keeps_wall_time() {
+    let body = r#"<sheetData><row r="1">
+        <c r="A1" t="d"><v>2024-01-01T12:00:00-05:30</v></c>
+        <c r="B1" t="d"><v>2024-02-30</v></c>
+        <c r="C1" t="b"><v>broken</v></c>
+        <c r="D1" t="b"><v>0</v></c>
+        <c r="E1" t="s"><v>4294967296</v></c>
+        <c r="F1" t="inlineStr"><is><r><t>rich </t></r><r><t>text</t></r></is><v>fallback</v></c>
+        <c r="G1" t="e"><v>#CIRC!</v></c>
+        <c r="H1" t="str"><v> _x0041_ </v></c>
+        <c r="I1"><v>1e9999</v></c>
+        <c r="J1" t="b"/>
+    </row></sheetData>"#;
+    let (book, report) = read_xlsx(&minimal(body, &[], "", r#"<workbookPr date1904="1"/>"#)).unwrap();
+    let sheet = &book.sheets[0];
+    assert_eq!(sheet.value(at("A1")), Value::Number(43830.5));
+    for addr in ["B1", "C1", "E1", "I1", "J1"] {
+        assert_eq!(sheet.value(at(addr)), Value::Empty, "{addr}");
+    }
+    assert_eq!(sheet.value(at("D1")), Value::Bool(false));
+    assert_eq!(sheet.value(at("F1")), Value::text("rich text"));
+    assert_eq!(sheet.value(at("G1")), Value::Error(CellError::Circ));
+    assert_eq!(sheet.value(at("H1")), Value::text(" A "));
+    for message in ["date cells", "Boolean cells", "shared string indices", "numeric cells"] {
+        assert!(report.warnings.iter().any(|w| w.contains(message)), "{message}");
+    }
+}
+
+#[test]
+fn mixed_shared_references_and_literal_escapes_survive_save() -> Result<(), Box<dyn std::error::Error>> {
+    let body = r#"<sheetData>
+        <row r="1"><c r="A1" t="inlineStr"><is><t>_x005F_x0041_&amp;_xD83D__xDE00__x000D_</t></is></c></row>
+        <row r="2"><c r="C2"><f t="shared" ref="C2:D3" si="7">$A2+B$1+$A$1</f><v>4</v></c></row>
+        <row r="3"><c r="D3"><f t="shared" si="7"/><v>8</v></c></row>
+    </sheetData>"#;
+    let (book, _) = read_xlsx(&minimal(body, &[], "", ""))?;
+    let (saved, _) = read_xlsx(&crate::write_xlsx(&book)?)?;
+    for wb in [&book, &saved] {
+        let sheet = wb.sheet(0).ok_or("missing sheet")?;
+        assert_eq!(sheet.value(at("A1")), Value::text("_x0041_&😀\r"));
+        let formula = sheet.cell(at("D3")).and_then(|cell| cell.formula.as_ref()).ok_or("missing formula")?;
+        assert_eq!(formula.text, "$A3+C$1+$A$1");
+    }
+    Ok(())
+}
+
+#[test]
 fn shared_formulas_and_value_types() {
     let body = r#"<sheetData>
         <row r="1"><c r="A1"><v>1</v></c><c r="B1"><f t="shared" ref="B1:B3" si="0">A1*2+$A$1</f><v>3</v></c></row>

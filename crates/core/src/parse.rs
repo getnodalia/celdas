@@ -1,805 +1,579 @@
-//! Parsing what people type into a cell (and numeric text in formulas).
-//!
-//! Recognises numbers with thousands separators, percentages, currency, scientific notation,
-//! fractions (`1 1/2`), dates (`3/4/2026`, `2026-03-04`, `4-Mar-2026`, `Mar 4, 2026`), times
-//! (`10:30`, `10:30:15 PM`) and date-times, as a [`Region`] writes them: in Spain `1.234,5`,
-//! `3 €` and `25/9/2026`.
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! What typed, pasted or imported text becomes: a number, date or time with the format the cell
+//! takes on, a boolean, an error, or the text itself.
 
-use crate::date::{DateSystem, MONTHS, serial_from_ymd, time_fraction};
-use crate::region::{DateOrder, Region, current, default_region, entry};
+use crate::date::{self, DateSystem};
+use crate::region::{self, DateOrder, Region};
 use crate::value::{CellError, Value};
 
-/// A parsed entry: its value and the number format Excel would apply automatically.
+/// The value of some text, and the number format a cell holding it takes on.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Parsed {
     pub value: Value,
     pub format: Option<&'static str>,
 }
 
-/// [`parse_input_in`] with the canonical (United States) formats: what commands and files spell.
+type Number = (f64, Option<&'static str>);
+
+/// Longer text than this is never a date or a time.
+const MAX_DATE_LEN: usize = 255;
+
+/// Reads text as US English.
 pub fn parse_input(s: &str, sys: DateSystem) -> Parsed {
-    parse_input_in(s, sys, default_region())
+    parse_input_in(s, sys, region::default_region())
 }
 
-/// [`parse_input_in`] for the text of a command: canonical, or as the person typed it.
+/// Reads text in the region set for typed input.
 pub fn parse_entry(s: &str, sys: DateSystem) -> Parsed {
-    parse_input_in(s, sys, entry())
+    parse_input_in(s, sys, region::entry())
 }
 
-/// Interprets cell input (not formulas) typed in a region. Text that isn't a number, date, boolean or error
-/// stays text. A leading apostrophe forces text.
+/// Reads text in a region.
 pub fn parse_input_in(s: &str, sys: DateSystem, region: &Region) -> Parsed {
+    let plain = |value| Parsed { value, format: None };
     if s.is_empty() {
-        return Parsed { value: Value::Empty, format: None };
+        return plain(Value::Empty);
     }
     if let Some(rest) = s.strip_prefix('\'') {
-        return Parsed { value: Value::text(rest), format: None };
+        return plain(Value::text(rest));
     }
     let t = s.trim();
-    if t.eq_ignore_ascii_case("TRUE") {
-        return Parsed { value: Value::Bool(true), format: None };
+    if t.eq_ignore_ascii_case("true") {
+        return plain(Value::Bool(true));
     }
-    if t.eq_ignore_ascii_case("FALSE") {
-        return Parsed { value: Value::Bool(false), format: None };
+    if t.eq_ignore_ascii_case("false") {
+        return plain(Value::Bool(false));
     }
-    if let Some(e) = CellError::parse(t) {
-        return Parsed { value: Value::Error(e), format: None };
+    if let Some(error) = CellError::parse(t) {
+        return plain(Value::Error(error));
     }
-    if let Some((n, f)) = parse_numeric(t, sys, region) {
-        return Parsed { value: Value::number(n), format: f };
+    match numeric(t, sys, region) {
+        Some((n, format)) => Parsed { value: Value::Number(n), format },
+        None => plain(Value::text(s)),
     }
-    Parsed { value: Value::text(s), format: None }
 }
 
-/// Numeric text of a command: canonical, or as the person typed it.
+/// A number, time, date or fraction in trimmed text.
+fn numeric(t: &str, sys: DateSystem, r: &Region) -> Option<Number> {
+    if !t.bytes().any(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    number(t, r).or_else(|| time(t, r).map(with_time_format)).or_else(|| date_value(t, sys, r)).or_else(|| fraction(t))
+}
+
+fn entry_value(p: Parsed) -> Option<f64> {
+    match p.value {
+        Value::Number(n) => Some(n),
+        _ => None,
+    }
+}
+
+/// The number typed text stands for, in the region set for typed input.
 pub fn parse_entry_number(s: &str) -> Option<f64> {
-    parse_numeric(s.trim(), DateSystem::D1900, entry()).map(|(n, _)| n)
+    entry_value(parse_entry(s, DateSystem::D1900))
 }
 
-/// Numeric text in its canonical spelling, whatever the region: a value a command or a file gives.
+/// The number some text stands for in US English.
 pub fn parse_canonical_number(s: &str) -> Option<f64> {
-    parse_numeric(s.trim(), DateSystem::D1900, default_region()).map(|(n, _)| n)
+    entry_value(parse_input(s, DateSystem::D1900))
 }
 
-/// Numeric text as arithmetic coerces it in the current region ("1,000", "50%", "$3",
-/// "1/2/2020", "10:00").
+/// The number some text stands for in the current region.
 pub fn parse_number_text(s: &str) -> Option<f64> {
     parse_number_text_in(s, DateSystem::D1900)
 }
 
-/// Like [`parse_number_text`], with date text read in the given workbook date system.
+/// Like [`parse_number_text`], with dates counted in the given system.
 pub fn parse_number_text_in(s: &str, sys: DateSystem) -> Option<f64> {
-    parse_numeric(s.trim(), sys, current()).map(|(n, _)| n)
+    entry_value(parse_input_in(s, sys, region::current()))
 }
 
-/// Text that Excel's "Number Stored as Text" check flags: it would be a number if typed (signs,
-/// thousands separators, currency, percent, exponent, a parenthesised negative). Dates, times and
-/// fractions kept as text are not flagged, as in Excel.
+/// The number in a text cell that holds a plain number, percentage, amount or `(n)`; dates,
+/// times and fractions do not count.
 pub fn number_stored_as_text(s: &str) -> Option<f64> {
-    let (t, region) = (s.trim(), current());
-    // The same parentheses typed entry reads, accounting forms included: `$(5)`, `(5)%`.
-    match parenthesized(t, region) {
-        Some(inner) if inner.strip_prefix(region.currency).map_or(inner.as_str(), str::trim_start).starts_with(['-', '+', '(']) => None,
-        Some(inner) => parse_plain(&inner, region).map(|(n, _)| -n),
-        None => parse_plain(t, region).map(|(n, _)| n),
-    }
+    number(s.trim(), region::current()).map(|(n, _)| n)
 }
 
-fn parse_numeric(t: &str, sys: DateSystem, region: &Region) -> Option<(f64, Option<&'static str>)> {
-    // Parenthesised negatives: (100) = -100, and the accounting forms `$(100)` and `(5)%`.
-    if let Some(inner) = parenthesized(t, region) {
-        // Excel reads no sign and no nested parentheses inside: `(-5)`, `($-5)`, `((5))`.
-        if inner.strip_prefix(region.currency).map_or(inner.as_str(), str::trim_start).starts_with(['-', '+', '(']) {
-            return None;
-        }
-        let r = parse_plain(&inner, region).or_else(|| parse_fraction(&inner).map(|n| (n, Some("# ?/?"))));
-        return r.map(|(n, f)| (-n, f));
-    }
-    parse_unparenthesised(t, sys, region)
+/// This year, in UTC.
+pub fn current_year() -> i64 {
+    let days = date::unix_now_ms().map_or(0, |ms| (ms / 86_400_000.0).floor() as i64);
+    i64::from(date::civil_from_days(days).0)
 }
 
-fn parse_unparenthesised(t: &str, sys: DateSystem, region: &Region) -> Option<(f64, Option<&'static str>)> {
-    if t.is_empty() {
-        return None;
-    }
-    if let Some(r) = parse_plain(t, region) {
-        return Some(r);
-    }
-    if let Some(r) = parse_fraction(t) {
-        return Some((r, Some("# ?/?")));
-    }
-    if let Some(r) = parse_datetime(t, sys, region) {
-        return Some(r);
-    }
-    None
+/// What surrounds the digits of a number.
+#[derive(Default)]
+struct Marks {
+    negative: bool,
+    currency: bool,
+    percent: bool,
 }
 
-/// The number inside accounting parentheses, as plain text: `(5)` gives `5`. The currency may
-/// stand before them (`$(5)` reads as `($5)`) and a percent sign after them (`(5)%` reads as
-/// `(5%)`), with spaces around either. The caller reads only a plain number or a fraction from it.
-fn parenthesized(t: &str, region: &Region) -> Option<String> {
-    if !t.contains('(') {
+/// `12`, `-$1,234.50`, `12.5%`, `(5)`, `1e-3`.
+fn number(t: &str, r: &Region) -> Option<Number> {
+    let mut marks = Marks::default();
+    let body = if t.contains('(') { accounting(t, r, &mut marks)? } else { signed(t, r, &mut marks)? };
+    if marks.currency && marks.percent {
         return None;
     }
-    // Where the symbol follows the number it may also follow the parentheses: `(5) €`.
-    let after = if region.currency_first() { None } else { t.strip_suffix(region.currency).map(str::trim_end) };
-    let (currency, rest) = match after.or_else(|| t.strip_prefix(region.currency)) {
-        Some(r) => (region.currency, r.trim_start()),
-        None => ("", t),
-    };
-    let rest = rest.strip_prefix('(')?;
-    let (body, percent) = match rest.strip_suffix(')') {
-        Some(b) => (b, ""),
-        None => (rest.strip_suffix('%')?.trim_end().strip_suffix(')')?, "%"),
-    };
-    Some(format!("{currency}{}{percent}", body.trim()))
-}
-
-/// Signs, currency, thousands separators, percent, exponent.
-fn parse_plain(t: &str, region: &Region) -> Option<(f64, Option<&'static str>)> {
-    // Every number has a digit; most text a document holds is told apart here.
-    if !t.bytes().any(|b| b.is_ascii_digit()) {
-        return None;
-    }
-    let mut s = t;
-    let mut neg = false;
-    let mut currency = false;
-    let mut percent = false;
-    if let Some(r) = s.strip_prefix(['-', '\u{2212}']) {
-        neg = true;
-        s = r.trim_start();
-    } else if let Some(r) = s.strip_prefix('+') {
-        s = r.trim_start();
-    }
-    if let Some(r) = s.strip_prefix(region.currency) {
-        currency = true;
-        s = r.trim_start();
-        if !neg && let Some(r2) = s.strip_prefix('-') {
-            neg = true;
-            s = r2;
-        }
-    } else if !region.currency_first()
-        && let Some(r) = s.strip_suffix(region.currency)
-    {
-        currency = true;
-        s = r.trim_end();
-    }
-    if let Some(r) = s.strip_suffix('%') {
-        percent = true;
-        s = r.trim_end();
-    }
-    // Excel reads `$5` and `5%` but not `$5%`.
-    if s.is_empty() || currency && percent {
-        return None;
-    }
-    if !s.starts_with(|c: char| c.is_ascii_digit() || c == region.decimal) {
-        return None;
-    }
-    // Groups in the wrong places make it text.
-    let mut n: f64 = region.canonical_number(s)?.parse().ok()?;
-    if !n.is_finite() {
-        return None;
-    }
-    let has_sep = s.contains(|c| region.is_group(c));
-    let has_point = s.contains(region.decimal);
-    let sci = s.contains(['e', 'E']);
-    if percent {
-        n /= 100.0;
-    }
-    if neg {
-        n = -n;
-    }
-    let fmt = if currency {
-        Some(if has_point { region.currency_format } else { region.currency_format_int })
-    } else if percent {
-        Some(if has_point { "0.00%" } else { "0%" })
-    } else if sci {
+    let digits = digits_of(body, r)?;
+    let format = if marks.currency {
+        Some(if digits.decimals { r.currency_format } else { r.currency_format_int })
+    } else if marks.percent {
+        Some(if digits.decimals { "0.00%" } else { "0%" })
+    } else if digits.exponent {
         Some("0.00E+00")
-    } else if has_sep {
-        Some(if has_point { "#,##0.00" } else { "#,##0" })
+    } else if digits.grouped {
+        Some(if digits.decimals { "#,##0.00" } else { "#,##0" })
     } else {
         None
     };
-    Some((n, fmt))
+    let mut n = digits.value;
+    if marks.percent {
+        n /= 100.0;
+    }
+    if marks.negative {
+        n = -n;
+    }
+    // A negative zero is zero.
+    n.is_finite().then_some((if n == 0.0 { 0.0 } else { n }, format))
 }
 
-/// A plain ASCII number: digits, with an optional `.digits` fraction when `frac` is set. Rejects
-/// `nan`, `inf`, signs and exponents that `f64::from_str` would accept, and digits too many for a
-/// finite number (#2163).
-fn plain_number(s: &str, frac: bool) -> Option<f64> {
-    let (int, dec) = match s.split_once('.') {
-        Some((i, d)) if frac => (i, Some(d)),
-        _ => (s, None),
-    };
-    let digits = |x: &str| !x.is_empty() && x.bytes().all(|c| c.is_ascii_digit());
-    if !digits(int) || dec.is_some_and(|d| !digits(d)) {
-        return None;
+/// Removes the sign, currency symbol and percent sign around a number.
+fn signed<'a>(t: &'a str, r: &Region, marks: &mut Marks) -> Option<&'a str> {
+    let minus = ['-', '\u{2212}'];
+    let mut s = t;
+    let mut signed = false;
+    if let Some(rest) = s.strip_prefix(minus) {
+        (s, marks.negative, signed) = (rest, true, true);
+    } else if let Some(rest) = s.strip_prefix('+') {
+        (s, signed) = (rest, true);
     }
-    s.parse().ok().filter(|x: &f64| x.is_finite())
-}
-
-/// `1/2` (only with a whole part, else it's a date), `1 1/2`, `0 3/4`.
-fn parse_fraction(t: &str) -> Option<f64> {
-    let (whole, frac) = t.split_once(' ')?;
-    let neg = whole.starts_with('-');
-    let w = plain_number(whole.trim_start_matches('-'), false)?;
-    let (a, b) = frac.trim().split_once('/')?;
-    let a = plain_number(a, false)?;
-    let b = plain_number(b, false)?;
-    if b == 0.0 || !w.is_finite() {
-        return None;
-    }
-    let v = w + a / b;
-    if !v.is_finite() {
-        return None;
-    }
-    Some(if neg { -v } else { v })
-}
-
-/// A month as the region or English writes it.
-fn month_from_name(s: &str, region: &Region) -> Option<u32> {
-    region.month_from_name(s).or_else(|| english_month(s))
-}
-
-fn english_month(s: &str) -> Option<u32> {
-    let l = s.to_ascii_lowercase();
-    if l.len() < 3 {
-        return None;
-    }
-    MONTHS.iter().position(|m| m.to_ascii_lowercase().starts_with(&l)).map(|i| i as u32 + 1)
-}
-
-/// Time part: `h:mm`, `h:mm:ss`, `h:mm:ss.000`, `h AM`, with optional AM/PM.
-fn parse_time(t: &str, region: &Region) -> Option<(f64, bool, bool)> {
-    let t = t.trim();
-    if !t.starts_with(|c: char| c.is_ascii_digit()) {
-        return None;
-    }
-    let lower = t.to_lowercase();
-    // The region's own halves of the day (`5:05 p. m.`), then the English ones.
-    let half = |i: usize| region.am_pm.get(i).filter(|h| !h.is_empty()).and_then(|h| lower.strip_suffix(h.to_lowercase().as_str()));
-    let (body, ampm) = if let Some(b) = half(0) {
-        (b.trim().to_string(), Some(false))
-    } else if let Some(b) = half(1) {
-        (b.trim().to_string(), Some(true))
-    } else if let Some(b) = lower.strip_suffix("am").or_else(|| lower.strip_suffix('a')) {
-        (b.trim().to_string(), Some(false))
-    } else if let Some(b) = lower.strip_suffix("pm").or_else(|| lower.strip_suffix('p')) {
-        (b.trim().to_string(), Some(true))
-    } else {
-        (lower.clone(), None)
-    };
-    let parts: Vec<&str> = body.split(':').collect();
-    if parts.len() == 1 && ampm.is_none() {
-        return None;
-    }
-    if parts.len() > 3 || parts.iter().any(|p| p.is_empty() || p.starts_with('+')) {
-        return None;
-    }
-    let mut h = plain_number(parts.first()?, false)?;
-    let m = parts.get(1).map_or(Some(0.0), |p| plain_number(p, false))?;
-    let s = parts.get(2).map_or(Some(0.0), |p| plain_number(&p.replace(region.decimal, "."), true))?;
-    if m >= 60.0 || s >= 60.0 || h < 0.0 || m < 0.0 || s < 0.0 {
-        return None;
-    }
-    if let Some(pm) = ampm {
-        if !(0.0..=12.0).contains(&h) {
-            return None;
+    if !r.currency.is_empty()
+        && let Some(rest) = s.strip_prefix(r.currency)
+    {
+        (s, marks.currency) = (rest.trim_start(), true);
+        if !signed && let Some(rest) = s.strip_prefix(minus) {
+            (s, marks.negative) = (rest, true);
         }
-        if h == 12.0 {
-            h = 0.0;
-        }
-        if pm {
-            h += 12.0;
-        }
-    } else if h >= 10000.0 {
-        return None;
     }
-    Some((time_fraction(h, m, s), parts.len() == 3, ampm.is_some()))
+    if let Some(rest) = s.strip_suffix('%') {
+        (s, marks.percent) = (rest.trim_end(), true);
+    }
+    if !marks.currency
+        && !r.currency_first()
+        && !r.currency.is_empty()
+        && let Some(rest) = s.strip_suffix(r.currency)
+    {
+        (s, marks.currency) = (rest.trim_end(), true);
+    }
+    Some(s)
 }
 
-/// A typed year: two digits follow the 2029 rule.
-fn full_year(text: &str, y: i64) -> i64 {
-    match text.trim().len() {
-        0..=2 if y < 30 => 2000 + y,
-        0..=2 => 1900 + y,
-        _ => y,
+/// The inside of a negative amount written in parentheses.
+fn accounting<'a>(t: &'a str, r: &Region, marks: &mut Marks) -> Option<&'a str> {
+    let mut s = t;
+    if !r.currency.is_empty()
+        && let Some(rest) = s.strip_prefix(r.currency)
+    {
+        (s, marks.currency) = (rest.trim_start(), true);
     }
-}
-
-fn parse_date(t: &str, sys: DateSystem, region: &Region) -> Option<(f64, &'static str)> {
-    // `2026. 9. 25.`, as Korean and Hungarian write it, ends with its separator.
-    let t = t.trim().trim_end_matches(|c| c == ',' || (c == '.' && (region.date_sep == '.' || region.date_order == DateOrder::Ymd)));
-    // `2026年9月25日`
-    let marked;
-    let t = if t.contains('年') {
-        marked = t.replace(['年', '月'], "/").replace('日', "");
-        marked.trim_end_matches('/')
-    } else {
-        t
-    };
-    let num = |s: &str| {
-        let s = s.trim();
-        if s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit()) {
-            return None;
-        }
-        s.parse::<i64>().ok()
-    };
-    // ISO yyyy-mm-dd or yyyy/mm/dd
-    let seps: &[char] = &['/', '-', '.'];
-    let parts: Vec<&str> = t.splitn(4, seps).map(str::trim).collect();
-    if let [a, b, c] = parts.as_slice() {
-        if a.len() == 4
-            && let (Some(y), Some(m), Some(d)) = (num(a), num(b), num(c))
+    let (inner, after) = s.strip_prefix('(')?.rsplit_once(')')?;
+    let mut after = after.trim();
+    while !after.is_empty() {
+        if let Some(rest) = after.strip_prefix('%')
+            && !marks.percent
         {
-            // In the region's own spelling it is the short date, like any other typed date.
-            let short = region.date_order == DateOrder::Ymd && (t.contains(region.date_sep) || t.contains('.'));
-            return valid_ymd(sys, y, m, d).map(|s| (s, if short { "m/d/yyyy" } else { "yyyy-mm-dd" }));
+            (after, marks.percent) = (rest.trim_start(), true);
+        } else if let Some(rest) = after.strip_prefix(r.currency)
+            && !marks.currency
+            && !r.currency_first()
+        {
+            (after, marks.currency) = (rest.trim_start(), true);
+        } else {
+            return None;
         }
-        if let (Some(x), Some(y), Some(z)) = (num(a), num(b), num(c)) {
-            let (y, m, d) = match region.date_order {
-                DateOrder::Mdy => (full_year(c, z), x, y),
-                DateOrder::Dmy => (full_year(c, z), y, x),
-                // A year at the end can only be the other order.
-                DateOrder::Ymd if c.len() == 4 => (z, y, x),
-                DateOrder::Ymd => (full_year(a, x), y, z),
+    }
+    marks.negative = true;
+    let mut inner = inner.trim();
+    if let Some(rest) = inner.strip_suffix('%') {
+        if marks.percent {
+            return None;
+        }
+        (inner, marks.percent) = (rest.trim_end(), true);
+    }
+    Some(inner)
+}
+
+struct Digits {
+    value: f64,
+    grouped: bool,
+    decimals: bool,
+    exponent: bool,
+}
+
+const POWERS: [f64; 16] = [1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15];
+
+/// Digits with group marks in the region's places, decimals and an exponent; no sign.
+fn digits_of(s: &str, r: &Region) -> Option<Digits> {
+    if !s.starts_with(|c: char| c.is_ascii_digit() || c == r.decimal) {
+        return None;
+    }
+    // The value of the first 15 digits, exact in a double.
+    let (mut mantissa, mut count, mut fraction) = (0u64, 0usize, 0usize);
+    let (mut grouped, mut point, mut exponent) = (false, false, None);
+    let mut whole_end = s.len();
+    for (i, c) in s.char_indices() {
+        if let Some(d) = c.to_digit(10) {
+            count += 1;
+            fraction += usize::from(point);
+            if count <= 15 {
+                mantissa = mantissa * 10 + u64::from(d);
+            }
+        } else if c == r.decimal && !point {
+            point = true;
+            whole_end = whole_end.min(i);
+        } else if !point && r.is_group(c) {
+            grouped = true;
+        } else if c == 'e' || c == 'E' {
+            whole_end = whole_end.min(i);
+            exponent = Some(i);
+            break;
+        } else {
+            return None;
+        }
+    }
+    if count == 0 || (grouped && !well_grouped(s.get(..whole_end)?, r)) {
+        return None;
+    }
+    if let Some(at) = exponent {
+        let power = s.get(at + 1..)?;
+        let power = power.strip_prefix(['+', '-']).unwrap_or(power);
+        if power.is_empty() || !power.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+    }
+    let value = match POWERS.get(fraction) {
+        Some(scale) if exponent.is_none() && count <= 15 => mantissa as f64 / scale,
+        _ => {
+            let canonical: String = s.chars().filter(|&c| c == r.decimal || !r.is_group(c)).map(|c| if c == r.decimal { '.' } else { c }).collect();
+            canonical.parse().ok()?
+        }
+    };
+    Some(Digits { value, grouped, decimals: fraction > 0, exponent: exponent.is_some() })
+}
+
+/// Whether the whole part has a group mark in every place the region puts one, and nowhere else.
+fn well_grouped(whole: &str, r: &Region) -> bool {
+    let (mut digits, mut group, mut marked) = (0usize, 0usize, true);
+    for c in whole.chars().rev() {
+        if c.is_ascii_digit() {
+            if !marked && r.group_before(digits) {
+                return false;
+            }
+            digits += 1;
+            group += 1;
+            marked = false;
+        } else {
+            // No two marks in a row, none at the end, and only where one belongs.
+            if marked || !r.group_before(digits) {
+                return false;
+            }
+            (marked, group) = (true, 0);
+        }
+    }
+    // The leading group starts with a digit and is at most three long.
+    !marked && (1..=3).contains(&group)
+}
+
+/// Whole number of 1 to `max` digits.
+fn unsigned(s: &str, max: usize) -> Option<u32> {
+    let ok = (1..=max).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_digit());
+    if ok { s.parse().ok() } else { None }
+}
+
+/// `1 3/4`.
+fn fraction(t: &str) -> Option<Number> {
+    let mut words = t.split_whitespace();
+    let (whole, part) = (words.next()?, words.next()?);
+    if words.next().is_some() {
+        return None;
+    }
+    let (negative, whole) = match whole.strip_prefix(['-', '\u{2212}']) {
+        Some(rest) => (true, rest),
+        None => (false, whole.strip_prefix('+').unwrap_or(whole)),
+    };
+    let (numerator, denominator) = part.split_once('/')?;
+    let (whole, numerator, denominator) = (unsigned(whole, 9)?, unsigned(numerator, 9)?, unsigned(denominator, 9)?);
+    if denominator == 0 {
+        return None;
+    }
+    let n = f64::from(whole) + f64::from(numerator) / f64::from(denominator);
+    Some((if negative && n != 0.0 { -n } else { n }, Some("# ?/?")))
+}
+
+#[derive(Clone, Copy)]
+struct Time {
+    /// The fraction of a day; a day or more from 24 hours up.
+    days: f64,
+    seconds: bool,
+    suffix: bool,
+}
+
+fn with_time_format(t: Time) -> Number {
+    let format = match (t.days >= 1.0, t.suffix, t.seconds) {
+        (true, ..) => "[h]:mm:ss",
+        (false, true, true) => "h:mm:ss AM/PM",
+        (false, true, false) => "h:mm AM/PM",
+        (false, false, true) => "h:mm:ss",
+        (false, false, false) => "h:mm",
+    };
+    (t.days, Some(format))
+}
+
+/// `s` without `word` at its end, ignoring case.
+fn strip_word<'a>(s: &'a str, word: &str) -> Option<&'a str> {
+    let mut rest = s.chars();
+    for w in word.chars().rev() {
+        if !rest.next_back()?.to_lowercase().eq(w.to_lowercase()) {
+            return None;
+        }
+    }
+    (!word.is_empty()).then_some(rest.as_str())
+}
+
+/// Splits off an AM or PM suffix; true for PM.
+fn half_day<'a>(t: &'a str, r: &Region) -> (&'a str, Option<bool>) {
+    // Only a letter or a period can end a suffix.
+    if t.ends_with(|c: char| c.is_ascii_digit()) {
+        return (t, None);
+    }
+    let [am, pm] = r.am_pm;
+    for (word, after_noon) in [(am, false), (pm, true), ("am", false), ("pm", true), ("a", false), ("p", true)] {
+        if let Some(rest) = strip_word(t, word) {
+            return (rest.trim_end(), Some(after_noon));
+        }
+    }
+    (t, None)
+}
+
+/// `13:45`, `1:02:03.5`, `3 PM`.
+fn time(t: &str, r: &Region) -> Option<Time> {
+    if t.len() > MAX_DATE_LEN || !t.starts_with(|c: char| c.is_ascii_digit()) {
+        return None;
+    }
+    let (clock, suffix) = half_day(t, r);
+    let mut parts = clock.split(':');
+    let hour = parts.next()?;
+    let minute = parts.next();
+    let second = parts.next();
+    if parts.next().is_some() || (minute.is_none() && suffix.is_none()) {
+        return None;
+    }
+    let below_sixty = |s: &str| unsigned(s, 2).filter(|&n| n < 60);
+    let hour = unsigned(hour, 4)?;
+    let minutes = match minute {
+        Some(m) => below_sixty(m)?,
+        None => 0,
+    };
+    let seconds = match second {
+        Some(s) => {
+            let (whole, rest) = s.split_once(['.', r.decimal]).map_or((s, None), |(w, f)| (w, Some(f)));
+            let part = match rest {
+                Some(f) if !f.is_empty() && f.bytes().all(|b| b.is_ascii_digit()) => format!("0.{f}").parse().ok()?,
+                Some(_) => return None,
+                None => 0.0,
             };
-            return valid_ymd(sys, y, m, d).map(|s| (s, "m/d/yyyy"));
+            f64::from(below_sixty(whole)?) + part
         }
-        // 4-Mar-2026
-        if let (Some(d), Some(m), Some(y)) = (num(a), month_from_name(b, region), num(c)) {
-            return valid_ymd(sys, full_year(c, y), m as i64, d).map(|s| (s, "d-mmm-yy"));
-        }
-    }
-    // Two numbers around a point are a date only where dates are written so; elsewhere `1.5` is
-    // more likely a decimal typed the wrong way, and it stays text for the person to see.
-    let point = t.contains('.') && region.date_sep != '.';
-    if let [a, b] = parts.as_slice() {
-        // Without a year, Excel uses the current one.
-        if let (Some(x), Some(y)) = (num(a), num(b))
-            && !point
-        {
-            let (m, d) = if region.date_order == DateOrder::Dmy { (y, x) } else { (x, y) };
-            if (1..=12).contains(&m) && (1..=31).contains(&d) {
-                return valid_ymd(sys, current_year(), m, d).map(|s| (s, "d-mmm"));
-            }
-            // m/yyyy
-            if (1..=12).contains(&x) && b.len() == 4 {
-                return valid_ymd(sys, y, x, 1).map(|s| (s, "mmm-yy"));
-            }
-        }
-        if let (Some(d), Some(m)) = (num(a), month_from_name(b, region)) {
-            return valid_ymd(sys, current_year(), m as i64, d).map(|s| (s, "d-mmm"));
-        }
-        if let (Some(m), Some(y)) = (month_from_name(a, region), num(b)) {
-            return valid_ymd(sys, full_year(b, y), m as i64, 1).map(|s| (s, "mmm-yy"));
-        }
-    }
-    // "Mar 4, 2026" / "4 March 2026" / "4 de marzo de 2026" / "4. März 2026"
-    let joins = |w: &&str| !w.is_empty() && !matches!(*w, "de" | "del" | "d’" | "d'");
-    let words: Vec<&str> = t.split([' ', ',', '\u{a0}']).filter(joins).take(4).collect();
-    if let [a, b, c] = words.as_slice() {
-        if let (Some(m), Some(d), Some(y)) = (month_from_name(a, region), num(b), num(c)) {
-            return valid_ymd(sys, full_year(c, y), m as i64, d).map(|s| (s, "d-mmm-yy"));
-        }
-        let day = if region.date_sep == '.' { a.trim_end_matches('.') } else { a };
-        if let (Some(d), Some(m), Some(y)) = (num(day), month_from_name(b, region), num(c)) {
-            return valid_ymd(sys, full_year(c, y), m as i64, d).map(|s| (s, "d-mmm-yy"));
-        }
-    }
-    None
+        None => 0.0,
+    };
+    let hour = match suffix {
+        Some(_) if hour > 12 => return None,
+        Some(after_noon) => hour % 12 + if after_noon { 12 } else { 0 },
+        None => hour,
+    };
+    let days = date::time_fraction(f64::from(hour), f64::from(minutes), seconds);
+    Some(Time { days, seconds: second.is_some(), suffix: suffix.is_some() })
 }
 
-fn valid_ymd(sys: DateSystem, y: i64, m: i64, d: i64) -> Option<f64> {
-    // Dates before 1900 stay text (`DATE()` would add 1900 to such a year).
-    if !(1..=12).contains(&m) || d < 1 || y < 1900 {
+/// A date, or a date followed by a time.
+fn date_value(t: &str, sys: DateSystem, r: &Region) -> Option<Number> {
+    if t.len() > MAX_DATE_LEN {
         return None;
     }
-    let max = crate::date::days_in_month_in(sys, y as i32, m as u32) as i64;
-    if d > max {
+    if let Some((serial, format)) = date(t, sys, r) {
+        return Some((serial, Some(format)));
+    }
+    if !t.contains(':') && half_day(t, r).1.is_none() {
         return None;
     }
-    serial_from_ymd(sys, y, m, d)
+    t.char_indices().filter(|(_, c)| c.is_whitespace()).find_map(|(at, _)| {
+        let (day, clock) = t.split_at_checked(at)?;
+        let clock = time(clock.trim_start(), r)?;
+        let (serial, _) = date(day.trim_end(), sys, r)?;
+        Some((serial + clock.days, Some("m/d/yyyy h:mm")))
+    })
 }
 
-/// The year used for dates typed without one, from the system clock (browser clock on wasm).
-/// Falls back to 2026 only when no clock is available.
-pub fn current_year() -> i64 {
-    if let Some(ms) = crate::date::unix_now_ms() {
-        let days = (ms / 86_400_000.0).floor() as i64;
-        return crate::date::civil_from_days(days).0 as i64;
+/// The serial of a date that exists, and its format.
+fn date(t: &str, sys: DateSystem, r: &Region) -> Option<(f64, &'static str)> {
+    let t = t.strip_suffix(',').unwrap_or(t);
+    let t = if r.date_sep == '.' || r.date_order == DateOrder::Ymd { t.strip_suffix('.').unwrap_or(t) } else { t };
+    let (year, month, day, format) = numeric_date(t, r).or_else(|| east_asian_date(t)).or_else(|| worded_date(t, r))?;
+    if day == 0 || day > date::days_in_month_in(sys, year as i32, month) {
+        return None;
     }
-    2026
+    Some((date::serial_from_ymd(sys, i64::from(year), i64::from(month), i64::from(day))?, format))
 }
 
-fn parse_datetime(t: &str, sys: DateSystem, region: &Region) -> Option<(f64, Option<&'static str>)> {
-    if let Some((tf, secs, ampm)) = parse_time(t, region) {
-        let f = match (secs, ampm) {
-            // 24 hours or more: elapsed hours, so 25:00 shows as 25:00:00, not 1:00.
-            _ if tf >= 1.0 => "[h]:mm:ss",
-            (false, false) => "h:mm",
-            (true, false) => "h:mm:ss",
-            (false, true) => "h:mm AM/PM",
-            (true, true) => "h:mm:ss AM/PM",
+/// Year, month, day and the format the cell takes on.
+type Civil = (u32, u32, u32, &'static str);
+
+/// A year as typed: two digits are within 1930 to 2029.
+fn year_of(s: &str) -> Option<u32> {
+    let n = unsigned(s, 4)?;
+    let n = match s.len() {
+        1 | 2 if n < 30 => 2000 + n,
+        1 | 2 => 1900 + n,
+        _ => n,
+    };
+    (n >= 1900).then_some(n)
+}
+
+fn this_year() -> Option<u32> {
+    u32::try_from(current_year()).ok()
+}
+
+/// `13/1/2026`, `2026-01-13`, `1/5`, `9/2026`.
+fn numeric_date(t: &str, r: &Region) -> Option<Civil> {
+    let sep = t.chars().find(|c| !c.is_ascii_digit())?;
+    if !(matches!(sep, '/' | '-' | '.') || sep == r.date_sep) {
+        return None;
+    }
+    let mut parts = t.split(sep);
+    let (a, b, c) = (parts.next()?, parts.next()?, parts.next());
+    if parts.next().is_some() {
+        return None;
+    }
+    let Some(c) = c else {
+        // A dot also marks decimals, so two numbers with one are a date only where dates use it.
+        if sep == '.' && r.date_sep != '.' {
+            return None;
+        }
+        if b.len() == 4 {
+            return Some((year_of(b)?, unsigned(a, 2)?, 1, "mmm-yy"));
+        }
+        let (a, b) = (unsigned(a, 2)?, unsigned(b, 2)?);
+        let (month, day) = if r.date_order == DateOrder::Dmy { (b, a) } else { (a, b) };
+        return Some((this_year()?, month, day, "d-mmm"));
+    };
+    if a.len() == 4 {
+        let format = if r.date_order == DateOrder::Ymd && (sep == r.date_sep || sep == '.') {
+            "m/d/yyyy"
+        } else if matches!(sep, '-' | '/') {
+            "yyyy-mm-dd"
+        } else {
+            return None;
         };
-        return Some((tf, Some(f)));
+        return Some((year_of(a)?, unsigned(b, 2)?, unsigned(c, 2)?, format));
     }
-    if let Some((d, f)) = parse_date(t, sys, region) {
-        return Some((d, Some(f)));
+    let (year, month, day) = match r.date_order {
+        DateOrder::Mdy => (c, a, b),
+        DateOrder::Dmy => (c, b, a),
+        DateOrder::Ymd => (a, b, c),
+    };
+    Some((year_of(year)?, unsigned(month, 2)?, unsigned(day, 2)?, "m/d/yyyy"))
+}
+
+/// `2026年9月25日`.
+fn east_asian_date(t: &str) -> Option<Civil> {
+    let (year, rest) = t.strip_suffix('日')?.split_once('年')?;
+    let (month, day) = rest.split_once('月')?;
+    Some((year_of(year.trim())?, unsigned(month.trim(), 2)?, unsigned(day.trim(), 2)?, "m/d/yyyy"))
+}
+
+#[derive(Clone, Copy)]
+enum Word {
+    Number(u32, usize),
+    Month(u32),
+}
+
+/// Whether `full` starts with `stem`, ignoring case.
+fn starts_with_ignoring_case(full: &str, stem: &str) -> bool {
+    let mut full = full.chars().flat_map(char::to_lowercase);
+    stem.chars().flat_map(char::to_lowercase).all(|c| full.next() == Some(c))
+}
+
+fn same_ignoring_case(a: &str, b: &str) -> bool {
+    a.chars().flat_map(char::to_lowercase).eq(b.chars().flat_map(char::to_lowercase))
+}
+
+/// The month a word names, in the region's language or English.
+fn month_named(word: &str, r: &Region) -> Option<u32> {
+    let dotted = r.months_abbr.iter().any(|a| a.ends_with('.'));
+    let stem = if dotted { word.trim_end_matches('.') } else { word };
+    if stem.is_empty() {
+        return None;
     }
-    // date + time: split at the last space(s) before a time-looking tail. Only splits where the
-    // tail could be a time are tried: a long tail can't parse, so this stays linear in the text
-    // instead of reparsing every prefix for every space (one long text field quadratic).
-    for (i, _) in t.match_indices(' ') {
-        let Some(b) = t.get(i + 1..) else { continue };
-        let bytes = b.as_bytes();
-        if b.len() > 36 || !bytes.first().is_some_and(u8::is_ascii_digit) || !b.contains(':') {
+    let long = stem.chars().count() >= 3;
+    let named = |name: &str| same_ignoring_case(word, name) || (long && starts_with_ignoring_case(name, stem));
+    let local = (0..12).find(|&i| {
+        let abbr = r.months_abbr.get(i).copied().unwrap_or_default();
+        r.months.get(i).is_some_and(|m| named(m))
+            || r.months_genitive.as_ref().and_then(|g| g.get(i)).is_some_and(|g| named(g))
+            || same_ignoring_case(word, abbr)
+            || same_ignoring_case(stem, abbr.trim_end_matches('.'))
+    });
+    let english = || date::MONTHS.iter().position(|m| long && starts_with_ignoring_case(m, stem));
+    local.or_else(english).map(|i| i as u32 + 1)
+}
+
+/// `7-Oct-26`, `Oct 7, 2026`, `4 de marzo de 2026`, `5-Mar`, `Mar-26`.
+fn worded_date(t: &str, r: &Region) -> Option<Civil> {
+    let filler = matches!(r.language(), "es" | "pt" | "ca" | "gl");
+    let mut words = [Word::Month(0); 3];
+    let mut len = 0;
+    // Whether the words are joined by `-` or `/`, not only spaces.
+    let mut joined = false;
+    let mut rest = t;
+    while !rest.is_empty() {
+        let end = rest.find(|c: char| c.is_whitespace() || matches!(c, '-' | '/' | ',')).unwrap_or(rest.len());
+        let (word, after) = rest.split_at_checked(end)?;
+        let after = after.trim_start();
+        let mut chars = after.chars();
+        rest = match chars.next() {
+            Some(c @ ('-' | '/' | ',')) => {
+                joined |= c != ',';
+                let next = chars.as_str().trim_start();
+                if next.is_empty() {
+                    return None;
+                }
+                next
+            }
+            _ => after,
+        };
+        if filler && word.eq_ignore_ascii_case("de") {
             continue;
         }
-        if let (Some((d, _)), Some((tf, _, _))) = (t.get(..i).and_then(|a| parse_date(a, sys, region)), parse_time(b, region)) {
-            return Some((d + tf, Some("m/d/yyyy h:mm")));
+        let digits = word.strip_suffix('.').unwrap_or(word);
+        let parsed = match unsigned(digits, 4) {
+            Some(n) => Word::Number(n, digits.len()),
+            None => Word::Month(month_named(word, r)?),
+        };
+        *words.get_mut(len)? = parsed;
+        len += 1;
+    }
+    let year = |n: u32, digits: usize| match digits {
+        1 | 2 if n < 30 => Some(2000 + n),
+        1 | 2 => Some(1900 + n),
+        _ => Some(n).filter(|&n| n >= 1900),
+    };
+    match words.get(..len)? {
+        [Word::Number(d, 1 | 2), Word::Month(m), Word::Number(y, n)] | [Word::Month(m), Word::Number(d, 1 | 2), Word::Number(y, n)] => {
+            Some((year(*y, *n)?, *m, *d, "d-mmm-yy"))
         }
-    }
-    None
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn local(tag: &str, s: &str) -> Parsed {
-        parse_input_in(s, DateSystem::D1900, crate::region::lookup(tag))
-    }
-
-    /// What people type in each region: the value, and the canonical format it gets.
-    #[test]
-    fn regional_entry() {
-        let day = 46290.0; // 25 September 2026
-        for (tag, typed, value, format) in [
-            ("es-ES", "1,5", 1.5, None),
-            ("es-ES", "-0,25", -0.25, None),
-            ("es-ES", "1.234", 1234.0, Some("#,##0")),
-            ("es-ES", "1.234.567,89", 1234567.89, Some("#,##0.00")),
-            ("es-ES", "12,5%", 0.125, Some("0.00%")),
-            ("es-ES", "12,5 %", 0.125, Some("0.00%")),
-            ("es-ES", "1,5e3", 1500.0, Some("0.00E+00")),
-            ("es-ES", "25/9/2026", day, Some("m/d/yyyy")),
-            ("es-ES", "25-9-26", day, Some("m/d/yyyy")),
-            ("es-ES", "2026-09-25", day, Some("yyyy-mm-dd")),
-            ("es-ES", "25 de septiembre de 2026", day, Some("d-mmm-yy")),
-            ("es-ES", "25-sep-2026", day, Some("d-mmm-yy")),
-            ("es-ES", "25/9/2026 18:00", day + 0.75, Some("m/d/yyyy h:mm")),
-            ("es-MX", "1,234.5", 1234.5, Some("#,##0.00")),
-            ("es-MX", "25/9/2026", day, Some("m/d/yyyy")),
-            ("es-MX", "6:00 p.m.", 0.75, Some("h:mm AM/PM")),
-            ("en-GB", "25/9/2026", day, Some("m/d/yyyy")),
-            ("en-US", "9/25/2026", day, Some("m/d/yyyy")),
-            ("de-DE", "25.9.2026", day, Some("m/d/yyyy")),
-            ("de-DE", "25. September 2026", day, Some("d-mmm-yy")),
-            ("de-CH", "1’234.5", 1234.5, Some("#,##0.00")),
-            ("fr-FR", "1 234,5", 1234.5, Some("#,##0.00")),
-            ("fr-FR", "1\u{202f}234,5", 1234.5, Some("#,##0.00")),
-            ("en-IN", "12,34,567", 1234567.0, Some("#,##0")),
-            ("sv-SE", "2026-09-25", day, Some("m/d/yyyy")),
-            ("ja-JP", "2026年9月25日", day, Some("m/d/yyyy")),
-            ("ko-KR", "2026. 9. 25.", day, Some("m/d/yyyy")),
-        ] {
-            assert_eq!(local(tag, typed), Parsed { value: Value::Number(value), format }, "{tag} {typed}");
-        }
-        let es = crate::region::lookup("es-ES");
-        for typed in ["3,50 €", "€3,50", "3,50€"] {
-            assert_eq!(local("es-ES", typed), Parsed { value: Value::Number(3.5), format: Some(es.currency_format) }, "{typed}");
-        }
-        assert_eq!(local("es-ES", "(1.234 €)").value, Value::Number(-1234.0));
-        assert_eq!(local("es-ES", "(5) €").value, Value::Number(-5.0));
-    }
-
-    /// Another region's spelling stays text rather than becoming a different number.
-    #[test]
-    fn foreign_spellings_stay_text() {
-        for (tag, typed) in [
-            ("es-ES", "1.5"),
-            ("es-ES", "1,234.5"),
-            ("es-ES", "$5"),
-            ("es-ES", "9/25/2026"),
-            ("en-US", "25/9/2026"),
-            ("en-US", "3 €"),
-            ("de-DE", "1.23456"),
-        ] {
-            assert_eq!(local(tag, typed).value, Value::text(typed), "{tag} {typed}");
-        }
-    }
-
-    /// Text turned into a number by a formula follows the current region; commands don't.
-    #[test]
-    fn coercion_follows_the_current_region() {
-        assert_eq!(parse_number_text("1,5"), None);
-        crate::region::with(crate::region::lookup("es-ES"), || {
-            assert_eq!(parse_number_text("1,5"), Some(1.5));
-            assert_eq!(parse_canonical_number("1.5"), Some(1.5));
-            assert_eq!(Value::Number(1.5).to_text().unwrap(), "1,5");
-            assert_eq!(number_stored_as_text("1.234,5"), Some(1234.5));
-            assert_eq!(parse_input("1.5", DateSystem::D1900).value, Value::Number(1.5));
-        });
-    }
-
-    /// Hostile text in every region: no panic, and a number shown is a number read.
-    #[test]
-    fn every_region_reads_what_it_writes() {
-        for r in crate::region::all() {
-            let read = |s: &str| parse_input_in(s, DateSystem::D1900, r).value;
-            for s in [
-                "",
-                " ",
-                "(",
-                ")",
-                "()",
-                "%",
-                "-",
-                "e",
-                r.currency,
-                "年",
-                "年月日",
-                ".",
-                "..",
-                "1:",
-                ":",
-                "1/",
-                "é9",
-                "9é",
-                "0/0/0",
-                "99999999999999999999/1/1",
-            ] {
-                read(s);
-            }
-            for n in [0.5, 1234.5, 1234567.25, -7.0] {
-                assert_eq!(read(&r.format_number(n, 2)), Value::Number(n), "{} {n}", r.tag);
-            }
-            let date = r.format_date(2026, 9, 25);
-            assert_eq!(read(&date), Value::Number(46290.0), "{} {date}", r.tag);
-        }
-    }
-
-    fn p(s: &str) -> Parsed {
-        parse_input(s, DateSystem::D1900)
-    }
-
-    /// #2163: digits too many for a finite number don't make one (∞/∞ was NaN).
-    #[test]
-    fn overlong_digits_stay_text() {
-        let big = "9".repeat(400);
-        for s in [format!("1 {big}/{big}"), format!("1 {big}/2"), format!("1 1/{big}0"), format!("{big}:00"), format!("1:00:{big}.5")] {
-            assert_eq!(p(&s).value, Value::text(s.as_str()), "{s}");
-            assert_eq!(parse_number_text(&s), None, "{s}");
-        }
-        assert_eq!(parse_number_text("1 1/2"), Some(1.5));
-    }
-
-    #[test]
-    fn overlong_time_fields_stay_text() {
-        // #2168: all-digit field lengths are gated before allocation/derivation,
-        // so hostile strings never spin the time-derivation machinery.
-        let big = "9".repeat(500);
-        for s in [format!("{big}:00"), format!("1:00:{big}"), format!("{big}:{big}:{big}"), format!("1:0{big}"), format!("00:00:{big}.1")] {
-            assert_eq!(p(&s).value, Value::text(s.as_str()), "{s}");
-            assert_eq!(parse_number_text(&s), None, "{s}");
-        }
-        // Within the gate, times still work.
-        assert_eq!(p("01:02:03").value, Value::number(3.0 / 86_400.0 + 1.0 / 24.0 + 2.0 / 1440.0));
-        assert_eq!(parse_number_text("13:14:15"), Some(0.5515625));
-    }
-
-    #[test]
-    fn non_digit_time_and_fraction_parts_stay_text() {
-        for s in ["1:nan", "nan:30", "1:30:NaN", "1 nan/2", "1 1/nan", "inf:00", "1e1:00", "+5:00"] {
-            assert_eq!(p(s).value, Value::text(s), "{s}");
-        }
-    }
-
-    #[test]
-    fn signed_date_parts_stay_text() {
-        for s in ["+3/4/2026", "3/+4/2026", "3/4/+2026", "1/1/2020 +5:00"] {
-            assert_eq!(p(s).value, Value::text(s), "{s}");
-        }
-        assert_eq!(p("3/4/2026").value, Value::Number(46085.0));
-    }
-
-    #[test]
-    fn month_name_short_year() {
-        for s in ["Mar 4, 26", "Mar 4 26", "March 4 26", "4 March 26", "Mar 4, 2026"] {
-            assert_eq!(p(s).value, Value::Number(46085.0), "{s}");
-        }
-        assert_eq!(p("Mar 4, 99").value, p("Mar 4, 1999").value);
-        assert_eq!(p("Mar 4, 1776").value, Value::text("Mar 4, 1776"));
-        assert_eq!(p("Feb 30, 26").value, Value::text("Feb 30, 26"));
-    }
-
-    #[test]
-    fn numbers() {
-        assert_eq!(p("42").value, Value::Number(42.0));
-        assert_eq!(p("-3.5").value, Value::Number(-3.5));
-        assert_eq!(p("1,234").format, Some("#,##0"));
-        assert_eq!(p("1,234").value, Value::Number(1234.0));
-        assert_eq!(p("1,23").value, Value::text("1,23"));
-        assert_eq!(p("12%").value, Value::Number(0.12));
-        assert_eq!(p("$1,200.50").value, Value::Number(1200.5));
-        assert_eq!(p("$1,200.50").format, Some("\"$\"#,##0.00"));
-        assert_eq!(p("(100)").value, Value::Number(-100.0));
-        assert_eq!(p("1e3").value, Value::Number(1000.0));
-        assert_eq!(p("1 1/2").value, Value::Number(1.5));
-        assert_eq!(p(".5").value, Value::Number(0.5));
-    }
-
-    /// Observed in Excel 365 (en-US): typed entry, VALUE and `--"text"` agree.
-    #[test]
-    fn accounting_parentheses() {
-        let accepted: [(&str, f64, Option<&str>); 22] = [
-            ("$(5)", -5.0, Some("\"$\"#,##0")),
-            ("$ (5)", -5.0, Some("\"$\"#,##0")),
-            ("$( 5 )", -5.0, Some("\"$\"#,##0")),
-            ("$ ( 1,234 )", -1234.0, Some("\"$\"#,##0")),
-            ("$(1,234)", -1234.0, Some("\"$\"#,##0")),
-            ("$(1,000.50)", -1000.5, Some("\"$\"#,##0.00")),
-            ("$(1,234.)", -1234.0, Some("\"$\"#,##0.00")),
-            ("$(.5)", -0.5, Some("\"$\"#,##0.00")),
-            ("$(0)", 0.0, Some("\"$\"#,##0")),
-            (" $(5) ", -5.0, Some("\"$\"#,##0")),
-            ("($5)", -5.0, Some("\"$\"#,##0")),
-            ("( $ 1,234 )", -1234.0, Some("\"$\"#,##0")),
-            ("(5)", -5.0, None),
-            ("( 5 )", -5.0, None),
-            ("(1,234.5)", -1234.5, Some("#,##0.00")),
-            ("(1e-3)", -0.001, Some("0.00E+00")),
-            ("(5)%", -0.05, Some("0%")),
-            ("( 5 ) %", -0.05, Some("0%")),
-            ("(5%)", -0.05, Some("0%")),
-            ("(5.)%", -0.05, Some("0.00%")),
-            ("(1,234)%", -12.34, Some("0%")),
-            ("(1 1/2)", -1.5, Some("# ?/?")),
-        ];
-        for (s, n, f) in accepted {
-            assert_eq!(p(s), Parsed { value: Value::Number(n), format: f }, "{s}");
-            assert_eq!(parse_number_text(s), Some(n), "{s}");
-        }
-        for s in [
-            "$5%",
-            "$(5%)",
-            "$(5)%",
-            "($5%)",
-            "($5)%",
-            "$ ( 5 ) %",
-            "(5)%%",
-            "(5%)%",
-            "((5))",
-            "(-5)",
-            "(+5)",
-            "($-5)",
-            "($ -5)",
-            "($+5)",
-            "(-$5)",
-            "$(-5)",
-            "$ (-5)",
-            "$(+5)",
-            "-(5)",
-            "-$(5)",
-            "+$(5)",
-            "$+(5)",
-            "$$(5)",
-            "$ $(5)",
-            "$((5))",
-            "($(5))",
-            "(-1 1/2)",
-            "()",
-            "$()",
-            "(5)$",
-            "$(5)$",
-            "(5)(5)",
-            "$(5)0",
-            "(5)e3",
-            "(5)-",
-            "(5-)",
-            "$(5-)",
-            "$(5",
-            "$5)",
-            "(5",
-            "$(1,23)",
-            "$(,5)",
-            "(5e)",
-            "(1/2)",
-            "$(1/2)",
-            "(3/4/2026)",
-            "$(3/4/2026)",
-            "(10:30)",
-            "$(10:30)",
-        ] {
-            assert_eq!(p(s).value, Value::text(s), "{s}");
-            assert_eq!(parse_number_text(s), None, "{s}");
-        }
-    }
-
-    #[test]
-    fn deeply_nested_parentheses_do_not_overflow() {
-        // #2180: coercion used to recurse once per parenthesis and overflow the stack. Excel reads
-        // one pair only, so nesting is text now, and it is rejected without recursing.
-        let depth = 100_000;
-        let s = format!("{}1{}", "(".repeat(depth), ")".repeat(depth));
-        assert_eq!(parse_number_text(&s), None);
-        assert_eq!(p(&s).value, Value::text(s.as_str()));
-        let odd = format!("{}1{}", "(".repeat(depth + 1), ")".repeat(depth + 1));
-        assert_eq!(parse_number_text(&odd), None);
-        let unbalanced = format!("{}1{}", "(".repeat(depth), ")".repeat(depth - 1));
-        assert_eq!(parse_number_text(&unbalanced), None);
-        // A single pair still reads.
-        assert_eq!(parse_number_text("(100)"), Some(-100.0));
-        assert_eq!(parse_number_text("( $1,200.50 )"), Some(-1200.5));
-        assert_eq!(parse_number_text("()"), None);
-    }
-
-    #[test]
-    fn texts_and_specials() {
-        assert_eq!(p("hello").value, Value::text("hello"));
-        assert_eq!(p("'123").value, Value::text("123"));
-        assert_eq!(p("true").value, Value::Bool(true));
-        assert_eq!(p("#N/A").value, Value::Error(CellError::NA));
-        assert_eq!(p("e").value, Value::text("e"));
-        assert_eq!(p("-").value, Value::text("-"));
-        assert_eq!(p("1.2.3.4").value, Value::text("1.2.3.4"));
-    }
-
-    #[test]
-    fn dates_and_times() {
-        assert_eq!(p("10/7/2026").value, Value::Number(46302.0));
-        assert_eq!(p("2026-10-07").value, Value::Number(46302.0));
-        assert_eq!(p("7-Oct-2026").value, Value::Number(46302.0));
-        assert_eq!(p("Oct 7, 2026").value, Value::Number(46302.0));
-        assert_eq!(p("2/30/2026").value, Value::text("2/30/2026"));
-        assert_eq!(p("7/4/1776").value, Value::text("7/4/1776"));
-        assert_eq!(p("1776-07-04").value, Value::text("1776-07-04"));
-        assert_eq!(p("4-Jul-1776").value, Value::text("4-Jul-1776"));
-        assert_eq!(p("12/31/1899").value, Value::text("12/31/1899"));
-        assert_eq!(p("1/1/1900").value, Value::Number(1.0));
-        assert_eq!(p("12:00").value, Value::Number(0.5));
-        assert_eq!(p("6:00 PM").value, Value::Number(0.75));
-        assert_eq!(p("12:00 AM").value, Value::Number(0.0));
-        assert_eq!(p("10/7/2026 18:00").value, Value::Number(46302.75));
-        assert_eq!(p("25:00").value, Value::Number(25.0 / 24.0));
-        assert_eq!(p("25:00").format, Some("[h]:mm:ss"));
-        assert_eq!(p("23:59").format, Some("h:mm"));
-    }
-
-    #[test]
-    fn fictitious_1900_02_29() {
-        // Excel accepts 29 February 1900 (serial 60) and keeps 1 March 1900 at 61.
-        assert_eq!(p("2/29/1900").value, Value::Number(60.0));
-        assert_eq!(p("1900-02-29").value, Value::Number(60.0));
-        assert_eq!(p("29-Feb-1900").value, Value::Number(60.0));
-        assert_eq!(p("2/28/1900").value, Value::Number(59.0));
-        assert_eq!(p("3/1/1900").value, Value::Number(61.0));
-        assert_eq!(p("2/29/1901").value, Value::text("2/29/1901"));
-        assert_eq!(p("2/30/1900").value, Value::text("2/30/1900"));
-        // The 1904 system starts after it.
-        assert_eq!(parse_input("2/29/1900", DateSystem::D1904).value, Value::text("2/29/1900"));
-        assert_eq!(parse_input("2/29/1904", DateSystem::D1904).value, Value::Number(59.0));
-    }
-
-    #[test]
-    fn numbers_stored_as_text() {
-        for (text, n) in [
-            ("123", 123.0),
-            (" 42 ", 42.0),
-            ("-1,000.5", -1000.5),
-            ("$3", 3.0),
-            ("50%", 0.5),
-            ("1E3", 1000.0),
-            ("(100)", -100.0),
-            ("$(5)", -5.0),
-            ("(5)%", -0.05),
-        ] {
-            assert_eq!(number_stored_as_text(text), Some(n), "{text}");
-        }
-        // Dates, times, fractions, words and blanks are not flagged.
-        for text in ["3/4/2026", "10:30", "1 1/2", "abc", "12abc", "", "  ", "TRUE", "#N/A", "((1))", "(-5)", "$(5)%", "(1/2)"] {
-            assert_eq!(number_stored_as_text(text), None, "{text}");
-        }
+        [Word::Number(d, 1 | 2), Word::Month(m)] => Some((this_year()?, *m, *d, "d-mmm")),
+        [Word::Month(m), Word::Number(y, n)] if *n == 4 || (*n == 2 && joined) => Some((year(*y, *n)?, *m, 1, "mmm-yy")),
+        _ => None,
     }
 }

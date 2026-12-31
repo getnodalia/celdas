@@ -11,18 +11,20 @@ workspace = true
 [dependencies]
 # The shared capture slot (`nodalia_ui::capture`) comes from the one nodalia-libs revision every
 # nodalia-libs dependency uses (see the root Cargo.toml).
-nodalia-ui = { git = "https://github.com/getnodalia/foundation", rev = "16e018374e1d87587e1ff60319a1ebd63cf947c0" }
+nodalia-ui = { git = "https://github.com/getnodalia/foundation", rev = "db3e01a9e0d8bade0b5c10c141d4591fa9876498" }
 celdas-engine = { workspace = true }
 celdas-chart = { workspace = true }
 # `monochrome_emoji_fonts` restores the Noto Emoji and emoji-icon faces that 0.37 moved behind
 # this feature. The UI draws ✕, ◀, ↘ and 📋 as text; without these faces the strict kittest
 # harness (and a host with no symbol font) renders them as tofu.
 egui = { workspace = true, features = ["default_fonts", "monochrome_emoji_fonts"] }
+nodui-kit-core = { workspace = true }
+nodui-kit-egui = { workspace = true }
 egui_extras = { workspace = true }
 nodalia-caption = { workspace = true }
 nodalia-app-icon = { workspace = true }
 nodalia-theme = { workspace = true }
-nodalia-typography = { workspace = true }
+nodalia-arco = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }
@@ -35,7 +37,7 @@ web-time = { workspace = true }
 # `desktop_theme.rs`). Already in the tree, with these features, through egui's own
 # accessibility bus; pinned to one version so nothing is built twice.
 [target.'cfg(target_os = "linux")'.dependencies]
-zbus = "=5.19.0"
+zbus = "=5.19.2"
 
 [dev-dependencies]
 egui_kittest = { workspace = true, features = ["wgpu", "snapshot"] }

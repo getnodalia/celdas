@@ -2079,3 +2079,50 @@ File name:	Tiedostonimi:
 The number is not valid.	Luku ei kelpaa.
 The reference is not valid.	Viittaus ei kelpaa.
 The entry is not valid.	Syöte ei kelpaa.
+Month|January	Tammikuu
+Month|February	Helmikuu
+Month|March	Maaliskuu
+Month|April	Huhtikuu
+Month|May	Toukokuu
+Month|June	Kesäkuu
+Month|July	Heinäkuu
+Month|August	Elokuu
+Month|September	Syyskuu
+Month|October	Lokakuu
+Month|November	Marraskuu
+Month|December	Joulukuu
+Expand {name}	Laajenna {name}
+Collapse {name}	Tiivistä {name}
+Text Filters	Tekstisuodattimet
+Number Filters	Lukusuodattimet
+Equals…	Yhtä suuri kuin…
+Does Not Equal…	Eri suuri kuin…
+Begins With…	Alkaa merkeillä…
+Ends With…	Loppuu merkkeihin…
+Contains…	Sisältää…
+Does Not Contain…	Ei sisällä…
+Custom Filter…	Mukautettu suodatin…
+Greater Than Or Equal To…	Suurempi tai yhtä suuri kuin…
+Less Than Or Equal To…	Pienempi tai yhtä suuri kuin…
+Before…	Ennen…
+After…	Jälkeen…
+Top 10…	10 ensimmäistä…
+Custom AutoFilter	Oma pikasuodatin
+Top 10 AutoFilter	10 ensimmäisen pikasuodatin
+Show rows where:	Näytä rivit, joilla:
+Use ? for any one character and * for any run of characters.	Merkki ? vastaa yhtä merkkiä ja * mitä tahansa merkkijonoa.
+does not equal	ei ole yhtä suuri kuin
+is greater than or equal to	on suurempi tai yhtä suuri kuin
+is less than or equal to	on pienempi tai yhtä suuri kuin
+is after	on jälkeen
+is after or equal to	on jälkeen tai sama kuin
+is before	on ennen
+is before or equal to	on ennen tai sama kuin
+begins with	alkaa merkeillä
+does not begin with	ei ala merkeillä
+ends with	loppuu merkkeihin
+does not end with	ei lopu merkkeihin
+does not contain	ei sisällä
+And	Ja
+Or	Tai
+Items	Kohdetta

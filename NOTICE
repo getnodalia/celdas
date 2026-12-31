@@ -357,11 +357,12 @@ SOFTWARE.
 
 Interface typeface
 ------------------
-Inter (https://github.com/rsms/inter, via nodalia-design's `nodalia-typography` crate, unmodified
-variable font) draws the interface. No font file is added to this repo. It is distributed under the
-SIL Open Font License, Version 1.1. The following text is reproduced verbatim from its OFL.txt:
+Nodalia Arco (https://github.com/getnodalia/foundation/tree/nodalia/fonts, via nodalia-design's
+`nodalia-arco` crate, unmodified) draws the interface. No font file is added to this repo. It is
+distributed under the SIL Open Font License, Version 1.1. The following text is reproduced verbatim
+from its OFL.txt:
 
-Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+Copyright 2026 The Nodalia Project Authors (https://github.com/getnodalia/foundation)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

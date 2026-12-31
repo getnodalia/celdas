@@ -2079,3 +2079,50 @@ File name:	שם קובץ:
 The number is not valid.	המספר אינו חוקי.
 The reference is not valid.	ההפניה אינה חוקית.
 The entry is not valid.	הערך אינו חוקי.
+Month|January	ינואר
+Month|February	פברואר
+Month|March	מרץ
+Month|April	אפריל
+Month|May	מאי
+Month|June	יוני
+Month|July	יולי
+Month|August	אוגוסט
+Month|September	ספטמבר
+Month|October	אוקטובר
+Month|November	נובמבר
+Month|December	דצמבר
+Expand {name}	הרחבת {name}
+Collapse {name}	כיווץ {name}
+Text Filters	מסנני טקסט
+Number Filters	מסנני מספרים
+Equals…	שווה ל…
+Does Not Equal…	לא שווה ל…
+Begins With…	מתחיל ב…
+Ends With…	מסתיים ב…
+Contains…	מכיל…
+Does Not Contain…	לא מכיל…
+Custom Filter…	מסנן מותאם אישית…
+Greater Than Or Equal To…	גדול מ- או שווה ל…
+Less Than Or Equal To…	קטן מ- או שווה ל…
+Before…	לפני…
+After…	אחרי…
+Top 10…	10 העליונים…
+Custom AutoFilter	מסנן אוטומטי מותאם אישית
+Top 10 AutoFilter	מסנן אוטומטי של 10 העליונים
+Show rows where:	הצג שורות שבהן:
+Use ? for any one character and * for any run of characters.	השתמש ב-? לתו בודד כלשהו וב-* לרצף תווים כלשהו.
+does not equal	לא שווה ל
+is greater than or equal to	גדול מ- או שווה ל
+is less than or equal to	קטן מ- או שווה ל
+is after	אחרי
+is after or equal to	אחרי או שווה ל
+is before	לפני
+is before or equal to	לפני או שווה ל
+begins with	מתחיל ב
+does not begin with	לא מתחיל ב
+ends with	מסתיים ב
+does not end with	לא מסתיים ב
+does not contain	לא מכיל
+And	וגם
+Or	או
+Items	פריטים

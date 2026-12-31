@@ -383,7 +383,7 @@ pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
                         });
                 });
                 ui.add_space(6.0);
-                if crate::widgets::icon_button(ui, Icon::Plus, t.text_dim, app.ui.language.tr("New sheet (⇧F11)"), vec2(26.0, 26.0)).clicked() {
+                if crate::widgets::icon_button(ui, Icon::Plus, t.text, app.ui.language.tr("New sheet (⇧F11)"), vec2(26.0, 26.0)).clicked() {
                     app.run_or_alert("home.insertSheet", json!({}));
                 }
             }
@@ -477,20 +477,23 @@ pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
                         app.open_dialog("zoom", json!({}));
                     }
                     ui.add_space(4.0);
-                    if crate::widgets::plain_icon_button(ui, Icon::Plus, t.text_dim, "Zoom In", vec2(18.0, 18.0)).clicked() {
+                    if crate::widgets::plain_icon_button(ui, Icon::Plus, t.text, "Zoom In", vec2(18.0, 18.0)).clicked() {
                         let z = ((zoom as f32 / 10.0).floor() * 10.0 + 10.0).min(400.0);
                         app.run_or_alert("view.zoom", json!({"percent": z}));
                     }
                     let mut z = zoom as f32;
+                    // The status bar is monochrome, so the slider's bar is an ink here, not the accent.
+                    nodalia_theme::slider::set_accent(ui.ctx(), t.text_dim);
                     let slider = ui
                         .add(nodalia_theme::slider::Slider::new(&mut z, 10.0..=400.0).show_value(false).logarithmic(true).width(110.0).height(20.0));
+                    nodalia_theme::slider::set_accent(ui.ctx(), t.accent);
                     ui.ctx().accesskit_node_builder(slider.id, |node| node.set_label(app.ui.language.tr("Zoom")));
                     if slider.changed() {
                         let from = crate::grid::Trace::key(app);
                         let _ = app.session.run("view.zoom", json!({"percent": z.round()}));
                         crate::grid::Trace::keep_through_zoom(app, from);
                     }
-                    if crate::widgets::plain_icon_button(ui, Icon::Minus, t.text_dim, "Zoom Out", vec2(18.0, 18.0)).clicked() {
+                    if crate::widgets::plain_icon_button(ui, Icon::Minus, t.text, "Zoom Out", vec2(18.0, 18.0)).clicked() {
                         let z = ((zoom as f32 / 10.0).ceil() * 10.0 - 10.0).max(10.0);
                         app.run_or_alert("view.zoom", json!({"percent": z}));
                     }
@@ -503,11 +506,11 @@ pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
                         let (r, resp) = ui.allocate_exact_size(vec2(26.0, 20.0), Sense::click());
                         let cur = app.session.active().and_then(|d| d.wb.active().map(|s| s.view.as_str())).unwrap_or("normal");
                         if cur == mode {
-                            ui.painter().rect_filled(r, 3.0, t.accent_soft);
+                            ui.painter().rect_filled(r, 3.0, t.pressed);
                         } else if resp.hovered() {
                             ui.painter().rect_filled(r, 3.0, t.hover);
                         }
-                        icons::paint_plain(ui.painter(), Rect::from_center_size(r.center(), vec2(14.0, 14.0)), icon, t.text_dim);
+                        icons::paint_mono(ui.painter(), Rect::from_center_size(r.center(), vec2(14.0, 14.0)), icon, t.text);
                         if resp.on_hover_text(app.ui.language.tr(tip)).clicked() {
                             app.run_or_alert(cmd, json!({}));
                         }

@@ -9,6 +9,7 @@ description = "Celdas core types: cell addresses, values, errors, date serials"
 workspace = true
 
 [dependencies]
+nodalia-sheet = { workspace = true }
 nodalia-region = { workspace = true }
 serde = { workspace = true }
 thiserror = { workspace = true }
@@ -19,3 +20,7 @@ js-sys = "0.3"
 
 [dev-dependencies]
 serde_json = { workspace = true }
+
+[[bench]]
+name = "spec_core"
+harness = false

@@ -522,3 +522,50 @@ Settings…	Ayarlar…
 Quit Celdas	Celdas'tan Çık
 blank translation for {english:?}	{english:?} için boş çeviri
 empty translation for {english:?}	{english:?} için boş çeviri
+Month|January	Ocak
+Month|February	Şubat
+Month|March	Mart
+Month|April	Nisan
+Month|May	Mayıs
+Month|June	Haziran
+Month|July	Temmuz
+Month|August	Ağustos
+Month|September	Eylül
+Month|October	Ekim
+Month|November	Kasım
+Month|December	Aralık
+Expand {name}	{name} öğesini genişlet
+Collapse {name}	{name} öğesini daralt
+Text Filters	Metin Filtreleri
+Number Filters	Sayı Filtreleri
+Equals…	Eşittir…
+Does Not Equal…	Eşit Değildir…
+Begins With…	İle Başlar…
+Ends With…	İle Biter…
+Contains…	İçerir…
+Does Not Contain…	İçermez…
+Custom Filter…	Özel Filtre…
+Greater Than Or Equal To…	Büyüktür veya Eşittir…
+Less Than Or Equal To…	Küçüktür veya Eşittir…
+Before…	Önce…
+After…	Sonra…
+Top 10…	İlk 10…
+Custom AutoFilter	Özel Otomatik Filtre
+Top 10 AutoFilter	İlk 10 Otomatik Filtresi
+Show rows where:	Gösterilecek satırlar:
+Use ? for any one character and * for any run of characters.	Herhangi bir karakter için ?, herhangi bir karakter dizisi için * kullanın.
+does not equal	eşit değildir
+is greater than or equal to	büyüktür veya eşittir
+is less than or equal to	küçüktür veya eşittir
+is after	sonradır
+is after or equal to	sonra veya eşittir
+is before	öncedir
+is before or equal to	önce veya eşittir
+begins with	ile başlar
+does not begin with	ile başlamaz
+ends with	ile biter
+does not end with	ile bitmez
+does not contain	içermez
+And	Ve
+Or	Veya
+Items	Öğe

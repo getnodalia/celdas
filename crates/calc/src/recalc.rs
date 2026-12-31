@@ -15,6 +15,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use celdas_core::{Array, CellError, CellRef, RangeRef, Value};
 use celdas_formula::Expr;
 use celdas_model::{CalcMode, Workbook};
+use nodalia_sheet::recalc::components;
 
 use crate::eval::{Evaluator, Host, precedents, stack_position};
 use crate::spill_index::{SpillIndex, indexing_pays};
@@ -148,70 +149,6 @@ impl Default for Calc {
     }
 }
 
-/// Pops one finished component off Tarjan's stack, labelling its nodes with `comp_index`. The
-/// component is everything up to and including `root`.
-fn pop_component(stack: &mut Vec<usize>, on_stack: &mut [bool], comp: &mut [usize], comp_index: usize, root: usize) {
-    while let Some(w) = stack.pop() {
-        on_stack[w] = false;
-        comp[w] = comp_index;
-        if w == root {
-            break;
-        }
-    }
-}
-
-/// Strongly connected components of a graph given as adjacency lists (Tarjan, iterative): each
-/// node's component index, and the number of nodes in each component.
-fn components(edges: &[Vec<usize>]) -> (Vec<usize>, Vec<usize>) {
-    let n = edges.len();
-    let (mut low, mut num) = (vec![0usize; n], vec![usize::MAX; n]);
-    let (mut on_stack, mut stack, mut comp) = (vec![false; n], Vec::new(), vec![usize::MAX; n]);
-    let (mut next, mut comps) = (0usize, 0usize);
-    for root in 0..n {
-        if num[root] != usize::MAX {
-            continue;
-        }
-        let mut call: Vec<(usize, usize)> = vec![(root, 0)];
-        num[root] = next;
-        low[root] = next;
-        next += 1;
-        stack.push(root);
-        on_stack[root] = true;
-        while let Some(top) = call.last_mut() {
-            let v = top.0;
-            if let Some(&w) = edges.get(v).and_then(|e| e.get(top.1)) {
-                top.1 += 1;
-                if num[w] == usize::MAX {
-                    num[w] = next;
-                    low[w] = next;
-                    next += 1;
-                    stack.push(w);
-                    on_stack[w] = true;
-                    call.push((w, 0));
-                } else if on_stack[w] {
-                    low[v] = low[v].min(num[w]);
-                }
-                continue;
-            }
-            call.pop();
-            if let Some(&(u, _)) = call.last() {
-                low[u] = low[u].min(low[v]);
-            }
-            if low[v] == num[v] {
-                pop_component(&mut stack, &mut on_stack, &mut comp, comps, v);
-                comps += 1;
-            }
-        }
-    }
-    let mut size = vec![0usize; comps];
-    for &c in &comp {
-        if let Some(s) = size.get_mut(c) {
-            *s += 1;
-        }
-    }
-    (comp, size)
-}
-
 impl Calc {
     pub fn new() -> Self {
         Self::default()
@@ -281,11 +218,12 @@ impl Calc {
         let mut out: Vec<Key> =
             self.circular.iter().copied().filter(|k| index.get(k).is_some_and(|&i| on_loop(i) || self.graph.dynamic.contains(k))).collect();
         let mut covered: HashSet<usize> = out.iter().filter_map(|k| index.get(k)).filter_map(|&i| comp.get(i).copied()).collect();
-        let mut order: Vec<usize> = (0..n).collect();
-        order.sort_by_key(|&i| circ.get(i).map(|(s, c)| (*s, c.row, c.col)));
+        // A single cycle can propagate #CIRC! to thousands of downstream formulas.
+        // Only actual loop members without a listed representative need ordering.
+        let mut order: Vec<usize> = (0..n).filter(|&i| on_loop(i) && comp.get(i).is_some_and(|c| !covered.contains(c))).collect();
+        order.sort_unstable_by_key(|&i| circ.get(i).map(|(s, c)| (*s, c.row, c.col)));
         for i in order {
             if let (Some(&c), Some(&k)) = (comp.get(i), circ.get(i))
-                && on_loop(i)
                 && covered.insert(c)
             {
                 out.push(k);
@@ -795,6 +733,23 @@ pub(crate) mod tests {
     use celdas_model::{Cell, Formula, Workbook};
 
     use super::{Calc, HashMap, Host, Intervals, Key, PassHost, index_spills};
+
+    #[test]
+    fn rebuild_only_lists_cycle_members_and_keeps_existing_representatives() {
+        let mut wb = Workbook::new();
+        let key = |at: &str| (0, CellRef::parse(at).unwrap());
+        for (at, input) in [("A1", "=B1"), ("B1", "=C2"), ("C2", "=B1"), ("D1", "=D1"), ("A2", "=A1+D1")] {
+            let mut cell = Cell::formula(Formula::new(input));
+            cell.value = Value::Error(celdas_core::CellError::Circ);
+            wb.sheet_mut(0).unwrap().cells.set(key(at).1, cell);
+        }
+        let mut calc = Calc::new();
+        calc.rebuild(&wb);
+        assert_eq!(calc.circular, vec![key("B1"), key("D1")]);
+        calc.circular = vec![key("A1"), key("C2")];
+        calc.rebuild(&wb);
+        assert_eq!(calc.circular, vec![key("C2"), key("D1")]);
+    }
 
     /// xorshift64 for repeatable pseudo-random cases.
     fn rng(state: &mut u64) -> u64 {

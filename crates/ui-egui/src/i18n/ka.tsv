@@ -2079,3 +2079,50 @@ File name:	ფაილის სახელი:
 The number is not valid.	რიცხვი არასწორია.
 The reference is not valid.	მითითება არასწორია.
 The entry is not valid.	შეყვანილი მნიშვნელობა არასწორია.
+Month|January	იანვარი
+Month|February	თებერვალი
+Month|March	მარტი
+Month|April	აპრილი
+Month|May	მაისი
+Month|June	ივნისი
+Month|July	ივლისი
+Month|August	აგვისტო
+Month|September	სექტემბერი
+Month|October	ოქტომბერი
+Month|November	ნოემბერი
+Month|December	დეკემბერი
+Expand {name}	{name} — გაშლა
+Collapse {name}	{name} — აკეცვა
+Text Filters	ტექსტის ფილტრები
+Number Filters	რიცხვების ფილტრები
+Equals…	უდრის…
+Does Not Equal…	არ უდრის…
+Begins With…	იწყება…
+Ends With…	მთავრდება…
+Contains…	შეიცავს…
+Does Not Contain…	არ შეიცავს…
+Custom Filter…	მორგებული ფილტრი…
+Greater Than Or Equal To…	მეტია ან ტოლია…
+Less Than Or Equal To…	ნაკლებია ან ტოლია…
+Before…	მანამდე…
+After…	შემდეგ…
+Top 10…	პირველი 10…
+Custom AutoFilter	მორგებული ავტოფილტრი
+Top 10 AutoFilter	პირველი 10-ის ავტოფილტრი
+Show rows where:	სტრიქონების ჩვენება, სადაც:
+Use ? for any one character and * for any run of characters.	გამოიყენეთ ? ნებისმიერი ერთი სიმბოლოსთვის და * სიმბოლოების ნებისმიერი მიმდევრობისთვის.
+does not equal	არ უდრის
+is greater than or equal to	მეტია ან ტოლია
+is less than or equal to	ნაკლებია ან ტოლია
+is after	შემდეგაა
+is after or equal to	შემდეგაა ან ტოლია
+is before	მანამდეა
+is before or equal to	მანამდეა ან ტოლია
+begins with	იწყება
+does not begin with	არ იწყება
+ends with	მთავრდება
+does not end with	არ მთავრდება
+does not contain	არ შეიცავს
+And	და
+Or	ან
+Items	ელემენტი

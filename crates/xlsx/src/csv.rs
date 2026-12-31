@@ -2,6 +2,7 @@
 //! sniffing, the record parser and field quoting are `nodalia-csv`'s; this module turns records into
 //! typed cells (with each column's date order) and writes a sheet.
 
+use std::borrow::Cow;
 use std::sync::Arc;
 
 use celdas_core::date::{days_in_month_in, serial_from_ymd};
@@ -17,10 +18,9 @@ pub const MAX_CSV_BYTES: usize = 512 << 20;
 
 pub use nodalia_csv::{decode_text, sniff_delimiter};
 
-/// [`nodalia_csv::parse_records`] with a record kept to the grid's [`MAX_COLS`] fields.
-fn parse_records(text: &str, delim: char, quote: char, on_record: impl FnMut(Vec<String>) -> bool) {
-    nodalia_csv::parse_records(text, delim, quote, MAX_COLS as usize, on_record);
-}
+// The sample keeps references into the decoded input. Only fields that
+// had to be unescaped own their text.
+type SampleRow<'a> = Vec<Cow<'a, str>>;
 
 /// How many rows and bytes of a text file are read to decide each column's date order.
 const DATE_SAMPLE_ROWS: usize = 200;
@@ -170,7 +170,7 @@ fn valid_date(sys: DateSystem, year: i64, month: i64, day: i64) -> Option<f64> {
 }
 
 /// The first records of the file, bounded by rows and bytes, for date-order inference.
-fn sample_records(text: &str, delim: char, quote: char) -> Vec<Vec<String>> {
+fn sample_records(text: &str, delim: char, quote: char) -> Vec<SampleRow<'_>> {
     let mut cut = text.len().min(DATE_SAMPLE_BYTES);
     while !text.is_char_boundary(cut) {
         cut -= 1;
@@ -178,8 +178,8 @@ fn sample_records(text: &str, delim: char, quote: char) -> Vec<Vec<String>> {
     let truncated = cut < text.len();
     let sample = text.get(..cut).unwrap_or_default();
     let mut rows = Vec::new();
-    parse_records(sample, delim, quote, |record| {
-        rows.push(record);
+    nodalia_csv::visit_rows(sample, delim, quote, MAX_COLS as usize, |record| {
+        rows.push(record.to_vec());
         rows.len() < DATE_SAMPLE_ROWS
     });
     // A cut through the last record leaves a partial field; it says nothing reliable.
@@ -190,7 +190,7 @@ fn sample_records(text: &str, delim: char, quote: char) -> Vec<Vec<String>> {
 }
 
 /// The date rule for each column, from the sample.
-fn infer_date_rules(rows: &[Vec<String>], sys: DateSystem) -> Vec<(DateRule, DateEvidence)> {
+fn infer_date_rules(rows: &[SampleRow<'_>], sys: DateSystem) -> Vec<(DateRule, DateEvidence)> {
     let width = rows.iter().map(Vec::len).max().unwrap_or(0).min(MAX_COLS as usize);
     let mut columns = vec![DateEvidence::default(); width];
     for row in rows {
@@ -250,7 +250,7 @@ fn read_field(field: &str, sys: DateSystem, rule: DateRule, region: &Region) -> 
 
 /// The region whose separators the file's numbers follow. Files travel: a file with decimal points
 /// opened where the comma marks decimals keeps its points, unless its fields say otherwise.
-fn number_region(rows: &[Vec<String>], delim: char, sys: DateSystem, region: &'static Region) -> &'static Region {
+fn number_region(rows: &[SampleRow<'_>], delim: char, sys: DateSystem, region: &'static Region) -> &'static Region {
     if region.decimal == '.' {
         return region;
     }
@@ -275,7 +275,7 @@ pub fn read_csv(bytes: &[u8], opts: &CsvOptions) -> Result<Workbook, IoError> {
 /// [`read_csv`], with the warnings an open shows: a column whose date order had to be guessed,
 /// or whose dates stayed text because it holds both orders.
 pub fn read_csv_with_report(bytes: &[u8], opts: &CsvOptions) -> Result<(Workbook, ReadReport), IoError> {
-    let text = decode_text(bytes);
+    let text = nodalia_csv::decode(bytes);
     let quote = if opts.quote == 0 { '"' } else { opts.quote as char };
     let delim = if opts.delimiter == 0 { sniff_delimiter(&text, quote) } else { opts.delimiter } as char;
     if delim == quote {
@@ -295,26 +295,30 @@ pub fn read_csv_with_report(bytes: &[u8], opts: &CsvOptions) -> Result<(Workbook
     let mut fmt_cache: Vec<(&'static str, StyleId)> = vec![];
     let mut row: u32 = 0;
     // The bounding box of the non-empty cells, which is the sheet's used range.
-    let mut used: Option<(u32, u32, u32, u32)> = None;
+    let mut used: Option<(u32, u32, u32)> = None;
     let mut too_many = false;
-    parse_records(&text, delim, quote, |rec| {
+    nodalia_csv::visit_rows(&text, delim, quote, MAX_COLS as usize, |rec| {
         if row >= MAX_ROWS {
             return false;
         }
         // A blank line is an empty row.
-        for (col, f) in rec.into_iter().enumerate() {
-            if col as u32 >= MAX_COLS {
-                break;
-            }
+        for (col, f) in rec.iter().enumerate() {
             if f.is_empty() {
                 continue;
             }
             let pos = CellRef::new(row, col as u32);
-            let (r0, c0, c1) = used.map_or((row, col as u32, col as u32), |(r0, c0, _, c1)| (r0, c0.min(col as u32), c1.max(col as u32)));
-            used = Some((r0, c0, row, c1));
+            let (r0, c0, c1) = used.map_or((row, col as u32, col as u32), |(r0, c0, c1)| (r0, c0.min(col as u32), c1.max(col as u32)));
+            // Reject before parsing or interning the first out-of-budget cell.
+            if let Some(max) = opts.max_used_cells
+                && u64::from(row - r0 + 1) * u64::from(c1 - c0 + 1) > max
+            {
+                too_many = true;
+                return false;
+            }
+            used = Some((r0, c0, c1));
             let cell = if opts.parse_values {
                 let rule = date_columns.get(col).map_or(DateRule::NoDates, |(rule, _)| *rule);
-                let p = read_field(&f, opts.date_system, rule, region);
+                let p = read_field(f, opts.date_system, rule, region);
                 let style = match p.format {
                     Some(code) => match fmt_cache.iter().find(|(c, _)| *c == code) {
                         Some((_, id)) => *id,
@@ -328,16 +332,9 @@ pub fn read_csv_with_report(bytes: &[u8], opts: &CsvOptions) -> Result<(Workbook
                 };
                 Cell { value: p.value, formula: None, style, py: None }
             } else {
-                Cell::value(Value::Text(Arc::from(f)))
+                Cell::value(Value::Text(Arc::from(f.as_ref())))
             };
             sheet.cells.set(pos, cell);
-        }
-        // Stop at the first record that takes the used range past the limit, before more is stored.
-        if let (Some(max), Some((r0, c0, r1, c1))) = (opts.max_used_cells, used)
-            && u64::from(r1 - r0 + 1) * u64::from(c1 - c0 + 1) > max
-        {
-            too_many = true;
-            return false;
         }
         row += 1;
         true

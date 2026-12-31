@@ -1,11 +1,13 @@
-//! Celdas core types: cell addresses, values and Excel's coercion rules, error values,
-//! date serials, regional formats and typed-input parsing. No dependencies on the rest of the workspace.
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! Core types of Celdas: cell values and errors, cell and range references, date serials, the
+//! legacy colour palette, what typed text becomes, and regional settings.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
-#![forbid(unsafe_code)]
 
 pub mod addr;
 pub mod color;
 pub mod date;
+#[doc(hidden)]
+pub mod digits;
 pub mod parse;
 pub mod region;
 pub mod value;

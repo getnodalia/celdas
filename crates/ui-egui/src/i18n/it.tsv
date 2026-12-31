@@ -522,3 +522,50 @@ Settings…	Impostazioni…
 Quit Celdas	Esci da Celdas
 blank translation for {english:?}	traduzione vuota per {english:?}
 empty translation for {english:?}	traduzione vuota per {english:?}
+Month|January	Gennaio
+Month|February	Febbraio
+Month|March	Marzo
+Month|April	Aprile
+Month|May	Maggio
+Month|June	Giugno
+Month|July	Luglio
+Month|August	Agosto
+Month|September	Settembre
+Month|October	Ottobre
+Month|November	Novembre
+Month|December	Dicembre
+Expand {name}	Espandi {name}
+Collapse {name}	Comprimi {name}
+Text Filters	Filtri per testo
+Number Filters	Filtri per numeri
+Equals…	Uguale a…
+Does Not Equal…	Diverso da…
+Begins With…	Inizia con…
+Ends With…	Finisce con…
+Contains…	Contiene…
+Does Not Contain…	Non contiene…
+Custom Filter…	Filtro personalizzato…
+Greater Than Or Equal To…	Maggiore o uguale a…
+Less Than Or Equal To…	Minore o uguale a…
+Before…	Prima del…
+After…	Dopo il…
+Top 10…	Primi 10…
+Custom AutoFilter	Filtro automatico personalizzato
+Top 10 AutoFilter	Filtro automatico primi 10
+Show rows where:	Mostra le righe in cui:
+Use ? for any one character and * for any run of characters.	Usare ? per un carattere qualsiasi e * per una sequenza di caratteri.
+does not equal	è diverso da
+is greater than or equal to	è maggiore o uguale a
+is less than or equal to	è minore o uguale a
+is after	è successivo a
+is after or equal to	è successivo o uguale a
+is before	è precedente a
+is before or equal to	è precedente o uguale a
+begins with	inizia con
+does not begin with	non inizia con
+ends with	finisce con
+does not end with	non finisce con
+does not contain	non contiene
+And	E
+Or	O
+Items	Elementi

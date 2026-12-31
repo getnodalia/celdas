@@ -3,7 +3,6 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use celdas_core::date::{serial_from_ymd, time_fraction};
 use celdas_core::{CellError, CellRef, DateSystem, MAX_COLS, MAX_ROWS, RangeRef, Value};
 use celdas_formula::Expr;
 use celdas_model::{
@@ -11,6 +10,7 @@ use celdas_model::{
     NoteBox, NoteCorner, Orientation, PageOrder, PasswordHash, Sheet, SheetProtection, Sparkline, SparklineKind, Table, TableColumn, TotalsFn,
     Validation, ValidationKind, XmlColumnPr,
 };
+use nodalia_sheet::formula::FormulaKind;
 
 use crate::IoError;
 use crate::fmla::{from_file, unwrap_google_sheets};
@@ -552,48 +552,53 @@ fn read_row(cx: &mut Ctx<'_>, sheet: &mut Sheet, st: &mut RowState, row: &El) {
     }
 }
 
-fn read_cell(cx: &mut Ctx<'_>, sheet: &mut Sheet, st: &mut RowState, c: &El, pos: CellRef) {
-    let style = cx.style(c.attr_u32("s"));
-    let v = c.child("v").map(|v| v.text.as_str());
-    let value = match c.attr("t").unwrap_or("n") {
-        "s" => match v.and_then(|v| v.trim().parse::<usize>().ok()) {
-            Some(i) => match cx.sst.get(i) {
-                Some(s) => Value::Text(s.clone()),
-                None => {
-                    cx.warn("some cells refer to missing shared strings");
-                    Value::Empty
-                }
-            },
-            None => Value::Empty,
-        },
-        "str" => v.map(|v| Value::text(xml::decode_xstring(v))).unwrap_or(Value::Empty),
-        "inlineStr" => {
-            c.child("is").map(|is| Value::text(xml::rich_text(is))).or_else(|| v.map(|v| Value::text(xml::decode_xstring(v)))).unwrap_or(Value::Empty)
-        }
-        "b" => v.map(|v| Value::Bool(matches!(v.trim(), "1" | "true" | "TRUE"))).unwrap_or(Value::Empty),
-        "e" => v.map(|v| Value::Error(CellError::parse(v.trim()).unwrap_or(CellError::Value))).unwrap_or(Value::Empty),
-        "d" => match v.and_then(|v| parse_iso_datetime(v.trim(), cx.date_system)) {
-            Some(n) => Value::number(n),
+/// Keep worksheet lookups and rich text here. The shared decoder distinguishes
+/// an absent cache from bad data, so a malformed Boolean cannot become false.
+fn cell_value(cx: &mut Ctx<'_>, c: &El) -> Value {
+    use nodalia_sheet::xlsx::{Scalar, scalar};
+
+    let kind = c.attr("t");
+    if kind == Some("inlineStr")
+        && let Some(inline) = c.child("is")
+    {
+        return Value::text(xml::rich_text(inline));
+    }
+    let raw = c.child("v").map(|v| v.text.as_str());
+    match scalar(kind, raw) {
+        Scalar::Empty => Value::Empty,
+        Scalar::Number(n) => Value::Number(n),
+        Scalar::Boolean(b) => Value::Bool(b),
+        Scalar::Text(s) => Value::text(s),
+        // Celdas also recognizes its own #CIRC! diagnostic in saved workbooks.
+        Scalar::Error(_) => Value::Error(raw.and_then(|s| CellError::parse(s.trim())).unwrap_or(CellError::Value)),
+        Scalar::Index(i) => match cx.sst.get(i as usize) {
+            Some(s) => Value::Text(Arc::clone(s)),
             None => {
-                if let Some(v) = v
-                    && !v.trim().is_empty()
-                {
-                    cx.warn("some date cells could not be read");
-                }
+                cx.warn("some cells refer to missing shared strings");
                 Value::Empty
             }
         },
-        _ => match v.map(str::trim).filter(|v| !v.is_empty()) {
-            Some(t) => match t.parse::<f64>() {
-                Ok(n) if n.is_finite() => Value::Number(if n == 0.0 { 0.0 } else { n }),
-                _ => {
-                    cx.warn("some numeric cells could not be read");
-                    Value::Empty
-                }
-            },
-            None => Value::Empty,
+        Scalar::Date(date) => match parse_iso_datetime(date, cx.date_system) {
+            Some(n) => Value::number(n),
+            None => {
+                cx.warn("some date cells could not be read");
+                Value::Empty
+            }
         },
-    };
+        Scalar::Invalid(_) => {
+            cx.warn(match kind {
+                Some("s") => "some shared string indices could not be read",
+                Some("b") => "some Boolean cells could not be read",
+                _ => "some numeric cells could not be read",
+            });
+            Value::Empty
+        }
+    }
+}
+
+fn read_cell(cx: &mut Ctx<'_>, sheet: &mut Sheet, st: &mut RowState, c: &El, pos: CellRef) {
+    let style = cx.style(c.attr_u32("s"));
+    let value = cell_value(cx, c);
     let picture = c.attr("vm").and_then(|vm| {
         if vm == "0" {
             return None;
@@ -679,8 +684,8 @@ fn read_formula_text(cx: &mut Ctx<'_>, st: &mut RowState, f: &El, pos: CellRef, 
         *unwrapped = true;
     }
     let text = model.as_str();
-    match f.attr("t").unwrap_or("normal") {
-        "shared" => {
+    match FormulaKind::from_xml(f.attr("t")) {
+        FormulaKind::Shared => {
             let si = f.attr_u32("si")?;
             if !text.is_empty() {
                 let expr = celdas_formula::parse(text).ok();
@@ -718,7 +723,7 @@ fn read_formula_text(cx: &mut Ctx<'_>, st: &mut RowState, f: &El, pos: CellRef, 
                 })
             }
         }
-        "array" => {
+        FormulaKind::Array => {
             if text.is_empty() {
                 return None;
             }
@@ -732,11 +737,11 @@ fn read_formula_text(cx: &mut Ctx<'_>, st: &mut RowState, f: &El, pos: CellRef, 
             }
             Some(fm)
         }
-        "dataTable" => {
+        FormulaKind::DataTable => {
             cx.warn("what-if data tables are not supported; kept their values");
             None
         }
-        _ => {
+        FormulaKind::Normal => {
             if text.is_empty() {
                 None
             } else {
@@ -748,36 +753,7 @@ fn read_formula_text(cx: &mut Ctx<'_>, st: &mut RowState, f: &El, pos: CellRef, 
 
 /// `2024-03-15`, `2024-03-15T10:30:00Z`, `10:30:00` → serial.
 pub fn parse_iso_datetime(s: &str, sys: DateSystem) -> Option<f64> {
-    let s = s.trim_end_matches('Z');
-    let (date, time) = match s.split_once('T') {
-        Some((d, t)) => (d, Some(t)),
-        None if s.contains(':') => ("", Some(s)),
-        None => (s, None),
-    };
-    let mut serial = 0.0;
-    if !date.is_empty() {
-        let mut it = date.split('-');
-        let y: i64 = it.next()?.parse().ok()?;
-        let m: i64 = it.next()?.parse().ok()?;
-        let d: i64 = it.next()?.parse().ok()?;
-        if !(1..=12).contains(&m) || !(1..=31).contains(&d) {
-            return None;
-        }
-        serial = serial_from_ymd(sys, y, m, d)?;
-    }
-    if let Some(t) = time {
-        // Drop a time-zone offset.
-        let t = t.split(['+']).next().unwrap_or(t);
-        let mut it = t.split(':');
-        let h: f64 = it.next()?.parse().ok()?;
-        let mi: f64 = it.next().unwrap_or("0").parse().ok()?;
-        let se: f64 = it.next().unwrap_or("0").parse().ok()?;
-        if !(0.0..24.0).contains(&h) || !(0.0..60.0).contains(&mi) || !(0.0..61.0).contains(&se) {
-            return None;
-        }
-        serial += time_fraction(h, mi, se);
-    }
-    Some(serial)
+    nodalia_sheet::calendar::xlsx_date(s, sys == DateSystem::D1904)
 }
 
 /// What one dependent of a shared formula costs: its printed text plus its expression tree.

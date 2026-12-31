@@ -522,3 +522,50 @@ Settings…	Ustawienia…
 Quit Celdas	Zakończ Celdas
 blank translation for {english:?}	pusta treść tłumaczenia dla {english:?}
 empty translation for {english:?}	pusta treść tłumaczenia dla {english:?}
+Month|January	Styczeń
+Month|February	Luty
+Month|March	Marzec
+Month|April	Kwiecień
+Month|May	Maj
+Month|June	Czerwiec
+Month|July	Lipiec
+Month|August	Sierpień
+Month|September	Wrzesień
+Month|October	Październik
+Month|November	Listopad
+Month|December	Grudzień
+Expand {name}	Rozwiń {name}
+Collapse {name}	Zwiń {name}
+Text Filters	Filtry tekstu
+Number Filters	Filtry liczb
+Equals…	Równa się…
+Does Not Equal…	Nie równa się…
+Begins With…	Zaczyna się od…
+Ends With…	Kończy się na…
+Contains…	Zawiera…
+Does Not Contain…	Nie zawiera…
+Custom Filter…	Filtr niestandardowy…
+Greater Than Or Equal To…	Większe niż lub równe…
+Less Than Or Equal To…	Mniejsze niż lub równe…
+Before…	Przed…
+After…	Po…
+Top 10…	10 pierwszych…
+Custom AutoFilter	Niestandardowy autofiltr
+Top 10 AutoFilter	Autofiltr 10 pierwszych
+Show rows where:	Pokaż wiersze, w których:
+Use ? for any one character and * for any run of characters.	Znak ? zastępuje dowolny jeden znak, a * dowolny ciąg znaków.
+does not equal	nie równa się
+is greater than or equal to	jest większe niż lub równe
+is less than or equal to	jest mniejsze niż lub równe
+is after	jest po
+is after or equal to	jest po lub równe
+is before	jest przed
+is before or equal to	jest przed lub równe
+begins with	zaczyna się od
+does not begin with	nie zaczyna się od
+ends with	kończy się na
+does not end with	nie kończy się na
+does not contain	nie zawiera
+And	I
+Or	Lub
+Items	Elementy

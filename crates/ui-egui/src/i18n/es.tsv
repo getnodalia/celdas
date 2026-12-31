@@ -2,3 +2,50 @@
 Macros preserved (not executed)	Macros conservadas (no ejecutadas)
 blank translation for {english:?}	traducción en blanco para {english:?}
 empty translation for {english:?}	traducción vacía para {english:?}
+Month|January	Enero
+Month|February	Febrero
+Month|March	Marzo
+Month|April	Abril
+Month|May	Mayo
+Month|June	Junio
+Month|July	Julio
+Month|August	Agosto
+Month|September	Septiembre
+Month|October	Octubre
+Month|November	Noviembre
+Month|December	Diciembre
+Expand {name}	Expandir {name}
+Collapse {name}	Contraer {name}
+Text Filters	Filtros de texto
+Number Filters	Filtros de número
+Equals…	Es igual a…
+Does Not Equal…	No es igual a…
+Begins With…	Comienza por…
+Ends With…	Termina con…
+Contains…	Contiene…
+Does Not Contain…	No contiene…
+Custom Filter…	Filtro personalizado…
+Greater Than Or Equal To…	Es mayor o igual que…
+Less Than Or Equal To…	Es menor o igual que…
+Before…	Antes de…
+After…	Después de…
+Top 10…	Diez mejores…
+Custom AutoFilter	Autofiltro personalizado
+Top 10 AutoFilter	Autofiltro de las diez mejores
+Show rows where:	Mostrar las filas en las cuales:
+Use ? for any one character and * for any run of characters.	Use ? para un carácter cualquiera y * para cualquier serie de caracteres.
+does not equal	no es igual a
+is greater than or equal to	es mayor o igual que
+is less than or equal to	es menor o igual que
+is after	es posterior a
+is after or equal to	es posterior o igual a
+is before	es anterior a
+is before or equal to	es anterior o igual a
+begins with	comienza por
+does not begin with	no comienza por
+ends with	termina con
+does not end with	no termina con
+does not contain	no contiene
+And	Y
+Or	O
+Items	Elementos

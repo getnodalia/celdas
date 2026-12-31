@@ -9,6 +9,7 @@ description = "Celdas engine: sessions, commands, history, clipboard, fill, sort
 workspace = true
 
 [dependencies]
+nodalia-base64 = { workspace = true }
 celdas-core = { workspace = true }
 celdas-numfmt = { workspace = true }
 celdas-formula = { workspace = true }

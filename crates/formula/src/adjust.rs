@@ -2,36 +2,28 @@
 //! renaming and deleting sheets.
 
 use celdas_core::{CellError, MAX_COLS, MAX_ROWS, RangeRef};
+use nodalia_sheet::formula::Shift;
 
-use crate::ast::{Anchor, Expr, RefKind, Reference, SheetSel, clamp_anchor};
+use crate::ast::{Anchor, Expr, RefKind, Reference, SheetSel};
 
 /// Copy/fill: relative parts move by `(dr, dc)`. References pushed off the sheet become `#REF!`.
 pub fn shift_relative(e: Expr, dr: i64, dc: i64) -> Expr {
-    e.map(&mut |x| match x {
-        Expr::Ref(r) => match shift_ref(r, dr, dc) {
-            Some(r) => Expr::Ref(r),
-            None => Expr::Error(CellError::Ref),
-        },
-        other => other,
-    })
+    shift(e, dr, dc, Shift::Copy)
 }
 
 /// Defined names: relative parts move by `(dr, dc)`, wrapping around the sheet's edges. Files
 /// store a name's relative references as seen from A1 (a name for "the cell to the left" defined
 /// in B1 is `Sheet1!XFD1`), and a use in another cell moves them by that cell's offset from A1.
 pub fn shift_relative_wrapping(e: Expr, dr: i64, dc: i64) -> Expr {
-    let wrap = |v: u32, abs: bool, d: i64, max: u32| if abs { v } else { (v as i64 + d).rem_euclid(max as i64) as u32 };
-    let anchor = |a: Anchor| Anchor { row: wrap(a.row, a.row_abs, dr, MAX_ROWS), col: wrap(a.col, a.col_abs, dc, MAX_COLS), ..a };
+    shift(e, dr, dc, Shift::DefinedName)
+}
+
+fn shift(e: Expr, dr: i64, dc: i64, mode: Shift) -> Expr {
     e.map(&mut |x| match x {
-        Expr::Ref(r) => {
-            let kind = match r.kind {
-                RefKind::Cell(a) => RefKind::Cell(anchor(a)),
-                RefKind::Range(a, b) => RefKind::Range(anchor(a), anchor(b)),
-                RefKind::Rows(r0, a0, r1, a1) => RefKind::Rows(wrap(r0, a0, dr, MAX_ROWS), a0, wrap(r1, a1, dr, MAX_ROWS), a1),
-                RefKind::Cols(c0, a0, c1, a1) => RefKind::Cols(wrap(c0, a0, dc, MAX_COLS), a0, wrap(c1, a1, dc, MAX_COLS), a1),
-            };
-            Expr::Ref(Reference { sheet: r.sheet, kind })
-        }
+        Expr::Ref(r) => match r.kind.shifted(dr, dc, mode) {
+            Some(kind) => Expr::Ref(Reference { sheet: r.sheet, kind }),
+            None => Expr::Error(CellError::Ref),
+        },
         other => other,
     })
 }
@@ -43,31 +35,6 @@ pub fn has_relative_refs(e: &Expr) -> bool {
         RefKind::Range(a, b) => !a.row_abs || !a.col_abs || !b.row_abs || !b.col_abs,
         RefKind::Rows(_, a0, _, a1) | RefKind::Cols(_, a0, _, a1) => !a0 || !a1,
     })
-}
-
-fn shift_anchor(a: &Anchor, dr: i64, dc: i64) -> Option<Anchor> {
-    let row = if a.row_abs { a.row as i64 } else { a.row as i64 + dr };
-    let col = if a.col_abs { a.col as i64 } else { a.col as i64 + dc };
-    let (row, col) = clamp_anchor(row, col)?;
-    Some(Anchor { row, col, ..*a })
-}
-
-fn shift_line(v: u32, abs: bool, d: i64, max: u32) -> Option<u32> {
-    if abs {
-        return Some(v);
-    }
-    let n = v as i64 + d;
-    if (0..max as i64).contains(&n) { Some(n as u32) } else { None }
-}
-
-fn shift_ref(r: Reference, dr: i64, dc: i64) -> Option<Reference> {
-    let kind = match &r.kind {
-        RefKind::Cell(a) => RefKind::Cell(shift_anchor(a, dr, dc)?),
-        RefKind::Range(a, b) => RefKind::Range(shift_anchor(a, dr, dc)?, shift_anchor(b, dr, dc)?),
-        RefKind::Rows(r0, a0, r1, a1) => RefKind::Rows(shift_line(*r0, *a0, dr, MAX_ROWS)?, *a0, shift_line(*r1, *a1, dr, MAX_ROWS)?, *a1),
-        RefKind::Cols(c0, a0, c1, a1) => RefKind::Cols(shift_line(*c0, *a0, dc, MAX_COLS)?, *a0, shift_line(*c1, *a1, dc, MAX_COLS)?, *a1),
-    };
-    Some(Reference { sheet: r.sheet, kind })
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -244,22 +211,7 @@ fn adjust_ref(r: Reference, edit: &Edit) -> Option<Reference> {
             if !from.contains_range(&range) {
                 return Some(r);
             }
-            let mv = |a: &Anchor| -> Option<Anchor> {
-                let (row, col) = clamp_anchor(a.row as i64 + dr, a.col as i64 + dc)?;
-                Some(Anchor { row, col, ..*a })
-            };
-            let kind = match &r.kind {
-                RefKind::Cell(a) => RefKind::Cell(mv(a)?),
-                RefKind::Range(a, b) => RefKind::Range(mv(a)?, mv(b)?),
-                RefKind::Rows(a, aa, b, ba) => {
-                    let dr = *to_row as i64 - from.start.row as i64;
-                    RefKind::Rows(shift_line(*a, false, dr, MAX_ROWS)?, *aa, shift_line(*b, false, dr, MAX_ROWS)?, *ba)
-                }
-                RefKind::Cols(a, aa, b, ba) => {
-                    let dc = *to_col as i64 - from.start.col as i64;
-                    RefKind::Cols(shift_line(*a, false, dc, MAX_COLS)?, *aa, shift_line(*b, false, dc, MAX_COLS)?, *ba)
-                }
-            };
+            let kind = r.kind.shifted(dr, dc, Shift::Move)?;
             Some(Reference { sheet: r.sheet, kind })
         }
         Edit::MoveToSheet { from, to_sheet, to_row, to_col } => {

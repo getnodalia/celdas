@@ -277,6 +277,48 @@ fn sane_python_output(v: &celdas_core::Value) -> bool {
     }
 }
 
+/// Compare each translated scalar with its saved inputs before activating it.
+/// A mismatching result stays a constant, so a valid dependent can still use it.
+/// Then check the graph as a whole. A cycle can agree with every cached input
+/// when checked one cell at a time, yet fail as soon as the book recalculates.
+fn verify_ods_formulas(wb: &mut Workbook, warnings: &mut Vec<String>) {
+    let mut candidates = Vec::new();
+    let mut dropped = 0;
+    for si in 0..wb.sheets.len() {
+        let Some(sheet) = wb.sheet(si) else { continue };
+        let mut mismatches = Vec::new();
+        for (pos, cell) in sheet.cells.iter() {
+            let Some(formula) = &cell.formula else { continue };
+            if formula.expr.as_deref().is_some_and(|expr| celdas_calc::recalc::evaluate_expr(wb, si, pos, expr) == cell.value) {
+                candidates.push((si, pos, cell.value.clone()));
+            } else {
+                mismatches.push(pos);
+            }
+        }
+        dropped += mismatches.len();
+        for pos in mismatches {
+            if let Some(cell) = wb.sheet_mut(si).and_then(|sheet| sheet.cells.get_mut(pos)) {
+                cell.formula = None;
+            }
+        }
+    }
+    if !candidates.is_empty() {
+        celdas_calc::Calc::new().recalc_all(wb);
+        for (si, pos, saved) in candidates {
+            if let Some(cell) = wb.sheet_mut(si).and_then(|sheet| sheet.cells.get_mut(pos))
+                && cell.value != saved
+            {
+                cell.value = saved;
+                cell.formula = None;
+                dropped += 1;
+            }
+        }
+    }
+    if dropped != 0 {
+        warnings.push(format!("ODS import kept the saved results of {dropped} formula(s) as constants because recalculation gave different values."));
+    }
+}
+
 /// Parses bytes that aren't encrypted, as they are.
 fn read_plain(name: &str, bytes: &[u8], csv_as_text: bool) -> Result<(Workbook, Vec<String>)> {
     let kind = FileKind::from_path(name);
@@ -301,8 +343,11 @@ fn read_plain(name: &str, bytes: &[u8], csv_as_text: bool) -> Result<(Workbook, 
         _ => kind.filter(|k| matches!(k, FileKind::Ods | FileKind::Xlsb)),
     };
     if let Some(import) = import {
-        let read = if import == FileKind::Ods { celdas_xlsx::read_ods } else { celdas_xlsx::read_xlsb };
-        let (wb, report) = read(bytes).map_err(|e| EngineError::Other(format!("We can't import '{name}': {e}")))?;
+        let read = if import == FileKind::Ods { celdas_xlsx::read_ods_with_formulas } else { celdas_xlsx::read_xlsb };
+        let (mut wb, mut report) = read(bytes).map_err(|e| EngineError::Other(format!("We can't import '{name}': {e}")))?;
+        if import == FileKind::Ods {
+            verify_ods_formulas(&mut wb, &mut report.warnings);
+        }
         return Ok((wb, report.warnings));
     }
     // Text named `.xlsx` is read as text.
@@ -847,6 +892,35 @@ fn html_too_big() -> EngineError {
     EngineError::Other(format!("the web page would be over {} MiB. Save as .xlsx or CSV instead.", HTML_EXPORT_MAX_BYTES / (1024 * 1024)))
 }
 
+/// Check the complete tag before touching the destination. The encoded
+/// picture goes straight into the page, with no second copy of its text.
+fn append_html_image(out: &mut String, data: &[u8], mime: &str, alt: &str, style: &str, limit: usize) -> Option<()> {
+    const START: &str = "<img src=\"data:";
+    const PAYLOAD: &str = ";base64,";
+    const ALT: &str = "\" alt=\"";
+    const STYLE: &str = "\" style=\"";
+    const END: &str = "\">";
+    let encoded = data.len().div_ceil(3).checked_mul(4)?;
+    let mut room = limit.checked_sub(out.len())?.checked_sub(encoded)?;
+    for part in [START, PAYLOAD, ALT, STYLE, style, END] {
+        room = room.checked_sub(part.len())?;
+    }
+    let mime = esc_within(mime, room)?;
+    let alt = esc_within(alt, room.checked_sub(mime.len())?)?;
+    let tag_len = limit - out.len() - room + mime.len() + alt.len();
+    out.reserve(tag_len);
+    out.push_str(START);
+    out.push_str(&mime);
+    out.push_str(PAYLOAD);
+    nodalia_base64::append(out, data);
+    out.push_str(ALT);
+    out.push_str(&alt);
+    out.push_str(STYLE);
+    out.push_str(style);
+    out.push_str(END);
+    Some(())
+}
+
 /// A sheet as a standalone HTML table (Save as Web Page). A sheet with pictures gets the sheet's
 /// own column widths and row heights so each picture and chart (inline SVG) can sit at its anchor.
 pub fn to_html(wb: &Workbook, sheet: usize) -> Result<String> {
@@ -971,17 +1045,7 @@ pub fn to_html(wb: &Workbook, sheet: usize) -> Result<String> {
             )
         };
         for im in &sh.images {
-            // The base64 text is a third longer than the picture: refused before it is built.
-            if out.len().saturating_add(im.data.len().div_ceil(3).saturating_mul(4)) > HTML_EXPORT_MAX_BYTES {
-                return Err(html_too_big());
-            }
-            // The attributes are escaped only as far as the page has room for them.
-            let room = HTML_EXPORT_MAX_BYTES.saturating_sub(out.len());
-            let (Some(mime), Some(alt)) = (esc_within(&im.mime, room), esc_within(&im.alt, room)) else { return Err(html_too_big()) };
-            let _ = write!(out, "<img src=\"data:{mime};base64,{}\" alt=\"{alt}\" style=\"{}\">", base64_encode(&im.data), place(&im.anchor));
-            if out.len() > HTML_EXPORT_MAX_BYTES {
-                return Err(html_too_big());
-            }
+            append_html_image(&mut out, &im.data, &im.mime, &im.alt, &place(&im.anchor), HTML_EXPORT_MAX_BYTES).ok_or_else(html_too_big)?;
         }
         let mut svg_budget = crate::chart_svg::MAX_PAGE_SVG_BYTES;
         for ch in &sh.charts {
@@ -1174,43 +1238,12 @@ pub fn write_file(path: &str, _bytes: &[u8]) -> Result<()> {
     Err(EngineError::Other(format!("{path}: no file system in the browser")))
 }
 
-const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+pub use nodalia_base64::encode as base64_encode;
 
-pub fn base64_encode(data: &[u8]) -> String {
-    let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
-    for chunk in data.chunks(3) {
-        let b = [chunk.first().copied().unwrap_or(0), chunk.get(1).copied().unwrap_or(0), chunk.get(2).copied().unwrap_or(0)];
-        let n = ((b[0] as u32) << 16) | ((b[1] as u32) << 8) | b[2] as u32;
-        for i in 0..4 {
-            if i <= chunk.len() {
-                out.push(B64[((n >> (18 - 6 * i)) & 63) as usize] as char);
-            } else {
-                out.push('=');
-            }
-        }
-    }
-    out
-}
-
+/// Only command parameters allow a data URL around the workbook payload.
 pub fn base64_decode(s: &str) -> Option<Vec<u8>> {
-    let s = s.split_once(',').filter(|(h, _)| h.starts_with("data:")).map(|(_, b)| b).unwrap_or(s);
-    let mut out = Vec::with_capacity(s.len() / 4 * 3);
-    let mut buf = 0u32;
-    let mut bits = 0;
-    for c in s.bytes() {
-        if c == b'=' || c.is_ascii_whitespace() {
-            continue;
-        }
-        let v = B64.iter().position(|&x| x == c)? as u32;
-        buf = (buf << 6) | v;
-        bits += 6;
-        if bits >= 8 {
-            bits -= 8;
-            out.push((buf >> bits) as u8);
-            buf &= (1 << bits) - 1;
-        }
-    }
-    Some(out)
+    let payload = s.strip_prefix("data:").and_then(|uri| uri.split_once(',')).map_or(s, |(_, data)| data);
+    nodalia_base64::decode_workbook(payload)
 }
 
 /// Pixel size of a PNG or JPEG from its header.

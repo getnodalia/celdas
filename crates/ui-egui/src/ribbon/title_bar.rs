@@ -1,6 +1,6 @@
 use super::controls::control_keytip;
 use super::{Color32, Icon, Rect, Sense, SheetApp, Tokens, Ui, json, pos2, small_button, theme, vec2};
-use crate::widgets::plain_icon_button;
+use crate::widgets::system_icon_button;
 
 /// macOS draws the window into the title bar (`with_fullsize_content_view`) and AppKit paints the
 /// traffic lights itself, centred in its standard 28 pt title-bar band. Moving them would take
@@ -65,12 +65,12 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
                 app.toggle_autosave();
             }
             ui.add_space(6.0);
-            let __k = plain_icon_button(ui, Icon::Home, t.text_dim, "Home", vec2(26.0, ch));
+            let __k = system_icon_button(ui, Icon::Home, t.text, "Home", vec2(26.0, ch));
             control_keytip(app, ui, &__k, "start");
             if __k.clicked() {
                 app.open_backstage(crate::backstage::Page::Home);
             }
-            if plain_icon_button(ui, Icon::Save, t.text_dim, "Save", vec2(26.0, ch)).clicked()
+            if system_icon_button(ui, Icon::Save, t.text, "Save", vec2(26.0, ch)).clicked()
                 // File operations must include the cell the user is still editing (as the File > Save menu item already does).
                 && app.commit_edit(0, 0, false, false)
             {
@@ -81,13 +81,13 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
             let can_undo = celdas_engine::cmd::can_undo(&app.session).is_ok();
             let can_redo = celdas_engine::cmd::can_redo(&app.session).is_ok();
             // Named and marked enabled or not for assistive technology (and the UI tests).
-            let undo = plain_icon_button(ui, Icon::Undo, if can_undo { t.text_dim } else { t.text_disabled }, "Undo", vec2(26.0, ch));
+            let undo = system_icon_button(ui, Icon::Undo, if can_undo { t.text } else { t.text_disabled }, "Undo", vec2(26.0, ch));
             let accessible_name = crate::i18n::ui_tr(ui, "Undo");
             undo.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, can_undo, accessible_name));
             if undo.clicked() && can_undo {
                 app.run_or_alert("edit.undo", json!({}));
             }
-            let undo_list = plain_icon_button(ui, Icon::Chevron, t.text_dim, "Undo list", vec2(14.0, ch));
+            let undo_list = system_icon_button(ui, Icon::Chevron, t.text, "Undo list", vec2(14.0, ch));
             egui::Popup::menu(&undo_list).show(|ui| {
                 let labels: Vec<String> = if can_undo {
                     app.session.active().map(|d| d.undo.iter().rev().take(20).map(|e| e.label.clone()).collect()).unwrap_or_default()
@@ -103,13 +103,13 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
                     }
                 }
             });
-            let redo = plain_icon_button(ui, Icon::Redo, if can_redo { t.text_dim } else { t.text_disabled }, "Redo", vec2(26.0, ch));
+            let redo = system_icon_button(ui, Icon::Redo, if can_redo { t.text } else { t.text_disabled }, "Redo", vec2(26.0, ch));
             let accessible_name = crate::i18n::ui_tr(ui, "Redo");
             redo.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, can_redo, accessible_name));
             if redo.clicked() && can_redo {
                 app.run_or_alert("edit.redo", json!({}));
             }
-            let more = plain_icon_button(ui, Icon::More, t.text_dim, "More commands", vec2(26.0, ch));
+            let more = system_icon_button(ui, Icon::More, t.text, "More commands", vec2(26.0, ch));
             egui::Popup::menu(&more).show(|ui| {
                 for (label, id) in [
                     ("New Workbook", "file.new"),
@@ -147,7 +147,7 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
                         }
                     }
                 });
-                let __k = plain_icon_button(ui, Icon::Comment, t.text_dim, "Comments", vec2(28.0, ch));
+                let __k = system_icon_button(ui, Icon::Comment, t.text, "Comments", vec2(28.0, ch));
                 control_keytip(app, ui, &__k, "comments");
                 if __k.clicked() {
                     app.open_dialog("comments", json!({}));
@@ -190,7 +190,7 @@ fn search_field(ui: &mut Ui, width: Option<f32>, h: f32) -> egui::Response {
     let t = Tokens::get(ui.ctx());
     let name = crate::i18n::ui_tr(ui, "Search commands");
     let Some(width) = width else {
-        let resp = plain_icon_button(ui, Icon::Search, t.text_dim, "Search commands", vec2(28.0, h));
+        let resp = system_icon_button(ui, Icon::Search, t.text, "Search commands", vec2(28.0, h));
         resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
         return resp;
     };

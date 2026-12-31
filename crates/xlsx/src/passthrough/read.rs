@@ -1,4 +1,7 @@
+use nodalia_xml::Event;
+
 use super::*;
+use crate::xml::fragments;
 
 /// A part's relationships with full type URIs. `Ok(vec![])` when it has none; an error when the
 /// rels part is damaged or too large (its part then can't be kept faithfully).
@@ -453,70 +456,34 @@ struct SheetScan {
 fn scan_sheet(bytes: &[u8]) -> Option<SheetScan> {
     let data = xml::to_utf8(bytes);
     let text = std::str::from_utf8(&data).ok()?;
-    let mut reader = Reader::from_str(text);
-    let mut decls: Vec<(String, String)> = vec![];
+    let mut events = fragments::events(text, xml::MAX_DEPTH);
     let mut out = SheetScan { fragments: vec![], legacy_drawing: None, legacy_drawing_hf: None, page_setup: None };
-    let mut in_root = false;
-    loop {
-        let start = usize::try_from(reader.buffer_position()).ok()?;
-        match reader.read_event().ok()? {
-            Event::Eof => break,
-            Event::Start(e) if !in_root => {
-                in_root = true;
-                for a in e.attributes().with_checks(false).flatten() {
-                    if let Some(p) = a.key.as_ref().strip_prefix(b"xmlns:")
-                        && let (Ok(p), Ok(v)) = (std::str::from_utf8(p), std::str::from_utf8(&a.value))
-                        && !v.contains('"')
-                    {
-                        decls.push((p.to_string(), v.to_string()));
+    let mut declarations: Option<Vec<(String, String)>> = None;
+    while let Some(event) = events.next().ok()? {
+        match event {
+            Event::Start { name, attrs } => {
+                let Some(decls) = declarations.as_deref() else {
+                    declarations = Some(fragments::namespaces(&attrs));
+                    continue;
+                };
+                let start = events.span().start;
+                let end = fragments::skip(&mut events)?;
+                let id = || attrs.iter().find(|(k, _)| k.ends_with(":id") && !k.starts_with("xmlns:")).map(|(_, v)| v.clone());
+                match fragments::local(&name) {
+                    "pageSetup" => out.page_setup = id(),
+                    "legacyDrawing" => out.legacy_drawing = id(),
+                    "legacyDrawingHF" => out.legacy_drawing_hf = id(),
+                    local @ ("picture" | "oleObjects" | "controls" | "AlternateContent") if end.saturating_sub(start) <= MAX_FRAGMENT => {
+                        push_fragment(&mut out, text.get(start..end)?, local.as_bytes(), decls);
                     }
-                }
-            }
-            Event::Start(e) => {
-                let local = e.local_name().as_ref().to_vec();
-                match local.as_slice() {
-                    b"pageSetup" => out.page_setup = rel_id_attr(&e),
-                    b"legacyDrawing" => out.legacy_drawing = rel_id_attr(&e),
-                    b"legacyDrawingHF" => out.legacy_drawing_hf = rel_id_attr(&e),
                     _ => {}
                 }
-                reader.read_to_end(e.name()).ok()?;
-                let end = usize::try_from(reader.buffer_position()).ok()?;
-                let wanted = matches!(local.as_slice(), b"picture" | b"oleObjects" | b"controls" | b"AlternateContent");
-                if wanted && end.saturating_sub(start) <= MAX_FRAGMENT {
-                    let frag = text.get(start..end)?;
-                    push_fragment(&mut out, frag, &local, &decls);
-                }
             }
-            Event::Empty(e) if in_root => {
-                let local = e.local_name().as_ref().to_vec();
-                if local == b"legacyDrawing" || local == b"legacyDrawingHF" || local == b"pageSetup" {
-                    let id = rel_id_attr(&e);
-                    match local.as_slice() {
-                        b"pageSetup" => out.page_setup = id,
-                        b"legacyDrawing" => out.legacy_drawing = id,
-                        _ => out.legacy_drawing_hf = id,
-                    }
-                } else if local == b"picture"
-                    && let Some(frag) = text.get(start..usize::try_from(reader.buffer_position()).ok()?)
-                {
-                    push_fragment(&mut out, frag, &local, &decls);
-                }
-            }
-            Event::End(_) => break,
+            Event::End { .. } => break,
             _ => {}
         }
     }
     Some(out)
-}
-
-/// The `r:id` of an element (an `id` attribute with a namespace prefix).
-fn rel_id_attr(e: &BytesStart<'_>) -> Option<String> {
-    e.attributes()
-        .with_checks(false)
-        .flatten()
-        .find(|a| a.key.local_name().as_ref() == b"id" && a.key.prefix().is_some())
-        .and_then(|a| String::from_utf8(a.value.to_vec()).ok())
 }
 
 fn push_fragment(out: &mut SheetScan, frag: &str, local: &[u8], decls: &[(String, String)]) {
@@ -541,10 +508,12 @@ pub fn with_decls(frag: &str, decls: &[(String, String)]) -> String {
     let Some(name_end) = frag.char_indices().skip(1).find(|(_, c)| c.is_whitespace() || *c == '/' || *c == '>').map(|(i, _)| i) else {
         return frag.to_string();
     };
-    let head = frag.get(..frag.find('>').unwrap_or(frag.len())).unwrap_or("");
+    let mut reader = fragments::events(frag, MAX_FRAGMENT_DEPTH);
+    let Ok(Some(Event::Start { attrs, .. })) = reader.next() else { return frag.to_string() };
+    let declared: HashSet<_> = attrs.iter().filter_map(|(name, _)| name.strip_prefix("xmlns:")).collect();
     let mut add = String::new();
     for (p, v) in decls {
-        if !head.contains(&format!("xmlns:{p}=")) {
+        if !declared.contains(p.as_str()) {
             let _ = write!(add, " xmlns:{p}=\"{v}\"");
         }
     }
@@ -697,38 +666,26 @@ fn without_controls(frag: &str, drop: &HashSet<u64>) -> Option<String> {
     if drop.is_empty() {
         return Some(frag.to_string());
     }
-    let mut reader = Reader::from_str(frag);
+    let mut reader = fragments::events(frag, MAX_FRAGMENT_DEPTH);
     let mut out = String::with_capacity(frag.len());
     let (mut last, mut left, mut inside) = (0usize, 0usize, false);
     loop {
-        let Ok(start) = usize::try_from(reader.buffer_position()) else { return Some(frag.to_string()) };
-        let ev = match reader.read_event() {
-            Ok(ev) => ev,
+        match reader.next() {
+            Ok(None) => break,
             Err(_) => return Some(frag.to_string()),
-        };
-        let child = match ev {
-            Event::Eof => break,
-            Event::Start(e) if e.local_name().as_ref() == b"controls" => {
+            Ok(Some(Event::Start { name, .. })) if !inside && fragments::local(&name) == "controls" => {
                 inside = true;
                 continue;
             }
-            Event::End(e) if e.local_name().as_ref() == b"controls" => {
+            Ok(Some(Event::End { name })) if fragments::local(&name) == "controls" => {
                 inside = false;
                 continue;
             }
-            Event::Start(e) if inside => {
-                if reader.read_to_end(e.name()).is_err() {
-                    return Some(frag.to_string());
-                }
-                true
-            }
-            Event::Empty(_) if inside => true,
-            _ => false,
-        };
-        if !child {
-            continue;
+            Ok(Some(Event::Start { .. })) if inside => {}
+            _ => continue,
         }
-        let Ok(end) = usize::try_from(reader.buffer_position()) else { return Some(frag.to_string()) };
+        let start = reader.span().start;
+        let Some(end) = fragments::skip(&mut reader) else { return Some(frag.to_string()) };
         let text = frag.get(start..end).unwrap_or("");
         let Some((kept, controls, dropped)) = controls_kept(text, drop) else { return Some(frag.to_string()) };
         if dropped == 0 {
@@ -753,27 +710,17 @@ fn without_controls(frag: &str, drop: &HashSet<u64>) -> Option<String> {
 /// `shapeId` is read as the control reader reads it (an attribute, in either quote style). `None`
 /// when the child doesn't parse.
 fn controls_kept(child: &str, drop: &HashSet<u64>) -> Option<(String, usize, usize)> {
-    let mut reader = Reader::from_str(child);
+    let mut reader = fragments::events(child, MAX_FRAGMENT_DEPTH);
     let mut out = String::with_capacity(child.len());
     let (mut last, mut kept, mut dropped) = (0usize, 0usize, 0usize);
-    loop {
-        let start = usize::try_from(reader.buffer_position()).ok()?;
-        let (e, has_end) = match reader.read_event().ok()? {
-            Event::Eof => break,
-            Event::Start(e) => (e, true),
-            Event::Empty(e) => (e, false),
-            _ => continue,
-        };
-        if e.local_name().as_ref() != b"control" {
-            // A wrapper or a branch: its controls are the events that follow.
+    while let Some(event) = reader.next().ok()? {
+        let Event::Start { name, attrs } = event else { continue };
+        if fragments::local(&name) != "control" {
             continue;
         }
-        let number =
-            e.try_get_attribute("shapeId").ok().flatten().and_then(|a| std::str::from_utf8(&a.value).ok().and_then(crate::controls::shape_number));
-        if has_end {
-            reader.read_to_end(e.name()).ok()?;
-        }
-        let end = usize::try_from(reader.buffer_position()).ok()?;
+        let start = reader.span().start;
+        let number = attrs.iter().find(|(key, _)| key == "shapeId").and_then(|(_, v)| crate::controls::shape_number(v));
+        let end = fragments::skip(&mut reader)?;
         if number.is_some_and(|n| drop.contains(&n)) {
             out.push_str(child.get(last..start)?);
             last = end;
@@ -790,57 +737,59 @@ fn controls_kept(child: &str, drop: &HashSet<u64>) -> Option<(String, usize, usi
 /// namespace) of an XML fragment through `map`. `None` when the fragment is damaged or `map` has
 /// no id for one of them.
 pub fn map_rel_ids(x: &str, map: &mut dyn FnMut(&str) -> Option<String>) -> Option<String> {
-    let mut reader = Reader::from_str(x);
-    let mut writer = Writer::new(Vec::with_capacity(x.len()));
-    let mut prefixes: HashSet<Vec<u8>> = HashSet::new();
-    let mut depth = 0usize;
-    loop {
-        match reader.read_event().ok()? {
-            Event::Eof => break,
-            Event::Start(e) => {
-                depth += 1;
-                if depth > MAX_FRAGMENT_DEPTH {
-                    return None;
-                }
-                let e = map_start(&e, &mut prefixes, map)?;
-                writer.write_event(Event::Start(e)).ok()?;
+    let mut scopes: Vec<HashMap<String, bool>> = Vec::new();
+    fragments::edit(x, MAX_FRAGMENT_DEPTH, |depth, _, attrs| {
+        // Declarations belong to this element and its descendants only. A
+        // nested non-relationship binding shadows the ancestor's prefix.
+        scopes.truncate(depth);
+        let mut bindings = HashMap::new();
+        for (name, value) in attrs.iter() {
+            if let Some(prefix) = name.strip_prefix("xmlns:") {
+                bindings.insert(prefix.to_owned(), value == NS_REL || value == NS_REL_STRICT);
             }
-            Event::Empty(e) => {
-                let e = map_start(&e, &mut prefixes, map)?;
-                writer.write_event(Event::Empty(e)).ok()?;
-            }
-            Event::End(e) => {
-                depth = depth.saturating_sub(1);
-                writer.write_event(Event::End(e)).ok()?;
-            }
-            ev => writer.write_event(ev).ok()?,
         }
-    }
-    String::from_utf8(writer.into_inner()).ok()
+        scopes.push(bindings);
+        let mut changed = false;
+        for (name, value) in attrs {
+            let Some((prefix, _)) = name.split_once(':') else { continue };
+            if prefix != "xmlns" && scopes.iter().rev().find_map(|scope| scope.get(prefix)) == Some(&true) {
+                *value = map(value)?;
+                changed = true;
+            }
+        }
+        Some(changed)
+    })
 }
 
-fn map_start(e: &BytesStart<'_>, prefixes: &mut HashSet<Vec<u8>>, map: &mut dyn FnMut(&str) -> Option<String>) -> Option<BytesStart<'static>> {
-    for a in e.attributes().with_checks(false) {
-        let a = a.ok()?;
-        if let Some(p) = a.key.as_ref().strip_prefix(b"xmlns:")
-            && (a.value.as_ref() == NS_REL.as_bytes() || a.value.as_ref() == NS_REL_STRICT.as_bytes())
-        {
-            prefixes.insert(p.to_vec());
-        }
+#[cfg(test)]
+mod native_tests {
+    use super::*;
+
+    #[test]
+    fn relationships_follow_scope_and_preserve_unedited_text() {
+        let fragment = format!(r#"<x xmlns:r="{NS_REL}"><a r:id="r&#49;"/><b xmlns:r="other" r:id='same'/><c r:embed='r2'/><![CDATA[<a/>]]></x>"#);
+        let result = map_rel_ids(&fragment, &mut |s| match s {
+            "r1" => Some("a&b".into()),
+            "r2" => Some("new".into()),
+            _ => None,
+        })
+        .unwrap();
+        assert!(result.contains(r#"r:id="a&amp;b""#));
+        assert!(result.contains("r:id='same'"));
+        assert!(result.contains(r#"r:embed="new""#));
+        assert!(result.ends_with("<![CDATA[<a/>]]></x>"));
+        assert!(map_rel_ids("<x><a></x>", &mut |_| None).is_none());
     }
-    let name = String::from_utf8(e.name().as_ref().to_vec()).ok()?;
-    let mut out = BytesStart::new(name);
-    for a in e.attributes().with_checks(false) {
-        let a = a.ok()?;
-        let key = a.key.as_ref();
-        let is_rel = !key.starts_with(b"xmlns") && a.key.prefix().is_some_and(|p| prefixes.contains(p.as_ref()));
-        if is_rel {
-            let old = std::str::from_utf8(&a.value).ok()?;
-            let new = map(old)?;
-            out.push_attribute(Attribute { key: QName(key), value: Cow::Owned(esc_attr(&new).into_bytes()) });
-        } else {
-            out.push_attribute(Attribute { key: QName(key), value: a.value.clone() });
-        }
+
+    #[test]
+    fn inherited_declarations_do_not_overwrite_local_bindings() {
+        let frag = "<x note='>' xmlns:r = 'urn:other' r:id='keep'/>";
+        assert_eq!(with_decls(frag, &[("r".into(), NS_REL.into())]), frag);
     }
-    Some(out)
+
+    #[test]
+    fn skip_whole_subtrees_without_losing_adjacent_tags() {
+        let frag = "<controls><control shapeId='1'/><control shapeId='2'><label/></control><control shapeId='3'/></controls>";
+        assert_eq!(without_controls(frag, &HashSet::from([1, 2])).as_deref(), Some("<controls><control shapeId='3'/></controls>"));
+    }
 }

@@ -557,3 +557,24 @@ fn a_rule_with_an_unknown_type_operator_or_error_style_is_refused() {
     assert_eq!(sh.validations.len(), 3);
     assert!(check_validation(&s.doc().unwrap().wb, 0, CellRef::parse("A2").unwrap(), "0").is_some());
 }
+
+#[test]
+fn the_tree_of_dates_names_whole_years_and_months_alone() {
+    let day = |year, month, day, on| FilterDay { year, month, day, on };
+    let days =
+        [day(2024, 3, 1, true), day(2024, 4, 9, true), day(2025, 1, 2, true), day(2025, 2, 3, true), day(2025, 2, 4, false), day(2026, 5, 6, false)];
+    assert_eq!(date_groups(&days), ["2024", "2025-01", "2025-02-03"]);
+    assert!(date_groups(&[]).is_empty());
+}
+
+#[test]
+fn the_dates_of_a_filter_column_are_apart_from_its_other_values() {
+    let mut s = Session::new();
+    s.new_workbook();
+    s.execute("range.setValues", json!({"range": "A1", "values": [["When"], [45662.5], [45662], [7], ["soon"]]})).unwrap();
+    s.execute("home.numberFormat", json!({"range": "A2:A3", "format": "yyyy-mm-dd hh:mm"})).unwrap();
+    s.execute("data.filter", json!({"range": "A1:A5"})).unwrap();
+    let (days, others) = filter_date_list(&s.active().unwrap().wb, 0, 0);
+    assert_eq!(days, [FilterDay { year: 2025, month: 1, day: 5, on: true }], "two times of one day are one day");
+    assert_eq!(others, [("7".to_string(), true), ("soon".to_string(), true)]);
+}

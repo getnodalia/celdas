@@ -23,6 +23,16 @@ pub use array::{binary_values, zip2};
 pub use format::r1c1_to_a1;
 pub use special::{SPECIAL_FUNCTIONS, is_known_function, precedents, resized_sum_range};
 
+fn arithmetic_value(result: Result<f64, nodalia_sheet::arithmetic::NumericError>) -> Value {
+    use nodalia_sheet::arithmetic::NumericError;
+    match result {
+        Ok(n) => Value::Number(n),
+        Err(NumericError::DivisionByZero) => Value::Error(CellError::Div0),
+        Err(NumericError::Number) => Value::Error(CellError::Num),
+        Err(NumericError::NonArithmetic) => Value::Error(CellError::Value),
+    }
+}
+
 /// Largest array a reference may expand to.
 pub const MAX_CELLS: u64 = 16_000_000;
 /// References up to this many cells (one whole row) are always read at their full size.
@@ -545,12 +555,13 @@ impl<'h> Evaluator<'h> {
         }
         let v = self.value(x);
         let sys = self.host.workbook().date_system;
+        use nodalia_sheet::formula::UnOp as NumericOp;
         Ev::V(map_unary(
             &v,
             &|n| match op {
-                UnOp::Neg => Value::number(-n),
-                UnOp::Plus => Value::number(n),
-                UnOp::Percent => Value::number(n / 100.0),
+                UnOp::Neg => arithmetic_value(NumericOp::Neg.arithmetic(n)),
+                UnOp::Plus => arithmetic_value(NumericOp::Plus.arithmetic(n)),
+                UnOp::Percent => arithmetic_value(NumericOp::Percent.arithmetic(n)),
                 UnOp::At | UnOp::Spill | UnOp::Trim(_) => Value::number(n),
             },
             op == UnOp::Plus,

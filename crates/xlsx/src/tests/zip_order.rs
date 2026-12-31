@@ -32,3 +32,39 @@ fn package_starts_with_content_types_rels_and_workbook_before_any_large_part() {
     let at = find(&bytes, b"xl/_rels/workbook.xml.rels");
     assert!(at.is_some_and(|p| p < 2048), "xl/ entry at {at:?}");
 }
+
+#[test]
+fn independent_decoder_reads_every_part_and_its_repack_opens() -> Result<(), Box<dyn std::error::Error>> {
+    use std::io::{Cursor, Read, Write};
+
+    let mut book = Workbook::new();
+    book.props.description = "Símbolos y medidas · Δp & caudal < 4\n".repeat(240) + "fin";
+    let bytes = write_xlsx(&book)?;
+    let limits = nodalia_zip::Limits { max_entries: 256, max_total_bytes: 8 << 20 };
+    let index = nodalia_zip::Archive::open(&bytes, limits)?;
+    let mut native = index.clone();
+    assert!(!index.has_overlapping_files()?);
+    let mut from_disk = nodalia_zip::SeekArchive::open(Cursor::new(&bytes), limits.max_entries)?;
+    assert_eq!(from_disk.names(), index.names().map(std::borrow::Cow::into_owned).collect::<Vec<_>>());
+    assert!(from_disk.contains("docProps/core.xml"));
+    let mut independent = zip::ZipArchive::new(Cursor::new(&bytes))?;
+    assert_eq!(index.names().count(), independent.len());
+    let mut repack = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    let mut decoded = Vec::new();
+    for name in index.names() {
+        let label = name.as_ref();
+        decoded.clear();
+        independent.by_name(label)?.read_to_end(&mut decoded)?;
+        let checked = native.read_cow(label, decoded.len() as u64)?;
+        assert_eq!(checked.as_deref(), Some(decoded.as_slice()), "{name}");
+        assert_eq!(from_disk.read(label, decoded.len() as u64)?.as_deref(), Some(decoded.as_slice()), "{name}");
+        if label == "docProps/core.xml" {
+            assert!(from_disk.compressed_size(label).is_some_and(|size| size * 4 < decoded.len() as u64));
+        }
+        repack.start_file(label, zip::write::SimpleFileOptions::default())?;
+        repack.write_all(&decoded)?;
+    }
+    let (opened, _) = crate::read_xlsx(&repack.finish()?.into_inner())?;
+    assert_eq!(opened.props.description, book.props.description);
+    Ok(())
+}

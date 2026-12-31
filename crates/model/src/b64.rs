@@ -1,52 +1,30 @@
-//! Minimal base64 for serde (image bytes in JSON).
+//! Serde adapters for Celdas workbook payloads.
 
-use serde::{Deserialize, Deserializer, Serializer};
+use serde::{Deserializer, Serializer};
 
-const A: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-pub fn encode(data: &[u8]) -> String {
-    let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
-    for chunk in data.chunks(3) {
-        let b = [chunk.first().copied().unwrap_or(0), chunk.get(1).copied().unwrap_or(0), chunk.get(2).copied().unwrap_or(0)];
-        let n = ((b[0] as u32) << 16) | ((b[1] as u32) << 8) | b[2] as u32;
-        for i in 0..4 {
-            if i <= chunk.len() {
-                out.push(A[((n >> (18 - 6 * i)) & 63) as usize] as char);
-            } else {
-                out.push('=');
-            }
-        }
-    }
-    out
-}
-
-pub fn decode(s: &str) -> Option<Vec<u8>> {
-    let mut out = Vec::with_capacity(s.len() / 4 * 3);
-    let mut buf = 0u32;
-    let mut bits = 0;
-    for c in s.bytes() {
-        if c == b'=' || c.is_ascii_whitespace() {
-            continue;
-        }
-        let v = A.iter().position(|&x| x == c)? as u32;
-        buf = (buf << 6) | v;
-        bits += 6;
-        if bits >= 8 {
-            bits -= 8;
-            out.push((buf >> bits) as u8);
-            buf &= (1 << bits) - 1;
-        }
-    }
-    Some(out)
-}
+pub use nodalia_base64::{decode_workbook as decode, encode};
 
 pub fn serialize<S: Serializer>(v: &[u8], s: S) -> Result<S::Ok, S::Error> {
-    s.serialize_str(&encode(v))
+    s.collect_str(&nodalia_base64::display(v))
 }
 
 pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<u8>, D::Error> {
-    let s = String::deserialize(d)?;
-    decode(&s).ok_or_else(|| serde::de::Error::custom("invalid base64"))
+    struct Payload;
+
+    impl serde::de::Visitor<'_> for Payload {
+        type Value = Vec<u8>;
+
+        fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            f.write_str("workbook bytes as base64 text")
+        }
+
+        fn visit_str<E: serde::de::Error>(self, text: &str) -> Result<Self::Value, E> {
+            decode(text).ok_or_else(|| E::custom("invalid base64"))
+        }
+    }
+
+    // Decode directly from the document or the reader's unescape buffer.
+    d.deserialize_str(Payload)
 }
 
 /// Base64 for byte blobs shared through `Arc` (floating pictures), so copies of a workbook, such as
@@ -73,17 +51,17 @@ pub mod opt {
 
     pub fn serialize<S: Serializer>(v: &Option<Arc<Vec<u8>>>, s: S) -> Result<S::Ok, S::Error> {
         match v {
-            Some(data) => s.serialize_str(&super::encode(data)),
+            Some(data) => super::serialize(data, s),
             None => s.serialize_none(),
         }
     }
 
     pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Arc<Vec<u8>>>, D::Error> {
-        let s = Option::<String>::deserialize(d)?;
-        match s {
-            None => Ok(None),
-            Some(s) => super::decode(&s).map(|v| Some(Arc::new(v))).ok_or_else(|| serde::de::Error::custom("invalid base64")),
-        }
+        #[derive(Deserialize)]
+        #[serde(transparent)]
+        struct Blob(#[serde(deserialize_with = "super::deserialize")] Vec<u8>);
+
+        Ok(Option::<Blob>::deserialize(d)?.map(|blob| Arc::new(blob.0)))
     }
 }
 
@@ -96,5 +74,52 @@ mod tests {
         }
         assert_eq!(super::encode(b"Man"), "TWFu");
         Ok(())
+    }
+
+    #[test]
+    fn shared_images_and_optional_projects_preserve_the_wire_format() -> Result<(), Box<dyn std::error::Error>> {
+        use std::sync::Arc;
+        #[derive(serde::Serialize, serde::Deserialize)]
+        struct Blobs {
+            #[serde(with = "super::shared")]
+            image: Arc<Vec<u8>>,
+            #[serde(default, with = "super::opt")]
+            project: Option<Arc<Vec<u8>>>,
+        }
+        let old: Blobs = serde_json::from_str(r#"{"image":"Y=W\tJjZ","project":"+/8"}"#)?;
+        assert_eq!(serde_json::to_string(&old)?, r#"{"image":"YWJj","project":"+/8="}"#);
+        let empty: Blobs = serde_json::from_str(r#"{"image":"","project":""}"#)?;
+        assert!(empty.project.is_some_and(|p| p.is_empty()));
+        for source in [r#"{"image":""}"#, r#"{"image":"","project":null}"#] {
+            let item: Blobs = serde_json::from_str(source)?;
+            assert!(item.image.is_empty() && item.project.is_none());
+        }
+        for source in [r#"{"image":"data:,YWJj"}"#, r#"{"image":"","project":"-_8="}"#, r#"{"image":"","project":4}"#] {
+            assert!(serde_json::from_str::<Blobs>(source).is_err());
+        }
+        let data = Arc::new((0..=255).cycle().take(65_537).collect::<Vec<u8>>());
+        let item = Blobs { image: data.clone(), project: Some(data.clone()) };
+        let mut writer = Chunked(Vec::new());
+        serde_json::to_writer(&mut writer, &item)?;
+        let canonical = super::encode(&data);
+        assert_eq!(writer.0, format!(r#"{{"image":"{canonical}","project":"{canonical}"}}"#).as_bytes());
+        let loaded: Blobs = serde_json::from_reader(writer.0.as_slice())?;
+        assert_eq!(loaded.image, data);
+        assert_eq!(loaded.project, Some(data));
+        Ok(())
+    }
+
+    struct Chunked(Vec<u8>);
+
+    impl std::io::Write for Chunked {
+        fn write(&mut self, data: &[u8]) -> std::io::Result<usize> {
+            assert!(data.len() <= 1024);
+            self.0.extend_from_slice(data);
+            Ok(data.len())
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
     }
 }

@@ -794,12 +794,81 @@ mod tests {
 
     #[test]
     fn date_filters_are_translated_in_every_catalog() {
-        for (_, key) in crate::grid::DATE_FILTERS.into_iter().chain([("", "Date Filters"), ("", "(Select All)"), ("", "(Select All Search Results)")])
-        {
+        let labels =
+            crate::grid::DATE_FILTERS.into_iter().map(|(_, label)| label).chain(["Date Filters", "(Select All)", "(Select All Search Results)"]);
+        for key in labels {
             for language in Language::ALL.into_iter().filter(|l| *l != Language::En) {
                 assert_ne!(language.tr(key), key, "{} falls back to English for {key:?}", language.code());
             }
         }
+        // Month names and the tree's buttons: a month may read the same as in English.
+        for key in crate::grid::MONTH_KEYS.into_iter().chain(["Expand {name}", "Collapse {name}"]) {
+            for language in Language::ALL.into_iter().filter(|l| *l != Language::En) {
+                assert!(language.translated(key).is_some(), "{}: no row for {key:?}", language.code());
+            }
+        }
+    }
+
+    #[test]
+    fn value_filters_are_translated_in_every_catalog() {
+        let keys = [
+            "Text Filters",
+            "Number Filters",
+            "Equals…",
+            "Does Not Equal…",
+            "Begins With…",
+            "Ends With…",
+            "Contains…",
+            "Does Not Contain…",
+            "Custom Filter…",
+            "Greater Than…",
+            "Greater Than Or Equal To…",
+            "Less Than…",
+            "Less Than Or Equal To…",
+            "Between…",
+            "Before…",
+            "After…",
+            "Top 10…",
+            "Above Average",
+            "Below Average",
+            "Custom AutoFilter",
+            "Top 10 AutoFilter",
+            "Show rows where:",
+            "Use ? for any one character and * for any run of characters.",
+            "equals",
+            "does not equal",
+            "is greater than",
+            "is greater than or equal to",
+            "is less than",
+            "is less than or equal to",
+            "is after",
+            "is after or equal to",
+            "is before",
+            "is before or equal to",
+            "begins with",
+            "does not begin with",
+            "ends with",
+            "does not end with",
+            "contains",
+            "does not contain",
+            "And",
+            "Or",
+            "Show",
+            "Top",
+            "Bottom",
+            "Items",
+            "Percent",
+        ];
+        // A word may read the same as in English, so only the row is asked for.
+        let missing: Vec<String> = keys
+            .into_iter()
+            .filter_map(|key| {
+                let codes: Vec<&str> =
+                    Language::ALL.into_iter().filter(|l| *l != Language::En && l.translated(key).is_none()).map(|l| l.code()).collect();
+                (!codes.is_empty()).then(|| format!("{key:?}: {}", codes.join(" ")))
+            })
+            .collect();
+        assert!(missing.is_empty(), "no row for:\n{}", missing.join("\n"));
     }
 
     /// The Custom Sort dialog's own strings have a row in every catalog (no silent English

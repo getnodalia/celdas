@@ -9,6 +9,7 @@ description = "Celdas document model: workbooks, sheets, cells, styles, tables, 
 workspace = true
 
 [dependencies]
+nodalia-base64 = { workspace = true }
 celdas-core = { workspace = true }
 sha2 = { workspace = true }
 celdas-formula = { workspace = true }

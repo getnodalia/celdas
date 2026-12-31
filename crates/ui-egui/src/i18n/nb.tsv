@@ -2079,3 +2079,50 @@ File name:	Filnavn:
 The number is not valid.	Tallet er ikke gyldig.
 The reference is not valid.	Referansen er ikke gyldig.
 The entry is not valid.	Oppføringen er ikke gyldig.
+Month|January	Januar
+Month|February	Februar
+Month|March	Mars
+Month|April	April
+Month|May	Mai
+Month|June	Juni
+Month|July	Juli
+Month|August	August
+Month|September	September
+Month|October	Oktober
+Month|November	November
+Month|December	Desember
+Expand {name}	Vis {name}
+Collapse {name}	Skjul {name}
+Text Filters	Tekstfiltre
+Number Filters	Tallfiltre
+Equals…	Er lik…
+Does Not Equal…	Er ikke lik…
+Begins With…	Begynner med…
+Ends With…	Slutter med…
+Contains…	Inneholder…
+Does Not Contain…	Inneholder ikke…
+Custom Filter…	Egendefinert filter…
+Greater Than Or Equal To…	Er større enn eller lik…
+Less Than Or Equal To…	Er mindre enn eller lik…
+Before…	Før…
+After…	Etter…
+Top 10…	Topp 10…
+Custom AutoFilter	Egendefinert autofilter
+Top 10 AutoFilter	Topp 10-autofilter
+Show rows where:	Vis rader der:
+Use ? for any one character and * for any run of characters.	Bruk ? for ett enkelt tegn og * for en vilkårlig tegnrekke.
+does not equal	er ikke lik
+is greater than or equal to	er større enn eller lik
+is less than or equal to	er mindre enn eller lik
+is after	er etter
+is after or equal to	er etter eller lik
+is before	er før
+is before or equal to	er før eller lik
+begins with	begynner med
+does not begin with	begynner ikke med
+ends with	slutter med
+does not end with	slutter ikke med
+does not contain	inneholder ikke
+And	Og
+Or	Eller
+Items	Elementer

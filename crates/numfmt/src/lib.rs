@@ -1,88 +1,43 @@
-//! Celdas number formats: Excel format codes (`#,##0.00;[Red](#,##0.00)`, dates, fractions,
-//! scientific…), the General display format and the `TEXT()` worksheet function. Codes are in the
-//! spelling files use (`.` for decimals, English letters); what they show follows the current
-//! [`celdas_core::region`].
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! Excel number format codes: how a value shows in a cell, the General format and `TEXT`.
+
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
-#![forbid(unsafe_code)]
 
-mod calendar;
-mod decimal;
+mod code;
+mod datetime;
+mod dec;
+mod general;
 mod local;
-mod parse;
-mod render;
+mod number;
 
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::fmt;
+use std::hash::{BuildHasherDefault, Hasher};
 use std::sync::Arc;
 
+use celdas_core::date::DateSystem;
+use celdas_core::parse::parse_number_text_in;
 use celdas_core::region::{self, Region};
-use celdas_core::{CellError, DateSystem, Value};
+use celdas_core::{CellError, Value};
 
-pub use local::code_from_local;
+use crate::code::{Item, Section, System};
+use crate::dec::Dec;
+use crate::general::push_general;
+use crate::number::Out;
 
-use decimal::general_fit;
-use parse::{DatePart, SecKind, Section, Tok};
-use render::Out;
+pub use crate::general::{format_general_fit, general_width};
+pub use crate::local::code_from_local;
 
-/// Width (in characters) of General output in a cell.
-const GENERAL_WIDTH: usize = 11;
+/// The longest format code, in characters.
+pub const MAX_FORMAT_CODE_CHARS: usize = 255;
 
-/// Most characters General shows for `n` in a wide column: eleven, plus the minus sign.
-pub fn general_width(n: f64) -> usize {
-    if n < 0.0 { GENERAL_WIDTH + 1 } else { GENERAL_WIDTH }
-}
-/// What Excel paints when a date is out of range.
-const OVERFLOW: &str = "########";
+/// The longest result `TEXT` gives, in UTF-16 units.
+const MAX_TEXT_UNITS: usize = 32_767;
+const CACHE_ENTRIES: usize = 64;
+const CACHE_CODE_BYTES: usize = 256;
 
-/// General in at most `max_chars` characters, with the region's decimal separator.
-pub fn format_general_fit(n: f64, max_chars: usize) -> Option<String> {
-    general_fit(n, max_chars).map(|t| localized(t, region::current()))
-}
-
-/// Digits written with a decimal point, in a region.
-fn localized(text: String, region: &Region) -> String {
-    if region.decimal == '.' { text } else { text.replace('.', region.decimal.encode_utf8(&mut [0; 4])) }
-}
-
-/// The formats that stand for a system setting rather than for the code they are spelled with.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum SystemFormat {
-    /// Built-in format 14, stored as `m/d/yyyy`.
-    ShortDate,
-    /// Built-in format 22, stored as `m/d/yyyy h:mm`.
-    DateTime,
-    /// `[$-F800]…`
-    LongDate,
-    /// `[$-F400]…`
-    LongTime,
-}
-
-impl SystemFormat {
-    fn of(code: &str) -> Option<SystemFormat> {
-        match code {
-            "m/d/yyyy" => return Some(SystemFormat::ShortDate),
-            "m/d/yyyy h:mm" | "m/d/yy h:mm" => return Some(SystemFormat::DateTime),
-            _ => {}
-        }
-        let tag = code.strip_prefix("[$-")?.split_once(']')?.0;
-        if tag.eq_ignore_ascii_case("F800") || tag.eq_ignore_ascii_case("x-sysdate") {
-            Some(SystemFormat::LongDate)
-        } else if tag.eq_ignore_ascii_case("F400") || tag.eq_ignore_ascii_case("x-systime") {
-            Some(SystemFormat::LongTime)
-        } else {
-            None
-        }
-    }
-
-    fn code(self, region: &Region) -> &'static str {
-        match self {
-            SystemFormat::ShortDate => region.short_date,
-            SystemFormat::DateTime => region.datetime,
-            SystemFormat::LongDate => region.long_date,
-            SystemFormat::LongTime => region.long_time,
-        }
-    }
-}
-
-/// Colour from a `[Red]` or `[ColorN]` section tag.
+/// A colour named by a format.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum FormatColor {
     Black,
@@ -93,29 +48,27 @@ pub enum FormatColor {
     Red,
     White,
     Yellow,
-    /// `[Color1]`..`[Color56]` (palette index).
+    /// `[Color n]` of the legacy palette.
     Indexed(u8),
 }
 
 impl FormatColor {
-    /// RGB value used to render this number-format color.
     pub fn rgb(self) -> Option<[u8; 3]> {
-        use FormatColor as F;
         Some(match self {
-            F::Black => [0, 0, 0],
-            F::Blue => [0, 0, 255],
-            F::Cyan => [0, 255, 255],
-            F::Green => [0, 255, 0],
-            F::Magenta => [255, 0, 255],
-            F::Red => [255, 0, 0],
-            F::White => [255, 255, 255],
-            F::Yellow => [255, 255, 0],
-            F::Indexed(index) => return celdas_core::color::indexed_color(index),
+            FormatColor::Black => [0, 0, 0],
+            FormatColor::Blue => [0, 0, 255],
+            FormatColor::Cyan => [0, 255, 255],
+            FormatColor::Green => [0, 255, 0],
+            FormatColor::Magenta => [255, 0, 255],
+            FormatColor::Red => [255, 0, 0],
+            FormatColor::White => [255, 255, 255],
+            FormatColor::Yellow => [255, 255, 0],
+            FormatColor::Indexed(n) => return celdas_core::color::indexed_color(n),
         })
     }
 }
 
-/// Best guess at the ribbon's number-format category.
+/// The category a format belongs to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum FormatKind {
     General,
@@ -128,48 +81,50 @@ pub enum FormatKind {
     Fraction,
     Scientific,
     Text,
-    /// Zip codes, phone numbers, social security numbers.
     Special,
     Custom,
 }
 
-/// A formatted value ready to paint.
+/// What a cell shows.
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct Formatted {
     pub text: String,
     pub color: Option<FormatColor>,
-    /// Repeat-fill char from `*x` and its byte position in `text`, for the renderer to expand to
-    /// the cell width.
+    /// A character to repeat to the column width, and the byte position it goes at.
     pub fill: Option<(char, usize)>,
-    /// True when the result should be right-aligned by default (numbers); General text is left
-    /// aligned.
     pub numeric: bool,
 }
 
 #[derive(Debug)]
-struct Inner {
-    code: String,
-    general: bool,
-    sections: Vec<Section>,
-    /// Sections that apply to numbers (a trailing text section is excluded).
-    num_sections: usize,
-    /// Index of the section that applies to text, if any.
-    text_section: Option<usize>,
-    /// A code Excel rejects (a misplaced `B1`/`B2` calendar prefix): shown as General, and
-    /// `TEXT` returns `#VALUE!`, as for a code that is too long.
-    invalid: bool,
-    system: Option<SystemFormat>,
+enum Shape {
+    General,
+    /// Too long, or not a code at all.
+    Invalid,
+    Sections {
+        sections: Vec<Section>,
+        /// How many of them are for numbers; the text section, if any, is the next one.
+        numeric: usize,
+    },
 }
 
-/// A parsed number format code. Cheap to clone.
-#[derive(Clone, Debug)]
-pub struct NumberFormat {
-    inner: Arc<Inner>,
+struct Inner {
+    code: Box<str>,
+    shape: Shape,
+}
+
+/// A parsed format code.
+#[derive(Clone)]
+pub struct NumberFormat(Arc<Inner>);
+
+impl fmt::Debug for NumberFormat {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_tuple("NumberFormat").field(&self.0.code).finish()
+    }
 }
 
 impl PartialEq for NumberFormat {
     fn eq(&self, other: &Self) -> bool {
-        self.inner.code == other.inner.code
+        self.0.code == other.0.code
     }
 }
 
@@ -179,128 +134,358 @@ impl Default for NumberFormat {
     }
 }
 
-/// Longest number format code, in characters (not bytes), that is parsed: Excel's own limit.
-/// A longer code is invalid: [`NumberFormat::parse`] returns a General format (the cell shows
-/// its value unformatted; the stored code is kept as is) and `TEXT` returns `#VALUE!`. The cap
-/// also bounds every allocation that scales with the number of placeholders in a code.
-pub const MAX_FORMAT_CODE_CHARS: usize = 255;
+fn shape(code: &str) -> Shape {
+    if code.chars().nth(MAX_FORMAT_CODE_CHARS).is_some() {
+        return Shape::Invalid;
+    }
+    let trimmed = code.trim();
+    if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("general") || code == "checkbox" {
+        return Shape::General;
+    }
+    match code::sections(code) {
+        Ok(sections) => {
+            let text = sections.len() == 4 || sections.last().is_some_and(|s| s.at);
+            let numeric = (sections.len() - usize::from(text)).min(3);
+            Shape::Sections { sections, numeric }
+        }
+        Err(code::Invalid) => Shape::Invalid,
+    }
+}
 
-/// True when `code` is longer than [`MAX_FORMAT_CODE_CHARS`] characters.
-fn too_long(code: &str) -> bool {
-    // A code of more than 255 bytes can still be short in characters; count only when needed.
-    code.len() > MAX_FORMAT_CODE_CHARS && code.chars().count() > MAX_FORMAT_CODE_CHARS
+/// A quick hash for the cache's short keys. The cache never holds more than [`CACHE_ENTRIES`], so
+/// colliding codes from a hostile file cannot make lookups slow.
+#[derive(Default)]
+struct CodeHasher(u64);
+
+impl CodeHasher {
+    fn mix(&mut self, word: u64) {
+        self.0 = (self.0.rotate_left(5) ^ word).wrapping_mul(0x517c_c1b7_2722_0a95);
+    }
+}
+
+impl Hasher for CodeHasher {
+    fn write(&mut self, bytes: &[u8]) {
+        let (words, rest) = bytes.as_chunks::<8>();
+        for word in words {
+            self.mix(u64::from_le_bytes(*word));
+        }
+        if !rest.is_empty() {
+            self.mix(rest.iter().fold(0, |word, &b| (word << 8) | u64::from(b)));
+        }
+    }
+
+    /// The byte `str` hashes after its text.
+    fn write_u8(&mut self, b: u8) {
+        self.mix(u64::from(b));
+    }
+
+    fn finish(&self) -> u64 {
+        self.0.rotate_left(26)
+    }
+}
+
+type Cache = HashMap<Box<str>, NumberFormat, BuildHasherDefault<CodeHasher>>;
+
+thread_local! {
+    static CACHE: RefCell<Cache> = const { RefCell::new(HashMap::with_hasher(BuildHasherDefault::new())) };
+}
+
+/// Which numeric section shows a value, and whether it needs a minus sign.
+struct Choice<'a> {
+    section: Option<&'a Section>,
+    minus: bool,
+}
+
+fn choose(numeric: &[Section], n: f64) -> Choice<'_> {
+    let (first, second) = (numeric.first(), numeric.get(1));
+    let condition = |s: Option<&Section>| s.and_then(|s| s.condition);
+    let (c1, c2) = (condition(first), condition(second));
+    if c1.is_some() || c2.is_some() {
+        let section = if c1.is_some_and(|c| c.holds(n)) {
+            first
+        } else if c2.is_some_and(|c| c.holds(n)) {
+            second
+        } else if c1.is_some() && c2.is_some() {
+            numeric.get(2)
+        } else if c1.is_some() {
+            second
+        } else {
+            first
+        };
+        // With two or more sections no minus sign is added.
+        return Choice { section, minus: n < 0.0 && (numeric.len() < 2 || section.is_none()) };
+    }
+    match numeric.len() {
+        2.. if n < 0.0 => Choice { section: second, minus: false },
+        3.. if n == 0.0 => Choice { section: numeric.get(2), minus: false },
+        _ => Choice { section: first, minus: n < 0.0 },
+    }
+}
+
+/// The General display of a number.
+fn general_display(n: f64, region: &Region) -> String {
+    let mut text = String::with_capacity(24);
+    if n < 0.0 {
+        text.push('-');
+    }
+    push_general(&mut text, n.abs(), 11, region.decimal);
+    text
+}
+
+/// The text a region shows for a system date or time format, if it differs from the code.
+fn system_code(code: &str, section: &Section, region: &'static Region) -> Option<&'static str> {
+    if region.tag == region::default_region().tag {
+        return None;
+    }
+    match section.system {
+        Some(System::LongDate) => Some(region.long_date),
+        Some(System::LongTime) => Some(region.long_time),
+        None if code.eq_ignore_ascii_case("m/d/yyyy") => Some(region.short_date),
+        None if code.eq_ignore_ascii_case("m/d/yyyy h:mm") || code.eq_ignore_ascii_case("m/d/yy h:mm") => Some(region.datetime),
+        None => None,
+    }
+}
+
+/// A number as one section shows it. False when a date is outside what it can show.
+fn render(out: &mut Out, code: &str, section: &Section, n: f64, sys: DateSystem, region: &'static Region) -> (bool, bool) {
+    if section.is_date() {
+        let shown = match system_code(code, section, region) {
+            Some(own) => {
+                let format = NumberFormat::parse_cached(own);
+                match &format.0.shape {
+                    Shape::Sections { sections, .. } => sections.first().and_then(|s| datetime::date(out, s, n, sys, region)),
+                    _ => None,
+                }
+            }
+            None => datetime::date(out, section, n, sys, region),
+        };
+        // Elapsed time keeps its minus even when it rounds to nothing.
+        return (shown.is_some(), false);
+    }
+    if section.general || section.at {
+        number::general(out, section, n.abs(), region);
+        return (true, n == 0.0);
+    }
+    let zero = number::number(out, section, n.abs(), region);
+    (true, zero)
+}
+
+/// A number as a whole format shows it; the flag is true when it only fits as `########`.
+fn format_number(fmt: &NumberFormat, n: f64, sys: DateSystem) -> (Formatted, bool) {
+    let region = region::current();
+    let shown = |text| Formatted { text, color: None, fill: None, numeric: true };
+    if !n.is_finite() {
+        return (Formatted { text: CellError::Num.as_str().to_string(), ..Formatted::default() }, false);
+    }
+    let Shape::Sections { sections, numeric } = &fmt.0.shape else {
+        return (shown(general_display(n, region)), false);
+    };
+    let numeric = sections.get(..*numeric).unwrap_or_default();
+    let choice = choose(numeric, n);
+    let Some(section) = choice.section else {
+        return (shown(general_display(n, region)), false);
+    };
+    let mut out = Out { text: String::with_capacity(32), fill: None };
+    let (fits, zero) = render(&mut out, &fmt.0.code, section, n, sys, region);
+    if !fits {
+        return (Formatted { color: section.color, ..shown("########".to_string()) }, true);
+    }
+    if choice.minus && !zero {
+        out.text.insert(0, '-');
+        if let Some((_, at)) = &mut out.fill {
+            *at += 1;
+        }
+    }
+    (Formatted { text: out.text, color: section.color, fill: out.fill, numeric: true }, false)
+}
+
+/// The section for text, if the format has one.
+fn text_section(fmt: &NumberFormat) -> Option<&Section> {
+    match &fmt.0.shape {
+        Shape::Sections { sections, numeric } => sections.get(*numeric),
+        _ => None,
+    }
+}
+
+/// Text as a format shows it.
+fn format_text(fmt: &NumberFormat, text: &str) -> Formatted {
+    let Some(section) = text_section(fmt) else {
+        return Formatted { text: text.to_string(), ..Formatted::default() };
+    };
+    let mut out = String::with_capacity(text.len() + 8);
+    let mut fill = None;
+    let mut chars = section.source.chars();
+    // A result this long is past what a cell holds, whatever the code still says.
+    while out.len() <= 4 * MAX_TEXT_UNITS {
+        let Some(c) = chars.next() else { break };
+        let rest = chars.as_str();
+        match c {
+            '"' => {
+                let (quoted, after) = rest.split_once('"').unwrap_or((rest, ""));
+                out.push_str(quoted);
+                chars = after.chars();
+            }
+            '\\' => out.extend(chars.next()),
+            '_' => {
+                if chars.next().is_some() {
+                    out.push(' ');
+                }
+            }
+            '*' => {
+                if let Some(x) = chars.next() {
+                    fill = Some((x, out.len()));
+                }
+            }
+            '[' => match rest.split_once(']') {
+                Some((item, after)) => {
+                    if let Some(tag) = item.strip_prefix('$') {
+                        out.push_str(tag.split_once('-').map_or(tag, |t| t.0));
+                    }
+                    chars = after.chars();
+                }
+                None => out.push('['),
+            },
+            '@' => out.push_str(text),
+            'g' | 'G' if rest.get(..6).is_some_and(|r| r.eq_ignore_ascii_case("eneral")) => {
+                out.push_str(text);
+                chars = rest.get(6..).unwrap_or_default().chars();
+            }
+            ';' => break,
+            _ => out.push(c),
+        }
+    }
+    Formatted { text: out, color: section.color, fill, numeric: false }
+}
+
+/// How a value shows under a format.
+pub fn format_value(v: &Value, fmt: &NumberFormat, sys: DateSystem) -> Formatted {
+    let plain = |text: &str| Formatted { text: text.to_string(), ..Formatted::default() };
+    match v {
+        Value::Empty => Formatted::default(),
+        Value::Number(n) => format_number(fmt, *n, sys).0,
+        Value::Bool(b) => plain(if *b { "TRUE" } else { "FALSE" }),
+        Value::Error(e) => plain(e.as_str()),
+        Value::Text(t) => format_text(fmt, t),
+        Value::Array(a) => match a.get(0, 0) {
+            Some(Value::Array(_)) | None => Formatted::default(),
+            Some(first) => format_value(first, fmt, sys),
+        },
+    }
+}
+
+/// The `TEXT` function.
+pub fn text_function(v: &Value, code: &str, sys: DateSystem) -> Result<String, CellError> {
+    if code.is_empty() {
+        return Ok(String::new());
+    }
+    if let Value::Error(e) = v {
+        return Err(*e);
+    }
+    let fmt = NumberFormat::parse_cached(code);
+    if matches!(fmt.0.shape, Shape::Invalid) {
+        return Err(CellError::Value);
+    }
+    let number = |n: f64| {
+        if !n.is_finite() {
+            return Err(CellError::Num);
+        }
+        match format_number(&fmt, n, sys) {
+            (_, true) => Err(CellError::Value),
+            (shown, false) => Ok(shown.text),
+        }
+    };
+    let text = match v {
+        Value::Empty => number(0.0)?,
+        Value::Number(n) => number(*n)?,
+        Value::Bool(b) => format_text(&fmt, if *b { "TRUE" } else { "FALSE" }).text,
+        Value::Error(e) => return Err(*e),
+        Value::Text(t) => match parse_number_text_in(t, sys) {
+            Some(n) => number(n)?,
+            None => format_text(&fmt, t).text,
+        },
+        Value::Array(a) => match a.get(0, 0) {
+            Some(Value::Array(_)) | None => String::new(),
+            Some(first) => return text_function(first, code, sys),
+        },
+    };
+    // A UTF-16 unit is never more than three bytes of UTF-8.
+    if text.len() > MAX_TEXT_UNITS && text.encode_utf16().count() > MAX_TEXT_UNITS {
+        return Err(CellError::Value);
+    }
+    Ok(text)
+}
+
+/// `TEXT` with a code written the way the current region writes it.
+pub fn text_function_local(v: &Value, code: &str, sys: DateSystem) -> Result<String, CellError> {
+    text_function(v, &code_from_local(code, region::current()), sys)
 }
 
 impl NumberFormat {
-    /// Parses a format code. Never fails: unknown or malformed parts degrade to literal text, and
-    /// a code longer than [`MAX_FORMAT_CODE_CHARS`] characters, or one Excel rejects for a
-    /// misplaced `B1`/`B2` calendar prefix, degrades to General.
+    /// Reads a format code. A code that makes no sense shows as General.
     pub fn parse(code: &str) -> NumberFormat {
-        Self::parse_inner(code, false)
+        NumberFormat(Arc::new(Inner { code: code.into(), shape: shape(code) }))
     }
 
-    /// `parse` without the length cap, so tests can reach renderer paths a capped code cannot.
-    #[cfg(test)]
-    fn parse_uncapped(code: &str) -> NumberFormat {
-        Self::parse_inner(code, true)
-    }
-
-    fn parse_inner(code: &str, uncapped: bool) -> NumberFormat {
-        #[cfg(test)]
-        parse_cache::count_parse();
-        let trimmed = code.trim();
-        // `checkbox` marks a checkbox cell (Insert › Checkbox): TRUE/FALSE draw as a box, any other
-        // value displays as General.
-        let general = |invalid: bool| NumberFormat {
-            inner: Arc::new(Inner {
-                code: code.to_string(),
-                general: true,
-                sections: Vec::new(),
-                num_sections: 0,
-                text_section: None,
-                invalid,
-                system: None,
-            }),
-        };
-        if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("general") || trimmed == "checkbox" || (!uncapped && too_long(code)) {
-            return general(false);
+    /// Like [`NumberFormat::parse`], remembering recent codes of this thread.
+    pub fn parse_cached(code: &str) -> NumberFormat {
+        if code.len() > CACHE_CODE_BYTES {
+            return NumberFormat::parse(code);
         }
-        let sections = parse::parse_sections(code);
-        if sections.iter().any(|s| s.invalid) {
-            return general(true);
-        }
-        let len = sections.len();
-        let last_is_text = sections.last().is_some_and(|s| s.kind == SecKind::Text);
-        let text_section = if len >= 4 {
-            Some(3)
-        } else if last_is_text {
-            Some(len - 1)
-        } else {
-            None
-        };
-        let num_sections = if len >= 4 {
-            3
-        } else if last_is_text {
-            len - 1
-        } else {
-            len
-        };
-        NumberFormat {
-            inner: Arc::new(Inner {
-                code: code.to_string(),
-                general: false,
-                sections,
-                num_sections,
-                text_section,
-                invalid: false,
-                system: SystemFormat::of(trimmed),
-            }),
-        }
+        CACHE.with(|cache| {
+            if let Some(found) = cache.borrow().get(code) {
+                return found.clone();
+            }
+            let parsed = NumberFormat::parse(code);
+            let mut cache = cache.borrow_mut();
+            if cache.len() >= CACHE_ENTRIES {
+                cache.clear();
+            }
+            cache.insert(code.into(), parsed.clone());
+            parsed
+        })
     }
 
     pub fn general() -> NumberFormat {
-        NumberFormat::parse("General")
+        NumberFormat::parse_cached("General")
     }
 
+    /// The code as given.
     pub fn code(&self) -> &str {
-        &self.inner.code
+        &self.0.code
     }
 
     pub fn is_general(&self) -> bool {
-        self.inner.general
+        !matches!(self.0.shape, Shape::Sections { .. })
     }
 
-    fn num_sections(&self) -> &[Section] {
-        self.inner.sections.get(..self.inner.num_sections).unwrap_or(&[])
-    }
-
-    /// True when the code contains date or time tokens.
-    pub fn is_date(&self) -> bool {
-        self.num_sections().iter().any(|s| s.kind == SecKind::Date)
-    }
-
-    /// For a date or time format, whether the section that formats `value` shows calendar parts (year, month,
-    /// day) and whether it shows time parts, as `(date, time)`. `None` for any other format and for
-    /// elapsed-time codes like `[h]:mm`, whose value is a duration, not a moment.
-    pub fn date_shape(&self, value: f64) -> Option<(bool, bool)> {
-        let s = self.select(value).map(|(s, _)| s).filter(|s| s.kind == SecKind::Date)?;
-        let parts = || s.toks.iter().filter_map(|t| if let Tok::Date(d) = t { Some(*d) } else { None });
-        if parts().any(|d| matches!(d, DatePart::ElapsedH(_) | DatePart::ElapsedM(_) | DatePart::ElapsedS(_))) {
-            return None;
+    fn numeric(&self) -> &[Section] {
+        match &self.0.shape {
+            Shape::Sections { sections, numeric } => sections.get(..*numeric).unwrap_or_default(),
+            _ => &[],
         }
-        Some((parts().any(DatePart::is_calendar), parts().any(|d| !d.is_calendar())))
+    }
+
+    /// Whether any numeric section shows parts of a date or time.
+    pub fn is_date(&self) -> bool {
+        self.numeric().iter().any(Section::is_date)
+    }
+
+    /// Whether the section showing `value` has a calendar part and a time part; `None` when it
+    /// is not a date or time of day.
+    pub fn date_shape(&self, value: f64) -> Option<(bool, bool)> {
+        let section = choose(self.numeric(), value).section?;
+        (section.is_date() && !section.elapsed).then_some((section.calendar_parts, section.time_parts))
     }
 
     pub fn is_percent(&self) -> bool {
-        self.num_sections().iter().any(|s| s.kind == SecKind::Number && s.percent > 0)
+        self.numeric().iter().any(Section::has_percent)
     }
 
-    /// True for a pure text format such as `@`.
+    /// Whether the format has only a text section.
     pub fn is_text(&self) -> bool {
-        self.inner.num_sections == 0 && self.inner.text_section.is_some()
+        matches!(&self.0.shape, Shape::Sections { numeric: 0, .. })
     }
 
-    /// Best guess at the format category for the ribbon's dropdown.
     pub fn kind(&self) -> FormatKind {
         if self.is_general() {
             return FormatKind::General;
@@ -312,320 +497,74 @@ impl NumberFormat {
         if SPECIAL.contains(&self.code()) {
             return FormatKind::Special;
         }
-        let Some(s) = self.inner.sections.first() else { return FormatKind::Custom };
-        match s.kind {
-            SecKind::General => return FormatKind::General,
-            SecKind::Text => return FormatKind::Text,
-            SecKind::Date => {
-                let calendar = s.toks.iter().any(|t| matches!(t, Tok::Date(d) if d.is_calendar()));
-                return if calendar { FormatKind::Date } else { FormatKind::Time };
-            }
-            SecKind::Number => {}
-        }
-        if s.fraction {
+        let Some(s) = self.numeric().first() else { return FormatKind::Custom };
+        if s.general {
+            FormatKind::General
+        } else if s.at {
+            FormatKind::Text
+        } else if s.calendar_parts {
+            FormatKind::Date
+        } else if s.time_parts {
+            FormatKind::Time
+        } else if s.layout.fraction.is_some() {
             FormatKind::Fraction
-        } else if s.exp {
+        } else if s.layout.scientific {
             FormatKind::Scientific
-        } else if s.percent > 0 {
+        } else if s.has_percent() {
             FormatKind::Percentage
-        } else if s.fill && s.has_digits {
-            FormatKind::Accounting
-        } else if s.currency && s.has_digits {
-            FormatKind::Currency
-        } else if s.has_digits {
-            FormatKind::Number
-        } else {
+        } else if !s.items.iter().any(|i| matches!(i, Item::Digit(_))) {
             FormatKind::Custom
+        } else if s.has_fill() {
+            FormatKind::Accounting
+        } else if s.currency {
+            FormatKind::Currency
+        } else {
+            FormatKind::Number
         }
     }
 
-    /// Picks the number section for `v`. Returns the section and whether the minus sign is
-    /// dropped (the default negative section shows the absolute value). `None` = General.
-    fn select(&self, v: f64) -> Option<(&Section, bool)> {
-        let secs = self.num_sections();
-        let k = secs.len();
-        let s0 = secs.first()?;
-        let c0 = s0.cond;
-        let c1 = secs.get(1).and_then(|s| s.cond);
-        if c0.is_some() || c1.is_some() {
-            let idx = if c0.is_some_and(|c| c.test(v)) {
-                0
-            } else if c1.is_some_and(|c| c.test(v)) {
-                1
-            } else if c0.is_some() && c1.is_some() {
-                2
-            } else if c0.is_none() {
-                0
-            } else {
-                1
-            };
-            // Excel never adds a minus sign in a multi-section conditional format.
-            return secs.get(idx).map(|s| (s, k >= 2));
-        }
-        if v < 0.0 && k >= 2 {
-            return secs.get(1).map(|s| (s, true));
-        }
-        if v == 0.0 && k >= 3 {
-            return secs.get(2).map(|s| (s, false));
-        }
-        Some((s0, false))
-    }
-
-    /// Formats a number. The flag is true when the value cannot be shown (date out of range).
-    fn format_number(&self, n: f64, sys: DateSystem) -> (Formatted, bool) {
-        let region = region::current();
-        // The system's own format takes the place of the code. American files are shown as
-        // they are spelled, and a region's code never stands for another one.
-        if let Some(code) = self.inner.system.map(|s| s.code(region)).filter(|c| !std::ptr::eq(region, region::default_region()) && *c != self.code())
-        {
-            return NumberFormat::parse_cached(code).format_number_in(n, sys, region);
-        }
-        self.format_number_in(n, sys, region)
-    }
-
-    fn format_number_in(&self, n: f64, sys: DateSystem, region: &Region) -> (Formatted, bool) {
-        let general = |n: f64| Formatted {
-            text: general_fit(n, general_width(n)).map_or_else(|| OVERFLOW.into(), |t| localized(t, region)),
-            color: None,
-            fill: None,
-            numeric: true,
-        };
-        if self.is_general() {
-            return (general(n), false);
-        }
-        let Some((sec, drop_sign)) = self.select(n) else { return (general(n), false) };
-        let minus = n < 0.0 && !drop_sign;
-        let out: Option<Out> = match sec.kind {
-            SecKind::Text => Some(render::render_text(sec, &general_fit(n, general_width(n)).map_or_else(String::new, |t| localized(t, region)))),
-            SecKind::General => {
-                // The sign is not one of General's eleven characters.
-                let width = if minus { GENERAL_WIDTH } else { general_width(n) };
-                Some(render::render_general(sec, n.abs(), width, region))
-            }
-            SecKind::Date => {
-                // A negative duration is shown with a minus sign when the section counts
-                // elapsed time (`[h]:mm`); a negative date or clock time has no rendering.
-                if minus && !sec.toks.iter().any(|t| matches!(t, Tok::Date(d) if d.is_elapsed())) {
-                    None
-                } else {
-                    render::render_date(sec, n.abs(), sys, region)
-                }
-            }
-            SecKind::Number => Some(render::render_number(sec, n.abs(), region)),
-        };
-        let Some(mut out) = out else {
-            return (Formatted { text: OVERFLOW.into(), color: sec.color, fill: None, numeric: true }, true);
-        };
-        // Excel drops the minus sign when the first section shows a negative number as all zeros.
-        if minus && sec.kind != SecKind::Text && !out.zero {
-            out.prepend("-");
-        }
-        (Formatted { text: out.text, color: sec.color, fill: out.fill, numeric: true }, false)
-    }
-
-    /// The number `n` as this format displays it: what Excel stores when "Set precision as
-    /// displayed" is on. Fixed decimals, percent, thousands scaling (`0.0,,`), scientific and
-    /// fraction sections round to what they show; the section is picked as for display, so
-    /// `0.00;(0.0)` keeps one decimal for negatives. Observed in Excel (COM,
-    /// `Workbook.PrecisionAsDisplayed`), these keep the full value: General, date and time
-    /// formats (`mm:ss.0` included), text formats and sections without digits (`"x"`, `;;;`).
-    /// The section is picked by [`NumberFormat::rounding_section`], which ignores conditions.
-    /// Never returns `-0`.
+    /// The number the format shows, as a number: Excel's "precision as displayed".
     pub fn round_as_displayed(&self, n: f64) -> f64 {
-        if self.is_general() || !n.is_finite() {
+        let Shape::Sections { sections, numeric: count } = &self.0.shape else { return n };
+        if !n.is_finite() {
             return n;
         }
-        let Some(sec) = self.rounding_section(n) else { return n };
-        if sec.kind != SecKind::Number {
+        let numeric = sections.get(..*count).unwrap_or_default();
+        // A lone conditional section says nothing about negatives.
+        if n < 0.0 && sections.len() == 1 && numeric.first().is_some_and(|s| s.condition.is_some()) {
             return n;
         }
-        let Some(m) = render::shown_value(sec, n) else { return n };
-        if m == 0.0 {
-            0.0
-        } else if n < 0.0 {
-            -m
-        } else {
-            m
-        }
-    }
-
-    /// The section whose digits "Set precision as displayed" rounds `n` by. Observed in Excel
-    /// (COM), this differs from the section that displays `n`:
-    /// - Conditions are ignored; the sign picks the section, the first for positives and the
-    ///   second for negatives. `[<1]0.00;0` shows 2.333 as `2` but stores 2.33, and stores -10/3
-    ///   as -3 although it shows `-3.00`. `[>1]0.0;0.000` stores 1/3 as 0.3.
-    /// - A format with a condition and a single number section keeps negatives at full value
-    ///   (`[<1]0.00`, `[>=-100]0.0`); with an `@` section added (`[<1]0.00;@`) negatives use the
-    ///   first section, as every format without a condition does.
-    /// - A completely empty section (no characters, not even a colour) passes to the next one:
-    ///   `0.0;;0.000` stores -2.333 as -2.333, `;0.0` stores 2.333 as 2.3, `;;0.0` too. A section
-    ///   with only a colour or a literal (`0.0;[Red];0.000`, `0.0;" "`) has no digits and keeps
-    ///   the full value.
-    ///
-    /// `None` keeps the full value.
-    fn rounding_section(&self, n: f64) -> Option<&Section> {
-        let secs = self.num_sections();
-        let conditional = secs.iter().any(|s| s.cond.is_some());
-        let slot = if n < 0.0 && secs.len() >= 2 {
-            1
-        } else if n < 0.0 && conditional && self.inner.text_section.is_none() {
-            return None;
-        } else {
-            0
+        let by_sign = match numeric.len() {
+            2.. if n < 0.0 => 1,
+            3.. if n == 0.0 => 2,
+            _ => 0,
         };
-        let empty = |s: &Section| s.toks.is_empty() && s.color.is_none() && s.cond.is_none();
-        secs.get(slot..)?.iter().find(|s| !empty(s))
-    }
-
-    fn format_text(&self, t: &str) -> Formatted {
-        match self.inner.text_section.and_then(|i| self.inner.sections.get(i)) {
-            Some(sec) => {
-                let out = render::render_text(sec, t);
-                Formatted { text: out.text, color: sec.color, fill: out.fill, numeric: false }
+        // An empty section passes to the next.
+        let Some(section) = numeric.iter().skip(by_sign).find(|s| !s.items.is_empty()) else { return n };
+        let layout = &section.layout;
+        if section.is_date() || section.general || section.at || !layout.digits || (layout.scientific && section.has_percent()) {
+            return n;
+        }
+        let rounded = if let Some(f) = layout.fraction {
+            number::round_fraction(f, layout.integers > 0, n.abs(), 2 * layout.percent - 3 * layout.scale)
+        } else {
+            let mut value = Dec::new(n.abs());
+            if layout.scientific {
+                let figures = 1 + layout.decimals.min(20) as i32;
+                value.round(figures - 1 - value.exponent());
+            } else {
+                let by = 2 * layout.percent - 3 * layout.scale;
+                value.shift(by);
+                value.round(layout.decimals.min(400) as i32);
+                value.shift(-by);
             }
-            None => Formatted { text: t.to_string(), color: None, fill: None, numeric: false },
+            value.to_f64()
+        };
+        // Rounding the largest numbers up can overflow.
+        match rounded {
+            0.0 => 0.0,
+            r if r.is_finite() => r.copysign(n),
+            _ => n,
         }
     }
-
-    /// [`Self::format_text`]'s text, or `None` once it passes `max_units` UTF-16 code units.
-    fn format_text_within(&self, t: &str, max_units: usize) -> Option<String> {
-        match self.inner.text_section.and_then(|i| self.inner.sections.get(i)) {
-            Some(sec) => render::render_text_within(sec, t, max_units).map(|out| out.text),
-            None => (t.encode_utf16().count() <= max_units).then(|| t.to_string()),
-        }
-    }
 }
-
-/// Formats a cell value for display.
-pub fn format_value(v: &Value, fmt: &NumberFormat, sys: DateSystem) -> Formatted {
-    match v {
-        Value::Empty => Formatted::default(),
-        Value::Number(n) if !n.is_finite() => Formatted { text: CellError::Num.as_str().into(), ..Formatted::default() },
-        Value::Number(n) => fmt.format_number(*n, sys).0,
-        Value::Text(t) => fmt.format_text(t),
-        Value::Bool(b) => Formatted { text: if *b { "TRUE" } else { "FALSE" }.into(), ..Formatted::default() },
-        Value::Error(e) => Formatted { text: e.as_str().into(), ..Formatted::default() },
-        Value::Array(a) => match a.data.first() {
-            Some(Value::Array(_)) | None => Formatted::default(),
-            Some(first) => format_value(first, fmt, sys),
-        },
-    }
-}
-
-/// A small per-thread cache of parsed format codes for callers that format many values with the
-/// same code (`TEXT` over a range, chart labels). A parsed format depends on the code text only
-/// (the date system and values are applied when formatting), so the code is the whole key.
-mod parse_cache {
-    use std::cell::RefCell;
-    use std::collections::HashMap;
-
-    use super::NumberFormat;
-
-    /// Most codes kept per thread. A full cache is emptied, so memory stays bounded.
-    pub(super) const CAPACITY: usize = 64;
-    /// Longer codes are parsed every time and never stored.
-    pub(super) const MAX_CODE_LEN: usize = 256;
-
-    thread_local! {
-        static CACHE: RefCell<HashMap<String, NumberFormat>> = RefCell::new(HashMap::new());
-    }
-
-    pub(super) fn get(code: &str) -> NumberFormat {
-        if code.len() > MAX_CODE_LEN {
-            return NumberFormat::parse(code);
-        }
-        // Not usable (thread shutting down, re-entered): parse without the cache.
-        let cached = CACHE
-            .try_with(|c| {
-                let mut c = c.try_borrow_mut().ok()?;
-                if let Some(f) = c.get(code) {
-                    return Some(f.clone());
-                }
-                let f = NumberFormat::parse(code);
-                if c.len() >= CAPACITY {
-                    c.clear();
-                }
-                c.insert(code.to_string(), f.clone());
-                Some(f)
-            })
-            .ok()
-            .flatten();
-        cached.unwrap_or_else(|| NumberFormat::parse(code))
-    }
-
-    #[cfg(test)]
-    thread_local! {
-        static PARSES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
-    }
-
-    #[cfg(test)]
-    pub(super) fn count_parse() {
-        let _ = PARSES.try_with(|p| p.set(p.get() + 1));
-    }
-
-    /// Parses done on this thread so far (tests only).
-    #[cfg(test)]
-    pub(super) fn parses() -> usize {
-        PARSES.try_with(std::cell::Cell::get).unwrap_or(0)
-    }
-
-    /// Empties this thread's cache (tests only).
-    #[cfg(test)]
-    pub(super) fn clear() {
-        let _ = CACHE.try_with(|c| c.borrow_mut().clear());
-    }
-}
-
-impl NumberFormat {
-    /// Like [`NumberFormat::parse`], but remembers recently parsed codes (per thread, bounded) so
-    /// formatting many values with one code parses it once. Same result as `parse`.
-    pub fn parse_cached(code: &str) -> NumberFormat {
-        parse_cache::get(code)
-    }
-}
-
-/// The `TEXT()` worksheet function: formats a value with a format code. Numeric text is
-/// converted to a number first; other text and booleans (as `TRUE`/`FALSE`) go through the text
-/// section, or are returned as is.
-/// Longest text a cell holds, in UTF-16 code units (Excel's 32,767 characters, which XLSB also
-/// stores that way), and so the longest `TEXT` result.
-const MAX_CELL_TEXT_CHARS: usize = 32_767;
-
-/// [`text_function`] with a code spelled as the region does (`0,00`, `dd/mm/aaaa`).
-pub fn text_function_local(v: &Value, code: &str, sys: DateSystem) -> Result<String, CellError> {
-    text_function(v, &code_from_local(code, region::current()), sys)
-}
-
-pub fn text_function(v: &Value, code: &str, sys: DateSystem) -> Result<String, CellError> {
-    if code.is_empty() {
-        return Ok(String::new());
-    }
-    if too_long(code) {
-        return Err(CellError::Value);
-    }
-    let fmt = NumberFormat::parse_cached(code);
-    if fmt.inner.invalid {
-        return Err(CellError::Value);
-    }
-    let n = match v.scalar() {
-        Value::Error(e) => return Err(e),
-        Value::Empty => 0.0,
-        Value::Number(n) => n,
-        Value::Bool(b) => return Ok(fmt.format_text(if b { "TRUE" } else { "FALSE" }).text),
-        Value::Text(t) => match celdas_core::parse::parse_number_text(&t) {
-            Some(n) => n,
-            // Every `@` repeats the text: a result past a cell's limit is `#VALUE!`, so nested
-            // TEXT calls can't multiply it further.
-            None => return fmt.format_text_within(&t, MAX_CELL_TEXT_CHARS).ok_or(CellError::Value),
-        },
-        Value::Array(_) => return Err(CellError::Value),
-    };
-    if !n.is_finite() {
-        return Err(CellError::Num);
-    }
-    let (f, overflow) = fmt.format_number(n, sys);
-    if overflow { Err(CellError::Value) } else { Ok(f.text) }
-}
-
-#[cfg(test)]
-mod tests;

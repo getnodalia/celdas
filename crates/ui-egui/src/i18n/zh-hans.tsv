@@ -522,3 +522,50 @@ Settings…	设置…
 Quit Celdas	退出 Celdas
 blank translation for {english:?}	{english:?} 的空白译文
 empty translation for {english:?}	{english:?} 的空译文
+Month|January	一月
+Month|February	二月
+Month|March	三月
+Month|April	四月
+Month|May	五月
+Month|June	六月
+Month|July	七月
+Month|August	八月
+Month|September	九月
+Month|October	十月
+Month|November	十一月
+Month|December	十二月
+Expand {name}	展开 {name}
+Collapse {name}	折叠 {name}
+Text Filters	文本筛选
+Number Filters	数字筛选
+Equals…	等于…
+Does Not Equal…	不等于…
+Begins With…	开头是…
+Ends With…	结尾是…
+Contains…	包含…
+Does Not Contain…	不包含…
+Custom Filter…	自定义筛选…
+Greater Than Or Equal To…	大于或等于…
+Less Than Or Equal To…	小于或等于…
+Before…	之前…
+After…	之后…
+Top 10…	前 10 项…
+Custom AutoFilter	自定义自动筛选方式
+Top 10 AutoFilter	自动筛选前 10 个
+Show rows where:	显示行：
+Use ? for any one character and * for any run of characters.	可用 ? 代表单个字符，用 * 代表任意多个字符。
+does not equal	不等于
+is greater than or equal to	大于或等于
+is less than or equal to	小于或等于
+is after	在以下日期之后
+is after or equal to	在以下日期之后或相同
+is before	在以下日期之前
+is before or equal to	在以下日期之前或相同
+begins with	开头是
+does not begin with	开头不是
+ends with	结尾是
+does not end with	结尾不是
+does not contain	不包含
+And	与
+Or	或
+Items	项

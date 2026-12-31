@@ -3,7 +3,7 @@
 use celdas_core::{CellRef, RangeRef, Value};
 
 use super::make_zip;
-use crate::{Format, IoError, read_ods, read_xlsx, sniff, write_xlsx};
+use crate::{Format, IoError, read_ods, read_ods_with_formulas, read_xlsx, sniff, write_xlsx};
 
 const MIME: &[u8] = b"application/vnd.oasis.opendocument.spreadsheet";
 const MANIFEST: &[u8] = br#"<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.spreadsheet"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/></manifest:manifest>"#;
@@ -263,4 +263,147 @@ fn ods_blank_repeats_past_the_sheet_edge_are_clipped() {
         r#"<table:table table:name="Data"><table:table-row table:number-rows-repeated="1048576"><table:table-cell/></table:table-row><table:table-row><table:table-cell office:value-type="float" office:value="1"/></table:table-row></table:table>"#,
     );
     assert!(matches!(read_ods(&late), Err(IoError::TooLarge(_))));
+}
+
+fn styled_ods(common: &str) -> Vec<u8> {
+    let automatic = r##"<office:automatic-styles xmlns:s="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:f="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0">
+    <s:style s:name="detail" s:family="table-cell" s:parent-style-name="base">
+        <s:text-properties f:font-weight="normal" f:font-style="italic"/>
+        <s:table-cell-properties f:wrap-option="no-wrap" s:vertical-align="middle"/>
+        <s:paragraph-properties f:text-align="center"/>
+    </s:style>
+    <s:style s:name="reset" s:family="table-cell" s:parent-style-name="base">
+        <s:table-cell-properties f:background-color="transparent"/>
+    </s:style></office:automatic-styles><office:body>"##;
+    let xml = content(r#"<table:table table:name="Data"><table:table-row>
+      <table:table-cell table:style-name="detail" office:value-type="date" office:date-value="2026-12-28"/>
+      <table:table-cell table:style-name="detail" table:number-columns-repeated="2" office:value-type="string"><text:p>same</text:p></table:table-cell>
+      <table:table-cell table:style-name="base" office:value-type="float" office:value="3" table:formula="of:=1+2"/>
+      <table:table-cell table:style-name="reset" office:value-type="float" office:value="4"/>
+      <table:table-cell table:number-columns-repeated="16379"/>
+    </table:table-row></table:table>"#).replace("<office:body>",automatic);
+    make_zip(&[("mimetype", MIME), ("styles.xml", common.as_bytes()), ("content.xml", xml.as_bytes())])
+}
+
+#[test]
+fn ods_common_and_automatic_styles_survive_xlsx_with_number_formats() {
+    use celdas_model::{Color, Fill, HAlign, VAlign};
+    let common = r##"<o:document-styles xmlns:o="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:s="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:f="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0">
+        <o:styles>
+        <s:default-style s:family="table-cell"><s:text-properties f:color="#113355"/></s:default-style>
+        <s:style s:name="base" s:family="paragraph"><s:text-properties f:color="#ff0000"/></s:style>
+        <s:style s:name="base" s:family="table-cell">
+            <s:text-properties f:font-weight="bold"/>
+            <s:table-cell-properties f:background-color="#336699" f:wrap-option="wrap"/>
+        </s:style>
+        </o:styles></o:document-styles>"##;
+    let (book, _) = read_ods(&styled_ods(common)).unwrap();
+    let (xlsx, _) = read_xlsx(&write_xlsx(&book).unwrap()).unwrap();
+    for wb in [&book, &xlsx] {
+        let sheet = &wb.sheets[0];
+        let style = |c| wb.styles.get(sheet.cell(CellRef::new(0, c)).unwrap().style);
+        assert_eq!(sheet.cells.len(), 5);
+        assert!(style(0).font.italic && !style(0).font.bold && !style(0).align.wrap);
+        assert_eq!(style(0).font.color, Color::Rgb(0x113355));
+        assert_eq!(style(0).fill.fg, Color::Rgb(0x336699));
+        assert_eq!(style(0).align.h, HAlign::Center);
+        assert_eq!(style(0).align.v, VAlign::Center);
+        assert_eq!(style(0).num_fmt.as_str(), "yyyy-mm-dd");
+        assert_ne!(style(0).num_fmt, style(1).num_fmt);
+        assert_eq!(style(1), style(2));
+        assert!(style(3).font.bold && style(3).align.wrap);
+        assert_eq!(sheet.value(CellRef::new(0, 3)), Value::Number(3.0));
+        assert!(sheet.cell(CellRef::new(0, 3)).unwrap().formula.is_none());
+        assert_eq!(style(4).fill, Fill::default());
+    }
+}
+
+#[test]
+fn broken_optional_styles_do_not_hide_data_or_automatic_formatting() {
+    let (book, report) = read_ods(&styled_ods("<broken>")).unwrap();
+    assert!(report.warnings.iter().any(|w| w.contains("styles.xml")));
+    let cell = book.sheets[0].cell(CellRef::new(0, 1)).unwrap();
+    assert_eq!(cell.value, text("same"));
+    assert!(book.styles.get(cell.style).font.italic);
+}
+
+#[test]
+fn live_ods_shares_only_invariant_formulas_and_checks_both_branches() {
+    let bytes = row(r#"
+        <table:table-cell table:number-columns-repeated="3" table:formula="of:=IF([.$F1]&gt;0;[.$F1];0)" office:value-type="float" office:value="7"/>
+        <table:table-cell table:number-columns-repeated="2" table:formula="of:=IF([.A1]&gt;0;[.A1];0)" office:value-type="float" office:value="7"/>
+        <table:table-cell office:value-type="float" office:value="7"/>
+        <table:table-cell table:formula="of:=IF(1=1;7;[Other.A1])" office:value-type="float" office:value="7"/>
+    "#);
+    let (book, report) = read_ods_with_formulas(&bytes).unwrap();
+    let sheet = &book.sheets[0];
+    let formula = |c| sheet.cell(CellRef::new(0, c)).unwrap().formula.as_ref().unwrap();
+    assert!(std::sync::Arc::ptr_eq(formula(0), formula(2)));
+    assert_eq!(formula(0).text, "IF($F1>0,$F1,0)");
+    assert_eq!(formula(3).text, "IF(A1>0,A1,0)");
+    assert_eq!(formula(4).text, "IF(B1>0,B1,0)");
+    assert!(sheet.cell(CellRef::new(0, 6)).unwrap().formula.is_none());
+    assert_eq!(sheet.value(CellRef::new(0, 6)), Value::Number(7.0));
+    assert!(report.warnings.iter().any(|w| w.contains("remain constants")));
+}
+
+#[test]
+fn live_ods_moves_mixed_references_across_each_repeat_and_keeps_caches() {
+    let bytes = ods(r#"<table:table table:name="Data" xmlns:f="urn:oasis:names:tc:opendocument:xmlns:of:1.2">
+      <table:table-row table:number-rows-repeated="2">
+        <table:table-cell table:number-columns-repeated="2" table:formula="f:=SUM([.$E1:.F$4];2)" office:value-type="float" office:value="12"/>
+      </table:table-row></table:table>"#);
+    let (book, _) = read_ods_with_formulas(&bytes).unwrap();
+    let (xlsx, _) = read_xlsx(&write_xlsx(&book).unwrap()).unwrap();
+    for wb in [&book, &xlsx] {
+        let sheet = &wb.sheets[0];
+        let expr = |r, c| sheet.cell(CellRef::new(r, c)).unwrap().formula.as_ref().unwrap().text.as_str();
+        assert_eq!(expr(0, 0), "SUM($E1:F$4,2)");
+        assert_eq!(expr(0, 1), "SUM($E1:G$4,2)");
+        assert_eq!(expr(1, 0), "SUM($E2:F$4,2)");
+        assert_eq!(expr(1, 1), "SUM($E2:G$4,2)");
+    }
+    assert_eq!(book.sheets[0].value(CellRef::new(1, 1)), Value::Number(12.0));
+    let (cached, _) = read_ods(&bytes).unwrap();
+    assert!(cached.sheets[0].cell(CellRef::new(0, 0)).unwrap().formula.is_none());
+}
+
+#[test]
+fn live_ods_leaves_unknown_dialects_external_links_and_matrices_inert() {
+    let bytes = row(r#"
+        <table:table-cell xmlns:of="urn:other" table:formula="of:=1+2" office:value-type="float" office:value="3"/>
+        <table:table-cell table:formula="of:=[Other.A1]" office:value-type="float" office:value="3"/>
+        <table:table-cell table:formula="of:=UNKNOWN()" office:value-type="float" office:value="3"/>
+        <table:table-cell table:formula="of:=1+2" table:number-matrix-columns-spanned="2" office:value-type="float" office:value="3"/>
+        <table:table-cell table:formula="of:=1+2" office:value-type="float" office:value="3"/>
+    "#);
+    let (book, report) = read_ods_with_formulas(&bytes).unwrap();
+    for col in 0..5 {
+        let cell = book.sheets[0].cell(CellRef::new(0, col)).unwrap();
+        assert_eq!(cell.value, Value::Number(3.0));
+        assert_eq!(cell.formula.is_some(), col == 4);
+    }
+    assert!(report.warnings.iter().any(|w| w.contains("remain constants")));
+}
+
+#[test]
+fn stored_ods_type_needs_an_unambiguous_name_and_verified_bytes() {
+    use nodalia_zip::{Compression, Writer};
+
+    let mut writer = Writer::new();
+    writer.add("mimetype", MIME, Compression::Stored).unwrap();
+    writer.add("mimetyp2", b"other", Compression::Stored).unwrap();
+    let mut bytes = writer.finish().unwrap();
+    assert_eq!(sniff(&bytes), Format::Ods);
+    let at = bytes.windows(MIME.len()).position(|field| field == MIME).unwrap();
+    bytes[at] ^= 1;
+    assert_ne!(sniff(&bytes), Format::Ods);
+    bytes[at] ^= 1;
+    // Create a second entry with the same spelling in both headers.
+    for at in 0..=bytes.len() - 8 {
+        if &bytes[at..at + 8] == b"mimetyp2" {
+            bytes[at + 7] = b'e';
+        }
+    }
+    assert_ne!(sniff(&bytes), Format::Ods);
 }
