@@ -7,7 +7,9 @@ use nodui_kit_core::geometry::{Point, Rect, Size};
 use nodui_kit_core::reactive::{Memo, Signal};
 use nodui_kit_core::scene::TextStyle as KitStyle;
 use nodui_kit_core::scene::{Align as Aligned, Color, Direction, Painter, Paragraph, Stroke, TextStyle};
-use nodui_kit_core::view::{Align, FrameStyle, View, canvas, column_with, empty, frame, menu_item, number_field, radio, row_with, sized, styled_text, toggle};
+use nodui_kit_core::view::{
+    Align, FrameStyle, View, canvas, column_with, empty, frame, menu_item, number_field, radio, row_with, sized, styled_text, toggle,
+};
 
 use crate::theme::Tokens;
 
@@ -211,19 +213,16 @@ impl Look {
     /// A name with a number beside it, that is dragged, stepped or written.
     pub fn value(self, name: &str, value: Signal<f64>, first: bool, separator: char, wide: f32) -> View {
         let t = self.tokens;
-        let field = number_field(value)
-            .label(name)
-            .speed(0.5)
-            .decimal_separator(separator)
-            .style(self.style())
-            .size(Size::new(wide, VALUE.height))
-            .colors(FieldColors {
-                text: color(t.text),
-                hint: color(t.text_dim),
-                selection: color(t.accent_soft),
-                selected_text: Some(color(self.chosen)),
-                caret: color(t.text),
-            });
+        let field =
+            number_field(value).label(name).speed(0.5).decimal_separator(separator).style(self.style()).size(Size::new(wide, VALUE.height)).colors(
+                FieldColors {
+                    text: color(t.text),
+                    hint: color(t.text_dim),
+                    selection: color(t.accent_soft),
+                    selected_text: Some(color(self.chosen)),
+                    caret: color(t.text),
+                },
+            );
         let field = if first { field.autofocus() } else { field };
         let field = field.view_with(move |state| {
             let style = Memo::new(move || {
