@@ -56,3 +56,18 @@ fn the_active_cell_is_watched_and_forgotten() {
     click(&mut h, delete);
     assert_eq!(watched(&mut h), 0);
 }
+
+/// Every other line is shaded in both themes. The dark theme's shade adds light to what is under
+/// it, which a colour with plain transparency loses.
+#[test]
+fn every_other_line_is_shaded_in_both_themes() {
+    for dark in [false, true] {
+        let mut h = pane_open();
+        h.state_mut().ui.dark = dark;
+        h.state_mut().session.run("formulas.watchWindow", json!({"add": "Sheet1!B1"})).unwrap();
+        h.run_steps(4);
+        let shade = h.ctx.global_style().visuals.faint_bg_color;
+        let shaded = h.output().shapes.iter().any(|s| matches!(&s.shape, egui::Shape::Rect(r) if r.fill == shade));
+        assert!(shaded, "dark = {dark}: no line is shaded with {shade:?}");
+    }
+}

@@ -98,13 +98,14 @@ pub(crate) fn show(kept: &mut Option<Box<WatchTable>>, ui: &mut egui::Ui, headin
     let mut table =
         kept.take().filter(|table| table.drawn == drawn && still_shown(ui, table.shown)).unwrap_or_else(|| Box::new(WatchTable::new(ui, drawn)));
     table.shown = this_pass(ui);
-    // Every other line is shaded, half a gap round it, under what the line says.
+    // Every other line is shaded, as egui's grid shades them, under what the line says. egui's
+    // painter draws it: the shade adds light to what is under it, which Nodui's colours cannot.
     let (gap, origin) = (table.drawn.gap, ui.next_widget_position());
     let stripe = ui.visuals().faint_bg_color;
     for place in (1..=table.drawn.rows.len()).step_by(2) {
         let top = origin.y + place as f32 * (table.line + gap.y);
-        let line = egui::Rect::from_min_size(egui::pos2(origin.x, top), egui::vec2(table.size.x, table.line)).expand2(gap / 2.0);
-        crate::ink::ink(ui.painter(), |p| crate::ink::fill(p, line, 0.0, stripe));
+        let line = egui::Rect::from_min_size(egui::pos2(origin.x, top), egui::vec2(table.size.x, table.line));
+        ui.painter().rect_filled(line.expand2(egui::vec2(2.0, gap.y / 2.0)), 2.0, stripe);
     }
     let corner = table.host.show_as(ui, id, table.size).rect.min;
     let tip = crate::widgets::tip_text(ui, TIP);
