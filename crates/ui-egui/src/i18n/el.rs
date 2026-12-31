@@ -316,8 +316,6 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Blank workbook" => "Κενό βιβλίο εργασίας",
         "Recent" => "Πρόσφατα",
         "No recent workbooks yet." => "Δεν υπάρχουν ακόμη πρόσφατα βιβλία εργασίας.",
-        "More templates" => "Περισσότερα πρότυπα",
-        "More workbooks" => "Περισσότερα βιβλία εργασίας",
         "Modified" => "Τροποποιήθηκε",
         "Not available" => "Μη διαθέσιμο",
         "Just now" => "Μόλις τώρα",

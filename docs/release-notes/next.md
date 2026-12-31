@@ -1,5 +1,6 @@
 # Sin publicar
 
+- Inicio es nuevo: el último libro en grande con su vista previa, para continuarlo o abrir una copia, los libros nuevos al lado y los recientes en una tabla con carpeta, fecha y tamaño, con periodo y búsqueda.
 - Los iconos de inicio, guardar, comentarios y búsqueda usan los dibujos de sistema de Nodalia, como en las apps de creación.
 - La barra inferior es monocroma (blanca en tema oscuro).
 - La interfaz usa Nodalia Arco, la tipografía propia de Nodalia. Las fuentes de los documentos no cambian. El coreano, el árabe, el persa, el kurdo y el armenio se ven con letras del mismo dibujo.
