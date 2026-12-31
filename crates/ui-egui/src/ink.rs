@@ -51,6 +51,8 @@ pub(crate) trait Ink {
     /// A line round `r`, inside it, centred on its edge or outside it.
     fn ink_frame(&self, r: egui::Rect, radius: f32, stroke: egui::Stroke, at: StrokeKind);
     fn ink_polygon(&self, pts: &[Pos2], c: Color32);
+    /// Lines through the points exactly where they are, filled where they close a convex shape.
+    fn ink_path(&self, pts: &[Pos2], closed: bool, fill: Color32, stroke: egui::Stroke);
     fn ink_circle(&self, center: Pos2, radius: f32, c: Color32);
     fn ink_dashes(&self, pts: &[Pos2], stroke: egui::Stroke, dash: f32, gap: f32, offset: f32);
     /// One line of text, with `anchor` of it at `pos`.
@@ -69,7 +71,10 @@ impl Ink for egui::Painter {
     fn ink_frame(&self, r: egui::Rect, radius: f32, stroke: egui::Stroke, at: StrokeKind) {
         ink(self, |p| match at {
             StrokeKind::Inside => border(p, r, radius, stroke.width, stroke.color),
-            StrokeKind::Outside => border(p, r.expand(stroke.width), radius, stroke.width, stroke.color),
+            StrokeKind::Outside => {
+                let round = if radius > 0.0 { radius + stroke.width } else { 0.0 };
+                border(p, r.expand(stroke.width), round, stroke.width, stroke.color);
+            }
             StrokeKind::Middle => p.push(Command::Rect {
                 rect: area(r),
                 radius,
@@ -81,6 +86,12 @@ impl Ink for egui::Painter {
 
     fn ink_polygon(&self, pts: &[Pos2], c: Color32) {
         ink(self, |p| p.polygon(pts.iter().copied().map(point).collect::<Vec<_>>(), color(c)));
+    }
+
+    fn ink_path(&self, pts: &[Pos2], closed: bool, fill: Color32, stroke: egui::Stroke) {
+        let pts: Vec<_> = pts.iter().copied().map(point).collect();
+        let edge = Stroke { width: stroke.width, color: color(stroke.color) };
+        ink(self, |p| p.path(pts, closed, color(fill), edge));
     }
 
     fn ink_circle(&self, center: Pos2, radius: f32, c: Color32) {

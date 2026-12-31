@@ -5,13 +5,12 @@ use std::sync::Arc;
 
 use celdas_chart::{HAlign, Prim, VAlign};
 use celdas_engine::model::{Anchor, ObjKind, ObjRef, ShapeKind, Sheet, Workbook};
-use egui::epaint::{PathShape, PathStroke};
 use egui::{Align2, Color32, FontId, Painter, Pos2, Rect, Stroke, StrokeKind, pos2, vec2};
 use nodui_kit_core::scene::{Align, Color, Direction, Paragraph, Stroke as Pen};
 
 use crate::SheetApp;
 use crate::grid::Geo;
-use crate::ink::{self, ink};
+use crate::ink::{self, Ink as _, ink};
 use crate::theme::{self, Tokens};
 
 fn rgba(c: [u8; 4]) -> Color32 {
@@ -295,8 +294,8 @@ fn paint_bevel(p: &Painter, r: Rect, depth: f32) {
         let light = Stroke::new(depth / steps as f32 + 0.5, Color32::from_white_alpha((70.0 * fade) as u8));
         let dark = Stroke::new(depth / steps as f32 + 0.5, Color32::from_black_alpha((55.0 * fade) as u8));
         let (l, t, rr, b) = (r.left() + inset, r.top() + inset, r.right() - inset, r.bottom() - inset);
-        clip.add(PathShape::line(vec![pos2(l, b), pos2(l, t), pos2(rr, t)], PathStroke::new(light.width, light.color)));
-        clip.add(PathShape::line(vec![pos2(rr, t), pos2(rr, b), pos2(l, b)], PathStroke::new(dark.width, dark.color)));
+        clip.ink_path(&[pos2(l, b), pos2(l, t), pos2(rr, t)], false, Color32::TRANSPARENT, light);
+        clip.ink_path(&[pos2(rr, t), pos2(rr, b), pos2(l, b)], false, Color32::TRANSPARENT, dark);
     }
 }
 
@@ -361,7 +360,7 @@ pub(crate) fn paint_objects(app: &SheetApp, p: &Painter, geo: &Geo, wb: &Arc<Wor
                 let color = Tokens::get(p.ctx()).ref_color(0, true);
                 for pane in geo.range_panes(rf.range()) {
                     let pp = p.with_clip_rect(pane.intersect(p.clip_rect()));
-                    pp.rect_stroke(rr, 0.0, Stroke::new(1.5, color), StrokeKind::Inside);
+                    pp.ink_frame(rr, 0.0, Stroke::new(1.5, color), StrokeKind::Inside);
                 }
             }
         }
@@ -386,20 +385,20 @@ pub(crate) fn paint_objects(app: &SheetApp, p: &Painter, geo: &Geo, wb: &Arc<Wor
             // WordArt is only its text (no fill or outline of its own).
             ShapeKind::WordArt => {}
             ShapeKind::Rectangle | ShapeKind::TextBox => {
-                p.rect_filled(r, 0.0, fill);
+                p.ink_fill(r, 0.0, fill);
                 if let Some(b) = bevel.filter(|_| fill != Color32::TRANSPARENT) {
                     paint_bevel(p, r, b);
                 }
-                p.rect_stroke(r, 0.0, Stroke::new(lw, line), StrokeKind::Inside);
+                p.ink_frame(r, 0.0, Stroke::new(lw, line), StrokeKind::Inside);
             }
             ShapeKind::RoundedRectangle => {
                 // `roundRect`'s default corner is a sixth of the shorter side.
                 let radius = r.width().min(r.height()) / 6.0;
-                p.rect_filled(r, radius, fill);
+                p.ink_fill(r, radius, fill);
                 if let Some(b) = bevel.filter(|_| fill != Color32::TRANSPARENT) {
                     paint_bevel(p, r.shrink(radius * 0.29), b);
                 }
-                p.rect_stroke(r, radius, Stroke::new(lw, line), StrokeKind::Inside);
+                p.ink_frame(r, radius, Stroke::new(lw, line), StrokeKind::Inside);
             }
             ShapeKind::Ellipse => {
                 let pts: Vec<Pos2> = (0..64)
@@ -408,10 +407,10 @@ pub(crate) fn paint_objects(app: &SheetApp, p: &Painter, geo: &Geo, wb: &Arc<Wor
                         pos2(r.center().x + r.width() / 2.0 * a.cos(), r.center().y + r.height() / 2.0 * a.sin())
                     })
                     .collect();
-                p.add(PathShape::convex_polygon(pts, fill, Stroke::new(lw, line)));
+                p.ink_path(&pts, true, fill, Stroke::new(lw, line));
             }
             ShapeKind::Triangle => {
-                p.add(PathShape::convex_polygon(vec![pos2(r.center().x, r.top()), r.right_bottom(), r.left_bottom()], fill, Stroke::new(lw, line)));
+                p.ink_path(&[pos2(r.center().x, r.top()), r.right_bottom(), r.left_bottom()], true, fill, Stroke::new(lw, line));
             }
             ShapeKind::Ink => {
                 let pt = celdas_engine::cmd::draw::ink_width(sp);
@@ -435,12 +434,12 @@ pub(crate) fn paint_objects(app: &SheetApp, p: &Painter, geo: &Geo, wb: &Arc<Wor
                 label = false;
             }
             ShapeKind::Line | ShapeKind::Arrow => {
-                p.line_segment([r.left_top(), r.right_bottom()], Stroke::new(2.0, line));
+                p.ink_line([r.left_top(), r.right_bottom()], Stroke::new(2.0, line));
                 if sp.kind == ShapeKind::Arrow {
                     let d = (r.right_bottom() - r.left_top()).normalized();
                     let n = vec2(-d.y, d.x);
                     let tip = r.right_bottom();
-                    p.add(PathShape::convex_polygon(vec![tip, tip - d * 10.0 + n * 5.0, tip - d * 10.0 - n * 5.0], line, Stroke::NONE));
+                    p.ink_polygon(&[tip, tip - d * 10.0 + n * 5.0, tip - d * 10.0 - n * 5.0], line);
                 }
             }
         }
@@ -460,7 +459,7 @@ pub(crate) fn paint_objects(app: &SheetApp, p: &Painter, geo: &Geo, wb: &Arc<Wor
             let uv = Rect::from_min_max(pos2(cl, ct), pos2((1.0 - cr).max(cl + 0.01), (1.0 - cb).max(ct + 0.01)));
             p.image(tex.id(), r, uv, Color32::WHITE);
         } else {
-            p.rect_filled(r, 0.0, Tokens::get(p.ctx()).sheet_track);
+            p.ink_fill(r, 0.0, Tokens::get(p.ctx()).sheet_track);
         }
         done(start, r);
     }
@@ -471,8 +470,8 @@ pub(crate) fn paint_objects(app: &SheetApp, p: &Painter, geo: &Geo, wb: &Arc<Wor
         }
         let start = p.add(egui::Shape::Noop);
         // Soft shadow + white card.
-        p.rect_filled(r.translate(vec2(0.0, 1.5)), 2.0, Color32::from_black_alpha(18));
-        p.rect_filled(r, 0.0, Tokens::get(p.ctx()).grid_bg);
+        p.ink_fill(r.translate(vec2(0.0, 1.5)), 2.0, Color32::from_black_alpha(18));
+        p.ink_fill(r, 0.0, Tokens::get(p.ctx()).grid_bg);
         let prims = chart_prims(app, p, geo.z, wb, si, ci, ch);
         paint_prims(&p.with_clip_rect(r.intersect(p.clip_rect())), r.min, &prims, geo.z);
         done(start, r);
@@ -546,14 +545,14 @@ fn paint_slicers(p: &Painter, geo: &Geo, wb: &Workbook, si: usize, sh: &Sheet) {
         let lay = slicer_layout(r, geo.z, items.len(), sl.columns);
         let radius = 4.0 * geo.z;
         // Card + soft shadow.
-        p.rect_filled(r.translate(vec2(0.0, 1.5)), radius, Color32::from_black_alpha(18));
-        p.rect_filled(r, radius, tk.window);
-        p.rect_stroke(r, radius, Stroke::new(1.0, tk.separator), StrokeKind::Inside);
+        p.ink_fill(r.translate(vec2(0.0, 1.5)), radius, Color32::from_black_alpha(18));
+        p.ink_fill(r, radius, tk.window);
+        p.ink_frame(r, radius, Stroke::new(1.0, tk.separator), StrokeKind::Inside);
         // Header.
-        p.rect_filled(lay.header, radius, tk.accent_soft);
-        p.rect_filled(Rect::from_min_max(pos2(lay.header.left(), lay.header.bottom() - radius), lay.header.max), 0.0, tk.accent_soft);
+        p.ink_fill(lay.header, radius, tk.accent_soft);
+        p.ink_fill(Rect::from_min_max(pos2(lay.header.left(), lay.header.bottom() - radius), lay.header.max), 0.0, tk.accent_soft);
         let cap = if sl.caption.is_empty() { sl.column.clone() } else { sl.caption.clone() };
-        p.text(lay.header.left_center() + vec2(8.0 * geo.z, 0.0), Align2::LEFT_CENTER, cap, theme::ui_bold(12.5 * geo.z), tk.accent_dark);
+        p.ink_text(lay.header.left_center() + vec2(8.0 * geo.z, 0.0), Align2::LEFT_CENTER, cap, theme::ui_bold(12.5 * geo.z), tk.accent_dark);
         // Clear-filter button (tinted when a filter is active).
         let filtered = sl.selected.is_some();
         if let Some(icon) = crate::icons::from_name("filter") {
@@ -565,9 +564,9 @@ fn paint_slicers(p: &Painter, geo: &Geo, wb: &Workbook, si: usize, sh: &Sheet) {
                 continue; // overflowed the card; skip (no scroll yet)
             }
             let (fill, fg) = if *on { (tk.accent, tk.on_accent) } else { (tk.hover, tk.text_dim) };
-            p.rect_filled(*tr, 3.0 * geo.z, fill);
+            p.ink_fill(*tr, 3.0 * geo.z, fill);
             let cp = p.with_clip_rect(tr.intersect(p.clip_rect()));
-            cp.text(tr.left_center() + vec2(6.0 * geo.z, 0.0), Align2::LEFT_CENTER, val, theme::ui_font(12.0 * geo.z), fg);
+            cp.ink_text(tr.left_center() + vec2(6.0 * geo.z, 0.0), Align2::LEFT_CENTER, val, theme::ui_font(12.0 * geo.z), fg);
         }
     }
 }
@@ -606,11 +605,11 @@ pub fn slicer_click(geo: &Geo, sh: &Sheet, wb: &Workbook, si: usize, p: Pos2) ->
 
 fn selection_frame(p: &Painter, r: Rect) {
     let t = Tokens::get(p.ctx());
-    p.rect_stroke(r, 0.0, Stroke::new(1.0, t.sheet_control_border), StrokeKind::Outside);
+    p.ink_frame(r, 0.0, Stroke::new(1.0, t.sheet_control_border), StrokeKind::Outside);
     for h in crate::objects::Handle::ALL {
         let c = h.pos(r);
-        p.circle_filled(c, 4.0, t.sheet_control_bg);
-        p.circle_stroke(c, 4.0, Stroke::new(1.0, t.sheet_control_border));
+        p.ink_circle(c, 4.0, t.sheet_control_bg);
+        ink::ink(p, |k| ink::ring(k, c, 4.0, 1.0, t.sheet_control_border));
     }
 }
 
@@ -678,7 +677,8 @@ pub fn hit(app: &SheetApp, geo: &Geo, sh: &Sheet, p: Pos2) -> Option<(ObjRef, Re
 pub(crate) fn paint_ink(p: &egui::Painter, pts: &[(Pos2, f32)], w: f32, color: Color32) {
     if color.a() < 255 || pts.iter().all(|(_, pressure)| *pressure >= 1.0) {
         if pts.len() >= 2 {
-            p.add(PathShape::line(pts.iter().map(|(q, _)| *q).collect(), PathStroke::new(w, color)));
+            let line: Vec<Pos2> = pts.iter().map(|(q, _)| *q).collect();
+            p.ink_path(&line, false, Color32::TRANSPARENT, Stroke::new(w, color));
         }
         return;
     }
@@ -686,8 +686,8 @@ pub(crate) fn paint_ink(p: &egui::Painter, pts: &[(Pos2, f32)], w: f32, color: C
     let width = |pressure: f32| w * (0.2 + 0.8 * pressure);
     for pair in pts.windows(2) {
         let [(a, pa), (b, pb)] = pair else { continue };
-        p.line_segment([*a, *b], Stroke::new((width(*pa) + width(*pb)) / 2.0, color));
-        p.circle_filled(*b, width(*pb) / 2.0, color);
+        p.ink_line([*a, *b], Stroke::new((width(*pa) + width(*pb)) / 2.0, color));
+        p.ink_circle(*b, width(*pb) / 2.0, color);
     }
 }
 
