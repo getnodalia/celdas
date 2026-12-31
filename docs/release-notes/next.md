@@ -6,3 +6,4 @@
 - El filtro de una columna de fechas las agrupa por años, meses y días, como Excel.
 - El menú de filtro tiene Filtros de texto, de número y de fecha como Excel, con el Autofiltro personalizado (dos condiciones con Y u O y comodines) y «Diez mejores».
 - Los filtros «comienza por», «termina con» o «contiene» puestos por una macro o un agente ya no se convierten en «es igual a» al guardar en Excel.
+- El diálogo de Zoom y los que solo tienen opciones y casillas (Insertar, Eliminar, Organizar ventanas…) se dibujan con los componentes propios de Nodui y el aspecto de Nodalia.
