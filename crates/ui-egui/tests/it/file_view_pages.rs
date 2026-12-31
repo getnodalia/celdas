@@ -82,7 +82,7 @@ fn home_continues_the_last_workbook_or_opens_a_copy() {
         h.run_steps(3);
         h.get_by_label("Remove from Recent").click();
         h.run_steps(3);
-        assert_eq!(h.state().ui.recent, [path.clone()], "only the other file has a row to remove");
+        assert_eq!(h.state().ui.recent, std::slice::from_ref(&path), "only the other file has a row to remove");
         h.get_by_role_and_label(Role::Button, button).click();
         // A slow disk finishes on a later frame.
         for _ in 0..200 {
