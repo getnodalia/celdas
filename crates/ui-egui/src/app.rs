@@ -50,6 +50,8 @@ impl SheetApp {
             filter_presets: Default::default(),
             filter_search: None,
             object_list: None,
+            watch_add: None,
+            watch_table: None,
             backstage: None,
             starting: false,
             ide: None,

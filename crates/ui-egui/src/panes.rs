@@ -6,10 +6,12 @@ use serde_json::{Value as Json, json};
 use celdas_engine::model::{ObjKind, ObjRef};
 
 use crate::SheetApp;
+use crate::grid::button_strip;
 use crate::theme::{self, Tokens};
 
 mod chart_axes;
 pub(crate) mod object_list;
+pub(crate) mod watch_table;
 
 /// A task pane is an island beside the sheet's (Nodalia Design), ending level with it. The gap to
 /// the sheet is the sheet's own margin.
@@ -118,7 +120,12 @@ fn comments(app: &mut SheetApp, ui: &mut Ui) {
 
 /// Adds the active cell, lists watch values and formulas, and removes watched entries.
 fn watch(app: &mut SheetApp, ui: &mut Ui) {
-    if ui.button(crate::i18n::ui_tr(ui, "Add Watch (active cell)")).clicked()
+    let add = crate::i18n::ui_tr(ui, "Add Watch (active cell)").to_string();
+    let mut kept = app.watch_add.take();
+    let id = ui.scope_id().with("watch_add");
+    let added = button_strip::show(&mut kept, ui, id, vec![(add, false)], button_strip::Shape::Stacked).is_some();
+    app.watch_add = kept;
+    if added
         && let Some(d) = app.session.active()
         && let Some(sh) = d.wb.active()
     {
@@ -126,23 +133,20 @@ fn watch(app: &mut SheetApp, ui: &mut Ui) {
         let _ = app.session.run("formulas.watchWindow", json!({"add": r}));
     }
     let list = app.session.run("formulas.watchWindow", json!({})).unwrap_or(Json::Null);
-    egui::Grid::new("watch_grid").striped(true).num_columns(4).show(ui, |ui| {
-        ui.strong(crate::i18n::ui_tr(ui, "Cell"));
-        ui.strong(crate::i18n::ui_tr(ui, "Value"));
-        ui.strong(crate::i18n::ui_tr(ui, "Formula"));
-        ui.label("");
-        ui.end_row();
-        for w in list.as_array().cloned().unwrap_or_default() {
-            let cell = w["cell"].as_str().unwrap_or("").to_string();
-            ui.label(&cell);
-            ui.label(w["value"].as_str().unwrap_or(""));
-            ui.label(w["formula"].as_str().unwrap_or(""));
-            if crate::widgets::icon_button(ui, crate::icons::Icon::Close, Tokens::get(ui.ctx()).text_dim, "Delete", vec2(18.0, 18.0)).clicked() {
-                let _ = app.session.run("formulas.watchWindow", json!({"remove": cell}));
-            }
-            ui.end_row();
-        }
-    });
+    let rows: Vec<[String; 3]> = list
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .iter()
+        .map(|w| ["cell", "value", "formula"].map(|key| w[key].as_str().unwrap_or("").to_string()))
+        .collect();
+    let headings = ["Cell", "Value", "Formula"].map(|name| crate::i18n::ui_tr(ui, name).to_string());
+    let mut kept = app.watch_table.take();
+    let forget = watch_table::show(&mut kept, ui, &headings, &rows);
+    app.watch_table = kept;
+    if let Some([cell, ..]) = forget.and_then(|row| rows.get(row)) {
+        let _ = app.session.run("formulas.watchWindow", json!({"remove": cell}));
+    }
 }
 
 /// Lists the sheet's objects and dispatches select, bring-forward, send-backward and delete.

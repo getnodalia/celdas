@@ -319,6 +319,8 @@ pub struct SheetApp {
     filter_presets: grid::menus::PresetLists,
     filter_search: Option<Box<grid::search_box::SearchBox>>,
     object_list: Option<Box<panes::object_list::ObjectList>>,
+    watch_add: Option<Box<grid::button_strip::ButtonStrip>>,
+    watch_table: Option<Box<panes::watch_table::WatchTable>>,
     /// The File tab's Backstage view, when open (UI-only; replaces the ribbon, grid and tabs).
     pub backstage: Option<backstage::Backstage>,
     /// The Start screen shows because no workbook has been opened yet (see [`SheetApp::start`]).

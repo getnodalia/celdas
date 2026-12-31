@@ -142,6 +142,7 @@ mod validation_alert;
 mod validation_dialog;
 mod validation_input_message;
 mod vba_help_translated;
+mod watch_pane;
 mod wheel_zoom;
 mod whole_line_shortcuts;
 mod widgets;

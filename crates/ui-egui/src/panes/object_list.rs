@@ -94,7 +94,7 @@ impl ObjectList {
 }
 
 /// A button that is bare until the pointer or the keyboard is on it; its icon goes over it.
-fn bare(name: &str, (hover, pressed): (egui::Color32, egui::Color32), on_press: impl Fn() + 'static) -> View {
+pub(super) fn bare(name: &str, (hover, pressed): (egui::Color32, egui::Color32), on_press: impl Fn() + 'static) -> View {
     let size = Size::new(BUTTON, BUTTON);
     let view = button(name, on_press, move |state| {
         canvas("", size, move |painter, size| {
