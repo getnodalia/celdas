@@ -24,6 +24,7 @@ mod find;
 mod format_cells;
 mod insert_function;
 mod names;
+mod own_form;
 mod paste;
 mod ref_edit;
 mod show;
@@ -37,6 +38,7 @@ use data::{abs, data_validation_fields, remove_duplicates_range, validation_defa
 use find::go_to_entries;
 pub(crate) use names::insert_name;
 use names::pasteable_names;
+pub(crate) use own_form::OwnForm;
 pub(crate) use ref_edit::SHEET_DELETED;
 pub(crate) use show::build_params;
 pub(crate) use show::dialog_header;

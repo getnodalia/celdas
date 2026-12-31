@@ -536,8 +536,12 @@ pub(super) fn ok_cancel(ui: &mut egui::Ui, confirm: &mut bool, open: &mut bool) 
     });
 }
 
-fn form(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
-    form_fields(app, ui, d);
+fn form(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
+    if super::own_form::fits(d) {
+        super::own_form::own_form(app, ui, d);
+    } else {
+        form_fields(app, ui, d);
+    }
     ok_cancel(ui, confirm, open);
 }
 

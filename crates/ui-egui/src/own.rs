@@ -3,9 +3,9 @@
 use egui::Color32;
 use nodui_kit_core::field::{FieldColors, TextField};
 use nodui_kit_core::geometry::{Point, Rect, Size};
-use nodui_kit_core::reactive::Signal;
+use nodui_kit_core::reactive::{Memo, Signal};
 use nodui_kit_core::scene::{Color, Stroke, TextStyle};
-use nodui_kit_core::view::{Align, FrameStyle, View, canvas, empty, frame, radio, row_with, sized, styled_text};
+use nodui_kit_core::view::{Align, FrameStyle, View, canvas, empty, frame, radio, row_with, sized, styled_text, toggle};
 
 use crate::theme::Tokens;
 
@@ -59,14 +59,40 @@ impl Look {
                     disc(painter, MARK - 3.5, t.accent);
                 }
             });
-            let line = row_with(8.0, Align::Start, [mark, self.text(label)]);
-            let focused = state.focused.clone();
-            let ring = nodui_kit_core::reactive::Memo::new(move || FrameStyle {
-                stroke: if focused.get() { Stroke { width: 1.0, color: color(t.accent) } } else { Stroke::default() },
-                radius: 4.0,
-                ..FrameStyle::default()
+            self.marked(mark, label, state.focused.clone())
+        })
+    }
+
+    /// A line with a mark before its name, and a ring around it while it has the keyboard.
+    fn marked(self, mark: View, label: &str, focused: Signal<bool>) -> View {
+        let accent = self.tokens.accent;
+        let line = row_with(8.0, Align::Start, [mark, self.text(label)]);
+        let ring = Memo::new(move || FrameStyle {
+            stroke: if focused.get() { Stroke { width: 1.0, color: color(accent) } } else { Stroke::default() },
+            radius: 4.0,
+            ..FrameStyle::default()
+        });
+        frame(Point::new(2.0, 0.0), ring, line)
+    }
+
+    /// An option that is on or off, with its box and its name.
+    pub fn check(self, label: &str, checked: Signal<bool>) -> View {
+        let t = self.tokens;
+        toggle(label, checked, |state, on| {
+            let side = 2.0 * MARK;
+            let mark = canvas("", Size::new(side, ROW), move |painter, size| {
+                let top = size.height / 2.0 - MARK;
+                let area = |inset: f32| Rect::new(inset, top + inset, side - inset, top + side - inset);
+                let edge = if on.get() || state.hovered.get() { t.accent } else { t.input_border };
+                painter.fill(area(0.0), 4.0, color(edge));
+                if on.get() {
+                    let tick = [Point::new(3.0, top + 7.5), Point::new(6.0, top + 10.0), Point::new(11.0, top + 4.5)];
+                    painter.line(tick.to_vec(), Stroke { width: 2.0, color: color(t.input_bg) });
+                } else {
+                    painter.fill(area(1.5), 3.0, color(if state.pressed.get() { t.pressed } else { t.input_bg }));
+                }
             });
-            frame(Point::new(2.0, 0.0), ring, line)
+            self.marked(mark, label, state.focused.clone())
         })
     }
 
@@ -80,7 +106,7 @@ impl Look {
             .padding(Point::new(6.0, 3.0))
             .limit(digits)
             .view_with(|state| {
-                let style = nodui_kit_core::reactive::Memo::new(move || FrameStyle {
+                let style = Memo::new(move || FrameStyle {
                     fill: color(t.input_bg),
                     stroke: Stroke { width: 1.0, color: color(if state.focused.get() { t.accent } else { t.input_border }) },
                     radius: 6.0,
@@ -89,4 +115,15 @@ impl Look {
             });
         sized(Some(NUMBER_WIDTH), Some(ROW), field)
     }
+}
+
+/// Whether a view built for this look and language in that pass can be shown again, or the dialog
+/// has been closed and opened since.
+pub(crate) fn still_shown(ui: &egui::Ui, shown: (egui::ViewportId, u64)) -> bool {
+    shown.0 == ui.ctx().viewport_id() && ui.ctx().cumulative_pass_nr().saturating_sub(shown.1) <= 1
+}
+
+/// The window and pass in force, to hand to [`still_shown`] later.
+pub(crate) fn this_pass(ui: &egui::Ui) -> (egui::ViewportId, u64) {
+    (ui.ctx().viewport_id(), ui.ctx().cumulative_pass_nr())
 }
