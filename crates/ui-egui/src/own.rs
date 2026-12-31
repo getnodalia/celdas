@@ -362,7 +362,15 @@ impl Look {
     /// the pointer or the keyboard is on it, and names itself from its left edge; `on` paints it as
     /// the chosen one.
     pub fn button(self, label: &str, size: Size, flat: Option<f32>, on: Signal<bool>, on_press: impl Fn() + 'static) -> View {
-        self.pressable(label, size, flat, on, move |face| button(label, on_press, face))
+        self.pressable(label, size, flat.is_some(), flat, on, move |face| button(label, on_press, face))
+    }
+
+    /// A filled button over `fill` with its name from `left`: one that opens a list under it.
+    pub fn opener(mut self, label: &str, size: Size, left: f32, fill: Color32, on_press: impl Fn() + 'static) -> View {
+        for mark in &mut self.marks {
+            mark.weak_bg_fill = fill;
+        }
+        self.pressable(label, size, false, Some(left), Signal::new(false), move |face| button(label, on_press, face))
     }
 
     /// How [`button`](Self::button) looks, on whatever `wrap` makes of it.
@@ -370,7 +378,8 @@ impl Look {
         self,
         label: &str,
         size: Size,
-        flat: Option<f32>,
+        bare: bool,
+        left: Option<f32>,
         on: Signal<bool>,
         wrap: impl FnOnce(Box<dyn FnOnce(PressState) -> View>) -> View,
     ) -> View {
@@ -383,7 +392,7 @@ impl Look {
                 let grow = visuals.expansion;
                 let area = |inset: f32| Rect::new(inset - grow, inset - grow, size.width - inset + grow, size.height - inset + grow);
                 let round = f32::from(visuals.corner_radius.nw);
-                if flat.is_none() || hovered || held || on {
+                if !bare || hovered || held || on {
                     let edge = visuals.bg_stroke;
                     if edge.width > 0.0 {
                         painter.fill(area(-edge.width / 2.0), round, color(edge.color));
@@ -400,7 +409,7 @@ impl Look {
                     direction: Direction::Auto,
                 });
                 let bounds = words.bounds();
-                let left = flat.unwrap_or((size.width - bounds.width()) / 2.0);
+                let left = left.unwrap_or((size.width - bounds.width()) / 2.0);
                 let at = Point::new(left, (size.height - bounds.height()) / 2.0);
                 let ink = if on { self.chosen } else { visuals.fg_stroke.color };
                 painter.laid(at, 0.0, words, color(ink));
@@ -410,7 +419,7 @@ impl Look {
 
     /// A flat [`button`](Self::button) that is one of a row of choices: it says whether it is `on`.
     pub fn choice_of(self, label: &str, size: Size, padding: f32, on: Signal<bool>, on_press: impl Fn() + 'static) -> View {
-        self.pressable(label, size, Some(padding), on.clone(), move |face| toggle_button(label, on, on_press, face))
+        self.pressable(label, size, true, Some(padding), on.clone(), move |face| toggle_button(label, on, on_press, face))
     }
 
     /// A link, as egui draws it: its name in the strong ink, underlined in `line` while the

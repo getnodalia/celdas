@@ -60,7 +60,12 @@ fn keep<'a>(
 }
 
 fn galley_size(ui: &egui::Ui, text: &str) -> egui::Vec2 {
-    let font = egui::TextStyle::Button.resolve(ui.style());
+    let size = egui::TextStyle::Button.resolve(ui.style()).size;
+    galley(ui, text, size)
+}
+
+fn galley(ui: &egui::Ui, text: &str, size: f32) -> egui::Vec2 {
+    let font = egui::FontId::proportional(size);
     ui.fonts_mut(|f| f.layout_no_wrap(text.to_string(), font, egui::Color32::WHITE)).size()
 }
 
@@ -68,6 +73,11 @@ impl Control {
     /// Draws it and says whether it was pressed.
     fn pressed(&mut self, ui: &mut egui::Ui, id: egui::Id) -> bool {
         self.host.show_as(ui, id, self.shape.size);
+        self.take_press(ui)
+    }
+
+    /// Whether it was pressed since the last time this was asked.
+    fn take_press(&mut self, ui: &egui::Ui) -> bool {
         let pressed = self.pressed.get();
         if pressed {
             self.pressed.set(false);
@@ -117,24 +127,65 @@ fn filled(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name: &str, at_l
     control.pressed(ui, id)
 }
 
+/// A button over `fill` as wide as `width`, its name at the left, that opens a list: egui's popup
+/// hangs from the response, and `true` says to open or shut it.
+pub(crate) fn opener(
+    kept: &mut Controls,
+    ui: &mut egui::Ui,
+    id: egui::Id,
+    name: &str,
+    text: f32,
+    fill: egui::Color32,
+    width: f32,
+) -> (bool, egui::Response) {
+    let padding = ui.spacing().button_padding;
+    let words = galley(ui, name, text);
+    let tall = (words.y + 2.0 * padding.y).max(ui.spacing().interact_size.y);
+    let size = egui::vec2(width.max(words.x + 2.0 * padding.x), tall);
+    let mut look = Look::of(ui);
+    look.size = text;
+    let shape = Shape { name: format!("{name}\u{0}{fill:?}"), look, size, enabled: true };
+    let control = keep(kept, ui, id, shape, |_, pressed, _| {
+        let pressed = pressed.clone();
+        look.opener(name, Size::new(size.x, size.y), padding.x, fill, move || pressed.set(true))
+    });
+    let response = control.host.show_as(ui, id, size);
+    (control.take_press(ui), response)
+}
+
 /// A tick box with its name. Says whether it was switched, leaving the new state in `value`.
 pub(crate) fn tick(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name: &str, value: &mut bool, usable: bool) -> bool {
+    let text = egui::TextStyle::Body.resolve(ui.style()).size;
+    ticked(kept, ui, id, name, value, usable, text).0
+}
+
+/// [`tick`] with its name `text` points high, handing back where it was drawn.
+pub(crate) fn ticked(
+    kept: &mut Controls,
+    ui: &mut egui::Ui,
+    id: egui::Id,
+    name: &str,
+    value: &mut bool,
+    usable: bool,
+    text: f32,
+) -> (bool, egui::Response) {
     let spacing = ui.spacing();
     let (mark, gap, tall) = (spacing.icon_width, spacing.icon_spacing, spacing.interact_size.y);
-    let words = galley_size(ui, name);
+    let words = galley(ui, name, text);
     let size = egui::vec2((mark + gap + words.x).ceil() + 1.0, tall.max(words.y));
-    let look = Look::of(ui);
+    let mut look = Look::of(ui);
+    look.size = text;
     let shape = Shape { name: name.to_string(), look, size, enabled: usable };
     let control = keep(kept, ui, id, shape, |on, _, _| look.entry(name, on.clone(), Signal::new(false), size.x, size.y));
     control.on.set(*value);
-    control.host.show_as(ui, id, size);
+    let response = control.host.show_as(ui, id, size);
     let now = control.on.get();
-    if now == *value {
-        return false;
+    let switched = now != *value;
+    if switched {
+        *value = now;
+        ui.ctx().request_repaint();
     }
-    *value = now;
-    ui.ctx().request_repaint();
-    true
+    (switched, response)
 }
 
 /// A box holding `current` that says what was written when the writing ends: on Enter or when the
