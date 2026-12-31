@@ -85,3 +85,15 @@ fn enter_with_nothing_checked_keeps_the_menu_open() {
     assert!(h.state().grid.filter_menu.is_some(), "the menu stays open");
     assert_eq!(active(&h), "A1");
 }
+
+#[test]
+fn enter_on_a_focused_button_clicks_it_instead_of_applying() {
+    let mut h = filter_menu_open();
+    h.get_by_label("Apple").click();
+    h.run_steps(2);
+    h.get_by_label_contains("Sort Descending").focus();
+    h.run_steps(2);
+    key(&mut h, Key::Enter, Modifiers::NONE);
+    assert!(h.state().session.journal.iter().any(|(id, _)| id == "data.sortDescending"), "the focused button is clicked");
+    assert_eq!(hidden(&h), [false, false, false], "the unticked value is not applied");
+}

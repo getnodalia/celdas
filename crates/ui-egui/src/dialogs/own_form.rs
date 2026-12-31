@@ -12,6 +12,9 @@ use crate::own::{AREA, BESIDE, BOX, HEADING, ListLook, Look, PAGES, PICKER, ROW,
 /// Space between the lines.
 const GAP: f32 = 2.0;
 
+/// What a number adds below itself, so that the next field starts where it did with egui.
+const NUMBER_AIR: f32 = 2.0;
+
 /// The width of a box of text.
 const WIDE: f32 = 320.0;
 
@@ -79,11 +82,14 @@ impl OwnForm {
             height += tall + if lines.is_empty() { 0.0 } else { GAP };
             lines.push(line);
         };
+        let mut after_number = false;
         for field in &d.fields {
-            // A little more air between one field and the next.
+            // A little more air between one field and the next, and more after a number.
             if !lines.is_empty() {
-                add(&mut lines, sized(Some(0.0), Some(0.0), empty()), 0.0);
+                let air = if after_number { NUMBER_AIR } else { 0.0 };
+                add(&mut lines, sized(Some(0.0), Some(air), empty()), air);
             }
+            after_number = matches!(field, Field::Number { .. });
             match field {
                 Field::Choice { key, label, options } => {
                     let chosen = Signal::new(usize::MAX);

@@ -9,8 +9,8 @@ use nodui_kit_core::reactive::{Memo, Signal};
 use nodui_kit_core::scene::TextStyle as KitStyle;
 use nodui_kit_core::scene::{Align as Aligned, Color, Direction, Painter, Paragraph, Stroke, TextStyle};
 use nodui_kit_core::view::{
-    Align, FrameStyle, View, button, canvas, column_with, empty, frame, menu_item, number_field, popup, radio, row_with, sized, stack, styled_text,
-    toggle,
+    Align, FrameStyle, PressState, View, button, canvas, column_with, empty, frame, menu_item, number_field, popup, radio, row_with, sized, stack,
+    styled_text, toggle,
 };
 
 use crate::theme::Tokens;
@@ -38,8 +38,14 @@ pub(crate) const HEADING: f32 = 21.0;
 /// The height of a box of text.
 pub(crate) const BOX: f32 = 21.0;
 
+/// The height of a box as high as a widget of the theme's.
+pub(crate) const ROW_BOX: f32 = 22.0;
+
 /// The radius of the mark of a choice.
 const MARK: f32 = 7.0;
+
+/// Between a mark and its name.
+const MARK_GAP: f32 = 4.0;
 
 /// The radius of the dot in the chosen one.
 const DOT: f32 = 2.7;
@@ -99,8 +105,11 @@ pub(crate) struct Look {
     /// The ground and the corners of a box of text.
     field: Color32,
     corner: f32,
-    /// What chosen text is written in.
+    /// What chosen text is written in, and over what.
     chosen: Color32,
+    picked: Color32,
+    /// What a box to search in says it is for.
+    weak: Color32,
 }
 
 fn color(c: Color32) -> Color {
@@ -121,6 +130,8 @@ impl Look {
             field: visuals.text_edit_bg_color(),
             corner: f32::from(w.inactive.corner_radius.nw),
             chosen: visuals.selection.stroke.color,
+            picked: visuals.selection.bg_fill,
+            weak: visuals.weak_text_color(),
         }
     }
 
@@ -325,7 +336,7 @@ impl Look {
     /// A line with a mark before its name, and a ring around it while it has the keyboard.
     fn marked(self, mark: View, label: &str, focused: Signal<bool>) -> View {
         let accent = self.tokens.accent;
-        let line = row_with(4.0, Align::Start, [mark, self.text(label)]);
+        let line = row_with(MARK_GAP, Align::Start, [mark, self.text(label)]);
         let ring = Memo::new(move || FrameStyle {
             stroke: if focused.get() { Stroke { width: 1.0, color: color(accent) } } else { Stroke::default() },
             radius: 4.0,
@@ -337,53 +348,142 @@ impl Look {
     /// An option that is on or off, with its box and its name.
     pub fn check(self, label: &str, checked: Signal<bool>) -> View {
         toggle(label, checked, |state, on| {
-            let mark = canvas("", Size::new(2.0 * MARK, ROW), move |painter, size| {
-                let top = size.height / 2.0 - MARK;
-                let visuals = self.mark(state.hovered.get(), state.pressed.get());
-                let grow = visuals.expansion;
-                let area = |inset: f32| Rect::new(inset - grow, top + inset - grow, 2.0 * MARK - inset + grow, top + 2.0 * MARK - inset + grow);
-                let edge = visuals.bg_stroke;
-                if edge.width > 0.0 {
-                    painter.fill(area(-edge.width / 2.0), 4.0, color(edge.color));
-                }
-                painter.fill(area(edge.width / 2.0), 4.0, color(visuals.bg_fill));
-                if on.get() {
-                    let tick = [Point::new(3.0, top + 7.0), Point::new(7.0, top + 11.0), Point::new(11.0, top + 3.0)];
-                    painter.line(tick.to_vec(), Stroke { width: visuals.fg_stroke.width, color: color(visuals.fg_stroke.color) });
-                }
-            });
+            let (ticked, on) = (state.clone(), on.clone());
+            let mark = canvas("", Size::new(2.0 * MARK, ROW), move |painter, size| self.tick(painter, size.height, &ticked, &on));
             self.marked(mark, label, state.focused.clone())
         })
     }
 
+    /// A button, as egui draws it: `size` over, its name in the middle. A `flat` one is bare until
+    /// the pointer or the keyboard is on it, and names itself from its left edge; `on` paints it as
+    /// the chosen one.
+    pub fn button(self, label: &str, size: Size, flat: Option<f32>, on: bool, on_press: impl Fn() + 'static) -> View {
+        let name: std::rc::Rc<str> = label.into();
+        button(label, on_press, move |state| {
+            canvas("", size, move |painter, size| {
+                let (hovered, held) = (state.hovered.get(), state.pressed.get() || state.focused.get());
+                let visuals = self.mark(hovered, held);
+                let grow = visuals.expansion;
+                let area = |inset: f32| Rect::new(inset - grow, inset - grow, size.width - inset + grow, size.height - inset + grow);
+                let round = f32::from(visuals.corner_radius.nw);
+                if flat.is_none() || hovered || held || on {
+                    let edge = visuals.bg_stroke;
+                    if edge.width > 0.0 {
+                        painter.fill(area(-edge.width / 2.0), round, color(edge.color));
+                    }
+                    let fill = if on { self.picked } else { visuals.weak_bg_fill };
+                    painter.fill(area(edge.width / 2.0), round, color(fill));
+                }
+                let words = painter.lay(&Paragraph {
+                    text: &name,
+                    size: self.size,
+                    face: crate::ink::face(&egui::FontId::proportional(self.size)),
+                    wrap_width: f32::INFINITY,
+                    align: Aligned::Start,
+                    direction: Direction::Auto,
+                });
+                let bounds = words.bounds();
+                let left = flat.unwrap_or((size.width - bounds.width()) / 2.0);
+                let at = Point::new(left, (size.height - bounds.height()) / 2.0);
+                let ink = if on { self.chosen } else { visuals.fg_stroke.color };
+                painter.laid(at, 0.0, words, color(ink));
+            })
+        })
+    }
+
+    /// A tick box of a list, as egui draws it: `wide` across and `tall` high, its name on as many
+    /// lines as it takes, with a dash while `mixed`.
+    pub fn entry(self, label: &str, checked: Signal<bool>, mixed: Signal<bool>, wide: f32, tall: f32) -> View {
+        let name: std::rc::Rc<str> = label.into();
+        toggle(label, checked, move |state, on| {
+            let mixed = mixed.clone();
+            let mark = canvas("", Size::new(2.0 * MARK, tall), move |painter, size| {
+                self.tick(painter, size.height, &state, &on);
+                if mixed.get() && !on.get() {
+                    let middle = size.height / 2.0;
+                    let pen = self.mark(state.hovered.get(), state.pressed.get()).fg_stroke;
+                    let dash = [Point::new(3.0, middle), Point::new(11.0, middle)];
+                    painter.line(dash.to_vec(), Stroke { width: pen.width, color: color(pen.color) });
+                }
+            });
+            let text = styled_text(name.to_string(), TextStyle::new(self.size), color(self.tokens.text));
+            let text = sized(Some(wide - 2.0 * MARK - MARK_GAP), None, text);
+            let words = row_with(0.0, Align::Center, [sized(Some(0.0), Some(tall), empty()), text]);
+            sized(Some(wide), Some(tall), row_with(MARK_GAP, Align::Start, [mark, words]))
+        })
+    }
+
+    /// The triangle of a year or a month, pointing down while what it holds is listed.
+    pub fn triangle(self, open: bool, wide: f32, tall: f32, state: PressState) -> View {
+        canvas("", Size::new(wide, tall), move |painter, size| {
+            let visuals = self.mark(state.hovered.get(), state.pressed.get());
+            let sign = if open { "⏷" } else { "⏵" };
+            let words = painter.lay(&Paragraph {
+                text: sign,
+                size: self.size,
+                face: crate::ink::face(&egui::FontId::proportional(self.size)),
+                wrap_width: f32::INFINITY,
+                align: Aligned::Start,
+                direction: Direction::Auto,
+            });
+            let area = words.bounds();
+            let at = Point::new((size.width - area.width()) / 2.0, (size.height - area.height()) / 2.0);
+            painter.laid(at, 0.0, words, color(visuals.fg_stroke.color));
+        })
+    }
+
+    /// The box of an option, halfway down `height`, ticked while `on`.
+    fn tick(self, painter: &mut Painter, height: f32, state: &PressState, on: &Signal<bool>) {
+        let top = height / 2.0 - MARK;
+        let visuals = self.mark(state.hovered.get(), state.pressed.get());
+        let grow = visuals.expansion;
+        let area = |inset: f32| Rect::new(inset - grow, top + inset - grow, 2.0 * MARK - inset + grow, top + 2.0 * MARK - inset + grow);
+        let edge = visuals.bg_stroke;
+        if edge.width > 0.0 {
+            painter.fill(area(-edge.width / 2.0), 4.0, color(edge.color));
+        }
+        painter.fill(area(edge.width / 2.0), 4.0, color(visuals.bg_fill));
+        if on.get() {
+            let tick = [Point::new(3.0, top + 7.0), Point::new(7.0, top + 11.0), Point::new(11.0, top + 3.0)];
+            painter.line(tick.to_vec(), Stroke { width: visuals.fg_stroke.width, color: color(visuals.fg_stroke.color) });
+        }
+    }
+
     /// A one-line box of text `wide` across, shaped and coloured as the theme's own.
     pub fn line(self, label: &str, text: Signal<String>, wide: f32, first: bool) -> View {
-        self.boxed(label, text, wide, first, None, 0)
+        self.boxed(label, text, wide, first, None, 0, "")
+    }
+
+    /// A box to search in, `size` over, that says what it is for while it is empty.
+    pub fn search(self, hint: &str, text: Signal<String>, size: Size) -> View {
+        sized(Some(size.width), Some(size.height), self.boxed(hint, text, size.width, true, None, 0, hint))
     }
 
     /// A box for a text of several lines, [`AREA`] high.
     pub fn area(self, label: &str, text: Signal<String>, wide: f32, first: bool) -> View {
-        self.boxed(label, text, wide, first, None, AREA_ROWS)
+        self.boxed(label, text, wide, first, None, AREA_ROWS, "")
     }
 
     /// A box for a password: dots, until `shown` is ticked.
     pub fn password(self, label: &str, text: Signal<String>, wide: f32, shown: Signal<bool>) -> View {
-        self.boxed(label, text, wide, false, Some(shown), 0)
+        self.boxed(label, text, wide, false, Some(shown), 0, "")
     }
 
-    fn boxed(self, label: &str, text: Signal<String>, wide: f32, first: bool, shown: Option<Signal<bool>>, rows: usize) -> View {
+    #[allow(clippy::too_many_arguments)]
+    fn boxed(self, label: &str, text: Signal<String>, wide: f32, first: bool, shown: Option<Signal<bool>>, rows: usize, hint: &str) -> View {
         let t = self.tokens;
         let field = TextField::new(text)
             .label(label)
+            .hint(hint.to_string())
             .style(self.style())
             .colors(FieldColors {
                 text: color(t.text),
-                hint: color(t.text_dim),
+                hint: color(if hint.is_empty() { t.text_dim } else { self.weak }),
                 selection: color(t.accent_soft),
                 selected_text: Some(color(self.chosen)),
                 caret: color(t.text),
             })
-            .padding(Point::new(4.0, 2.0));
+            .padding(Point::new(if hint.is_empty() { 4.0 } else { 5.5 }, 2.0));
         let field = if first { field.autofocus() } else { field };
         let field = if rows > 0 { field.many_lines(rows) } else { field };
         let field = match shown {
@@ -398,7 +498,17 @@ impl Look {
             });
             frame(Point::default(), style, empty())
         });
-        sized(Some(wide), Some(if rows > 0 { AREA } else { BOX }), field)
+        sized(
+            Some(wide),
+            Some(if rows > 0 {
+                AREA
+            } else if hint.is_empty() {
+                BOX
+            } else {
+                ROW_BOX
+            }),
+            field,
+        )
     }
 
     /// A name with a number beside it, that is dragged, stepped or written.
