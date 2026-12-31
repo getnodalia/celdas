@@ -9,6 +9,7 @@ use super::{
     CellRef, CfCache, CfLook, Color32, FontId, HAlign, MAX_COLS, Painter, Pos2, RangeRef, Rect, Sheet, Stroke, StrokeKind, Tokens, Underline, VAlign,
     Value, Workbook, pos2, theme, vec2,
 };
+use crate::ink::{self, ink};
 
 /// Mirror what the grid painted into `layer` (the shape indices in `range`) for a right-to-left
 /// sheet. Geometry is reflected; text and meshes (glyphs, pictures) keep their reading direction
@@ -144,8 +145,10 @@ fn paint_gridlines(q: &QuadrantPaint<'_>) {
     let (r0, r1) = q.rows;
     let (c0, c1) = q.cols;
     // Gridlines.
-    if sh.show_gridlines {
-        let stroke = Stroke::new(1.0, t.gridline);
+    if !sh.show_gridlines {
+        return;
+    }
+    ink(p, |p| {
         let top = geo.y(sh, r0);
         let bottom = geo.y_end(sh, r1);
         let left = geo.x(sh, c0);
@@ -153,14 +156,14 @@ fn paint_gridlines(q: &QuadrantPaint<'_>) {
         let xs = geo.shown_cols(c0, c1).map(|c| geo.x(sh, c)).chain([right]);
         for x in xs {
             let x = x.round() - 0.5;
-            p.line_segment([pos2(x, top), pos2(x, bottom)], stroke);
+            ink::line(p, [pos2(x, top), pos2(x, bottom)], 1.0, t.gridline);
         }
         let ys = geo.shown_rows(r0, r1).map(|r| geo.y(sh, r)).chain([bottom]);
         for y in ys {
             let y = y.round() - 0.5;
-            p.line_segment([pos2(left, y), pos2(right, y)], stroke);
+            ink::line(p, [pos2(left, y), pos2(right, y)], 1.0, t.gridline);
         }
-    }
+    });
 }
 
 fn visible_cells(q: &QuadrantPaint<'_>) -> Vec<CellRef> {
@@ -188,20 +191,22 @@ fn paint_backgrounds(q: &mut QuadrantPaint<'_>, cells: &[CellRef], merges: &[Ran
     let in_merge = |c: CellRef| merges.iter().find(|m| m.contains(c)).copied();
     // Backgrounds.
     let mut looks: Vec<(CellRef, Rect, Look, Option<CfLook>)> = Vec::with_capacity(cells.len().min(20_000));
-    for &c in cells {
-        let (rect, anchor) = match in_merge(c) {
-            Some(m) if m.start != c && !(c.row == r0.max(m.start.row) && c.col == c0.max(m.start.col)) => continue,
-            Some(m) => (geo.range_rect(sh, m), m.start),
-            None => (geo.cell_rect(sh, c), c),
-        };
-        let (lk, cfl) = look(wb, si, sh, anchor, cf);
-        if let Some(f) = lk.fill {
-            p.rect_filled(rect.expand(0.0), 0.0, f);
-        } else if in_merge(c).is_some() {
-            p.rect_filled(rect.shrink(0.5), 0.0, Color32::WHITE);
+    ink(p, |p| {
+        for &c in cells {
+            let (rect, anchor) = match in_merge(c) {
+                Some(m) if m.start != c && !(c.row == r0.max(m.start.row) && c.col == c0.max(m.start.col)) => continue,
+                Some(m) => (geo.range_rect(sh, m), m.start),
+                None => (geo.cell_rect(sh, c), c),
+            };
+            let (lk, cfl) = look(wb, si, sh, anchor, cf);
+            if let Some(f) = lk.fill {
+                p.fill(ink::area(rect), 0.0, ink::color(f));
+            } else if in_merge(c).is_some() {
+                p.fill(ink::area(rect.shrink(0.5)), 0.0, ink::color(Color32::WHITE));
+            }
+            looks.push((anchor, rect, lk, cfl));
         }
-        looks.push((anchor, rect, lk, cfl));
-    }
+    });
     looks
 }
 
@@ -575,54 +580,50 @@ fn paint_borders(q: &mut QuadrantPaint<'_>, looks: &[(CellRef, Rect, Look, Optio
     let (r0, r1) = q.rows;
     let (c0, c1) = q.cols;
     // Borders (over fills and text).
-    for (c, rect, lk, _) in looks {
-        let b = &lk.style.borders;
-        let merge = merges.iter().find(|m| m.start == *c);
-        let edges = match merge {
-            // A merged area's outline lives on the cells along each of its edges (Excel writes the
-            // right edge on the last column's cells and the bottom edge on the last row's), so each
-            // edge is drawn cell by cell from the cell it belongs to.
-            Some(m) => merged_edges(wb, si, sh, geo, MergedArea { m: *m, rect: *rect, rows: (r0, r1), cols: (c0, c1) }, cf),
-            None => vec![
-                (b.top, [rect.left_top(), rect.right_top()]),
-                (b.bottom, [rect.left_bottom(), rect.right_bottom()]),
-                (b.left, [rect.left_top(), rect.left_bottom()]),
-                (b.right, [rect.right_top(), rect.right_bottom()]),
-            ],
-        };
-        for (line, pts) in edges {
-            if line.is_none() {
-                continue;
+    ink(p, |p| {
+        for (c, rect, lk, _) in looks {
+            let b = &lk.style.borders;
+            let merge = merges.iter().find(|m| m.start == *c);
+            let edges = match merge {
+                // A merged area's outline lives on the cells along each of its edges (Excel writes the
+                // right edge on the last column's cells and the bottom edge on the last row's), so each
+                // edge is drawn cell by cell from the cell it belongs to.
+                Some(m) => merged_edges(wb, si, sh, geo, MergedArea { m: *m, rect: *rect, rows: (r0, r1), cols: (c0, c1) }, cf),
+                None => vec![
+                    (b.top, [rect.left_top(), rect.right_top()]),
+                    (b.bottom, [rect.left_bottom(), rect.right_bottom()]),
+                    (b.left, [rect.left_top(), rect.left_bottom()]),
+                    (b.right, [rect.right_top(), rect.right_bottom()]),
+                ],
+            };
+            for (line, pts) in edges {
+                if line.is_none() {
+                    continue;
+                }
+                let col = col32(line.color, wb, Color32::BLACK);
+                paint_border(p, pts, line.style, col);
             }
-            let col = col32(line.color, wb, Color32::BLACK);
-            paint_border(p, pts, line.style, col);
+            if !b.diag_down.is_none() {
+                paint_border(p, [rect.left_top(), rect.right_bottom()], b.diag_down.style, col32(b.diag_down.color, wb, Color32::BLACK));
+            }
+            if !b.diag_up.is_none() {
+                paint_border(p, [rect.left_bottom(), rect.right_top()], b.diag_up.style, col32(b.diag_up.color, wb, Color32::BLACK));
+            }
+            // Comment / note indicator.
+            if let Some(cm) = sh.comments.get(c) {
+                let tri_col = if cm.threaded { Color32::from_rgb(0x88, 0x55, 0xC8) } else { Color32::from_rgb(0xD0, 0x2E, 0x2E) };
+                let s = 6.0 * z.max(0.7);
+                let corners = [rect.right_top(), pos2(rect.right(), rect.top() + s), pos2(rect.right() - s, rect.top())];
+                p.polygon(corners.map(ink::point), ink::color(tri_col));
+            }
+            // Background error checking: a number stored as text gets Excel's green corner (#1994).
+            if !sh.show_formulas && sh.cell(*c).and_then(celdas_engine::cmd::formulas::number_stored_as_text).is_some() {
+                let s = 6.0 * z.max(0.7);
+                let corners = [rect.left_top(), pos2(rect.left() + s, rect.top()), pos2(rect.left(), rect.top() + s)];
+                p.polygon(corners.map(ink::point), ink::color(t.error_check_green));
+            }
         }
-        if !b.diag_down.is_none() {
-            paint_border(p, [rect.left_top(), rect.right_bottom()], b.diag_down.style, col32(b.diag_down.color, wb, Color32::BLACK));
-        }
-        if !b.diag_up.is_none() {
-            paint_border(p, [rect.left_bottom(), rect.right_top()], b.diag_up.style, col32(b.diag_up.color, wb, Color32::BLACK));
-        }
-        // Comment / note indicator.
-        if let Some(cm) = sh.comments.get(c) {
-            let tri_col = if cm.threaded { Color32::from_rgb(0x88, 0x55, 0xC8) } else { Color32::from_rgb(0xD0, 0x2E, 0x2E) };
-            let s = 6.0 * z.max(0.7);
-            p.add(egui::Shape::convex_polygon(
-                vec![rect.right_top(), pos2(rect.right(), rect.top() + s), pos2(rect.right() - s, rect.top())],
-                tri_col,
-                Stroke::NONE,
-            ));
-        }
-        // Background error checking: a number stored as text gets Excel's green corner (#1994).
-        if !sh.show_formulas && sh.cell(*c).and_then(celdas_engine::cmd::formulas::number_stored_as_text).is_some() {
-            let s = 6.0 * z.max(0.7);
-            p.add(egui::Shape::convex_polygon(
-                vec![rect.left_top(), pos2(rect.left() + s, rect.top()), pos2(rect.left(), rect.top() + s)],
-                t.error_check_green,
-                Stroke::NONE,
-            ));
-        }
-    }
+    });
 }
 
 fn paint_sparklines(q: &QuadrantPaint<'_>, range: RangeRef) {

@@ -3,6 +3,7 @@ use super::{
     BorderLine, BorderStyle, CellRef, CfCache, CfLook, Color, Color32, FontId, HAlign, MAX_COLS, Painter, PatternType, Pos2, RangeRef, Rect, Sheet,
     Stroke, Style, Underline, VAlign, Value, Workbook, pos2, theme, vec2,
 };
+use crate::ink;
 
 /// Resolved look of a cell for painting.
 pub(super) struct Look {
@@ -323,15 +324,15 @@ pub(super) fn shrink_font(p: &Painter, text: &str, font: &FontId, room: f32) -> 
     Some(FontId::new(size, font.family.clone()))
 }
 
-pub(crate) fn paint_border(p: &Painter, pts: [Pos2; 2], style: BorderStyle, col: Color32) {
+pub(crate) fn paint_border(p: &mut nodui_kit_core::scene::Painter, pts: [Pos2; 2], style: BorderStyle, col: Color32) {
     let w = style.width();
     let (a, b) = (pts[0], pts[1]);
     match style {
         BorderStyle::Double => {
             let horiz = (a.y - b.y).abs() < 0.5;
             let off = if horiz { vec2(0.0, 1.5) } else { vec2(1.5, 0.0) };
-            p.line_segment([a - off, b - off], Stroke::new(1.0, col));
-            p.line_segment([a + off, b + off], Stroke::new(1.0, col));
+            ink::line(p, [a - off, b - off], 1.0, col);
+            ink::line(p, [a + off, b + off], 1.0, col);
         }
         BorderStyle::Dashed
         | BorderStyle::MediumDashed
@@ -340,14 +341,11 @@ pub(crate) fn paint_border(p: &Painter, pts: [Pos2; 2], style: BorderStyle, col:
         | BorderStyle::DashDotDot
         | BorderStyle::MediumDashDotDot
         | BorderStyle::SlantDashDot => {
-            p.extend(egui::Shape::dashed_line(&[a, b], Stroke::new(w, col), 4.0, 2.0));
+            let stroke = nodui_kit_core::scene::Stroke { width: w, color: ink::color(col) };
+            p.dashed_line(ink::point(a), ink::point(b), stroke, 4.0, 2.0);
         }
-        BorderStyle::Dotted | BorderStyle::Hair => {
-            p.extend(egui::Shape::dotted_line(&[a, b], col, 2.0, w * 0.5));
-        }
-        _ => {
-            p.line_segment([a, b], Stroke::new(w, col));
-        }
+        BorderStyle::Dotted | BorderStyle::Hair => ink::dotted(p, [a, b], 2.0, w * 0.5, col),
+        _ => ink::line(p, [a, b], w, col),
     }
 }
 
