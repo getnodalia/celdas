@@ -107,7 +107,7 @@ pub(super) fn insert_function(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dia
         ui.label(crate::formula_locale::description(&f.name, locale, language).unwrap_or_default());
     }
     let mut open = true;
-    ok_cancel(ui, confirm, &mut open);
+    ok_cancel(&mut app.dialog_footer, ui, confirm, &mut open);
     // The function counts as recently used once the formula is entered (the engine notes it).
     if *confirm && let Some(f) = hits.get(d.list_index) {
         let n = app

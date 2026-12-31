@@ -127,5 +127,5 @@ pub(super) fn paste_name(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, 
     if let Some(n) = names.get(d.list_index) {
         d.values.insert("name".into(), json!(n));
     }
-    ok_cancel(ui, confirm, open);
+    ok_cancel(&mut app.dialog_footer, ui, confirm, open);
 }

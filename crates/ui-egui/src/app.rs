@@ -53,6 +53,7 @@ impl SheetApp {
             watch_add: None,
             comment_cards: Default::default(),
             pane_controls: Default::default(),
+            dialog_footer: Default::default(),
             watch_table: None,
             backstage: None,
             starting: false,

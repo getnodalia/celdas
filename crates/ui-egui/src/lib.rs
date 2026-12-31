@@ -322,6 +322,8 @@ pub struct SheetApp {
     watch_add: Option<Box<grid::button_strip::ButtonStrip>>,
     comment_cards: std::collections::HashMap<String, panes::CommentCard>,
     pane_controls: grid::single::Controls,
+    /// The buttons that close the dialog in front.
+    dialog_footer: grid::single::Controls,
     watch_table: Option<Box<panes::watch_table::WatchTable>>,
     /// The File tab's Backstage view, when open (UI-only; replaces the ribbon, grid and tabs).
     pub backstage: Option<backstage::Backstage>,

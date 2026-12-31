@@ -82,7 +82,7 @@ fn form(app: &mut SheetApp, kept: &mut Controls, ui: &mut egui::Ui, d: &mut Dial
             *confirm = true;
         }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            let ok = single::accented(kept, ui, ui.scope_id().with(("paste special", "ok")), &format!("   {}   ", lang.tr("OK")));
+            let ok = single::accented(kept, ui, ui.scope_id().with(("paste special", "ok")), &format!("   {}   ", lang.tr("OK")), 0.0);
             if ok || ui.input(|i| i.key_pressed(Key::Enter)) {
                 *confirm = true;
             }

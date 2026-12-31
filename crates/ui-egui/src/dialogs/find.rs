@@ -161,7 +161,7 @@ pub(super) fn go_to(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confi
         return;
     }
     let mut open = true;
-    ok_cancel(ui, confirm, &mut open);
+    ok_cancel(&mut app.dialog_footer, ui, confirm, &mut open);
     if *confirm {
         app.run_or_alert("edit.goTo", json!({"reference": r, "record": true}));
         app.grid.ensure_visible = true;

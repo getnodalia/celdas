@@ -103,5 +103,5 @@ pub(super) fn zoom(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confir
     view.shown = this_pass(ui);
     view.show(ui, d);
     app.zoom_view = Some(view);
-    ok_cancel(ui, confirm, open);
+    ok_cancel(&mut app.dialog_footer, ui, confirm, open);
 }

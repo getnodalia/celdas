@@ -13,6 +13,7 @@ use super::ref_edit::{SHEET_DELETED, end_pick, home_sheet_deleted, place_window,
 use super::spelling::spelling;
 use super::zoom::zoom;
 use super::{Dialog, Field, Json, Key, Map, RefPick, SheetApp, json, vec2};
+use crate::grid::single::{self, Controls};
 
 /// Builds the command params from form values for dialogs that need translation.
 /// The parameters OK sends to the dialog's command: its field values, reshaped per dialog.
@@ -205,8 +206,8 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                 "recommendedCharts" => recommended_charts(app, ui, &mut d, &mut confirm, &mut open),
                 "selectData" => select_data(app, ui, &mut d, &mut confirm, &mut open),
                 "commandSearch" => command_search(app, ui, &mut d, &mut confirm),
-                "customAutoFilter" => super::autofilter::custom(ui, &mut d, &mut confirm, &mut open),
-                "top10Filter" => super::autofilter::top(ui, &mut d, &mut confirm, &mut open),
+                "customAutoFilter" => super::autofilter::custom(&mut app.dialog_footer, ui, &mut d, &mut confirm, &mut open),
+                "top10Filter" => super::autofilter::top(&mut app.dialog_footer, ui, &mut d, &mut confirm, &mut open),
                 "goalSeek" => goal_seek(app, ui, &mut d, &mut confirm, &mut open),
                 "equation" => crate::equation::editor(app, ui, &mut d, &mut confirm, &mut open),
                 "pasteSpecial" => paste_special(app, ui, &mut d, &mut confirm, &mut open),
@@ -294,7 +295,7 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                     if d.values.get("placement").and_then(Json::as_str) == Some("cell") {
                         ui.label(egui::RichText::new(crate::i18n::ui_tr(ui, "Fits inside the selected cell and moves with its content.")).small());
                     }
-                    ok_cancel(ui, &mut confirm, &mut open);
+                    ok_cancel(&mut app.dialog_footer, ui, &mut confirm, &mut open);
                 }
                 "pickList" => {
                     let items: Vec<String> = app
@@ -325,7 +326,7 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                     let mut path = d.values.get("path").and_then(Json::as_str).unwrap_or("").to_string();
                     ui.text_edit_singleline(&mut path);
                     d.values.insert("path".into(), json!(path.clone()));
-                    ok_cancel(ui, &mut confirm, &mut open);
+                    ok_cancel(&mut app.dialog_footer, ui, &mut confirm, &mut open);
                     if confirm {
                         // A bare name has no folder: written as typed it would land in the
                         // process's working directory (`/` from the Finder, the install folder on
@@ -515,7 +516,7 @@ pub(super) fn open_confirmed_link(app: &mut SheetApp, d: &Dialog) -> Result<(), 
     r
 }
 
-pub(super) fn ok_cancel(ui: &mut egui::Ui, confirm: &mut bool, open: &mut bool) {
+pub(super) fn ok_cancel(footer: &mut Controls, ui: &mut egui::Ui, confirm: &mut bool, open: &mut bool) {
     ui.add_space(8.0);
     // A row as tall as the buttons: a right-to-left layout straight in the window takes all the
     // height it is offered, which stretched every form dialog to the screen's height.
@@ -524,11 +525,13 @@ pub(super) fn ok_cancel(ui: &mut egui::Ui, confirm: &mut bool, open: &mut bool) 
             let lang = crate::i18n::current(ui.ctx());
             let pal = crate::theme::palette_of(&crate::theme::Tokens::get(ui.ctx()));
             nodalia_theme::office_chrome::footer_style(ui, &pal);
-            let ok = ui.add(nodalia_theme::office_chrome::primary_button(&pal, format!("   {}   ", lang.tr("OK"))));
-            if ok.clicked() || ui.input(|i| i.key_pressed(Key::Enter)) {
+            let id = ui.scope_id();
+            let wide = nodalia_theme::office_chrome::BUTTON_MIN_WIDTH;
+            let ok = single::accented(footer, ui, id.with("ok"), &format!("   {}   ", lang.tr("OK")), wide);
+            if ok || ui.input(|i| i.key_pressed(Key::Enter)) {
                 *confirm = true;
             }
-            if ui.button(format!(" {} ", lang.tr("Cancel"))).clicked() {
+            if single::button(footer, ui, id.with("cancel"), &format!(" {} ", lang.tr("Cancel"))) {
                 *open = false;
             }
         })
@@ -541,7 +544,7 @@ pub(super) fn form(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confir
     } else {
         form_fields(app, ui, d);
     }
-    ok_cancel(ui, confirm, open);
+    ok_cancel(&mut app.dialog_footer, ui, confirm, open);
 }
 
 /// Gives keyboard focus to the first text or number field the first time a form is drawn. A

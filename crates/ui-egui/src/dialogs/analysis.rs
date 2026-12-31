@@ -21,7 +21,7 @@ pub(super) fn goal_seek(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, c
     });
     let get = |k: &str| d.values.get(k).and_then(Json::as_str).unwrap_or("").to_string();
     let (set, to, changing) = (get("set"), get("to"), get("changing"));
-    ok_cancel(ui, confirm, open);
+    ok_cancel(&mut app.dialog_footer, ui, confirm, open);
     if *confirm && home_sheet_deleted(app, d) {
         app.message = Some((d.title.clone(), SHEET_DELETED.into()));
         *confirm = false;
@@ -261,7 +261,7 @@ pub(super) fn analysis_toolpak(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Di
             }
         });
         let mut ok = false;
-        ok_cancel(ui, &mut ok, open);
+        ok_cancel(&mut app.dialog_footer, ui, &mut ok, open);
         let pick = d.values.get("pick").and_then(Json::as_str).unwrap_or("").to_string();
         if (ok || chosen) && TOOLS.iter().any(|(id, _)| *id == pick) {
             // The selection becomes the input range, with its sheet's name when another sheet
@@ -309,7 +309,7 @@ pub(super) fn analysis_toolpak(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Di
             }
         });
     }
-    ok_cancel(ui, confirm, open);
+    ok_cancel(&mut app.dialog_footer, ui, confirm, open);
 }
 
 /// The Solver Options fields: (key, label, default).
@@ -714,7 +714,7 @@ pub(super) fn solver_results(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dial
         }
     }
     let mut confirm = false;
-    ok_cancel(ui, &mut confirm, open);
+    ok_cancel(&mut app.dialog_footer, ui, &mut confirm, open);
     if confirm {
         // The solution (and the saved model) is one undo step.
         if changed && restore {

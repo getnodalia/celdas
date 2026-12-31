@@ -158,10 +158,10 @@ pub(crate) fn opener(
 }
 
 /// The button a dialog is for, filled with the accent. Says whether it was pressed.
-pub(crate) fn accented(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name: &str) -> bool {
+pub(crate) fn accented(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name: &str, at_least_wide: f32) -> bool {
     let padding = ui.spacing().button_padding;
     let words = galley_size(ui, name);
-    let size = egui::vec2(words.x + 2.0 * padding.x, (words.y + 2.0 * padding.y).max(ui.spacing().interact_size.y));
+    let size = egui::vec2((words.x + 2.0 * padding.x).max(at_least_wide), (words.y + 2.0 * padding.y).max(ui.spacing().interact_size.y));
     let look = Look::of(ui);
     let tokens = crate::theme::Tokens::get(ui.ctx());
     let shape = Shape { name: name.to_string(), look, size, enabled: true };
