@@ -45,21 +45,59 @@ fn the_start_window_asked_for_by_name_is_the_file_home_page() {
 }
 
 #[test]
-fn home_shows_one_row_of_templates_and_leads_to_the_rest() {
+fn home_shows_a_few_templates_and_leads_to_the_rest() {
     let mut app = app();
     app.run("ui.backstage", json!({"page": "home"})).unwrap();
     let mut h = harness(app);
     h.run_steps(3);
-    // Not every sample: those are on New. The tile at the end goes there.
+    // Not every sample: those are on New, and the link goes there.
     let samples = celdas_engine::sample::SAMPLES.len();
     let shown = celdas_engine::sample::SAMPLES
         .iter()
         .filter(|(name, _)| h.query_by_label(&celdas_engine::sample::title_in(name, celdas_engine::sample::Lang::En)).is_some())
         .count();
-    assert!(shown < samples, "{shown} of {samples} samples on Home");
-    h.get_by_label("More templates").click();
+    assert!(shown > 0 && shown < samples, "{shown} of {samples} samples on Home");
+    h.get_by_role_and_label(egui::accesskit::Role::Link, "Templates").click();
     h.run_steps(3);
     assert_eq!(h.state().backstage.as_ref().map(|b| b.page), Some(celdas_ui_egui::backstage::Page::New));
+}
+
+/// Home's large workbook: Continue opens it; Open a copy starts a new workbook with its contents.
+/// The × takes a file off the list.
+#[test]
+fn home_continues_the_last_workbook_or_opens_a_copy() {
+    use egui::accesskit::Role;
+    let dir = std::env::temp_dir().join(format!("celdas-home-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("Accounts.xlsx").to_string_lossy().into_owned();
+    let mut session = Session::new();
+    session.new_workbook();
+    session.execute("cell.set", json!({"cell": "A1", "input": "carried on"})).unwrap();
+    session.execute("file.save", json!({"path": path})).unwrap();
+    for (button, own_file) in [("Continue", true), ("Open a copy", false)] {
+        let mut app = app();
+        app.ui.recent = vec![path.clone(), dir.join("Gone.xlsx").to_string_lossy().into_owned()];
+        app.run("ui.backstage", json!({"page": "home"})).unwrap();
+        let mut h = harness(app);
+        h.run_steps(3);
+        h.get_by_label("Remove from Recent").click();
+        h.run_steps(3);
+        assert_eq!(h.state().ui.recent, [path.clone()], "only the other file has a row to remove");
+        h.get_by_role_and_label(Role::Button, button).click();
+        // A slow disk finishes on a later frame.
+        for _ in 0..200 {
+            h.run_steps(1);
+            if h.state().backstage.is_none() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert!(h.state().backstage.is_none(), "{button} leaves the File view");
+        let cell = h.state_mut().run("cell.get", json!({"cell": "A1"})).unwrap();
+        assert!(cell.to_string().contains("carried on"), "{button}: {cell}");
+        assert_eq!(h.state().session.active().unwrap().path.as_deref(), own_file.then_some(path.as_str()), "{button}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]
