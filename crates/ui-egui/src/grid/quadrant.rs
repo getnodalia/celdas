@@ -6,8 +6,8 @@ use super::cell_paint::{
 use super::geo::Geo;
 use super::tables::{filter_button_rect, paint_filter_button};
 use super::{
-    CellRef, CfCache, CfLook, Color32, FontId, HAlign, MAX_COLS, Painter, Pos2, RangeRef, Rect, Sheet, Stroke, StrokeKind, Tokens, Underline, VAlign,
-    Value, Workbook, pos2, theme, vec2,
+    CellRef, CfCache, CfLook, Color32, FontId, HAlign, MAX_COLS, Painter, Pos2, RangeRef, Rect, Sheet, Stroke, Tokens, Underline, VAlign, Value,
+    Workbook, pos2, theme, vec2,
 };
 use crate::ink::{self, ink};
 
@@ -264,7 +264,7 @@ fn paint_cell_decorations(q: &QuadrantPaint<'_>, c: CellRef, rect: Rect, lk: &Lo
         && let Some((set, idx)) = &l.icon
     {
         let r = Rect::from_min_size(pos2(rect.left() + 2.0, rect.center().y - 6.0 * z), vec2(12.0 * z, 12.0 * z));
-        paint_cf_icon(p, r, set, *idx);
+        ink(p, |p| paint_cf_icon(p, r, set, *idx));
     }
     if lk.style.num_fmt.as_str() == "checkbox" && matches!(v, Value::Bool(_) | Value::Empty) {
         paint_checkbox(p, rect, z, v == Value::Bool(true));
@@ -279,29 +279,27 @@ const MAX_FILL_REPEATS: usize = 8192;
 fn paint_data_bar(p: &egui::Painter, rect: Rect, frac: f32, rgb: [u8; 3], gradient: bool) {
     let bar = Rect::from_min_size(pos2(rect.left() + 2.0, rect.top() + 2.0), vec2((rect.width() - 4.0) * frac, rect.height() - 4.0));
     let col = theme::color32(rgb);
-    if gradient {
-        let mut mesh = egui::Mesh::default();
+    ink(p, |p| {
+        if !gradient {
+            ink::fill(p, bar, 0.0, col);
+            return;
+        }
         let light =
             Color32::from_rgb(((rgb[0] as u16 + 255 * 3) / 4) as u8, ((rgb[1] as u16 + 255 * 3) / 4) as u8, ((rgb[2] as u16 + 255 * 3) / 4) as u8);
-        let i = mesh.vertices.len() as u32;
-        for (pt, cc) in [(bar.left_top(), col), (bar.right_top(), light), (bar.right_bottom(), light), (bar.left_bottom(), col)] {
-            mesh.colored_vertex(pt, cc);
-        }
-        mesh.add_triangle(i, i + 1, i + 2);
-        mesh.add_triangle(i, i + 2, i + 3);
-        p.add(mesh);
-        p.rect_stroke(bar, 0.0, Stroke::new(1.0, col), StrokeKind::Inside);
-    } else {
-        p.rect_filled(bar, 0.0, col);
-    }
+        p.gradient(ink::area(bar), ink::color(col), ink::color(light));
+        // The line stays inside the bar.
+        ink::border(p, bar, 0.0, 1.0, col);
+    });
 }
 
 fn paint_checkbox(p: &egui::Painter, rect: Rect, z: f32, on: bool) {
     let s = (11.0 * z * 1.2).clamp(8.0, 24.0);
     let b = Rect::from_center_size(rect.center(), vec2(s, s));
     let color = if on { Color32::from_rgb(0x10, 0x7C, 0x41) } else { Color32::WHITE };
-    p.rect_filled(b, 2.0, color);
-    p.rect_stroke(b, 2.0, Stroke::new(1.0, if on { color } else { Color32::from_gray(110) }), StrokeKind::Inside);
+    ink(p, |p| {
+        ink::fill(p, b, 2.0, color);
+        ink::border(p, b, 2.0, 1.0, if on { color } else { Color32::from_gray(110) });
+    });
     if on {
         crate::icons::paint_on_sheet(p, b.shrink(1.5), crate::icons::Icon::Check, Color32::WHITE);
     }
@@ -343,7 +341,7 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
         && let Some((set, idx)) = &l.icon
     {
         let r = Rect::from_min_size(pos2(rect.left() + 2.0, rect.center().y - 6.0 * z), vec2(12.0 * z, 12.0 * z));
-        paint_cf_icon(p, r, set, *idx);
+        ink(p, |p| paint_cf_icon(p, r, set, *idx));
         text_left += 15.0 * z;
     }
     if cfl.as_ref().is_some_and(|l| l.hide_value) || v.is_empty() {

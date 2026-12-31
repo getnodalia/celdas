@@ -27,6 +27,19 @@ pub(crate) fn line(p: &mut Painter, pts: [Pos2; 2], width: f32, c: Color32) {
     p.line([point(pts[0]), point(pts[1])], Stroke { width, color: color(c) });
 }
 
+pub(crate) fn fill(p: &mut Painter, r: egui::Rect, radius: f32, c: Color32) {
+    p.fill(area(r), radius, color(c));
+}
+
+/// A line round `r` that stays inside it.
+pub(crate) fn border(p: &mut Painter, r: egui::Rect, radius: f32, width: f32, c: Color32) {
+    p.border(area(r), radius, Stroke { width, color: color(c) });
+}
+
+pub(crate) fn ring(p: &mut Painter, center: Pos2, radius: f32, width: f32, c: Color32) {
+    p.ring(point(center), radius, Stroke { width, color: color(c) });
+}
+
 /// Round dots of `radius`, `spacing` apart, from the first end of the line.
 pub(crate) fn dotted(p: &mut Painter, pts: [Pos2; 2], spacing: f32, radius: f32, c: Color32) {
     let along = pts[1] - pts[0];

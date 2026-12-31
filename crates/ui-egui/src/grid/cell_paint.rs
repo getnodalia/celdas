@@ -1,7 +1,7 @@
 use super::geo::Geo;
 use super::{
     BorderLine, BorderStyle, CellRef, CfCache, CfLook, Color, Color32, FontId, HAlign, MAX_COLS, Painter, PatternType, Pos2, RangeRef, Rect, Sheet,
-    Stroke, Style, Underline, VAlign, Value, Workbook, pos2, theme, vec2,
+    Style, Underline, VAlign, Value, Workbook, pos2, theme, vec2,
 };
 use crate::ink;
 
@@ -349,7 +349,7 @@ pub(crate) fn paint_border(p: &mut nodui_kit_core::scene::Painter, pts: [Pos2; 2
     }
 }
 
-pub(super) fn paint_cf_icon(p: &Painter, r: Rect, set: &str, idx: usize) {
+pub(super) fn paint_cf_icon(p: &mut nodui_kit_core::scene::Painter, r: Rect, set: &str, idx: usize) {
     let n = celdas_engine::cf::icon_count(set);
     let palette3 = [Color32::from_rgb(0xD1, 0x3B, 0x2F), Color32::from_rgb(0xF2, 0xB8, 0x2E), Color32::from_rgb(0x2E, 0x9E, 0x4F)];
     let col = if n <= 3 {
@@ -373,17 +373,16 @@ pub(super) fn paint_cf_icon(p: &Painter, r: Rect, set: &str, idx: usize) {
         } else {
             vec![pos2(c.x + s, c.y), pos2(c.x - 0.1 * s, c.y - s), pos2(c.x - 0.1 * s, c.y + s)]
         };
-        p.add(egui::Shape::convex_polygon(pts, col, Stroke::NONE));
+        let corners: Vec<_> = pts.into_iter().map(ink::point).collect();
+        p.polygon(corners, ink::color(col));
     } else if lower.contains("rating") || lower.contains("quarter") {
-        p.circle_stroke(r.center(), r.width() / 2.0 - 0.5, Stroke::new(1.0, Color32::GRAY));
+        ink::ring(p, r.center(), r.width() / 2.0 - 0.5, 1.0, Color32::GRAY);
         let frac = idx as f32 / (n - 1).max(1) as f32;
-        p.rect_filled(
-            Rect::from_min_size(pos2(r.left() + 2.0, r.bottom() - 2.0 - (r.height() - 4.0) * frac), vec2(r.width() - 4.0, (r.height() - 4.0) * frac)),
-            1.0,
-            Color32::from_rgb(0x2B, 0x7C, 0xD3),
-        );
+        let height = (r.height() - 4.0) * frac;
+        let level = Rect::from_min_size(pos2(r.left() + 2.0, r.bottom() - 2.0 - height), vec2(r.width() - 4.0, height));
+        ink::fill(p, level, 1.0, Color32::from_rgb(0x2B, 0x7C, 0xD3));
     } else {
-        p.circle_filled(r.center(), r.width() / 2.0 - 0.5, col);
+        p.circle(ink::point(r.center()), r.width() / 2.0 - 0.5, ink::color(col));
     }
 }
 
