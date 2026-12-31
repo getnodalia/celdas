@@ -11,8 +11,8 @@ use crate::DocState;
 pub fn specs() -> Vec<CommandSpec> {
     vec![
         cmd!(noundo "file.new", "New Workbook", ["File"], Some("Cmd+N"), "{sample?: \"budget\"|\"sales\"|\"grades\"|\"invoice\"|\"tracker\"|\"loan\"|\"inventory\"|\"timesheet\", lang?: \"en\"|\"es\" (the language a sample is written in; default en), reuseBlank?: bool (when the only open workbook is an untouched blank one, use it instead of opening another: a blank workbook stays as it is, a sample replaces it; a sample does this by default)}", always, new_workbook),
-        cmd!(noundo "file.open", "Open…", ["File"], Some("Cmd+O"), "{path} | {name, base64}, plus {password} for a password-protected workbook and {csvAsText?: bool} to keep every csv/tsv/txt field as text, with no number or date conversion (xlsx, xlsm, xls import, xlsb and ods data import, csv, tsv, txt, json)", always, open),
-        cmd!(noundo "file.adopt", "Open", [], None, "{path, token?} (a workbook the interface read in the background; without its token, reads `path` as file.open does)", always, adopt),
+        cmd!(noundo "file.open", "Open…", ["File"], Some("Cmd+O"), "{path} | {name, base64}, plus {password} for a password-protected workbook and {csvAsText?: bool} to keep every csv/tsv/txt field as text, with no number or date conversion, and {copy?: bool} to open its contents as a new workbook with no file (xlsx, xlsm, xls import, xlsb and ods data import, csv, tsv, txt, json)", always, open),
+        cmd!(noundo "file.adopt", "Open", [], None, "{path, token?, copy?: bool} (a workbook the interface read in the background; without its token, reads `path` as file.open does)", always, adopt),
         cmd!(noundo "file.save", "Save", ["File"], Some("Cmd+S"), "{path?, discardVba?: bool} (xlsx by default; .csv/.tsv/.json/.html/.pdf by extension; discardVba explicitly permits removing a VBA project when saving .xlsx/.xltx)", has_doc, save),
         cmd!(noundo "file.saveAs", "Save As…", ["File"], Some("Cmd+Shift+S"), "{path, discardVba?: bool} (.xlsx, .xlsm, .xltx, .xltm, .csv, .tsv, .json, .html, or .pdf; discardVba explicitly permits removing VBA when saving .xlsx/.xltx)", has_doc, save_as),
         cmd!(query "file.saveBytes", "Encode Workbook", [], None, "{format?: xlsx|xlsm|xltx|xltm|csv|tsv|json|html, discardVba?: bool} → {base64}", has_doc, save_bytes),
@@ -147,10 +147,11 @@ fn switch_to_open(s: &mut Session, path: &str) -> Option<Json> {
 }
 
 fn open(s: &mut Session, p: &Json) -> Result<Json> {
+    let copy = bool_param(p, "copy").unwrap_or(false);
     let (name, bytes) = if let Some(b) = str_param(p, "base64") {
         (str_param(p, "name").unwrap_or("Book.xlsx").to_string(), crate::io::base64_decode(b).ok_or_else(|| bad("file.open", "invalid base64"))?)
     } else if let Some(path) = str_param(p, "path") {
-        if let Some(open) = switch_to_open(s, path) {
+        if !copy && let Some(open) = switch_to_open(s, path) {
             return Ok(open);
         }
         (path.to_string(), crate::io::read_file(path)?)
@@ -160,29 +161,39 @@ fn open(s: &mut Session, p: &Json) -> Result<Json> {
     };
     let loaded = load(&name, &bytes, p)?;
     drop(bytes);
-    adopt_loaded(s, loaded)
+    adopt_loaded(s, loaded, copy)
 }
 
-/// `file.adopt {path, token?}`: adds the workbook staged with [`Session::stage_loaded`]. Without
+/// `file.adopt {path, token?, copy?}`: adds the workbook staged with [`Session::stage_loaded`]. Without
 /// it (a replayed journal) the file is read as `file.open` reads it.
 fn adopt(s: &mut Session, p: &Json) -> Result<Json> {
     let path = str_param(p, "path").ok_or_else(|| bad("file.adopt", "missing `path`"))?;
     let staged = p.get("token").and_then(Json::as_u64).and_then(|t| s.take_loaded(t)).filter(|f| f.name == path);
-    if let Some(open) = switch_to_open(s, path) {
+    let copy = bool_param(p, "copy").unwrap_or(false);
+    if !copy && let Some(open) = switch_to_open(s, path) {
         return Ok(open);
     }
     let loaded = match staged {
         Some(f) => f,
         None => read_workbook_file(path)?,
     };
-    adopt_loaded(s, loaded)
+    adopt_loaded(s, loaded, copy)
 }
 
-fn adopt_loaded(s: &mut Session, f: LoadedFile) -> Result<Json> {
-    let LoadedFile { doc, warnings, .. } = f;
+/// Adds the workbook read. A `copy` is a new workbook with the file's contents: it has no file of
+/// its own, so Save asks for one and the original stays as it is.
+fn adopt_loaded(s: &mut Session, f: LoadedFile, copy: bool) -> Result<Json> {
+    let LoadedFile { mut doc, warnings, .. } = f;
+    if copy {
+        doc.path = None;
+        doc.content_kind = None;
+    }
     // Replace an untouched blank Book1 like Excel does.
     if only_untouched_blank(s) {
         s.close_document(0);
+    }
+    if copy {
+        doc.title = s.next_title();
     }
     let i = s.add_document(doc);
     // What needs no answer (decrypted, macros kept) is for the info bar, not a message box.
