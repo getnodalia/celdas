@@ -97,8 +97,7 @@ impl ZoomView {
 /// selects Custom; Fit selection zooms so the selected cells fill the grid.
 pub(super) fn zoom(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
     let language = crate::i18n::current(ui.ctx());
-    let size = egui::TextStyle::Body.resolve(ui.style()).size;
-    let look = Look { tokens: crate::theme::Tokens::get(ui.ctx()), size };
+    let look = Look::of(ui);
     let kept = app.zoom_view.take().filter(|v| v.look == look && v.language == language && still_shown(ui, v.shown));
     let mut view = kept.unwrap_or_else(|| Box::new(ZoomView::new(look, language, percent_of(d))));
     view.shown = this_pass(ui);
