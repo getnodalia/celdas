@@ -2,6 +2,7 @@
 
 use egui::Color32;
 use egui::style::WidgetVisuals;
+use nodui_kit_core::event::Cursor;
 use nodui_kit_core::field::{FieldColors, TextField};
 use nodui_kit_core::geometry::{Point, Rect, Size};
 use nodui_kit_core::overlay::{OverlayKind, Placement};
@@ -10,7 +11,7 @@ use nodui_kit_core::scene::TextStyle as KitStyle;
 use nodui_kit_core::scene::{Align as Aligned, Color, Direction, Painter, Paragraph, Stroke, TextStyle};
 use nodui_kit_core::view::{
     Align, FrameStyle, PressState, View, button, canvas, column_with, empty, frame, menu_item, number_field, popup, radio, row_with, sized, stack,
-    styled_text, toggle,
+    styled_text, toggle, with_cursor,
 };
 
 use crate::theme::Tokens;
@@ -110,6 +111,8 @@ pub(crate) struct Look {
     picked: Color32,
     /// What a box to search in says it is for.
     weak: Color32,
+    /// The text cursor of a box.
+    caret: Color32,
 }
 
 fn color(c: Color32) -> Color {
@@ -132,6 +135,7 @@ impl Look {
             chosen: visuals.selection.stroke.color,
             picked: visuals.selection.bg_fill,
             weak: visuals.weak_text_color(),
+            caret: visuals.text_cursor.stroke.color,
         }
     }
 
@@ -392,6 +396,33 @@ impl Look {
         })
     }
 
+    /// A link, as egui draws it: its name in the strong ink, underlined in `line` while the
+    /// pointer or the keyboard is on it.
+    pub fn link(self, label: &str, size: Size, line: Color32, on_press: impl Fn() + 'static) -> View {
+        let name: std::rc::Rc<str> = label.into();
+        let width = self.marks[1].fg_stroke.width;
+        let link = button(label, on_press, move |state| {
+            canvas("", size, move |painter, size| {
+                let words = painter.lay(&Paragraph {
+                    text: &name,
+                    size: self.size,
+                    face: crate::ink::face(&egui::FontId::proportional(self.size)),
+                    wrap_width: f32::INFINITY,
+                    align: Aligned::Start,
+                    direction: Direction::Auto,
+                });
+                let bounds = words.bounds();
+                let top = (size.height - bounds.height()) / 2.0;
+                if state.hovered.get() || state.focused.get() {
+                    let under = top + bounds.height() - width / 2.0;
+                    painter.fill(Rect::new(0.0, under - width / 2.0, bounds.width(), under + width / 2.0), 0.0, color(line));
+                }
+                painter.laid(Point::new(0.0, top), 0.0, words, color(self.strong));
+            })
+        });
+        with_cursor(Cursor::Hand, link)
+    }
+
     /// A tick box of a list, as egui draws it: `wide` across and `tall` high, its name on as many
     /// lines as it takes, with a dash while `mixed`.
     pub fn entry(self, label: &str, checked: Signal<bool>, mixed: Signal<bool>, wide: f32, tall: f32) -> View {
@@ -460,6 +491,11 @@ impl Look {
         sized(Some(size.width), Some(size.height), self.boxed(hint, text, size.width, true, None, 0, hint))
     }
 
+    /// A box like [`search`](Self::search) that waits to be clicked.
+    pub fn reply(self, hint: &str, text: Signal<String>, size: Size) -> View {
+        sized(Some(size.width), Some(size.height), self.boxed(hint, text, size.width, false, None, 0, hint))
+    }
+
     /// A box for a text of several lines, [`AREA`] high.
     pub fn area(self, label: &str, text: Signal<String>, wide: f32, first: bool) -> View {
         self.boxed(label, text, wide, first, None, AREA_ROWS, "")
@@ -482,7 +518,7 @@ impl Look {
                 hint: color(if hint.is_empty() { t.text_dim } else { self.weak }),
                 selection: color(t.accent_soft),
                 selected_text: Some(color(self.chosen)),
-                caret: color(t.text),
+                caret: color(self.caret),
             })
             .padding(Point::new(if hint.is_empty() { 4.0 } else { 5.5 }, 2.0));
         let field = if first { field.autofocus() } else { field };

@@ -6,7 +6,7 @@ use serde_json::{Value as Json, json};
 use celdas_engine::model::{ObjKind, ObjRef};
 
 use crate::SheetApp;
-use crate::grid::button_strip;
+use crate::grid::{button_strip, search_box};
 use crate::theme::{self, Tokens};
 
 mod chart_axes;
@@ -74,14 +74,18 @@ fn comments(app: &mut SheetApp, ui: &mut Ui) {
         ui.label(egui::RichText::new(crate::i18n::ui_tr(ui, "No comments on this sheet yet. Select a cell and choose New Comment.")).italics());
     }
     let t = crate::theme::Tokens::get(ui.ctx());
+    let mut kept = std::mem::take(&mut app.comment_cards);
+    kept.retain(|cell, _| list.iter().any(|(shown, _)| shown == cell));
     for (cell, c) in list {
+        let card = kept.entry(cell.clone()).or_default();
         egui::Frame::NONE.fill(theme::ndl(theme::palette_of(&t).control_bg)).corner_radius(8.0).inner_margin(10.0).show(ui, |ui| {
             // The card has the fill controls have on the pane, so on it they take the pane's.
             ui.visuals_mut().widgets.inactive.weak_bg_fill = t.ribbon;
             ui.visuals_mut().extreme_bg_color = t.ribbon;
             ui.set_width(ui.available_width());
             ui.horizontal_wrapped(|ui| {
-                if ui.link(egui::RichText::new(&cell).strong()).clicked() {
+                let link = ui.scope_id().with(("comment_cell", &cell));
+                if button_strip::show(&mut card.cell, ui, link, vec![(cell.clone(), false)], button_strip::Shape::Link).is_some() {
                     let _ = app.run("selection.set", json!({"cell": cell}));
                     app.grid.ensure_visible = true;
                 }
@@ -96,18 +100,18 @@ fn comments(app: &mut SheetApp, ui: &mut Ui) {
             }
             let key = egui::Id::unique(("reply", &cell));
             let mut draft: String = ui.ctx().data_mut(|m| m.get_temp(key)).unwrap_or_default();
-            let r = ui.add(egui::TextEdit::singleline(&mut draft).hint_text(crate::i18n::ui_tr(ui, "Reply…")).desired_width(ui.available_width()));
-            let mut send = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-            // Wrapped: a row wider than the card pushes the resizable pane wider every frame.
-            ui.horizontal_wrapped(|ui| {
-                send |= ui.small_button(crate::i18n::ui_tr(ui, "Send")).clicked();
-                if ui.small_button(crate::i18n::ui_tr(ui, if c.resolved { "Reopen" } else { "Resolve" })).clicked() {
-                    app.run_or_alert("review.resolveComment", json!({"cell": cell, "resolved": !c.resolved}));
-                }
-                if ui.small_button(crate::i18n::ui_tr(ui, "Delete")).clicked() {
-                    app.run_or_alert("review.deleteComment", json!({"cell": cell}));
-                }
-            });
+            let hint = crate::i18n::ui_tr(ui, "Reply…").to_string();
+            let mut send = search_box::reply(&mut card.reply, ui, key.with("box"), &hint, &mut draft);
+            // They wrap: a line wider than the card would push the resizable pane wider every frame.
+            let resolve = if c.resolved { "Reopen" } else { "Resolve" };
+            let names = ["Send", resolve, "Delete"].map(|name| (crate::i18n::ui_tr(ui, name).to_string(), false)).to_vec();
+            let buttons = ui.scope_id().with(("comment_buttons", &cell));
+            match button_strip::show(&mut card.buttons, ui, buttons, names, button_strip::Shape::Small) {
+                Some(0) => send = true,
+                Some(1) => app.run_or_alert("review.resolveComment", json!({"cell": cell, "resolved": !c.resolved})),
+                Some(2) => app.run_or_alert("review.deleteComment", json!({"cell": cell})),
+                _ => {}
+            }
             if send && !draft.is_empty() {
                 app.run_or_alert("review.replyComment", json!({"cell": cell, "text": draft}));
                 draft.clear();
@@ -116,6 +120,15 @@ fn comments(app: &mut SheetApp, ui: &mut Ui) {
         });
         ui.add_space(6.0);
     }
+    app.comment_cards = kept;
+}
+
+/// The controls of a comment's card, kept from one pass to the next.
+#[derive(Default)]
+pub(crate) struct CommentCard {
+    cell: Option<Box<button_strip::ButtonStrip>>,
+    reply: Option<Box<search_box::SearchBox>>,
+    buttons: Option<Box<button_strip::ButtonStrip>>,
 }
 
 /// Adds the active cell, lists watch values and formulas, and removes watched entries.

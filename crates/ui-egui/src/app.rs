@@ -51,6 +51,7 @@ impl SheetApp {
             filter_search: None,
             object_list: None,
             watch_add: None,
+            comment_cards: Default::default(),
             watch_table: None,
             backstage: None,
             starting: false,

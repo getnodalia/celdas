@@ -21,6 +21,7 @@ mod chart_resize;
 mod chart_source_layering;
 mod choice_dialogs;
 mod clipboard;
+mod comment_cards;
 mod comments_pane;
 mod commit_after_pointing;
 mod committed_text_fields;
