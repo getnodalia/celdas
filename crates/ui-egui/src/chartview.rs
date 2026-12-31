@@ -7,9 +7,11 @@ use celdas_chart::{HAlign, Prim, VAlign};
 use celdas_engine::model::{Anchor, ObjKind, ObjRef, ShapeKind, Sheet, Workbook};
 use egui::epaint::{PathShape, PathStroke};
 use egui::{Align2, Color32, FontId, Painter, Pos2, Rect, Stroke, StrokeKind, pos2, vec2};
+use nodui_kit_core::scene::{Align, Color, Direction, Paragraph, Stroke as Pen};
 
 use crate::SheetApp;
 use crate::grid::Geo;
+use crate::ink::{self, ink};
 use crate::theme::{self, Tokens};
 
 fn rgba(c: [u8; 4]) -> Color32 {
@@ -45,108 +47,111 @@ pub fn paint_chart(p: &Painter, rect: Rect, wb: &Workbook, sheet: usize, chart: 
 
 /// Paints chart primitives at `origin`, scaled by `z`.
 pub fn paint_prims(p: &Painter, origin: Pos2, prims: &[Prim], z: f32) {
+    ink(p, |k| {
+        for prim in prims {
+            paint_prim(k, origin, prim, z);
+        }
+    });
+}
+
+fn paint_prim(k: &mut nodui_kit_core::scene::Painter, origin: Pos2, prim: &Prim, z: f32) {
     let pt = |x: f32, y: f32| pos2(origin.x + x * z, origin.y + y * z);
-    for prim in prims {
-        match prim {
-            Prim::Rect { x, y, w, h, fill, stroke, radius } => {
-                let r = Rect::from_min_size(pt(*x, *y), vec2(w * z, h * z));
-                if let Some(f) = fill {
-                    p.rect_filled(r, radius * z, rgba(*f));
-                }
-                if let Some((c, wd)) = stroke {
-                    p.rect_stroke(r, radius * z, Stroke::new(wd * z.max(0.5), rgba(*c)), StrokeKind::Inside);
-                }
+    let points = |v: &[Pos2]| v.iter().copied().map(ink::point).collect::<Vec<_>>();
+    let pen = |width: f32, c: [u8; 4]| Pen { width: width * z.max(0.5), color: ink::color(rgba(c)) };
+    let none = Color::TRANSPARENT;
+    match prim {
+        Prim::Rect { x, y, w, h, fill, stroke, radius } => {
+            let r = Rect::from_min_size(pt(*x, *y), vec2(w * z, h * z));
+            if let Some(f) = fill {
+                ink::fill(k, r, radius * z, rgba(*f));
             }
-            Prim::Line { pts, color, width, dash } => {
-                let v: Vec<Pos2> = pts.iter().map(|q| pt(q[0], q[1])).collect();
-                if v.len() < 2 {
-                    continue;
-                }
-                if *dash {
-                    p.extend(egui::Shape::dashed_line(&v, Stroke::new(width * z.max(0.5), rgba(*color)), 4.0 * z, 3.0 * z));
+            if let Some((c, wd)) = stroke {
+                k.border(ink::area(r), radius * z, pen(*wd, *c));
+            }
+        }
+        Prim::Line { pts, color, width, dash } => {
+            let v: Vec<Pos2> = pts.iter().map(|q| pt(q[0], q[1])).collect();
+            if v.len() < 2 {
+                return;
+            }
+            if *dash {
+                k.dashed_path(&points(&v), pen(*width, *color), 4.0 * z, 3.0 * z, 0.0);
+            } else {
+                k.path(points(&v), false, none, pen(*width, *color));
+            }
+        }
+        Prim::Polygon { pts, fill, stroke } => {
+            let v: Vec<Pos2> = pts.iter().map(|q| pt(q[0], q[1])).collect();
+            if v.len() < 3 {
+                return;
+            }
+            // Polygons may be concave (areas): filled as they are when convex, else as triangles.
+            if is_convex(&v) {
+                k.path(points(&v), true, ink::color(rgba(*fill)), Pen::default());
+            } else {
+                let mesh = area_mesh(&v, rgba(*fill));
+                let vertices: Vec<Pos2> = mesh.vertices.iter().map(|q| q.pos).collect();
+                let corners: Vec<[u32; 3]> = mesh.indices.chunks_exact(3).filter_map(|c| c.try_into().ok()).collect();
+                k.triangles(points(&vertices), corners, ink::color(rgba(*fill)));
+            }
+            if let Some((c, w)) = stroke {
+                k.path(points(&v), true, none, pen(*w, *c));
+            }
+        }
+        Prim::Wedge { cx, cy, r_outer, r_inner, a0, a1, fill, stroke } => {
+            let c = pt(*cx, *cy);
+            let steps = (((a1 - a0).abs() / 0.05).ceil() as usize).clamp(2, 400);
+            let at = |a: f32, r: f32| pos2(c.x + r * z * a.sin(), c.y - r * z * a.cos());
+            let angle = |i: usize| a0 + (a1 - a0) * i as f32 / steps as f32;
+            let vertices: Vec<Pos2> =
+                (0..=steps).flat_map(|i| [at(angle(i), *r_outer), if *r_inner > 0.0 { at(angle(i), *r_inner) } else { c }]).collect();
+            let corners: Vec<[u32; 3]> = (0..steps as u32).flat_map(|i| [[i * 2, i * 2 + 1, i * 2 + 2], [i * 2 + 1, i * 2 + 3, i * 2 + 2]]).collect();
+            k.triangles(points(&vertices), corners, ink::color(rgba(*fill)));
+            if let Some((sc, w)) = stroke {
+                let mut outline: Vec<Pos2> = (0..=steps).map(|i| at(angle(i), *r_outer)).collect();
+                if *r_inner > 0.0 {
+                    outline.extend((0..=steps).rev().map(|i| at(angle(i), *r_inner)));
                 } else {
-                    p.add(PathShape::line(v, PathStroke::new(width * z.max(0.5), rgba(*color))));
+                    outline.push(c);
                 }
+                k.path(points(&outline), true, none, pen(*w, *sc));
             }
-            Prim::Polygon { pts, fill, stroke } => {
-                let v: Vec<Pos2> = pts.iter().map(|q| pt(q[0], q[1])).collect();
-                if v.len() < 3 {
-                    continue;
-                }
-                // Polygons may be concave (areas): triangulate as a fan from the first point
-                // when convex, else draw through a mesh of the closed path.
-                let shape = PathShape { points: v.clone(), closed: true, fill: rgba(*fill), stroke: PathStroke::NONE };
-                if is_convex(&v) {
-                    p.add(shape);
-                } else {
-                    p.add(egui::Shape::mesh(area_mesh(&v, rgba(*fill))));
-                }
-                if let Some((c, w)) = stroke {
-                    p.add(PathShape::closed_line(v, PathStroke::new(w * z.max(0.5), rgba(*c))));
-                }
+        }
+        Prim::Circle { cx, cy, r, fill, stroke } => {
+            if let Some(f) = fill {
+                k.circle(ink::point(pt(*cx, *cy)), r * z, ink::color(rgba(*f)));
             }
-            Prim::Wedge { cx, cy, r_outer, r_inner, a0, a1, fill, stroke } => {
-                let c = pt(*cx, *cy);
-                let steps = (((a1 - a0).abs() / 0.05).ceil() as usize).clamp(2, 400);
-                let at = |a: f32, r: f32| pos2(c.x + r * z * a.sin(), c.y - r * z * a.cos());
-                let mut mesh = egui::Mesh::default();
-                let col = rgba(*fill);
-                for i in 0..=steps {
-                    let a = a0 + (a1 - a0) * i as f32 / steps as f32;
-                    mesh.colored_vertex(at(a, *r_outer), col);
-                    mesh.colored_vertex(if *r_inner > 0.0 { at(a, *r_inner) } else { c }, col);
-                }
-                for i in 0..steps as u32 {
-                    let b = i * 2;
-                    mesh.add_triangle(b, b + 1, b + 2);
-                    mesh.add_triangle(b + 1, b + 3, b + 2);
-                }
-                p.add(egui::Shape::mesh(mesh));
-                if let Some((sc, w)) = stroke {
-                    let mut outline: Vec<Pos2> = (0..=steps).map(|i| at(a0 + (a1 - a0) * i as f32 / steps as f32, *r_outer)).collect();
-                    if *r_inner > 0.0 {
-                        outline.extend((0..=steps).rev().map(|i| at(a0 + (a1 - a0) * i as f32 / steps as f32, *r_inner)));
-                    } else {
-                        outline.push(c);
-                    }
-                    p.add(PathShape::closed_line(outline, PathStroke::new(w * z.max(0.5), rgba(*sc))));
-                }
+            if let Some((c, w)) = stroke {
+                k.ring(ink::point(pt(*cx, *cy)), r * z, pen(*w, *c));
             }
-            Prim::Circle { cx, cy, r, fill, stroke } => {
-                if let Some(f) = fill {
-                    p.circle_filled(pt(*cx, *cy), r * z, rgba(*f));
-                }
-                if let Some((c, w)) = stroke {
-                    p.circle_stroke(pt(*cx, *cy), r * z, Stroke::new(w * z.max(0.5), rgba(*c)));
-                }
-            }
-            Prim::Text { x, y, text, size, color, bold, align, valign, rotation } => {
-                let font: FontId = if *bold { theme::ui_bold(size * z) } else { theme::ui_font(size * z) };
-                let galley = p.layout_no_wrap(text.clone(), font, rgba(*color));
-                let sz = galley.size();
-                let ax = match align {
-                    HAlign::Left => 0.0,
-                    HAlign::Center => 0.5,
-                    HAlign::Right => 1.0,
-                };
-                let ay = match valign {
-                    VAlign::Top => 0.0,
-                    VAlign::Middle => 0.5,
-                    VAlign::Bottom => 1.0,
-                };
-                let anchor = pt(*x, *y);
-                if *rotation == 0.0 {
-                    p.galley(pos2(anchor.x - sz.x * ax, anchor.y - sz.y * ay), galley, rgba(*color));
-                } else {
-                    // Rotate about the anchor: offset the galley origin by the rotated alignment.
-                    let (s, c) = rotation.sin_cos();
-                    let off = vec2(-sz.x * ax, -sz.y * ay);
-                    let rot = vec2(off.x * c - off.y * s, off.x * s + off.y * c);
-                    let mut shape = egui::epaint::TextShape::new(anchor + rot, galley, rgba(*color));
-                    shape.angle = *rotation;
-                    p.add(shape);
-                }
-            }
+        }
+        Prim::Text { x, y, text, size, color, bold, align, valign, rotation } => {
+            let font: FontId = if *bold { theme::ui_bold(size * z) } else { theme::ui_font(size * z) };
+            let laid = k.lay(&Paragraph {
+                text,
+                size: font.size,
+                face: ink::face(&font),
+                wrap_width: f32::INFINITY,
+                align: Align::Start,
+                direction: Direction::Auto,
+            });
+            let bounds = laid.bounds();
+            let sz = vec2(bounds.max.x - bounds.min.x, bounds.max.y - bounds.min.y);
+            let ax = match align {
+                HAlign::Left => 0.0,
+                HAlign::Center => 0.5,
+                HAlign::Right => 1.0,
+            };
+            let ay = match valign {
+                VAlign::Top => 0.0,
+                VAlign::Middle => 0.5,
+                VAlign::Bottom => 1.0,
+            };
+            // Rotate about the anchor: offset the text's origin by the rotated alignment.
+            let (s, c) = rotation.sin_cos();
+            let off = vec2(-sz.x * ax, -sz.y * ay);
+            let rot = if *rotation == 0.0 { off } else { vec2(off.x * c - off.y * s, off.x * s + off.y * c) };
+            k.laid(ink::point(pt(*x, *y) + rot), *rotation, laid, ink::color(rgba(*color)));
         }
     }
 }
