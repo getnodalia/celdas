@@ -1,0 +1,153 @@
+//! Single controls of a pane, drawn with Nodui's own components where egui's layout puts them.
+
+use std::collections::HashMap;
+
+use nodui_kit_core::geometry::Size;
+use nodui_kit_core::reactive::Signal;
+use nodui_kit_core::view::{View, enabled, sized};
+
+use crate::own::{Look, still_shown, this_pass};
+
+/// The controls kept from one pass to the next, by the id each is drawn with.
+pub(crate) type Controls = HashMap<egui::Id, Box<Control>>;
+
+/// What a control was built from: a change of any of it builds it again.
+#[derive(PartialEq)]
+struct Shape {
+    name: String,
+    look: Look,
+    size: egui::Vec2,
+    enabled: bool,
+}
+
+/// One control and what it says.
+pub(crate) struct Control {
+    host: nodui_kit_egui::Host,
+    shape: Shape,
+    on: Signal<bool>,
+    pressed: Signal<bool>,
+    text: Signal<String>,
+    shown: (egui::ViewportId, u64),
+}
+
+/// Shows the control kept under `id`, building it with `view` when there is none or it changed.
+fn keep<'a>(
+    kept: &'a mut Controls,
+    ui: &egui::Ui,
+    id: egui::Id,
+    shape: Shape,
+    view: impl FnOnce(&Signal<bool>, &Signal<bool>, &Signal<String>) -> View,
+) -> &'a mut Control {
+    let fits = kept.get(&id).is_some_and(|c| c.shape == shape && still_shown(ui, c.shown));
+    let control = match kept.entry(id) {
+        std::collections::hash_map::Entry::Occupied(entry) if fits => entry.into_mut(),
+        entry => {
+            let (on, pressed, text) = (Signal::new(false), Signal::new(false), Signal::new(String::new()));
+            let view = view(&on, &pressed, &text);
+            let view = if shape.enabled { view } else { enabled(false, view) };
+            let control = Box::new(Control { host: nodui_kit_egui::Host::new(view), shape, on, pressed, text, shown: (egui::ViewportId::ROOT, 0) });
+            match entry {
+                std::collections::hash_map::Entry::Occupied(mut entry) => {
+                    entry.insert(control);
+                    entry.into_mut()
+                }
+                std::collections::hash_map::Entry::Vacant(entry) => entry.insert(control),
+            }
+        }
+    };
+    control.shown = this_pass(ui);
+    control
+}
+
+fn galley_size(ui: &egui::Ui, text: &str) -> egui::Vec2 {
+    let font = egui::TextStyle::Button.resolve(ui.style());
+    ui.fonts_mut(|f| f.layout_no_wrap(text.to_string(), font, egui::Color32::WHITE)).size()
+}
+
+impl Control {
+    /// Draws it and says whether it was pressed.
+    fn pressed(&mut self, ui: &mut egui::Ui, id: egui::Id) -> bool {
+        self.host.show_as(ui, id, self.shape.size);
+        let pressed = self.pressed.get();
+        if pressed {
+            self.pressed.set(false);
+            ui.ctx().request_repaint();
+        }
+        pressed
+    }
+}
+
+/// One of a row of choices, lit while it is the current one. Says whether it was chosen.
+pub(crate) fn choice(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name: &str, on: bool) -> bool {
+    let padding = ui.spacing().button_padding;
+    let words = galley_size(ui, name);
+    let size = egui::vec2(words.x + 2.0 * padding.x, (words.y + 2.0 * padding.y).max(ui.spacing().interact_size.y));
+    let look = Look::of(ui);
+    let shape = Shape { name: name.to_string(), look, size, enabled: true };
+    let control = keep(kept, ui, id, shape, |is_on, pressed, _| {
+        let pressed = pressed.clone();
+        look.choice_of(name, Size::new(size.x, size.y), padding.x, is_on.clone(), move || pressed.set(true))
+    });
+    control.on.set(on);
+    control.pressed(ui, id)
+}
+
+/// A button as low as its name. Says whether it was pressed.
+pub(crate) fn small(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name: &str) -> bool {
+    let padding = ui.spacing().button_padding;
+    let words = galley_size(ui, name);
+    let size = egui::vec2(words.x + 2.0 * padding.x, words.y);
+    let look = Look::of(ui);
+    let shape = Shape { name: name.to_string(), look, size, enabled: true };
+    let control = keep(kept, ui, id, shape, |_, pressed, _| {
+        let pressed = pressed.clone();
+        look.button(name, Size::new(size.x, size.y), None, Signal::new(false), move || pressed.set(true))
+    });
+    control.pressed(ui, id)
+}
+
+/// A tick box with its name. Says whether it was switched, leaving the new state in `value`.
+pub(crate) fn tick(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name: &str, value: &mut bool, usable: bool) -> bool {
+    let spacing = ui.spacing();
+    let (mark, gap, tall) = (spacing.icon_width, spacing.icon_spacing, spacing.interact_size.y);
+    let words = galley_size(ui, name);
+    let size = egui::vec2((mark + gap + words.x).ceil() + 1.0, tall.max(words.y));
+    let look = Look::of(ui);
+    let shape = Shape { name: name.to_string(), look, size, enabled: usable };
+    let control = keep(kept, ui, id, shape, |on, _, _| look.entry(name, on.clone(), Signal::new(false), size.x, size.y));
+    control.on.set(*value);
+    control.host.show_as(ui, id, size);
+    let now = control.on.get();
+    if now == *value {
+        return false;
+    }
+    *value = now;
+    ui.ctx().request_repaint();
+    true
+}
+
+/// A box holding `current` that says what was written when the writing ends: on Enter or when the
+/// keyboard goes elsewhere, not on Escape. `name` is what it is for.
+pub(crate) fn committed(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, current: &str, width: Option<f32>, name: &str) -> Option<String> {
+    let width = width.unwrap_or(ui.spacing().text_edit_width);
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    let tall = (ui.fonts_mut(|f| f.row_height(&font)) + 4.0).max(ui.spacing().interact_size.y);
+    let size = egui::vec2(width.min(ui.available_width()), tall);
+    let look = Look::of(ui);
+    let shape = Shape { name: name.to_string(), look, size, enabled: true };
+    let control = keep(kept, ui, id, shape, |_, _, text| sized(Some(size.x), Some(size.y), look.pane_box(name, text.clone(), size.x)));
+    // Read on both sides of drawing it: egui takes the keyboard away on a click elsewhere while
+    // the box is being drawn.
+    let focused = ui.memory(|m| m.has_focus(id));
+    let had = focused || ui.memory(|m| m.had_focus_last_frame(id));
+    if !had && control.text.get() != current {
+        control.text.set(current.to_string());
+    }
+    control.host.show_as(ui, id, size);
+    if focused && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+        ui.memory_mut(|m| m.surrender_focus(id));
+        return Some(control.text.get());
+    }
+    let lost = had && !ui.memory(|m| m.has_focus(id));
+    (lost && !ui.input(|i| i.key_pressed(egui::Key::Escape))).then(|| control.text.get())
+}

@@ -6,7 +6,7 @@ use serde_json::{Value as Json, json};
 use celdas_engine::model::{ObjKind, ObjRef};
 
 use crate::SheetApp;
-use crate::grid::{button_strip, search_box};
+use crate::grid::{button_strip, search_box, single};
 use crate::theme::{self, Tokens};
 
 mod chart_axes;
@@ -196,6 +196,12 @@ fn selection(app: &mut SheetApp, ui: &mut Ui) {
 
 /// Draws the chart format pane: title, type, legend, elements/axis titles, series colors, palettes/layouts and size.
 fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
+    let mut kept = std::mem::take(&mut app.pane_controls);
+    chart_sections(app, ui, &mut kept);
+    app.pane_controls = kept;
+}
+
+fn chart_sections(app: &mut SheetApp, ui: &mut Ui, kept: &mut single::Controls) {
     let Some(id) = app.selected_chart() else {
         ui.label(egui::RichText::new(crate::i18n::ui_tr(ui, "Select a chart to format it.")).italics());
         return;
@@ -208,9 +214,8 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
     let lang = crate::i18n::current(ui.ctx());
     ui.collapsing(crate::i18n::ui_tr(ui, "Chart Title"), |ui| {
         let field = egui::Id::unique(("celdas.chart_title", id));
-        if let Some(title) =
-            crate::widgets::committed_text_named(ui, field, chart.title.as_deref().unwrap_or(""), None, crate::i18n::ui_tr(ui, "Chart Title"))
-        {
+        let name = crate::i18n::ui_tr(ui, "Chart Title");
+        if let Some(title) = single::committed(kept, ui, field, chart.title.as_deref().unwrap_or(""), None, name) {
             app.run_or_alert("chart.set", json!({"chart": id, "title": title}));
         }
     });
@@ -234,7 +239,7 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
                 ("Radar", "radar", ""),
             ] {
                 let cur = chart.kind == celdas_engine::cmd::insert::chart_kind(k, s);
-                if ui.selectable_label(cur, crate::i18n::ui_tr(ui, l)).clicked() {
+                if single::choice(kept, ui, ui.scope_id().with(("chart_type", l)), crate::i18n::ui_tr(ui, l), cur) {
                     app.run_or_alert("chart.set", json!({"chart": id, "type": k, "subtype": s}));
                 }
             }
@@ -258,7 +263,7 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
         ui.horizontal(|ui| {
             for (l, v) in [("None", "none"), ("Bottom", "bottom"), ("Top", "top"), ("Left", "left"), ("Right", "right")] {
                 let cur = format!("{:?}", chart.legend).eq_ignore_ascii_case(v);
-                if ui.selectable_label(cur, crate::i18n::ui_tr(ui, l)).clicked() {
+                if single::choice(kept, ui, ui.scope_id().with(("chart_legend", v)), crate::i18n::ui_tr(ui, l), cur) {
                     app.run_or_alert("chart.set", json!({"chart": id, "legend": v}));
                 }
             }
@@ -266,18 +271,18 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
     });
     ui.collapsing(crate::i18n::ui_tr(ui, "Elements"), |ui| {
         let mut dl = chart.data_labels;
-        if ui.checkbox(&mut dl, crate::i18n::ui_tr(ui, "Data Labels")).changed() {
+        if single::tick(kept, ui, ui.scope_id().with("dataLabels"), crate::i18n::ui_tr(ui, "Data Labels"), &mut dl, true) {
             app.run_or_alert("chart.set", json!({"chart": id, "dataLabels": dl}));
         }
         let mut gl = chart.gridlines;
-        if ui.checkbox(&mut gl, crate::i18n::ui_tr(ui, "Gridlines")).changed() {
+        if single::tick(kept, ui, ui.scope_id().with("gridlines"), crate::i18n::ui_tr(ui, "Gridlines"), &mut gl, true) {
             app.run_or_alert("chart.set", json!({"chart": id, "gridlines": gl}));
         }
         ui.horizontal(|ui| {
             let name = crate::i18n::ui_tr(ui, "Horizontal axis title:");
             ui.label(name);
             let field = egui::Id::unique(("celdas.chart_x_title", id));
-            if let Some(xt) = crate::widgets::committed_text_named(ui, field, chart.x_title.as_deref().unwrap_or(""), None, name) {
+            if let Some(xt) = single::committed(kept, ui, field, chart.x_title.as_deref().unwrap_or(""), None, name) {
                 app.run_or_alert("chart.set", json!({"chart": id, "xTitle": if xt.is_empty() { Json::Null } else { json!(xt) }}));
             }
         });
@@ -285,16 +290,16 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
             let name = crate::i18n::ui_tr(ui, "Vertical axis title:");
             ui.label(name);
             let field = egui::Id::unique(("celdas.chart_y_title", id));
-            if let Some(yt) = crate::widgets::committed_text_named(ui, field, chart.y_title.as_deref().unwrap_or(""), None, name) {
+            if let Some(yt) = single::committed(kept, ui, field, chart.y_title.as_deref().unwrap_or(""), None, name) {
                 app.run_or_alert("chart.set", json!({"chart": id, "yTitle": if yt.is_empty() { Json::Null } else { json!(yt) }}));
             }
         });
     });
-    chart_axes::show(app, ui, &chart);
+    chart_axes::show(app, ui, &chart, kept);
     ui.collapsing(crate::i18n::ui_tr(ui, "Data Table"), |ui| {
         let supported = chart.supports_data_table();
         let mut on = chart.data_table.is_some();
-        if ui.add_enabled(supported, egui::Checkbox::new(&mut on, crate::i18n::ui_tr(ui, "Show Data Table"))).changed() {
+        if single::tick(kept, ui, ui.scope_id().with("dataTable"), crate::i18n::ui_tr(ui, "Show Data Table"), &mut on, supported) {
             app.run_or_alert("chart.set", json!({"chart": id, "dataTable": on}));
         }
         if !supported {
@@ -307,7 +312,7 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
                 ("Vertical Borders", "dataTableVerticalBorder", table.vertical_border),
                 ("Outline", "dataTableOutline", table.outline),
             ] {
-                if ui.checkbox(&mut value, crate::i18n::ui_tr(ui, label)).changed() {
+                if single::tick(kept, ui, ui.scope_id().with(key), crate::i18n::ui_tr(ui, label), &mut value, true) {
                     app.run_or_alert("chart.set", json!({"chart": id, key: value}));
                 }
             }

@@ -39,6 +39,7 @@ mod quadrant;
 pub(crate) mod search_box;
 mod selection;
 mod show;
+pub(crate) mod single;
 mod tables;
 
 pub(crate) use cell_paint::paint_border;

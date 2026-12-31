@@ -11,7 +11,7 @@ use nodui_kit_core::scene::TextStyle as KitStyle;
 use nodui_kit_core::scene::{Align as Aligned, Color, Direction, Painter, Paragraph, Stroke, TextStyle};
 use nodui_kit_core::view::{
     Align, FrameStyle, PressState, View, button, canvas, column_with, empty, frame, menu_item, number_field, popup, radio, row_with, sized, stack,
-    styled_text, toggle, with_cursor,
+    styled_text, toggle, toggle_button, with_cursor,
 };
 
 use crate::theme::Tokens;
@@ -362,8 +362,20 @@ impl Look {
     /// the pointer or the keyboard is on it, and names itself from its left edge; `on` paints it as
     /// the chosen one.
     pub fn button(self, label: &str, size: Size, flat: Option<f32>, on: Signal<bool>, on_press: impl Fn() + 'static) -> View {
+        self.pressable(label, size, flat, on, move |face| button(label, on_press, face))
+    }
+
+    /// How [`button`](Self::button) looks, on whatever `wrap` makes of it.
+    fn pressable(
+        self,
+        label: &str,
+        size: Size,
+        flat: Option<f32>,
+        on: Signal<bool>,
+        wrap: impl FnOnce(Box<dyn FnOnce(PressState) -> View>) -> View,
+    ) -> View {
         let name: std::rc::Rc<str> = label.into();
-        button(label, on_press, move |state| {
+        wrap(Box::new(move |state: PressState| {
             canvas("", size, move |painter, size| {
                 let (hovered, held) = (state.hovered.get(), state.pressed.get() || state.focused.get());
                 let on = on.get();
@@ -393,7 +405,12 @@ impl Look {
                 let ink = if on { self.chosen } else { visuals.fg_stroke.color };
                 painter.laid(at, 0.0, words, color(ink));
             })
-        })
+        }))
+    }
+
+    /// A flat [`button`](Self::button) that is one of a row of choices: it says whether it is `on`.
+    pub fn choice_of(self, label: &str, size: Size, padding: f32, on: Signal<bool>, on_press: impl Fn() + 'static) -> View {
+        self.pressable(label, size, Some(padding), on.clone(), move |face| toggle_button(label, on, on_press, face))
     }
 
     /// A link, as egui draws it: its name in the strong ink, underlined in `line` while the
@@ -508,6 +525,27 @@ impl Look {
 
     #[allow(clippy::too_many_arguments)]
     fn boxed(self, label: &str, text: Signal<String>, wide: f32, first: bool, shown: Option<Signal<bool>>, rows: usize, hint: &str) -> View {
+        self.field_of(label, text, wide, first, shown, rows, hint, !hint.is_empty())
+    }
+
+    /// A box of a pane, holding its text where egui does: [`ROW_BOX`] high.
+    pub fn pane_box(self, label: &str, text: Signal<String>, wide: f32) -> View {
+        self.field_of(label, text, wide, false, None, 0, "", true)
+    }
+
+    /// What the boxes are made of. A `roomy` one is higher and holds its text further in.
+    #[allow(clippy::too_many_arguments)]
+    fn field_of(
+        self,
+        label: &str,
+        text: Signal<String>,
+        wide: f32,
+        first: bool,
+        shown: Option<Signal<bool>>,
+        rows: usize,
+        hint: &str,
+        roomy: bool,
+    ) -> View {
         let t = self.tokens;
         let field = TextField::new(text)
             .label(label)
@@ -520,7 +558,7 @@ impl Look {
                 selected_text: Some(color(self.chosen)),
                 caret: color(self.caret),
             })
-            .padding(Point::new(if hint.is_empty() { 4.0 } else { 5.5 }, 2.0));
+            .padding(Point::new(if roomy { 5.5 } else { 4.0 }, 2.0));
         let field = if first { field.autofocus() } else { field };
         let field = if rows > 0 { field.many_lines(rows) } else { field };
         let field = match shown {
@@ -539,10 +577,10 @@ impl Look {
             Some(wide),
             Some(if rows > 0 {
                 AREA
-            } else if hint.is_empty() {
-                BOX
-            } else {
+            } else if roomy {
                 ROW_BOX
+            } else {
+                BOX
             }),
             field,
         )

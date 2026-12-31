@@ -71,3 +71,47 @@ fn typing_a_table_name_on_the_table_design_tab_renames_the_table() {
     let name = h.state().session.active().unwrap().wb.active().unwrap().tables[0].name.clone();
     assert_eq!(name, "Sales");
 }
+
+#[test]
+/// Clicking elsewhere commits what was typed; Escape throws it away.
+fn a_chart_title_is_kept_on_clicking_away_and_dropped_on_escape() {
+    let mut session = session();
+    session.execute("selection.set", json!({"range": "A1:B3"})).unwrap();
+    let chart = session.execute("insert.chart", json!({"type": "column", "at": "D3"})).unwrap();
+    let id = chart["chart"].as_u64().unwrap() as u32;
+    let mut h = harness(session);
+    h.state_mut().select_object_id(Some(id));
+    h.state_mut().grid.pane = Some("formatChart".into());
+    h.run_steps(2);
+    h.get_by_role_and_label(Role::DisclosureTriangle, "Chart Title").click();
+    h.run_steps(2);
+    let title = |h: &Harness| h.state().session.active().unwrap().wb.active().unwrap().charts.iter().find(|c| c.id == id).unwrap().title.clone();
+    let field = h.get_all_by_role(Role::TextInput).map(|n| n.rect()).find(|r| r.left() > 850.0).unwrap();
+    let write = |h: &mut Harness, text: &str| {
+        h.get_all_by_role(Role::TextInput).find(|n| n.rect() == field).unwrap().click();
+        h.run_steps(2);
+        h.key_press_modifiers(Modifiers::COMMAND, Key::A);
+        h.run_steps(1);
+        h.input_mut().events.push(Event::Text(text.into()));
+        h.run_steps(2);
+    };
+
+    let before = title(&h);
+    write(&mut h, "Gone");
+    h.key_press(Key::Escape);
+    h.run_steps(3);
+    assert_eq!(title(&h), before, "Escape drops it");
+    // Escape also lets the chart go, which empties the pane.
+    h.state_mut().select_object_id(Some(id));
+    h.run_steps(3);
+
+    write(&mut h, "Kept");
+    // An empty part of the pane, well under the box.
+    let pos = field.center() + egui::vec2(0.0, 300.0);
+    h.input_mut().events.push(Event::PointerMoved(pos));
+    for pressed in [true, false] {
+        h.input_mut().events.push(Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE });
+    }
+    h.run_steps(3);
+    assert_eq!(title(&h).as_deref(), Some("Kept"));
+}
