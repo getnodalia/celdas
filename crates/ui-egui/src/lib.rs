@@ -316,6 +316,7 @@ pub struct SheetApp {
     /// The filter menu's buttons: sorting above, clearing and applying below.
     filter_sort: Option<Box<grid::button_strip::ButtonStrip>>,
     filter_ok: Option<Box<grid::button_strip::ButtonStrip>>,
+    filter_presets: grid::menus::PresetLists,
     /// The File tab's Backstage view, when open (UI-only; replaces the ribbon, grid and tabs).
     pub backstage: Option<backstage::Backstage>,
     /// The Start screen shows because no workbook has been opened yet (see [`SheetApp::start`]).

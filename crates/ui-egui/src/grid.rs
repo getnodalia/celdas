@@ -33,7 +33,7 @@ pub(crate) mod filter_list;
 mod geo;
 mod interact;
 mod keyboard;
-mod menus;
+pub(crate) mod menus;
 mod preview;
 mod quadrant;
 mod selection;

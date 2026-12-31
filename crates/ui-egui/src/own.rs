@@ -102,8 +102,9 @@ pub(crate) struct Look {
     /// The ground and the corners of a box of text.
     field: Color32,
     corner: f32,
-    /// What chosen text is written in.
+    /// What chosen text is written in, and over what.
     chosen: Color32,
+    picked: Color32,
 }
 
 fn color(c: Color32) -> Color {
@@ -124,6 +125,7 @@ impl Look {
             field: visuals.text_edit_bg_color(),
             corner: f32::from(w.inactive.corner_radius.nw),
             chosen: visuals.selection.stroke.color,
+            picked: visuals.selection.bg_fill,
         }
     }
 
@@ -346,20 +348,26 @@ impl Look {
         })
     }
 
-    /// A button, as egui draws it: `size` over, its name in the middle.
-    pub fn button(self, label: &str, size: Size, on_press: impl Fn() + 'static) -> View {
+    /// A button, as egui draws it: `size` over, its name in the middle. A `flat` one is bare until
+    /// the pointer or the keyboard is on it, and names itself from its left edge; `on` paints it as
+    /// the chosen one.
+    pub fn button(self, label: &str, size: Size, flat: Option<f32>, on: bool, on_press: impl Fn() + 'static) -> View {
         let name: std::rc::Rc<str> = label.into();
         button(label, on_press, move |state| {
             canvas("", size, move |painter, size| {
-                let visuals = self.mark(state.hovered.get(), state.pressed.get() || state.focused.get());
+                let (hovered, held) = (state.hovered.get(), state.pressed.get() || state.focused.get());
+                let visuals = self.mark(hovered, held);
                 let grow = visuals.expansion;
                 let area = |inset: f32| Rect::new(inset - grow, inset - grow, size.width - inset + grow, size.height - inset + grow);
                 let round = f32::from(visuals.corner_radius.nw);
-                let edge = visuals.bg_stroke;
-                if edge.width > 0.0 {
-                    painter.fill(area(-edge.width / 2.0), round, color(edge.color));
+                if flat.is_none() || hovered || held || on {
+                    let edge = visuals.bg_stroke;
+                    if edge.width > 0.0 {
+                        painter.fill(area(-edge.width / 2.0), round, color(edge.color));
+                    }
+                    let fill = if on { self.picked } else { visuals.weak_bg_fill };
+                    painter.fill(area(edge.width / 2.0), round, color(fill));
                 }
-                painter.fill(area(edge.width / 2.0), round, color(visuals.weak_bg_fill));
                 let words = painter.lay(&Paragraph {
                     text: &name,
                     size: self.size,
@@ -369,8 +377,10 @@ impl Look {
                     direction: Direction::Auto,
                 });
                 let bounds = words.bounds();
-                let at = Point::new((size.width - bounds.width()) / 2.0, (size.height - bounds.height()) / 2.0);
-                painter.laid(at, 0.0, words, color(visuals.fg_stroke.color));
+                let left = flat.unwrap_or((size.width - bounds.width()) / 2.0);
+                let at = Point::new(left, (size.height - bounds.height()) / 2.0);
+                let ink = if on { self.chosen } else { visuals.fg_stroke.color };
+                painter.laid(at, 0.0, words, color(ink));
             })
         })
     }

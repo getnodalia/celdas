@@ -1,4 +1,4 @@
-use super::button_strip;
+use super::button_strip::{self, ButtonStrip, Shape};
 use super::date_tree;
 use super::editor::popup_dismissed;
 use super::filter_list;
@@ -38,30 +38,43 @@ fn period_now(sh: &Sheet, col: u32) -> Option<String> {
     })
 }
 
-/// "Date Filters" and, once it is open, the periods in place of the list of values. The one that
-/// was picked is what the column shows.
-fn date_filters(ui: &mut egui::Ui, open: &mut bool, now: Option<&str>, preset: &mut Option<Preset>) -> Option<&'static str> {
-    if ui.selectable_label(*open, crate::i18n::ui_tr(ui, "Date Filters")).clicked() {
+/// The kept buttons of Date, Text or Number Filters: the one that opens them, and their lines.
+#[derive(Default)]
+pub(crate) struct PresetLists {
+    opener: Option<Box<ButtonStrip>>,
+    first: Option<Box<ButtonStrip>>,
+    second: Option<Box<ButtonStrip>>,
+}
+
+/// The button that opens and shuts a list of filters.
+fn opener(kept: &mut Option<Box<ButtonStrip>>, ui: &mut egui::Ui, open: &mut bool, title: &str) {
+    let name = vec![(crate::i18n::ui_tr(ui, title).to_string(), *open)];
+    let id = ui.scope_id().with("filter_opener");
+    if button_strip::show(kept, ui, id, name, Shape::Opener).is_some() {
         *open = !*open;
     }
+}
+
+/// "Date Filters" and, once it is open, the periods in place of the list of values. The one that
+/// was picked is what the column shows.
+fn date_filters(kept: &mut PresetLists, ui: &mut egui::Ui, open: &mut bool, now: Option<&str>, preset: &mut Option<Preset>) -> Option<&'static str> {
+    opener(&mut kept.opener, ui, open, "Date Filters");
     if !*open {
         return None;
     }
     let mut picked = None;
     egui::ScrollArea::vertical().max_height(rows_height(ui)).auto_shrink([false, true]).show(ui, |ui| {
-        ui.with_layout(egui::Layout::top_down_justified(egui::Align::LEFT), |ui| {
-            for (label, row) in DATE_CONDITIONS {
-                if ui.selectable_label(false, crate::i18n::ui_tr(ui, label)).clicked() {
-                    *preset = Some(row);
-                }
-            }
-            ui.separator();
-            for (period, label) in DATE_FILTERS {
-                if ui.selectable_label(now == Some(period), crate::i18n::ui_tr(ui, label)).clicked() {
-                    picked = Some(period);
-                }
-            }
-        });
+        let conditions = DATE_CONDITIONS.iter().map(|(label, _)| (crate::i18n::ui_tr(ui, label).to_string(), false)).collect();
+        let id = ui.scope_id().with("filter_conditions");
+        if let Some(line) = button_strip::show(&mut kept.first, ui, id, conditions, Shape::Lines) {
+            *preset = DATE_CONDITIONS.get(line).map(|(_, row)| *row);
+        }
+        ui.separator();
+        let periods = DATE_FILTERS.iter().map(|(period, label)| (crate::i18n::ui_tr(ui, label).to_string(), now == Some(period))).collect();
+        let id = ui.scope_id().with("filter_periods");
+        if let Some(line) = button_strip::show(&mut kept.second, ui, id, periods, Shape::Lines) {
+            picked = DATE_FILTERS.get(line).map(|(period, _)| *period);
+        }
     });
     picked
 }
@@ -117,22 +130,18 @@ fn rows_height(ui: &egui::Ui) -> f32 {
 }
 
 /// The "Text Filters" or "Number Filters" line and, while `open`, its rows. Gives the row picked.
-fn value_filters(ui: &mut egui::Ui, open: &mut bool, title: &str, rows: &[(&str, Preset)]) -> Option<Preset> {
-    if ui.selectable_label(*open, crate::i18n::ui_tr(ui, title)).clicked() {
-        *open = !*open;
-    }
+fn value_filters(kept: &mut PresetLists, ui: &mut egui::Ui, open: &mut bool, title: &str, rows: &[(&str, Preset)]) -> Option<Preset> {
+    opener(&mut kept.opener, ui, open, title);
     if !*open {
         return None;
     }
     let mut picked = None;
     egui::ScrollArea::vertical().max_height(rows_height(ui)).auto_shrink([false, true]).show(ui, |ui| {
-        ui.with_layout(egui::Layout::top_down_justified(egui::Align::LEFT), |ui| {
-            for (label, preset) in rows {
-                if ui.selectable_label(false, crate::i18n::ui_tr(ui, label)).clicked() {
-                    picked = Some(*preset);
-                }
-            }
-        });
+        let lines = rows.iter().map(|(label, _)| (crate::i18n::ui_tr(ui, label).to_string(), false)).collect();
+        let id = ui.scope_id().with("filter_rows");
+        if let Some(line) = button_strip::show(&mut kept.first, ui, id, lines, Shape::Lines) {
+            picked = rows.get(line).map(|(_, preset)| *preset);
+        }
     });
     picked
 }
@@ -198,7 +207,7 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
         egui::Frame::popup(ui.style()).show(ui, |ui| {
             ui.set_width(230.0);
             let sorts = ["↑  Sort Ascending", "↓  Sort Descending"].map(|name| crate::i18n::ui_tr(ui, name).to_string());
-            if let Some(sort) = button_strip::show(&mut app.filter_sort, ui, sort_id, sorts.to_vec(), false) {
+            if let Some(sort) = button_strip::show(&mut app.filter_sort, ui, sort_id, sorts.map(|n| (n, false)).to_vec(), Shape::Stacked) {
                 let command = if sort == 0 { "data.sortAscending" } else { "data.sortDescending" };
                 let _ = app.run(command, json!({"column": col_to_letters(col)}));
                 close = true;
@@ -207,7 +216,7 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
             if dates {
                 let mut open = ui.ctx().data_mut(|d| d.get_temp(dates_key)).unwrap_or(period.is_some());
                 let mut preset = None;
-                if let Some(period) = date_filters(ui, &mut open, period.as_deref(), &mut preset) {
+                if let Some(period) = date_filters(&mut app.filter_presets, ui, &mut open, period.as_deref(), &mut preset) {
                     let _ = app.run("data.filterBy", json!({"column": col_to_letters(col), "period": period}));
                     close = true;
                 }
@@ -219,8 +228,8 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
                 ui.separator();
                 if open {
                     ui.ctx().data_mut(|d| d.insert_temp(buttons_key, vec![sort_id, ok_id]));
-                    let clear = vec![crate::i18n::ui_tr(ui, "Clear Filter").to_string()];
-                    if period.is_some() && button_strip::show(&mut app.filter_ok, ui, ok_id, clear, true).is_some() {
+                    let clear = vec![(crate::i18n::ui_tr(ui, "Clear Filter").to_string(), false)];
+                    if period.is_some() && button_strip::show(&mut app.filter_ok, ui, ok_id, clear, Shape::Across).is_some() {
                         let _ = app.run("data.filterBy", json!({"column": col_to_letters(col), "clear": true}));
                         close = true;
                     }
@@ -233,7 +242,7 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
                     ("Text Filters", crate::dialogs::autofilter::KIND_TEXT, &TEXT_FILTERS)
                 };
                 let mut open = ui.ctx().data_mut(|d| d.get_temp(presets_key)).unwrap_or(false);
-                if let Some(preset) = value_filters(ui, &mut open, title, rows) {
+                if let Some(preset) = value_filters(&mut app.filter_presets, ui, &mut open, title, rows) {
                     run_preset(app, col, kind, preset);
                     close = true;
                 }
@@ -304,7 +313,7 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
             let names = ["Clear Filter", "Apply"].map(|name| crate::i18n::ui_tr(ui, name).to_string());
             // Nothing checked would hide every row, so Enter (unlike a click on Apply) does nothing then.
             let any = checks.iter().any(|(_, on)| *on) || days.iter().any(|d| d.on);
-            let ok = button_strip::show(&mut app.filter_ok, ui, ok_id, names.to_vec(), true);
+            let ok = button_strip::show(&mut app.filter_ok, ui, ok_id, names.map(|n| (n, false)).to_vec(), Shape::Across);
             ui.ctx().data_mut(|d| d.insert_temp(buttons_key, vec![sort_id, ok_id]));
             if ok == Some(0) {
                 let _ = app.run("data.filterBy", json!({"column": col_to_letters(col), "clear": true}));
