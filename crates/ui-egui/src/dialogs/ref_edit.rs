@@ -1,12 +1,16 @@
 //! Reference boxes (Excel's RefEdit): text fields that take a range by selection on the grid, with
 //! a button that collapses the dialog to the box while the person selects.
 
+use std::collections::BTreeMap;
+
 use celdas_engine::DocState;
 use celdas_engine::core::split_areas;
 use celdas_engine::model::{Sheet, SheetUid, Workbook};
+use nodui_kit_core::reactive::Signal;
 
 use super::data::abs;
 use super::{Dialog, Field, Icon, Json, SheetApp, json, theme, vec2};
+use crate::own::{BOX, Look, still_shown, this_pass};
 
 /// What a dialog's reference boxes are doing: which one grid selections fill, and whether the
 /// dialog is collapsed to one of them.
@@ -48,6 +52,8 @@ pub(super) struct RefBoxes {
     /// [`place_window`]). Kept from the frame before because egui drops the focus for Escape
     /// before anything is drawn, so the frame of the Escape no longer says who had it.
     other_field: bool,
+    /// The boxes drawn by Nodui.
+    views: Views,
 }
 
 /// The dialog's own sheet: the sheet shown when the dialog opened ([`record_home`]), kept for as
@@ -128,15 +134,6 @@ pub(crate) const SHEET_DELETED: &str =
 /// [`SHEET_DELETED`].
 pub(super) fn home_sheet_deleted(app: &SheetApp, d: &mut Dialog) -> bool {
     d.refs.home.as_ref().is_some_and(|h| app.session.active().is_none_or(|doc| home_sheet(&doc.wb, h).is_none()))
-}
-
-/// How a reference box is named for screen readers.
-#[derive(Clone, Copy)]
-pub(super) enum RefLabel<'a> {
-    /// By the label drawn beside it.
-    By(egui::Id),
-    /// By an English name, translated (a box without a label of its own).
-    Named(&'a str),
 }
 
 /// The egui id of the reference box `key`, the same wherever the box is drawn.
@@ -273,7 +270,8 @@ pub(super) fn window_shown(ctx: &egui::Context, d: &mut Dialog, collapsed: bool,
     if !std::mem::take(&mut d.refs.target_drawn) {
         d.refs.target = None;
     }
-    if !collapsed && ctx.text_edit_focused() && d.refs.target.as_deref().is_none_or(|key| !ctx.memory(|m| m.has_focus(ref_edit_id(key)))) {
+    let writing = ctx.text_edit_focused() || box_focused(ctx, d);
+    if !collapsed && writing && d.refs.target.as_deref().is_none_or(|key| !ctx.memory(|m| m.has_focus(ref_edit_id(key)))) {
         d.refs.target = None;
     }
 }
@@ -343,19 +341,69 @@ pub(super) fn end_pick(app: &mut SheetApp, d: &mut Dialog) -> Result<(), String>
     Ok(())
 }
 
+/// A reference box drawn by Nodui's own text field.
+struct RefView {
+    host: nodui_kit_egui::Host,
+    text: Signal<String>,
+    /// What the field was last told or said, to tell typing from a change made elsewhere.
+    seen: String,
+    look: Look,
+    language: crate::i18n::Language,
+    wide: f32,
+    shown: (egui::ViewportId, u64),
+}
+
+/// The reference boxes drawn so far, kept while their dialog is open. A copy of a dialog starts
+/// with none and makes its own.
+#[derive(Default)]
+pub(super) struct Views(BTreeMap<String, RefView>);
+
+impl Clone for Views {
+    fn clone(&self) -> Self {
+        Self::default()
+    }
+}
+
+impl std::fmt::Debug for Views {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_list().entries(self.0.keys()).finish()
+    }
+}
+
+/// Whether one of the dialog's reference boxes has the keyboard. egui's own
+/// [`egui::Context::text_edit_focused`] only knows its own text boxes.
+fn box_focused(ctx: &egui::Context, d: &Dialog) -> bool {
+    d.refs.views.0.keys().any(|key| ctx.memory(|m| m.has_focus(ref_edit_id(key))))
+}
+
 /// A reference box (RefEdit): a text field that the grid selection fills while it is the box
 /// being picked into, and a button that collapses the dialog to the box or expands it again.
-pub(super) fn ref_edit(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog, key: &str, label: RefLabel<'_>, width: f32) {
+/// `label` is its English name for screen readers.
+pub(super) fn ref_edit(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog, key: &str, label: &str, width: f32) {
     let lang = crate::i18n::current(ui.ctx());
     let mut s = d.values.get(key).and_then(Json::as_str).unwrap_or("").to_string();
     let collapsed = d.refs.collapsed.as_deref() == Some(key);
+    let look = Look::of(ui);
+    let wide = width - 30.0;
+    let kept = d.refs.views.0.remove(key).filter(|v| v.look == look && v.language == lang && v.wide == wide && still_shown(ui, v.shown));
+    let mut view = kept.unwrap_or_else(|| {
+        let text = Signal::new(s.clone());
+        let host = nodui_kit_egui::Host::new(look.line(lang.tr(label), text.clone(), wide, false));
+        RefView { host, text, seen: s.clone(), look, language: lang, wide, shown: this_pass(ui) }
+    });
+    view.shown = this_pass(ui);
+    if view.seen != s {
+        view.text.set(s.clone());
+        view.seen.clone_from(&s);
+    }
     ui.horizontal(|ui| {
         let id = ref_edit_id(key);
-        let r = ui.add(egui::TextEdit::singleline(&mut s).id(id).desired_width(width - 30.0));
-        let r = match label {
-            RefLabel::By(label) => r.labelled_by(label),
-            RefLabel::Named(name) => r.accessible_name(lang.tr(name)),
-        };
+        let r = view.host.show_as(ui, id, vec2(wide, BOX));
+        let typed = view.text.get();
+        if typed != view.seen {
+            s = typed;
+            view.seen.clone_from(&s);
+        }
         // F4 cycles the anchors of the reference in the box, as in Excel's reference boxes.
         if r.has_focus() && ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::F4)) {
             s = cycle_anchors(&s);
@@ -400,6 +448,12 @@ pub(super) fn ref_edit(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog, key: &
     if d.refs.target.as_deref() == Some(key) {
         d.refs.target_drawn = true;
     }
+    if view.seen != s {
+        view.text.set(s.clone());
+        view.seen.clone_from(&s);
+        ui.ctx().request_repaint();
+    }
+    d.refs.views.0.insert(key.into(), view);
     d.values.insert(key.into(), json!(s));
 }
 

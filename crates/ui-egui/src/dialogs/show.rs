@@ -9,7 +9,7 @@ use super::format_cells::format_cells;
 use super::insert_function::insert_function;
 use super::names::{name_manager, paste_name};
 use super::paste::{paste_special, paste_special_shortcuts};
-use super::ref_edit::{RefLabel, SHEET_DELETED, end_pick, home_sheet_deleted, place_window, ref_edit, window_shown};
+use super::ref_edit::{SHEET_DELETED, end_pick, home_sheet_deleted, place_window, ref_edit, window_shown};
 use super::spelling::spelling;
 use super::zoom::zoom;
 use super::{Dialog, Field, Json, Key, Map, RefPick, SheetApp, json, vec2};
@@ -187,7 +187,7 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
             dialog_header(ui, app.ui.language.tr(&d.title), app.ui.language.tr("Close"), &mut win_open);
             if let Some(key) = &collapsed {
                 let title = d.title.clone();
-                ref_edit(app, ui, &mut d, key, RefLabel::Named(&title), (width - 40.0).min(380.0));
+                ref_edit(app, ui, &mut d, key, &title, (width - 40.0).min(380.0));
                 return;
             }
             ui.set_min_width(width - 20.0);
@@ -618,8 +618,8 @@ pub(super) fn form_fields(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
                 }
                 Field::Ref { key, label } => {
                     ui.vertical(|ui| {
-                        let l = ui.label(lang.tr(label));
-                        ref_edit(app, ui, d, key, RefLabel::By(l.id), 320.0);
+                        ui.label(lang.tr(label));
+                        ref_edit(app, ui, d, key, label, 320.0);
                     });
                 }
                 Field::Password { key, label } => {
