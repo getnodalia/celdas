@@ -14,6 +14,7 @@ use nodui_kit_core::view::{
 };
 
 use crate::theme::Tokens;
+use celdas_engine::model::PageOrder;
 
 /// The height of a line of a form: a choice, or a box with its label.
 pub(crate) const ROW: f32 = 24.0;
@@ -45,6 +46,11 @@ const DOT: f32 = 2.7;
 
 /// The height of a list that drops down, and of each of its entries.
 pub(crate) const PICKER: f32 = 22.0;
+
+/// A page of the picture of the page order, the space between two, and the size of all four.
+const PAGE: Point = Point::new(22.0, 28.0);
+const PAGE_GAP: f32 = 8.0;
+pub(crate) const PAGES: Point = Point::new(2.0 * PAGE.x + PAGE_GAP, 2.0 * PAGE.y + PAGE_GAP);
 
 /// The colours and marks of a list that drops down, as the theme draws egui's.
 #[derive(Clone, Copy, PartialEq)]
@@ -258,6 +264,47 @@ impl Look {
             // Sized, or the stack takes the whole window and the list drops from its corner.
             let listed = frame(Point::new(list.margin, list.margin), FrameStyle::default(), rows);
             sized(Some(wide), Some(tall), stack(Align::Start, [ground, listed]))
+        })
+    }
+
+    /// Four pages numbered in the order they print, with the path between them: Page Setup's picture
+    /// beside its choices of order.
+    pub fn page_order(self, orders: Vec<PageOrder>, chosen: Signal<usize>) -> View {
+        let size = Size::new(PAGES.x, PAGES.y);
+        canvas("", size, move |painter, _| {
+            let t = self.tokens;
+            let order = orders.get(chosen.get()).copied().unwrap_or_default();
+            let mut path = [Point::default(); 4];
+            for (row, col) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
+                let (left, top) = (col as f32 * (PAGE.x + PAGE_GAP), row as f32 * (PAGE.y + PAGE_GAP));
+                let page = Rect::new(left, top, left + PAGE.x, top + PAGE.y);
+                painter.fill(page, 1.0, color(t.paper));
+                painter.border(page, 1.0, Stroke { width: 1.0, color: color(t.text_dim) });
+                let n = order.index(row, col, 2, 2);
+                let number = painter.lay(&Paragraph {
+                    text: &(n + 1).to_string(),
+                    size: 9.0,
+                    face: crate::ink::face(&crate::theme::ui_font(9.0)),
+                    wrap_width: f32::INFINITY,
+                    align: Aligned::Start,
+                    direction: Direction::Auto,
+                });
+                painter.laid(Point::new(left + 4.0, top + 2.0), 0.0, number, color(t.text));
+                if let Some(at) = path.get_mut(n) {
+                    *at = Point::new(left + PAGE.x / 2.0 + 2.0, top + PAGE.y / 2.0 + 3.0);
+                }
+            }
+            painter.line(path.to_vec(), Stroke { width: 1.5, color: color(t.accent) });
+            // An arrowhead on the last page.
+            let [_, _, from, to] = path;
+            let (dx, dy) = (to.x - from.x, to.y - from.y);
+            let length = dx.hypot(dy);
+            if length > 0.0 {
+                let (dx, dy) = (dx / length, dy / length);
+                let back = Point::new(to.x - dx * 6.0, to.y - dy * 6.0);
+                let side = |turn: f32| Point::new(back.x - dy * 3.5 * turn, back.y + dx * 3.5 * turn);
+                painter.polygon(vec![to, side(1.0), side(-1.0)], color(t.accent));
+            }
         })
     }
 

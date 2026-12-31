@@ -1,11 +1,13 @@
 //! Forms made of choices, ticks, lines of text, numbers, passwords and remarks, built from Nodui's own components.
 
 use nodui_kit_core::reactive::Signal;
-use nodui_kit_core::view::{Align, View, column_with, empty, sized};
+use nodui_kit_core::view::{Align, View, column_with, empty, row_with, sized};
+
+use celdas_engine::model::PageOrder;
 
 use super::{Dialog, Field, Json, json};
 use crate::SheetApp;
-use crate::own::{AREA, BESIDE, BOX, HEADING, ListLook, Look, PICKER, ROW, VALUE, still_shown, this_pass};
+use crate::own::{AREA, BESIDE, BOX, HEADING, ListLook, Look, PAGES, PICKER, ROW, VALUE, still_shown, this_pass};
 
 /// Space between the lines.
 const GAP: f32 = 2.0;
@@ -52,15 +54,12 @@ fn shape(d: &Dialog) -> Vec<(&'static str, &'static str)> {
         .collect()
 }
 
-/// Whether every field of the form has a component of Nodui's own. Page Setup's picture of the page
-/// order does not yet.
+/// Whether every field of the form has a component of Nodui's own.
 pub(super) fn fits(d: &Dialog) -> bool {
     !d.fields.is_empty()
         && d.pick.is_none()
         && d.fields.iter().all(|f| match f {
-            Field::Check { .. } => true,
-            Field::Choice { key, .. } => *key != "pageOrder",
-            Field::Text { .. } | Field::Password { .. } | Field::Number { .. } => true,
+            Field::Check { .. } | Field::Choice { .. } | Field::Text { .. } | Field::Password { .. } | Field::Number { .. } => true,
             Field::Note(text) => !text.contains('\n'),
             _ => false,
         })
@@ -92,6 +91,14 @@ impl OwnForm {
                     if d.name == "dataValidation" {
                         let shown = options.iter().map(|(_, text)| language.tr(text).to_owned()).collect();
                         add(&mut lines, look.picker(ListLook::of(ui), language.tr(label), shown, chosen.clone(), PICKER_WIDE), PICKER);
+                    } else if *key == "pageOrder" {
+                        // Page Setup pictures the order beside its choices.
+                        let radios = options.iter().enumerate().map(|(value, (_, text))| look.choice(language.tr(text), value, chosen.clone()));
+                        let radios = column_with(GAP, Align::Start, radios);
+                        let orders = options.iter().map(|(id, _)| PageOrder::parse(id).unwrap_or_default()).collect();
+                        let tall = (options.len() as f32 * (ROW + GAP) - GAP).max(PAGES.y);
+                        let pictured = row_with(24.0, Align::Start, [radios, look.page_order(orders, chosen.clone())]);
+                        add(&mut lines, sized(None, Some(tall), pictured), tall);
                     } else {
                         for (value, (_, text)) in options.iter().enumerate() {
                             add(&mut lines, look.choice(language.tr(text), value, chosen.clone()), ROW);
