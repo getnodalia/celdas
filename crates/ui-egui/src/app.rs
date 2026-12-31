@@ -42,6 +42,7 @@ impl SheetApp {
             dialog: None,
             zoom_view: None,
             own_form: None,
+            filter_list: None,
             backstage: None,
             starting: false,
             ide: None,

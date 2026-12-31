@@ -61,3 +61,29 @@ fn filter_list_scrolls_with_the_pointer_right_of_the_values() {
     let now = h.query_by_label("ITEM-001").map(|n| n.rect().top());
     assert!(now.is_none_or(|y| y < first.top() - 20.0), "the wheel scrolls the list: ITEM-001 was at {}, now {now:?}", first.top());
 }
+
+/// A value too long for one line takes the lines it needs, and the next one starts below it.
+#[test]
+fn a_long_value_wraps_and_pushes_the_next_one_down() {
+    let mut session = Session::new();
+    session.new_workbook();
+    let long = "a very long value that cannot possibly fit on a single line of the menu";
+    session.execute("range.setValues", json!({"range": "A1", "values": [["Code"], [long], ["b"]]})).unwrap();
+    session.execute("data.filter", json!({"range": "A1:A3"})).unwrap();
+    session.execute("selection.set", json!({"cell": "A1"})).unwrap();
+    let mut h = crate::common::builder().with_size(egui::vec2(1200.0, 800.0)).build_ui_state(
+        |ui, app: &mut SheetApp| {
+            app.logic(ui.ctx());
+            app.ui(ui);
+        },
+        crate::common::app(session),
+    );
+    h.run_steps(4);
+    for pressed in [true, false] {
+        h.input_mut().events.push(Event::Key { key: egui::Key::ArrowDown, physical_key: None, pressed, repeat: false, modifiers: Modifiers::ALT });
+    }
+    h.run_steps(4);
+    let (long, next) = (h.get_by_label(long).rect(), h.get_by_label("b").rect());
+    assert!(long.height() > 30.0, "the long value takes several lines: {long}");
+    assert!(next.top() >= long.bottom(), "the next value is below it: {next} {long}");
+}

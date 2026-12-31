@@ -1,5 +1,6 @@
 use super::date_tree;
 use super::editor::popup_dismissed;
+use super::filter_list;
 use super::geo::Geo;
 use super::tables::filter_table_range;
 use super::{Arc, Drag, FillTag, RangeRef, Rect, Sense, Sheet, SheetApp, Stroke, Tokens, col_to_letters, json, pos2, vec2};
@@ -284,9 +285,7 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
             // worked over the values themselves (#432).
             egui::ScrollArea::vertical().max_height(220.0).auto_shrink([false, true]).show(ui, |ui| {
                 date_tree::show(ui, &mut days, &mut open_nodes, &needle);
-                for (v, on) in checks.iter_mut().filter(|(v, _)| matches(v)) {
-                    ui.checkbox(on, v.as_str());
-                }
+                filter_list::show(&mut app.filter_list, ui, checks.iter_mut().filter(|(v, _)| matches(v)));
             });
             ui.ctx().data_mut(|d| {
                 d.insert_temp(key, checks.clone());

@@ -9,8 +9,8 @@ use nodui_kit_core::reactive::{Memo, Signal};
 use nodui_kit_core::scene::TextStyle as KitStyle;
 use nodui_kit_core::scene::{Align as Aligned, Color, Direction, Painter, Paragraph, Stroke, TextStyle};
 use nodui_kit_core::view::{
-    Align, FrameStyle, View, button, canvas, column_with, empty, frame, menu_item, number_field, popup, radio, row_with, sized, stack, styled_text,
-    toggle,
+    Align, FrameStyle, PressState, View, button, canvas, column_with, empty, frame, menu_item, number_field, popup, radio, row_with, sized, stack,
+    styled_text, toggle,
 };
 
 use crate::theme::Tokens;
@@ -40,6 +40,9 @@ pub(crate) const BOX: f32 = 21.0;
 
 /// The radius of the mark of a choice.
 const MARK: f32 = 7.0;
+
+/// Between a mark and its name.
+const MARK_GAP: f32 = 4.0;
 
 /// The radius of the dot in the chosen one.
 const DOT: f32 = 2.7;
@@ -325,7 +328,7 @@ impl Look {
     /// A line with a mark before its name, and a ring around it while it has the keyboard.
     fn marked(self, mark: View, label: &str, focused: Signal<bool>) -> View {
         let accent = self.tokens.accent;
-        let line = row_with(4.0, Align::Start, [mark, self.text(label)]);
+        let line = row_with(MARK_GAP, Align::Start, [mark, self.text(label)]);
         let ring = Memo::new(move || FrameStyle {
             stroke: if focused.get() { Stroke { width: 1.0, color: color(accent) } } else { Stroke::default() },
             radius: 4.0,
@@ -337,23 +340,40 @@ impl Look {
     /// An option that is on or off, with its box and its name.
     pub fn check(self, label: &str, checked: Signal<bool>) -> View {
         toggle(label, checked, |state, on| {
-            let mark = canvas("", Size::new(2.0 * MARK, ROW), move |painter, size| {
-                let top = size.height / 2.0 - MARK;
-                let visuals = self.mark(state.hovered.get(), state.pressed.get());
-                let grow = visuals.expansion;
-                let area = |inset: f32| Rect::new(inset - grow, top + inset - grow, 2.0 * MARK - inset + grow, top + 2.0 * MARK - inset + grow);
-                let edge = visuals.bg_stroke;
-                if edge.width > 0.0 {
-                    painter.fill(area(-edge.width / 2.0), 4.0, color(edge.color));
-                }
-                painter.fill(area(edge.width / 2.0), 4.0, color(visuals.bg_fill));
-                if on.get() {
-                    let tick = [Point::new(3.0, top + 7.0), Point::new(7.0, top + 11.0), Point::new(11.0, top + 3.0)];
-                    painter.line(tick.to_vec(), Stroke { width: visuals.fg_stroke.width, color: color(visuals.fg_stroke.color) });
-                }
-            });
+            let (ticked, on) = (state.clone(), on.clone());
+            let mark = canvas("", Size::new(2.0 * MARK, ROW), move |painter, size| self.tick(painter, size.height, &ticked, &on));
             self.marked(mark, label, state.focused.clone())
         })
+    }
+
+    /// A tick box of a list, as egui draws it: as wide as the list, `tall` high, its name on as
+    /// many lines as it takes.
+    pub fn entry(self, label: &str, checked: Signal<bool>, wide: f32, tall: f32) -> View {
+        let name: std::rc::Rc<str> = label.into();
+        toggle(label, checked, move |state, on| {
+            let mark = canvas("", Size::new(2.0 * MARK, tall), move |painter, size| self.tick(painter, size.height, &state, &on));
+            let text = styled_text(name.to_string(), TextStyle::new(self.size), color(self.tokens.text));
+            let text = sized(Some(wide - 2.0 * MARK - MARK_GAP), None, text);
+            let words = row_with(0.0, Align::Center, [sized(Some(0.0), Some(tall), empty()), text]);
+            sized(Some(wide), Some(tall), row_with(MARK_GAP, Align::Start, [mark, words]))
+        })
+    }
+
+    /// The box of an option, halfway down `height`, ticked while `on`.
+    fn tick(self, painter: &mut Painter, height: f32, state: &PressState, on: &Signal<bool>) {
+        let top = height / 2.0 - MARK;
+        let visuals = self.mark(state.hovered.get(), state.pressed.get());
+        let grow = visuals.expansion;
+        let area = |inset: f32| Rect::new(inset - grow, top + inset - grow, 2.0 * MARK - inset + grow, top + 2.0 * MARK - inset + grow);
+        let edge = visuals.bg_stroke;
+        if edge.width > 0.0 {
+            painter.fill(area(-edge.width / 2.0), 4.0, color(edge.color));
+        }
+        painter.fill(area(edge.width / 2.0), 4.0, color(visuals.bg_fill));
+        if on.get() {
+            let tick = [Point::new(3.0, top + 7.0), Point::new(7.0, top + 11.0), Point::new(11.0, top + 3.0)];
+            painter.line(tick.to_vec(), Stroke { width: visuals.fg_stroke.width, color: color(visuals.fg_stroke.color) });
+        }
     }
 
     /// A one-line box of text `wide` across, shaped and coloured as the theme's own.

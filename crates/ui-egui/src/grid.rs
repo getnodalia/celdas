@@ -28,6 +28,7 @@ mod cell_paint;
 mod cursor;
 mod date_tree;
 mod editor;
+pub(crate) mod filter_list;
 mod geo;
 mod interact;
 mod keyboard;
