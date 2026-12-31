@@ -106,6 +106,11 @@ pub(crate) fn choice(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name:
     control.pressed(ui, id)
 }
 
+/// [`button`] that is faded and deaf while not `usable`, as egui's own are.
+pub(crate) fn gated(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name: &str, usable: bool) -> bool {
+    ui.add_enabled_ui(usable, |ui| button(kept, ui, id, name)).inner
+}
+
 /// A button as egui sizes one. Says whether it was pressed.
 pub(crate) fn button(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name: &str) -> bool {
     let tall = ui.spacing().interact_size.y;
