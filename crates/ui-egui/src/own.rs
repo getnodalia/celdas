@@ -41,6 +41,8 @@ pub(crate) struct Look {
     /// The ground and the corners of a box of text.
     field: Color32,
     corner: f32,
+    /// What chosen text is written in.
+    chosen: Color32,
 }
 
 fn color(c: Color32) -> Color {
@@ -60,6 +62,7 @@ impl Look {
             marks: [w.inactive, w.hovered, w.active],
             field: visuals.text_edit_bg_color(),
             corner: f32::from(w.inactive.corner_radius.nw),
+            chosen: visuals.selection.stroke.color,
         }
     }
 
@@ -155,7 +158,13 @@ impl Look {
         let field = TextField::new(text)
             .label(label)
             .style(self.style())
-            .colors(FieldColors { text: color(t.text), hint: color(t.text_dim), selection: color(t.accent_soft), caret: color(t.text) })
+            .colors(FieldColors {
+                text: color(t.text),
+                hint: color(t.text_dim),
+                selection: color(t.accent_soft),
+                selected_text: Some(color(self.chosen)),
+                caret: color(t.text),
+            })
             .padding(Point::new(4.0, 2.0));
         let field = if first { field.autofocus() } else { field };
         let field = field.view_with(move |state| {
@@ -181,7 +190,13 @@ impl Look {
         let field = TextField::new(text)
             .label(label)
             .style(self.style())
-            .colors(FieldColors { text: color(t.text), hint: color(t.text_dim), selection: color(t.accent_soft), caret: color(t.text) })
+            .colors(FieldColors {
+                text: color(t.text),
+                hint: color(t.text_dim),
+                selection: color(t.accent_soft),
+                selected_text: Some(color(self.chosen)),
+                caret: color(t.text),
+            })
             .padding(Point::new(6.0, 3.0))
             .limit(digits)
             .view_with(|state| {
