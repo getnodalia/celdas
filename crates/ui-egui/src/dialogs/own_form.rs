@@ -1,11 +1,11 @@
-//! Forms made of choices, ticks, lines of text, passwords and remarks, built from Nodui's own components.
+//! Forms made of choices, ticks, lines of text, numbers, passwords and remarks, built from Nodui's own components.
 
 use nodui_kit_core::reactive::Signal;
 use nodui_kit_core::view::{Align, View, column_with, empty, sized};
 
 use super::{Dialog, Field, Json, json};
 use crate::SheetApp;
-use crate::own::{BOX, HEADING, Look, ROW, still_shown, this_pass};
+use crate::own::{BESIDE, BOX, HEADING, Look, ROW, VALUE, still_shown, this_pass};
 
 /// Space between the lines.
 const GAP: f32 = 2.0;
@@ -22,6 +22,8 @@ pub(crate) struct OwnForm {
     checks: Vec<(&'static str, Signal<bool>)>,
     /// Each box with what it was last told or said, to tell typing from a change made elsewhere.
     texts: Vec<(&'static str, Signal<String>, String)>,
+    /// Each number with what it was last told or said.
+    numbers: Vec<(&'static str, Signal<f64>, f64)>,
     /// "Show password", if the form has a password.
     show_password: Option<Signal<bool>>,
     height: f32,
@@ -44,7 +46,7 @@ pub(super) fn fits(d: &Dialog) -> bool {
             Field::Choice { key, .. } => *key != "pageOrder",
             // Comments and notes are many lines long.
             Field::Text { key, .. } => *key != "text",
-            Field::Password { .. } => true,
+            Field::Password { .. } | Field::Number { .. } => true,
             Field::Note(text) => !text.contains('\n'),
             _ => false,
         })
@@ -58,6 +60,8 @@ impl OwnForm {
         let (mut choices, mut checks, mut lines) = (Vec::new(), Vec::new(), Vec::new());
         let mut height = 0.0;
         let mut texts = Vec::new();
+        let mut numbers: Vec<(&'static str, Signal<f64>, f64)> = Vec::new();
+        let separator = ui.ctx().options(|o| o.decimal_separator);
         let mut add = |lines: &mut Vec<View>, line: View, tall: f32| {
             height += tall + if lines.is_empty() { 0.0 } else { GAP };
             lines.push(line);
@@ -86,8 +90,20 @@ impl OwnForm {
                     let text = Signal::new(shown.clone());
                     let name = language.tr(label);
                     add(&mut lines, look.caption(name), HEADING);
-                    add(&mut lines, look.line(name, text.clone(), WIDE, texts.is_empty() && d.focus_first_field), BOX);
+                    add(&mut lines, look.line(name, text.clone(), WIDE, texts.is_empty() && numbers.is_empty() && d.focus_first_field), BOX);
                     texts.push((*key, text, shown));
+                }
+                Field::Number { key, label } => {
+                    let shown = number(d, key);
+                    let value = Signal::new(shown);
+                    let name = language.tr(label);
+                    let body = egui::TextStyle::Body.resolve(ui.style());
+                    let measure = |text: String| ui.fonts_mut(|f| f.layout_no_wrap(text, body.clone(), egui::Color32::WHITE)).size().x.ceil();
+                    let wide = VALUE.width.max(measure(shown.to_string()) + 12.0);
+                    width = width.max(measure(name.to_owned()) + BESIDE + wide);
+                    let first = texts.is_empty() && numbers.is_empty() && d.focus_first_field;
+                    add(&mut lines, look.value(name, value.clone(), first, separator, wide), VALUE.height);
+                    numbers.push((*key, value, shown));
                 }
                 Field::Password { key, label } => {
                     let shown = written(d, key);
@@ -118,6 +134,7 @@ impl OwnForm {
             choices,
             checks,
             texts,
+            numbers,
             show_password,
             height,
             width,
@@ -152,6 +169,13 @@ impl OwnForm {
                 *seen = held;
             }
         }
+        for (key, value, seen) in &mut self.numbers {
+            let held = number(d, key);
+            if held != *seen {
+                value.set(held);
+                *seen = held;
+            }
+        }
         if let Some(reveal) = &self.show_password {
             reveal.set(d.show_password);
         }
@@ -159,12 +183,20 @@ impl OwnForm {
         let mut changed = false;
         // Only once a box has had the keyboard for two passes: the window may be left out of one
         // as it opens, and the form built again then has to ask for the keyboard again.
-        if !self.texts.is_empty() && shown.has_focus() {
+        if !(self.texts.is_empty() && self.numbers.is_empty()) && shown.has_focus() {
             d.focus_first_field &= !self.had_keyboard;
             self.had_keyboard = true;
         }
         for (key, text, seen) in &mut self.texts {
             let typed = text.get();
+            if typed != *seen {
+                d.values.insert((*key).into(), json!(typed));
+                *seen = typed;
+                changed = true;
+            }
+        }
+        for (key, value, seen) in &mut self.numbers {
+            let typed = value.get();
             if typed != *seen {
                 d.values.insert((*key).into(), json!(typed));
                 *seen = typed;
@@ -199,6 +231,11 @@ fn written(d: &Dialog, key: &str) -> String {
         .get(key)
         .map(|v| v.as_str().map(str::to_string).unwrap_or_else(|| if v.is_null() { String::new() } else { v.to_string() }))
         .unwrap_or_default()
+}
+
+/// The number the dialog holds.
+fn number(d: &Dialog, key: &str) -> f64 {
+    d.values.get(key).and_then(Json::as_f64).unwrap_or(0.0)
 }
 
 /// Draws the fields of a form that [`fits`].

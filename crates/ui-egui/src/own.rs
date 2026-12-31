@@ -7,7 +7,7 @@ use nodui_kit_core::geometry::{Point, Rect, Size};
 use nodui_kit_core::reactive::{Memo, Signal};
 use nodui_kit_core::scene::TextStyle as KitStyle;
 use nodui_kit_core::scene::{Align as Aligned, Color, Direction, Painter, Paragraph, Stroke, TextStyle};
-use nodui_kit_core::view::{Align, FrameStyle, View, canvas, column_with, empty, frame, menu_item, radio, row_with, sized, styled_text, toggle};
+use nodui_kit_core::view::{Align, FrameStyle, View, canvas, column_with, empty, frame, menu_item, number_field, radio, row_with, sized, styled_text, toggle};
 
 use crate::theme::Tokens;
 
@@ -16,6 +16,12 @@ pub(crate) const ROW: f32 = 24.0;
 
 /// The width of a box for a short number.
 const NUMBER_WIDTH: f32 = 56.0;
+
+/// The size of a box for a number that is dragged or written.
+pub(crate) const VALUE: Size = Size::new(40.0, 22.0);
+
+/// Between a name and the box beside it.
+pub(crate) const BESIDE: f32 = 6.0;
 
 /// The height of the name of a group of choices.
 pub(crate) const HEADING: f32 = 21.0;
@@ -190,6 +196,44 @@ impl Look {
             frame(Point::default(), style, empty())
         });
         sized(Some(wide), Some(BOX), field)
+    }
+
+    /// A name with a number beside it, that is dragged, stepped or written.
+    pub fn value(self, name: &str, value: Signal<f64>, first: bool, separator: char, wide: f32) -> View {
+        let t = self.tokens;
+        let field = number_field(value)
+            .label(name)
+            .speed(0.5)
+            .decimal_separator(separator)
+            .style(self.style())
+            .size(Size::new(wide, VALUE.height))
+            .colors(FieldColors {
+                text: color(t.text),
+                hint: color(t.text_dim),
+                selection: color(t.accent_soft),
+                selected_text: Some(color(self.chosen)),
+                caret: color(t.text),
+            });
+        let field = if first { field.autofocus() } else { field };
+        let field = field.view_with(move |state| {
+            let style = Memo::new(move || {
+                let visuals = self.mark(state.hovered.get(), state.pressed.get());
+                let written = state.focused.get();
+                FrameStyle {
+                    fill: color(if written { self.field } else { visuals.weak_bg_fill }),
+                    stroke: if written {
+                        Stroke { width: 1.0, color: color(t.accent) }
+                    } else {
+                        Stroke { width: visuals.bg_stroke.width, color: color(visuals.bg_stroke.color) }
+                    },
+                    radius: self.corner,
+                }
+            });
+            frame(Point::default(), style, empty())
+        });
+        let words = styled_text(name, self.style(), color(t.text));
+        let words = row_with(0.0, Align::Center, [sized(Some(0.0), Some(VALUE.height), empty()), words]);
+        row_with(BESIDE, Align::Start, [words, field])
     }
 
     /// A remark in small letters.
