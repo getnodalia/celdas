@@ -38,6 +38,9 @@ pub(crate) const HEADING: f32 = 21.0;
 /// The height of a box of text.
 pub(crate) const BOX: f32 = 21.0;
 
+/// The height of a box as high as a widget of the theme's.
+pub(crate) const ROW_BOX: f32 = 22.0;
+
 /// The radius of the mark of a choice.
 const MARK: f32 = 7.0;
 
@@ -105,6 +108,8 @@ pub(crate) struct Look {
     /// What chosen text is written in, and over what.
     chosen: Color32,
     picked: Color32,
+    /// What a box to search in says it is for.
+    weak: Color32,
 }
 
 fn color(c: Color32) -> Color {
@@ -126,6 +131,7 @@ impl Look {
             corner: f32::from(w.inactive.corner_radius.nw),
             chosen: visuals.selection.stroke.color,
             picked: visuals.selection.bg_fill,
+            weak: visuals.weak_text_color(),
         }
     }
 
@@ -445,32 +451,39 @@ impl Look {
 
     /// A one-line box of text `wide` across, shaped and coloured as the theme's own.
     pub fn line(self, label: &str, text: Signal<String>, wide: f32, first: bool) -> View {
-        self.boxed(label, text, wide, first, None, 0)
+        self.boxed(label, text, wide, first, None, 0, "")
+    }
+
+    /// A box to search in, `size` over, that says what it is for while it is empty.
+    pub fn search(self, hint: &str, text: Signal<String>, size: Size) -> View {
+        sized(Some(size.width), Some(size.height), self.boxed(hint, text, size.width, true, None, 0, hint))
     }
 
     /// A box for a text of several lines, [`AREA`] high.
     pub fn area(self, label: &str, text: Signal<String>, wide: f32, first: bool) -> View {
-        self.boxed(label, text, wide, first, None, AREA_ROWS)
+        self.boxed(label, text, wide, first, None, AREA_ROWS, "")
     }
 
     /// A box for a password: dots, until `shown` is ticked.
     pub fn password(self, label: &str, text: Signal<String>, wide: f32, shown: Signal<bool>) -> View {
-        self.boxed(label, text, wide, false, Some(shown), 0)
+        self.boxed(label, text, wide, false, Some(shown), 0, "")
     }
 
-    fn boxed(self, label: &str, text: Signal<String>, wide: f32, first: bool, shown: Option<Signal<bool>>, rows: usize) -> View {
+    #[allow(clippy::too_many_arguments)]
+    fn boxed(self, label: &str, text: Signal<String>, wide: f32, first: bool, shown: Option<Signal<bool>>, rows: usize, hint: &str) -> View {
         let t = self.tokens;
         let field = TextField::new(text)
             .label(label)
+            .hint(hint.to_string())
             .style(self.style())
             .colors(FieldColors {
                 text: color(t.text),
-                hint: color(t.text_dim),
+                hint: color(if hint.is_empty() { t.text_dim } else { self.weak }),
                 selection: color(t.accent_soft),
                 selected_text: Some(color(self.chosen)),
                 caret: color(t.text),
             })
-            .padding(Point::new(4.0, 2.0));
+            .padding(Point::new(if hint.is_empty() { 4.0 } else { 5.5 }, 2.0));
         let field = if first { field.autofocus() } else { field };
         let field = if rows > 0 { field.many_lines(rows) } else { field };
         let field = match shown {
@@ -485,7 +498,17 @@ impl Look {
             });
             frame(Point::default(), style, empty())
         });
-        sized(Some(wide), Some(if rows > 0 { AREA } else { BOX }), field)
+        sized(
+            Some(wide),
+            Some(if rows > 0 {
+                AREA
+            } else if hint.is_empty() {
+                BOX
+            } else {
+                ROW_BOX
+            }),
+            field,
+        )
     }
 
     /// A name with a number beside it, that is dragged, stepped or written.

@@ -36,6 +36,7 @@ mod keyboard;
 pub(crate) mod menus;
 mod preview;
 mod quadrant;
+pub(crate) mod search_box;
 mod selection;
 mod show;
 mod tables;

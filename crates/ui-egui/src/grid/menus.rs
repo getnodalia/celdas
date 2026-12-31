@@ -3,6 +3,7 @@ use super::date_tree;
 use super::editor::popup_dismissed;
 use super::filter_list;
 use super::geo::Geo;
+use super::search_box;
 use super::tables::filter_table_range;
 use super::{Arc, Drag, FillTag, RangeRef, Rect, Sense, Sheet, SheetApp, Stroke, Tokens, col_to_letters, json, pos2, vec2};
 use crate::macro_bars::Extra;
@@ -272,10 +273,8 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
             let mut days = days.unwrap_or_default();
             // A search narrows the list; Select All and Apply then only cover the matches.
             let mut search: String = ui.ctx().data_mut(|d| d.get_temp(search_key)).unwrap_or_default();
-            let field = ui.add(egui::TextEdit::singleline(&mut search).hint_text(crate::i18n::ui_tr(ui, "Search")).desired_width(f32::INFINITY));
-            if !was_open {
-                field.request_focus();
-            }
+            let hint = crate::i18n::ui_tr(ui, "Search").to_string();
+            search_box::show(&mut app.filter_search, ui, &hint, &mut search, !was_open);
             let needle = search.trim().to_lowercase();
             let matches = |v: &str| needle.is_empty() || v.to_lowercase().contains(&needle);
             let all = checks.iter().filter(|(v, _)| matches(v)).all(|(_, b)| *b)

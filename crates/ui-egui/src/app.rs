@@ -48,6 +48,7 @@ impl SheetApp {
             filter_sort: None,
             filter_ok: None,
             filter_presets: Default::default(),
+            filter_search: None,
             backstage: None,
             starting: false,
             ide: None,
