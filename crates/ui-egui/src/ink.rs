@@ -3,9 +3,9 @@
 use std::rc::Rc;
 
 use egui::epaint::text::TextDirection;
-use egui::{Color32, Pos2};
+use egui::{Align2, Color32, Pos2, StrokeKind};
 use nodui_kit_core::geometry::{Point, Rect};
-use nodui_kit_core::scene::{Color, Direction, FixedMeasurer, Painter, Paragraph, Stroke, TextMeasurer};
+use nodui_kit_core::scene::{Align, Color, Command, Direction, FixedMeasurer, Painter, Paragraph, Stroke, TextMeasurer};
 use nodui_kit_core::text::TextLayout;
 use nodui_kit_egui::Sketch;
 
@@ -42,6 +42,78 @@ pub(crate) fn border(p: &mut Painter, r: egui::Rect, radius: f32, width: f32, c:
 
 pub(crate) fn ring(p: &mut Painter, center: Pos2, radius: f32, width: f32, c: Color32) {
     p.ring(point(center), radius, Stroke { width, color: color(c) });
+}
+
+/// egui's drawing calls, made with the kit.
+pub(crate) trait Ink {
+    fn ink_fill(&self, r: egui::Rect, radius: f32, c: Color32);
+    fn ink_line(&self, pts: [Pos2; 2], stroke: egui::Stroke);
+    /// A line round `r`, inside it, centred on its edge or outside it.
+    fn ink_frame(&self, r: egui::Rect, radius: f32, stroke: egui::Stroke, at: StrokeKind);
+    fn ink_polygon(&self, pts: &[Pos2], c: Color32);
+    fn ink_circle(&self, center: Pos2, radius: f32, c: Color32);
+    fn ink_dashes(&self, pts: &[Pos2], stroke: egui::Stroke, dash: f32, gap: f32, offset: f32);
+    /// One line of text, with `anchor` of it at `pos`.
+    fn ink_text(&self, pos: Pos2, anchor: Align2, text: impl AsRef<str>, font: egui::FontId, c: Color32);
+}
+
+impl Ink for egui::Painter {
+    fn ink_fill(&self, r: egui::Rect, radius: f32, c: Color32) {
+        ink(self, |p| fill(p, r, radius, c));
+    }
+
+    fn ink_line(&self, pts: [Pos2; 2], stroke: egui::Stroke) {
+        ink(self, |p| line(p, pts, stroke.width, stroke.color));
+    }
+
+    fn ink_frame(&self, r: egui::Rect, radius: f32, stroke: egui::Stroke, at: StrokeKind) {
+        ink(self, |p| match at {
+            StrokeKind::Inside => border(p, r, radius, stroke.width, stroke.color),
+            StrokeKind::Outside => border(p, r.expand(stroke.width), radius, stroke.width, stroke.color),
+            StrokeKind::Middle => p.push(Command::Rect {
+                rect: area(r),
+                radius,
+                fill: Color::TRANSPARENT,
+                stroke: Stroke { width: stroke.width, color: color(stroke.color) },
+            }),
+        });
+    }
+
+    fn ink_polygon(&self, pts: &[Pos2], c: Color32) {
+        ink(self, |p| p.polygon(pts.iter().copied().map(point).collect::<Vec<_>>(), color(c)));
+    }
+
+    fn ink_circle(&self, center: Pos2, radius: f32, c: Color32) {
+        ink(self, |p| p.circle(point(center), radius, color(c)));
+    }
+
+    fn ink_dashes(&self, pts: &[Pos2], stroke: egui::Stroke, dash: f32, gap: f32, offset: f32) {
+        let pts: Vec<_> = pts.iter().copied().map(point).collect();
+        let stroke = Stroke { width: stroke.width, color: color(stroke.color) };
+        ink(self, |p| p.dashed_path(&pts, stroke, dash, gap, offset));
+    }
+
+    fn ink_text(&self, pos: Pos2, anchor: Align2, text: impl AsRef<str>, font: egui::FontId, c: Color32) {
+        let text = text.as_ref().replace(['\n', '\r'], " ");
+        if text.is_empty() {
+            return;
+        }
+        let laid = lay(
+            self,
+            &Paragraph {
+                text: &text,
+                size: font.size,
+                face: face(&font),
+                wrap_width: f32::INFINITY,
+                align: Align::Start,
+                direction: Direction::Auto,
+            },
+        );
+        // What the letters cover: `size` is at least a whole row, for a caret.
+        let bounds = laid.bounds();
+        let at = anchor.anchor_size(pos, egui::vec2(bounds.max.x - bounds.min.x, bounds.max.y - bounds.min.y)).min;
+        ink(self, |p| p.laid(point(at), 0.0, laid, color(c)));
+    }
 }
 
 /// Lay out text to draw it with [`Painter::laid`].

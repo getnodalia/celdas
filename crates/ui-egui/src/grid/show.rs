@@ -14,6 +14,7 @@ use super::{
 };
 #[cfg(test)]
 use super::{CellRef, Pos2};
+use crate::ink::Ink as _;
 
 /// The line positions and outlines of sheet `si`: the ones built for it before while it is the
 /// same sheet, else built now and kept (see `GridState::lines`).
@@ -171,7 +172,7 @@ pub fn show(app: &mut SheetApp, ui: &mut egui::Ui) {
     let outline = selection_outline(app, ui, &geo, sh, &sel, place, now);
     app.grid.geo = Some(geo.clone());
     let painter = ui.painter_at(rect);
-    painter.rect_filled(rect, 0.0, t.grid_bg);
+    painter.ink_fill(rect, 0.0, t.grid_bg);
     // Everything up to the headers is painted in logical (left-to-right) coordinates.
     let mirror_from = painter.add(egui::Shape::Noop);
     // A rule over a whole column scans it for its statistics: done once per change of the sheet,
@@ -240,7 +241,7 @@ pub fn show(app: &mut SheetApp, ui: &mut egui::Ui) {
     let track_x = vertical_scroll_track(available, rect, rtl);
     // The track starts below the column headings and frozen rows; the bar's column beside them
     // takes its colour too instead of showing a light square in dark mode.
-    ui.painter().rect_filled(Rect::from_min_max(pos2(track_x.0, rect.top()), pos2(track_x.1, rect.bottom())), 0.0, t.tab_bar);
+    ui.painter().ink_fill(Rect::from_min_max(pos2(track_x.0, rect.top()), pos2(track_x.1, rect.bottom())), 0.0, t.tab_bar);
     vertical_scrollbar(app, ui, sh, &geo, track_x, max_y, &t);
     update_clipboard_repaint(app, ui, now);
 }
@@ -459,10 +460,10 @@ fn paint_panes(input: PanesInput<'_>, cf: &mut CfCache) -> Vec<PaneQuad> {
     }
     // Freeze lines.
     if geo.fr > 0 {
-        painter.line_segment([pos2(geo.cells.left(), split.y), pos2(geo.cells.right(), split.y)], Stroke::new(1.0, Color32::from_gray(150)));
+        painter.ink_line([pos2(geo.cells.left(), split.y), pos2(geo.cells.right(), split.y)], Stroke::new(1.0, Color32::from_gray(150)));
     }
     if geo.fc > 0 {
-        painter.line_segment([pos2(split.x, geo.cells.top()), pos2(split.x, geo.cells.bottom())], Stroke::new(1.0, Color32::from_gray(150)));
+        painter.ink_line([pos2(split.x, geo.cells.top()), pos2(split.x, geo.cells.bottom())], Stroke::new(1.0, Color32::from_gray(150)));
     }
     quads
 }
@@ -494,8 +495,8 @@ fn vertical_scrollbar(app: &mut SheetApp, ui: &mut egui::Ui, sh: &Sheet, geo: &G
     let travel = track.height() - thumb_h;
     let thumb_top = track.top() + if extent > 0.0 { travel * (scroll / extent).clamp(0.0, 1.0) } else { 0.0 };
     let thumb = Rect::from_min_size(pos2(track.left() + 3.0, thumb_top), vec2((track.width() - 6.0).max(0.0), thumb_h));
-    ui.painter().rect_filled(track, 0.0, t.tab_bar);
-    ui.painter().rect_filled(thumb, 4.0, if resp.hovered() || resp.dragged() { t.text_dim } else { t.text_disabled });
+    ui.painter().ink_fill(track, 0.0, t.tab_bar);
+    ui.painter().ink_fill(thumb, 4.0, if resp.hovered() || resp.dragged() { t.text_dim } else { t.text_disabled });
     let mut next = scroll;
     if resp.dragged() && travel > 0.0 {
         next += resp.drag_delta().y / travel * extent;
@@ -550,8 +551,8 @@ pub(crate) fn horizontal_scrollbar(app: &mut SheetApp, ui: &mut egui::Ui, track:
     let dir = if geo.rtl { -1.0 } else { 1.0 };
     let thumb_left = if geo.rtl { track.right() - thumb_w - offset } else { track.left() + offset };
     let thumb = Rect::from_min_size(pos2(thumb_left, track.top() + 3.0), vec2(thumb_w, (track.height() - 6.0).max(0.0)));
-    ui.painter().rect_filled(track, 0.0, t.tab_bar);
-    ui.painter().rect_filled(thumb, 4.0, if resp.hovered() || resp.dragged() { t.text_dim } else { t.text_disabled });
+    ui.painter().ink_fill(track, 0.0, t.tab_bar);
+    ui.painter().ink_fill(thumb, 4.0, if resp.hovered() || resp.dragged() { t.text_dim } else { t.text_disabled });
     let mut next = scroll;
     if resp.dragged() && travel > 0.0 {
         next += dir * resp.drag_delta().x / travel * extent;
@@ -591,8 +592,8 @@ pub(crate) fn paint_headers(
     let r = Rect::from_min_max(pos2(geo.head_left(), geo.head_top()), geo.rect.max);
     let top = Rect::from_min_max(pos2(geo.cells.left(), r.top()), pos2(r.right(), geo.cells.top()));
     let left = Rect::from_min_max(pos2(r.left(), geo.cells.top()), pos2(geo.cells.left(), r.bottom()));
-    p.rect_filled(top, 0.0, t.header_bg);
-    p.rect_filled(left, 0.0, t.header_bg);
+    p.ink_fill(top, 0.0, t.header_bg);
+    p.ink_fill(left, 0.0, t.header_bg);
     let bounds = sel.bounds();
     let col_sel = |c: u32| sel.ranges.iter().any(|x| c >= x.start.col && c <= x.end.col);
     let row_sel = |rr: u32| sel.ranges.iter().any(|x| rr >= x.start.row && rr <= x.end.row);
@@ -617,14 +618,14 @@ pub(crate) fn paint_headers(
                 let x = geo.x(sh, c);
                 let cr = Rect::from_min_size(pos2(x, top.top()), vec2(w, top.height()));
                 if col_sel(c) {
-                    pc.rect_filled(cr, 0.0, if full_col(c) { t.header_all_bg } else { t.header_sel_bg });
-                    pc.line_segment([pos2(cr.left(), cr.bottom() - 1.0), pos2(cr.right(), cr.bottom() - 1.0)], Stroke::new(2.0, t.accent));
+                    pc.ink_fill(cr, 0.0, if full_col(c) { t.header_all_bg } else { t.header_sel_bg });
+                    pc.ink_line([pos2(cr.left(), cr.bottom() - 1.0), pos2(cr.right(), cr.bottom() - 1.0)], Stroke::new(2.0, t.accent));
                 }
-                pc.line_segment([pos2(cr.right() - 0.5, cr.top() + 3.0), pos2(cr.right() - 0.5, cr.bottom())], Stroke::new(1.0, t.header_line));
+                pc.ink_line([pos2(cr.right() - 0.5, cr.top() + 3.0), pos2(cr.right() - 0.5, cr.bottom())], Stroke::new(1.0, t.header_line));
                 let (before, after) = hidden_around(c, |i| sh.col_width(i));
                 for x in [before.then_some(cr.left()), after.then_some(cr.right())].into_iter().flatten() {
                     for dx in [-1.5, 1.5] {
-                        pc.line_segment([pos2(x + dx, cr.top() + 3.0), pos2(x + dx, cr.bottom())], hidden_mark);
+                        pc.ink_line([pos2(x + dx, cr.top() + 3.0), pos2(x + dx, cr.bottom())], hidden_mark);
                     }
                 }
                 let color = if col_sel(c) { t.header_sel_text } else { t.header_text };
@@ -634,13 +635,13 @@ pub(crate) fn paint_headers(
                         let end = h.button.map_or(cr.right(), |b| b.left()) - 2.0;
                         let room = Rect::from_min_max(cr.min, pos2(end.max(cr.left()), cr.bottom())).intersect(pc.clip_rect());
                         let pad = 4.0 * (geo.z / DISPLAY_SCALE).max(0.75);
-                        pc.with_clip_rect(room).text(pos2(cr.left() + pad, cr.center().y), Align2::LEFT_CENTER, &h.name, font.clone(), color);
+                        pc.with_clip_rect(room).ink_text(pos2(cr.left() + pad, cr.center().y), Align2::LEFT_CENTER, &h.name, font.clone(), color);
                         if let Some(b) = h.button {
                             paint_filter_button(&pc, b, h.filtered);
                         }
                     }
                     None => {
-                        pc.text(cr.center(), Align2::CENTER_CENTER, col_to_letters(c), font.clone(), color);
+                        pc.ink_text(cr.center(), Align2::CENTER_CENTER, col_to_letters(c), font.clone(), color);
                     }
                 }
             }
@@ -658,14 +659,14 @@ pub(crate) fn paint_headers(
                 let y = geo.y(sh, rr);
                 let cr = Rect::from_min_size(pos2(left.left(), y), vec2(left.width(), h));
                 if row_sel(rr) {
-                    pr.rect_filled(cr, 0.0, if full_row(rr) { t.header_all_bg } else { t.header_sel_bg });
-                    pr.line_segment([pos2(cr.right() - 1.0, cr.top()), pos2(cr.right() - 1.0, cr.bottom())], Stroke::new(2.0, t.accent));
+                    pr.ink_fill(cr, 0.0, if full_row(rr) { t.header_all_bg } else { t.header_sel_bg });
+                    pr.ink_line([pos2(cr.right() - 1.0, cr.top()), pos2(cr.right() - 1.0, cr.bottom())], Stroke::new(2.0, t.accent));
                 }
-                pr.line_segment([pos2(cr.left() + 3.0, cr.bottom() - 0.5), pos2(cr.right(), cr.bottom() - 0.5)], Stroke::new(1.0, t.header_line));
+                pr.ink_line([pos2(cr.left() + 3.0, cr.bottom() - 0.5), pos2(cr.right(), cr.bottom() - 0.5)], Stroke::new(1.0, t.header_line));
                 let (before, after) = hidden_around(rr, |i| sh.row_height(i));
                 for y in [before.then_some(cr.top()), after.then_some(cr.bottom())].into_iter().flatten() {
                     for dy in [-1.5, 1.5] {
-                        pr.line_segment([pos2(cr.left() + 3.0, y + dy), pos2(cr.right(), y + dy)], hidden_mark);
+                        pr.ink_line([pos2(cr.left() + 3.0, y + dy), pos2(cr.right(), y + dy)], hidden_mark);
                     }
                 }
                 let color = if row_sel(rr) { t.header_sel_text } else { t.header_text };
@@ -673,7 +674,7 @@ pub(crate) fn paint_headers(
                 // be legible, instead of overlapping its neighbours.
                 let size = font.size.min(cr.height() * 0.85);
                 if size >= 5.0 {
-                    pr.with_clip_rect(cr.intersect(pr.clip_rect())).text(
+                    pr.with_clip_rect(cr.intersect(pr.clip_rect())).ink_text(
                         cr.center(),
                         Align2::CENTER_CENTER,
                         (rr as u64 + 1).to_string(),
@@ -686,15 +687,15 @@ pub(crate) fn paint_headers(
     }
     // Corner (select all) and edges.
     let corner = Rect::from_min_max(r.min, geo.cells.min);
-    p.rect_filled(corner, 0.0, t.header_bg);
+    p.ink_fill(corner, 0.0, t.header_bg);
     let tri = vec![
         pos2(corner.right() - 3.0, corner.top() + 5.0),
         pos2(corner.right() - 3.0, corner.bottom() - 3.0),
         pos2(corner.left() + 7.0, corner.bottom() - 3.0),
     ];
-    p.add(egui::Shape::convex_polygon(tri, Color32::from_gray(190), Stroke::NONE));
-    p.line_segment([pos2(r.left(), geo.cells.top() - 0.5), pos2(r.right(), geo.cells.top() - 0.5)], Stroke::new(1.0, t.header_line));
-    p.line_segment([pos2(geo.cells.left() - 0.5, r.top()), pos2(geo.cells.left() - 0.5, r.bottom())], Stroke::new(1.0, t.header_line));
+    p.ink_polygon(&tri, Color32::from_gray(190));
+    p.ink_line([pos2(r.left(), geo.cells.top() - 0.5), pos2(r.right(), geo.cells.top() - 0.5)], Stroke::new(1.0, t.header_line));
+    p.ink_line([pos2(geo.cells.left() - 0.5, r.top()), pos2(geo.cells.left() - 0.5, r.bottom())], Stroke::new(1.0, t.header_line));
 }
 
 /// Whether the line before / after visible line `i` is hidden (zero size), so its header edges
@@ -722,8 +723,8 @@ pub(crate) fn paint_overlays(input: OverlayInput<'_>) {
         && let Some(r) = validation_arrow(sh, geo, sel.active)
     {
         let t = Tokens::get(p.ctx());
-        p.rect_filled(r, 2.0, t.sheet_control_bg);
-        p.rect_stroke(r, 2.0, Stroke::new(1.0, t.sheet_control_border), StrokeKind::Inside);
+        p.ink_fill(r, 2.0, t.sheet_control_bg);
+        p.ink_frame(r, 2.0, Stroke::new(1.0, t.sheet_control_border), StrokeKind::Inside);
         crate::icons::paint_on_sheet(p, r.shrink(3.0), crate::icons::Icon::Chevron, t.sheet_control_text);
     }
     // Input message of the active cell's validation, hidden while its list is open: it would cover the items.
@@ -762,7 +763,7 @@ pub(crate) fn paint_overlays(input: OverlayInput<'_>) {
             continue;
         }
         let at = pos2(r.right() + 10.0, r.top());
-        p.line_segment([r.right_top(), at + vec2(0.0, 6.0)], Stroke::new(1.0, Color32::from_gray(90)));
+        p.ink_line([r.right_top(), at + vec2(0.0, 6.0)], Stroke::new(1.0, Color32::from_gray(90)));
         let (at, pivot) = (geo.mirror_pos(at), if geo.rtl { Align2::RIGHT_TOP } else { Align2::LEFT_TOP });
         egui::Area::new(egui::Id::unique(("note", c.row, c.col))).fixed_pos(at).pivot(pivot).order(egui::Order::Tooltip).interactable(false).show(
             ui.ctx(),
@@ -803,7 +804,7 @@ pub(crate) fn paint_overlays(input: OverlayInput<'_>) {
             for (range, rect) in [(a.from.1, fr), (a.to.1, tr)] {
                 if !range.is_single() {
                     for pane in geo.range_panes(range) {
-                        p.with_clip_rect(pane.intersect(clip)).rect_stroke(rect, 0.0, Stroke::new(1.5, colour), StrokeKind::Inside);
+                        p.with_clip_rect(pane.intersect(clip)).ink_frame(rect, 0.0, Stroke::new(1.5, colour), StrokeKind::Inside);
                     }
                 }
             }
@@ -813,11 +814,11 @@ pub(crate) fn paint_overlays(input: OverlayInput<'_>) {
             if !Rect::from_two_pos(from, to).expand(9.0).intersects(clip) || from.distance(to) < 1.0 {
                 continue;
             }
-            p.line_segment([from, to], Stroke::new(1.5, colour));
-            p.circle_filled(from, 3.0, colour);
+            p.ink_line([from, to], Stroke::new(1.5, colour));
+            p.ink_circle(from, 3.0, colour);
             let d = (to - from).normalized();
             let n = vec2(-d.y, d.x);
-            p.add(egui::Shape::convex_polygon(vec![to, to - d * 9.0 + n * 4.0, to - d * 9.0 - n * 4.0], colour, Stroke::NONE));
+            p.ink_polygon(&[to, to - d * 9.0 + n * 4.0, to - d * 9.0 - n * 4.0], colour);
         }
     }
     let _ = (wb, si);
@@ -861,7 +862,7 @@ fn paint_pages(app: &mut SheetApp, p: &Painter, geo: &Geo, sh: &Sheet) {
         Rect::from_min_max(pos2(pr.right(), pr.top()), pos2(c.right(), pr.bottom())),
     ] {
         if r.is_positive() {
-            p.rect_filled(r, 0.0, grey);
+            p.ink_fill(r, 0.0, grey);
         }
     }
     let blue = Color32::from_rgb(0x2E, 0x6F, 0xD8);
@@ -870,13 +871,8 @@ fn paint_pages(app: &mut SheetApp, p: &Painter, geo: &Geo, sh: &Sheet) {
         if !rr.intersects(c) {
             continue;
         }
-        p.extend(egui::Shape::dashed_line(
-            &[rr.left_top(), rr.right_top(), rr.right_bottom(), rr.left_bottom(), rr.left_top()],
-            Stroke::new(2.0, blue),
-            6.0,
-            3.0,
-        ));
-        p.text(
+        p.ink_dashes(&[rr.left_top(), rr.right_top(), rr.right_bottom(), rr.left_bottom(), rr.left_top()], Stroke::new(2.0, blue), 6.0, 3.0, 0.0);
+        p.ink_text(
             rr.center(),
             Align2::CENTER_CENTER,
             format!("Page {n}"),
@@ -884,7 +880,7 @@ fn paint_pages(app: &mut SheetApp, p: &Painter, geo: &Geo, sh: &Sheet) {
             Color32::from_black_alpha(45),
         );
     }
-    p.rect_stroke(pr, 0.0, Stroke::new(3.0, blue), StrokeKind::Outside);
+    p.ink_frame(pr, 0.0, Stroke::new(3.0, blue), StrokeKind::Outside);
 }
 
 #[cfg(test)]

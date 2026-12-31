@@ -9,6 +9,7 @@ use super::{
     CellRef, CfCache, CfLook, Color32, FontId, HAlign, MAX_COLS, Painter, Pos2, RangeRef, Rect, Sheet, Stroke, Tokens, Underline, VAlign, Value,
     Workbook, pos2, theme, vec2,
 };
+use crate::ink::Ink as _;
 use crate::ink::{self, ink};
 use nodui_kit_core::scene::{Align, Paragraph};
 use nodui_kit_core::text::TextLayout;
@@ -498,11 +499,11 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
             let extra_l = Rect::from_min_max(inner.min, pos2(rect.left() + 1.0, inner.bottom()));
             let extra_r = Rect::from_min_max(pos2(rect.right() - 1.0, inner.top()), inner.max);
             if extra_l.width() > 0.0 {
-                p.rect_filled(extra_l, 0.0, t.grid_bg);
+                p.ink_fill(extra_l, 0.0, t.grid_bg);
                 paint_active_row(q, Some(extra_l));
             }
             if extra_r.width() > 0.0 {
-                p.rect_filled(extra_r, 0.0, t.grid_bg);
+                p.ink_fill(extra_r, 0.0, t.grid_bg);
                 paint_active_row(q, Some(extra_r));
             }
         }
@@ -557,15 +558,15 @@ fn paint_text_decorations(p: &Painter, decoration: TextDecoration) {
     match underline {
         Underline::None => {}
         Underline::Double | Underline::DoubleAccounting => {
-            p.line_segment([pos2(x, baseline + 1.0), pos2(x + width, baseline + 1.0)], Stroke::new(1.0, color));
-            p.line_segment([pos2(x, baseline + 3.0), pos2(x + width, baseline + 3.0)], Stroke::new(1.0, color));
+            p.ink_line([pos2(x, baseline + 1.0), pos2(x + width, baseline + 1.0)], Stroke::new(1.0, color));
+            p.ink_line([pos2(x, baseline + 3.0), pos2(x + width, baseline + 3.0)], Stroke::new(1.0, color));
         }
         _ => {
-            p.line_segment([pos2(x, baseline + 1.0), pos2(x + width, baseline + 1.0)], Stroke::new(1.0, color));
+            p.ink_line([pos2(x, baseline + 1.0), pos2(x + width, baseline + 1.0)], Stroke::new(1.0, color));
         }
     }
     if strike {
-        p.line_segment([pos2(x, y + height * 0.55), pos2(x + width, y + height * 0.55)], Stroke::new(1.0, color));
+        p.ink_line([pos2(x, y + height * 0.55), pos2(x + width, y + height * 0.55)], Stroke::new(1.0, color));
     }
 }
 

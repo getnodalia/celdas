@@ -4,6 +4,7 @@
 use super::geo::Geo;
 use super::quadrant::QuadrantPaint;
 use super::{Rect, Sheet, pos2};
+use crate::ink::Ink as _;
 
 /// The tinted band of `row` inside one quadrant (`rows` x `cols`): none when the row is outside
 /// the quadrant or hidden.
@@ -23,6 +24,6 @@ pub(super) fn paint_active_row(q: &QuadrantPaint<'_>, within: Option<Rect>) {
     let Some(band) = q.active_row.and_then(|row| active_row_band(q.geo, q.sheet, row, q.rows, q.cols)) else { return };
     let part = within.map_or(band, |area| band.intersect(area));
     if part.is_positive() {
-        q.painter.rect_filled(part, 0.0, q.tokens.active_row);
+        q.painter.ink_fill(part, 0.0, q.tokens.active_row);
     }
 }
