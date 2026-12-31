@@ -352,14 +352,15 @@ fn chart_sections(app: &mut SheetApp, ui: &mut Ui, kept: &mut single::Controls) 
                     Some(n) => crate::i18n::ui_fill(ui, "Accent {n}", &[("n", n)]),
                     None => crate::i18n::ui_tr(ui, if p == "colorful" { "Colorful" } else { "Monochrome" }).to_owned(),
                 };
-                if ui.button(label).clicked() {
+                if single::button(kept, ui, ui.scope_id().with(("chart_palette", p)), &label) {
                     app.run_or_alert("chart.changeColors", json!({"chart": id, "palette": p}));
                 }
             }
         });
         ui.horizontal(|ui| {
             for n in 1..=6 {
-                if ui.button(crate::i18n::ui_fill(ui, "Layout {n}", &[("n", &n.to_string())])).clicked() {
+                let label = crate::i18n::ui_fill(ui, "Layout {n}", &[("n", &n.to_string())]);
+                if single::button(kept, ui, ui.scope_id().with(("chart_layout", n)), &label) {
                     app.run_or_alert("chart.quickLayout", json!({"chart": id, "layout": n}));
                 }
             }

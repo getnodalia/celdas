@@ -92,11 +92,22 @@ pub(crate) fn choice(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name:
     control.pressed(ui, id)
 }
 
+/// A button as egui sizes one. Says whether it was pressed.
+pub(crate) fn button(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name: &str) -> bool {
+    let tall = ui.spacing().interact_size.y;
+    filled(kept, ui, id, name, tall)
+}
+
 /// A button as low as its name. Says whether it was pressed.
 pub(crate) fn small(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name: &str) -> bool {
+    filled(kept, ui, id, name, 0.0)
+}
+
+fn filled(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name: &str, at_least: f32) -> bool {
     let padding = ui.spacing().button_padding;
     let words = galley_size(ui, name);
-    let size = egui::vec2(words.x + 2.0 * padding.x, words.y);
+    let around = if at_least > 0.0 { 2.0 * padding.y } else { 0.0 };
+    let size = egui::vec2(words.x + 2.0 * padding.x, (words.y + around).max(at_least));
     let look = Look::of(ui);
     let shape = Shape { name: name.to_string(), look, size, enabled: true };
     let control = keep(kept, ui, id, shape, |_, pressed, _| {
