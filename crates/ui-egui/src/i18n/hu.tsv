@@ -464,6 +464,7 @@ Keywords	Kulcsszavak
 Description	Leírás
 No workbook is open.	Nincs megnyitott munkafüzet.
 Save as type	Mentés típusa
+Celdas Workbook (*.cel)	Celdas-munkafüzet (*.cel)
 Excel Workbook (*.xlsx)	Excel-munkafüzet (*.xlsx)
 CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (vesszővel tagolt) (*.csv)
 Web Page (*.html)	Webhely (*.html)

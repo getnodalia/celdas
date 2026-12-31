@@ -342,6 +342,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Description" => "Περιγραφή",
         "No workbook is open." => "Δεν υπάρχει ανοιχτό βιβλίο εργασίας.",
         "Save as type" => "Τύπος αρχείου",
+        "Celdas Workbook (*.cel)" => "Βιβλίο εργασίας Celdas (*.cel)",
         "Excel Workbook (*.xlsx)" => "Βιβλίο εργασίας Excel (*.xlsx)",
         "CSV UTF-8 (Comma delimited) (*.csv)" => "CSV UTF-8 (οριοθέτηση με κόμματα) (*.csv)",
         "Web Page (*.html)" => "Ιστοσελίδα (*.html)",

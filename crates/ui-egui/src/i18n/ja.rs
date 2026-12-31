@@ -470,6 +470,7 @@ pub(super) const CORE: &[(&str, &str)] = &[
     ("Description", "説明"),
     ("No workbook is open.", "ブックが開かれていません。"),
     ("Save as type", "ファイルの種類"),
+    ("Celdas Workbook (*.cel)", "Celdas ブック (*.cel)"),
     ("Excel Workbook (*.xlsx)", "Excel ブック (*.xlsx)"),
     ("CSV UTF-8 (Comma delimited) (*.csv)", "CSV UTF-8 (コンマ区切り) (*.csv)"),
     ("Web Page (*.html)", "Web ページ (*.html)"),

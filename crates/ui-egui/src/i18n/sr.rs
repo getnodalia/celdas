@@ -467,6 +467,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Description" => "Opis",
         "No workbook is open." => "Nijedna radna sveska nije otvorena.",
         "Save as type" => "Sačuvaj kao tip",
+        "Celdas Workbook (*.cel)" => "Celdas radna sveska (*.cel)",
         "Excel Workbook (*.xlsx)" => "Excel radna sveska (*.xlsx)",
         "CSV UTF-8 (Comma delimited) (*.csv)" => "CSV UTF-8 (odvojeno zapetama) (*.csv)",
         "Web Page (*.html)" => "Veb stranica (*.html)",

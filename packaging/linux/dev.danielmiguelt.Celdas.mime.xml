@@ -8,6 +8,13 @@
     <sub-class-of type="application/zip"/>
     <glob pattern="*.xlsx"/>
   </mime-type>
+  <!-- Celdas's own workbook extension: the same package as .xlsx. -->
+  <mime-type type="application/x-celdas">
+    <comment>Celdas workbook</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.cel"/>
+    <icon name="dev.danielmiguelt.Celdas"/>
+  </mime-type>
   <mime-type type="application/vnd.ms-excel.sheet.macroEnabled.12">
     <comment>Office Open XML macro-enabled workbook</comment>
     <sub-class-of type="application/zip"/>

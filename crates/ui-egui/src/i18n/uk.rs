@@ -456,6 +456,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Description" => "Опис",
         "No workbook is open." => "Немає відкритих книг.",
         "Save as type" => "Тип файлу",
+        "Celdas Workbook (*.cel)" => "Книга Celdas (*.cel)",
         "Excel Workbook (*.xlsx)" => "Книга Excel (*.xlsx)",
         "CSV UTF-8 (Comma delimited) (*.csv)" => "CSV UTF-8 (розділювач — кома) (*.csv)",
         "Web Page (*.html)" => "Веб-сторінка (*.html)",

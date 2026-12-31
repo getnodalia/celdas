@@ -464,6 +464,7 @@ Keywords	Avainsanat
 Description	Kuvaus
 No workbook is open.	Mitään työkirjaa ei ole avattu.
 Save as type	Tallennusmuoto
+Celdas Workbook (*.cel)	Celdas-työkirja (*.cel)
 Excel Workbook (*.xlsx)	Excel-työkirja (*.xlsx)
 CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (pilkuilla erotettu) (*.csv)
 Web Page (*.html)	Verkkosivu (*.html)

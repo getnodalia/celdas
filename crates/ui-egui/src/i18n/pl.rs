@@ -455,6 +455,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Description" => "Opis",
         "No workbook is open." => "Żaden skoroszyt nie jest otwarty.",
         "Save as type" => "Zapisz jako typ",
+        "Celdas Workbook (*.cel)" => "Skoroszyt programu Celdas (*.cel)",
         "Excel Workbook (*.xlsx)" => "Skoroszyt programu Excel (*.xlsx)",
         "CSV UTF-8 (Comma delimited) (*.csv)" => "CSV UTF-8 (rozdzielany przecinkami) (*.csv)",
         "Web Page (*.html)" => "Strona sieci Web (*.html)",

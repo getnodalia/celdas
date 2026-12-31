@@ -464,6 +464,7 @@ Keywords	מילות מפתח
 Description	תיאור
 No workbook is open.	אין חוברת עבודה פתוחה.
 Save as type	שמור כסוג
+Celdas Workbook (*.cel)	חוברת Celdas (*.cel)
 Excel Workbook (*.xlsx)	חוברת Excel (*.xlsx)
 CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (מופרד בפסיקים) (*.csv)
 Web Page (*.html)	דף אינטרנט (*.html)

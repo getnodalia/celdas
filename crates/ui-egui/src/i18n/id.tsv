@@ -464,6 +464,7 @@ Keywords	Kata kunci
 Description	Deskripsi
 No workbook is open.	Tidak ada buku kerja yang terbuka.
 Save as type	Simpan sebagai jenis
+Celdas Workbook (*.cel)	Buku Kerja Celdas (*.cel)
 Excel Workbook (*.xlsx)	Buku Kerja Excel (*.xlsx)
 CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (dipisahkan koma) (*.csv)
 Web Page (*.html)	Halaman Web (*.html)

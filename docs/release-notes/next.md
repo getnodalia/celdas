@@ -6,3 +6,4 @@
 - El filtro de una columna de fechas las agrupa por años, meses y días, como Excel.
 - El menú de filtro tiene Filtros de texto, de número y de fecha como Excel, con el Autofiltro personalizado (dos condiciones con Y u O y comodines) y «Diez mejores».
 - Los filtros «comienza por», «termina con» o «contiene» puestos por una macro o un agente ya no se convierten en «es igual a» al guardar en Excel.
+- Puedes guardar también como `.cel`, la extensión propia de Celdas (es el mismo libro que un `.xlsx`, que sigue siendo lo que se guarda por defecto).

@@ -462,6 +462,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Description" => "Descriere",
         "No workbook is open." => "Niciun registru nu este deschis.",
         "Save as type" => "Tip fișier",
+        "Celdas Workbook (*.cel)" => "Registru Celdas (*.cel)",
         "Excel Workbook (*.xlsx)" => "Registru Excel (*.xlsx)",
         "CSV UTF-8 (Comma delimited) (*.csv)" => "CSV UTF-8 (delimitat prin virgulă) (*.csv)",
         "Web Page (*.html)" => "Pagină web (*.html)",

@@ -464,6 +464,7 @@ Keywords	Nyckelord
 Description	Beskrivning
 No workbook is open.	Ingen arbetsbok är öppen.
 Save as type	Spara som typ
+Celdas Workbook (*.cel)	Celdas-arbetsbok (*.cel)
 Excel Workbook (*.xlsx)	Excel-arbetsbok (*.xlsx)
 CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (kommaavgränsad) (*.csv)
 Web Page (*.html)	Webbsida (*.html)

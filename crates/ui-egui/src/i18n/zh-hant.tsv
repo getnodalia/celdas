@@ -464,6 +464,7 @@ Keywords	關鍵字
 Description	描述
 No workbook is open.	沒有開啟任何活頁簿。
 Save as type	存檔類型
+Celdas Workbook (*.cel)	Celdas 活頁簿 (*.cel)
 Excel Workbook (*.xlsx)	Excel 活頁簿 (*.xlsx)
 CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8（逗號分隔）(*.csv)
 Web Page (*.html)	網頁 (*.html)

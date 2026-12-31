@@ -355,6 +355,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Description" => "Popis",
         "No workbook is open." => "Není otevřený žádný sešit.",
         "Save as type" => "Typ souboru",
+        "Celdas Workbook (*.cel)" => "Sešit Celdas (*.cel)",
         "Excel Workbook (*.xlsx)" => "Sešit Excelu (*.xlsx)",
         "CSV UTF-8 (Comma delimited) (*.csv)" => "CSV UTF-8 (oddělený čárkami) (*.csv)",
         "Web Page (*.html)" => "Webová stránka (*.html)",

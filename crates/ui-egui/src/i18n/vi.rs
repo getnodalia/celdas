@@ -462,6 +462,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Description" => "Mô tả",
         "No workbook is open." => "Chưa mở sổ làm việc nào.",
         "Save as type" => "Lưu dưới dạng",
+        "Celdas Workbook (*.cel)" => "Sổ làm việc Celdas (*.cel)",
         "Excel Workbook (*.xlsx)" => "Sổ làm việc Excel (*.xlsx)",
         "CSV UTF-8 (Comma delimited) (*.csv)" => "CSV UTF-8 (phân cách bằng dấu phẩy) (*.csv)",
         "Web Page (*.html)" => "Trang web (*.html)",
