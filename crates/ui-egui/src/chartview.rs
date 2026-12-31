@@ -91,7 +91,7 @@ fn paint_prim(k: &mut nodui_kit_core::scene::Painter, origin: Pos2, prim: &Prim,
             } else {
                 let mesh = area_mesh(&v, rgba(*fill));
                 let vertices: Vec<Pos2> = mesh.vertices.iter().map(|q| q.pos).collect();
-                let corners: Vec<[u32; 3]> = mesh.indices.chunks_exact(3).filter_map(|c| c.try_into().ok()).collect();
+                let corners: Vec<[u32; 3]> = mesh.indices.as_chunks::<3>().0.to_vec();
                 k.triangles(points(&vertices), corners, ink::color(rgba(*fill)));
             }
             if let Some((c, w)) = stroke {
