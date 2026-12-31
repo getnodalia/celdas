@@ -85,17 +85,18 @@ impl Page {
         }
     }
 
-    fn icon(self) -> Icon {
+    /// The page's suite icon, the same one in Letra and Lámina.
+    fn icon(self) -> &'static str {
         match self {
-            Page::Home => Icon::Home,
-            Page::New => Icon::NewFile,
-            Page::Open => Icon::OpenFolder,
-            Page::Info => Icon::Info,
-            Page::SaveAs => Icon::Save,
-            Page::Print => Icon::Print,
-            Page::Export => Icon::Share,
-            Page::Options => Icon::Settings,
-            Page::Account => Icon::Info,
+            Page::Home => "home",
+            Page::New => "new",
+            Page::Open => "open",
+            Page::Info => "info",
+            Page::SaveAs => "save-as",
+            Page::Print => "print",
+            Page::Export => "export",
+            Page::Options => "settings",
+            Page::Account => "user",
         }
     }
 }
@@ -198,7 +199,7 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
     let look = look(&t);
     let lang = app.ui.language;
     let mut out = Outcome::default();
-    let item = |page: Page| office::Entry::item(page.id(), lang.tr(page.label()), icons::ndl_name(page.icon()));
+    let item = |page: Page| office::Entry::item(page.id(), lang.tr(page.label()), page.icon());
     // The Start screen has no workbook behind it: nothing to go back to, and only the pages that
     // open or create one, as in Lámina.
     let has_doc = app.session.active().is_some();
@@ -210,11 +211,11 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
         top.extend([
             office::Entry::Separator,
             item(Page::Info),
-            office::Entry::item(SAVE, lang.tr("Save"), icons::ndl_name(Icon::Save)),
+            office::Entry::item(SAVE, lang.tr("Save"), "save"),
             item(Page::SaveAs),
             item(Page::Print),
             item(Page::Export),
-            office::Entry::item(CLOSE, lang.tr("Close"), icons::ndl_name(Icon::Close)),
+            office::Entry::item(CLOSE, lang.tr("Close"), "close-file"),
         ]);
     }
     let nav = office::Nav {
