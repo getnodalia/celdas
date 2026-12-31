@@ -4,11 +4,13 @@ use egui::Color32;
 use egui::style::WidgetVisuals;
 use nodui_kit_core::field::{FieldColors, TextField};
 use nodui_kit_core::geometry::{Point, Rect, Size};
+use nodui_kit_core::overlay::{OverlayKind, Placement};
 use nodui_kit_core::reactive::{Memo, Signal};
 use nodui_kit_core::scene::TextStyle as KitStyle;
 use nodui_kit_core::scene::{Align as Aligned, Color, Direction, Painter, Paragraph, Stroke, TextStyle};
 use nodui_kit_core::view::{
-    Align, FrameStyle, View, canvas, column_with, empty, frame, menu_item, number_field, radio, row_with, sized, styled_text, toggle,
+    Align, FrameStyle, View, button, canvas, column_with, empty, frame, menu_item, number_field, popup, radio, row_with, sized, stack, styled_text,
+    toggle,
 };
 
 use crate::theme::Tokens;
@@ -40,6 +42,43 @@ const MARK: f32 = 7.0;
 
 /// The radius of the dot in the chosen one.
 const DOT: f32 = 2.7;
+
+/// The height of a list that drops down, and of each of its entries.
+pub(crate) const PICKER: f32 = 22.0;
+
+/// The colours and marks of a list that drops down, as the theme draws egui's.
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) struct ListLook {
+    /// At rest, under the pointer, held down and open.
+    button: [WidgetVisuals; 4],
+    ground: Color32,
+    edge: egui::Stroke,
+    corner: f32,
+    shadow: egui::Shadow,
+    margin: f32,
+    between: f32,
+    padding: f32,
+    picked: Color32,
+}
+
+impl ListLook {
+    pub fn of(ui: &egui::Ui) -> Self {
+        let visuals = ui.visuals();
+        let w = &visuals.widgets;
+        let spacing = ui.spacing();
+        Self {
+            button: [w.inactive, w.hovered, w.active, w.open],
+            ground: visuals.window_fill,
+            edge: visuals.window_stroke,
+            corner: f32::from(visuals.menu_corner_radius.nw),
+            shadow: visuals.popup_shadow,
+            margin: f32::from(spacing.menu_margin.left),
+            between: spacing.item_spacing.y,
+            padding: spacing.button_padding.x,
+            picked: visuals.selection.bg_fill,
+        }
+    }
+}
 
 /// The colours and text size of a form, taken from the theme in force.
 #[derive(Clone, Copy, PartialEq)]
@@ -129,6 +168,111 @@ impl Look {
             });
             self.marked(mark, label, state.focused.clone())
         })
+    }
+
+    /// A button that shows the chosen one of `options` and drops a list of them all.
+    pub fn picker(self, list: ListLook, label: &str, options: Vec<String>, chosen: Signal<usize>, wide: f32) -> View {
+        let open = Signal::new(false);
+        let options: std::rc::Rc<[String]> = options.into();
+        let name = {
+            let (label, options, chosen) = (label.to_owned(), options.clone(), chosen.clone());
+            move || -> std::rc::Rc<str> { options.get(chosen.get()).map_or_else(|| label.clone(), |o| format!("{label}: {o}")).into() }
+        };
+        let (show, shown, dropped, at) = (open.clone(), options.clone(), open.clone(), chosen.clone());
+        let anchor = button(
+            name,
+            move || show.set(!show.get()),
+            move |state| {
+                let face = canvas("", Size::new(wide, PICKER), move |painter, size| {
+                    let [rest, hover, active, opened] = list.button;
+                    let visuals = if dropped.get() {
+                        opened
+                    } else if state.pressed.get() {
+                        active
+                    } else if state.hovered.get() || state.focused.get() {
+                        hover
+                    } else {
+                        rest
+                    };
+                    let area = Rect::new(0.0, 0.0, size.width, size.height).expand(visuals.expansion);
+                    let radius = f32::from(visuals.corner_radius.nw);
+                    painter.fill(area, radius, color(visuals.weak_bg_fill));
+                    if visuals.bg_stroke.width > 0.0 {
+                        painter.border(area, radius, Stroke { width: visuals.bg_stroke.width, color: color(visuals.bg_stroke.color) });
+                    }
+                    let ink = color(visuals.fg_stroke.color);
+                    if let Some(option) = shown.get(at.get()) {
+                        self.words(painter, option, list.padding, size.height, ink);
+                    }
+                    // The triangle egui draws: seven tenths of its square wide, under half as tall.
+                    let (middle, centre) = (size.height / 2.0, size.width - list.padding - 7.0);
+                    painter.polygon(
+                        vec![Point::new(centre - 4.9, middle - 3.15), Point::new(centre + 4.9, middle - 3.15), Point::new(centre, middle + 3.15)],
+                        ink,
+                    );
+                });
+                sized(Some(wide), Some(PICKER), face)
+            },
+        );
+        let title = label.to_owned();
+        popup(&title, open.clone(), OverlayKind::Menu, Placement::Below, anchor, move || {
+            let count = options.len();
+            let inner = wide - 2.0 * list.margin;
+            let tall = count as f32 * PICKER + count.saturating_sub(1) as f32 * list.between + 2.0 * list.margin;
+            let ground = canvas("", Size::new(wide, tall), move |painter, size| {
+                let area = Rect::new(0.0, 0.0, size.width, size.height);
+                let cast = list.shadow;
+                let offset = Point::new(f32::from(cast.offset[0]), f32::from(cast.offset[1]));
+                painter.shadow(area, list.corner, offset, f32::from(cast.blur), f32::from(cast.spread), color(cast.color));
+                painter.fill(area, list.corner, color(list.ground));
+                painter.border(area, list.corner, Stroke { width: list.edge.width, color: color(list.edge.color) });
+            });
+            let entries = options.iter().enumerate().map(|(place, option)| {
+                let (chosen, close, text) = (chosen.clone(), open.clone(), option.clone());
+                let now = chosen.clone();
+                menu_item(
+                    option.as_str(),
+                    move || {
+                        chosen.set(place);
+                        close.set(false);
+                    },
+                    move |state| {
+                        let entry = canvas("", Size::new(inner, PICKER), move |painter, size| {
+                            let [rest, hover, ..] = list.button;
+                            let taken = now.get() == place;
+                            let lit = state.hovered.get() || state.focused.get();
+                            let visuals = if lit { hover } else { rest };
+                            let area = Rect::new(0.0, 0.0, size.width, size.height);
+                            if taken || lit {
+                                let fill = if taken { list.picked } else { visuals.weak_bg_fill };
+                                painter.fill(area, f32::from(visuals.corner_radius.nw), color(fill));
+                            }
+                            let ink = if taken { self.chosen } else { visuals.fg_stroke.color };
+                            self.words(painter, &text, list.padding, size.height, color(ink));
+                        });
+                        sized(Some(inner), Some(PICKER), entry)
+                    },
+                )
+            });
+            let rows = column_with(list.between, Align::Start, entries);
+            // Sized, or the stack takes the whole window and the list drops from its corner.
+            let listed = frame(Point::new(list.margin, list.margin), FrameStyle::default(), rows);
+            sized(Some(wide), Some(tall), stack(Align::Start, [ground, listed]))
+        })
+    }
+
+    /// A line of text in a canvas, `left` in and halfway down.
+    fn words(self, painter: &mut Painter, text: &str, left: f32, height: f32, ink: Color) {
+        let words = painter.lay(&Paragraph {
+            text,
+            size: self.size,
+            face: crate::ink::face(&egui::FontId::proportional(self.size)),
+            wrap_width: f32::INFINITY,
+            align: Aligned::Start,
+            direction: Direction::Auto,
+        });
+        let tall = words.bounds().height();
+        painter.laid(Point::new(left, (height - tall) / 2.0), 0.0, words, ink);
     }
 
     /// A line with a mark before its name, and a ring around it while it has the keyboard.

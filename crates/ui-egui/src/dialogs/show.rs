@@ -536,7 +536,7 @@ pub(super) fn ok_cancel(ui: &mut egui::Ui, confirm: &mut bool, open: &mut bool) 
     });
 }
 
-fn form(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
+pub(super) fn form(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
     if super::own_form::fits(d) {
         super::own_form::own_form(app, ui, d);
     } else {
@@ -649,40 +649,24 @@ pub(super) fn form_fields(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
                 }
                 Field::Choice { key, label, options } => {
                     ui.vertical(|ui| {
-                        let field_label = ui.label(egui::RichText::new(lang.tr(label)).strong());
+                        ui.label(egui::RichText::new(lang.tr(label)).strong());
                         let cur = d.values.get(key).and_then(Json::as_str).unwrap_or("").to_string();
-                        if d.name == "dataValidation" {
-                            let selected = options.iter().find(|(val, _)| *val == cur).map(|(_, text)| lang.tr(text)).unwrap_or("");
-                            nodalia_ui::ComboBox::from_id_salt(("dataValidation", key))
-                                .selected_text(selected)
-                                .width(300.0)
-                                .show_ui(ui, |ui| {
-                                    for (val, text) in options {
-                                        if ui.selectable_label(cur == val, lang.tr(text)).clicked() {
-                                            d.set_value(key, json!(val));
-                                        }
-                                    }
-                                })
-                                .response
-                                .labelled_by(field_label.id);
-                        } else {
-                            let radios = |ui: &mut egui::Ui, d: &mut Dialog| {
-                                for (val, text) in &options {
-                                    if ui.radio(cur == *val, lang.tr(text)).clicked() {
-                                        d.set_value(key, json!(val));
-                                    }
+                        let radios = |ui: &mut egui::Ui, d: &mut Dialog| {
+                            for (val, text) in &options {
+                                if ui.radio(cur == *val, lang.tr(text)).clicked() {
+                                    d.set_value(key, json!(val));
                                 }
-                            };
-                            if key == "pageOrder" {
-                                // Page Setup pictures the order beside its choices.
-                                ui.horizontal(|ui| {
-                                    ui.vertical(|ui| radios(ui, d));
-                                    ui.add_space(24.0);
-                                    page_order_preview(ui, PageOrder::parse(&cur).unwrap_or_default());
-                                });
-                            } else {
-                                radios(ui, d);
                             }
+                        };
+                        if key == "pageOrder" {
+                            // Page Setup pictures the order beside its choices.
+                            ui.horizontal(|ui| {
+                                ui.vertical(|ui| radios(ui, d));
+                                ui.add_space(24.0);
+                                page_order_preview(ui, PageOrder::parse(&cur).unwrap_or_default());
+                            });
+                        } else {
+                            radios(ui, d);
                         }
                     });
                 }

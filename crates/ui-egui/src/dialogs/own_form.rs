@@ -5,13 +5,16 @@ use nodui_kit_core::view::{Align, View, column_with, empty, sized};
 
 use super::{Dialog, Field, Json, json};
 use crate::SheetApp;
-use crate::own::{AREA, BESIDE, BOX, HEADING, Look, ROW, VALUE, still_shown, this_pass};
+use crate::own::{AREA, BESIDE, BOX, HEADING, ListLook, Look, PICKER, ROW, VALUE, still_shown, this_pass};
 
 /// Space between the lines.
 const GAP: f32 = 2.0;
 
 /// The width of a box of text.
 const WIDE: f32 = 320.0;
+
+/// The width of a list that drops down.
+const PICKER_WIDE: f32 = 300.0;
 
 type Options = Vec<(&'static str, &'static str)>;
 
@@ -33,13 +36,26 @@ pub(crate) struct OwnForm {
     look: Look,
     language: crate::i18n::Language,
     shown: (egui::ViewportId, u64),
+    /// The fields the form was built from: Data Validation changes them as you choose.
+    fields: Vec<(&'static str, &'static str)>,
 }
 
-/// Whether every field of the form has a component of Nodui's own. Data Validation's lists and
-/// Page Setup's picture of the page order do not yet.
+/// What tells one set of fields from another.
+fn shape(d: &Dialog) -> Vec<(&'static str, &'static str)> {
+    d.fields
+        .iter()
+        .filter_map(|f| match f {
+            Field::Choice { key, label, .. } | Field::Text { key, label } => Some((*key, *label)),
+            Field::Check { key, label } => Some((*key, *label)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Whether every field of the form has a component of Nodui's own. Page Setup's picture of the page
+/// order does not yet.
 pub(super) fn fits(d: &Dialog) -> bool {
     !d.fields.is_empty()
-        && d.name != "dataValidation"
         && d.pick.is_none()
         && d.fields.iter().all(|f| match f {
             Field::Check { .. } => true,
@@ -73,8 +89,13 @@ impl OwnForm {
                 Field::Choice { key, label, options } => {
                     let chosen = Signal::new(usize::MAX);
                     add(&mut lines, look.heading(language.tr(label)), HEADING);
-                    for (value, (_, text)) in options.iter().enumerate() {
-                        add(&mut lines, look.choice(language.tr(text), value, chosen.clone()), ROW);
+                    if d.name == "dataValidation" {
+                        let shown = options.iter().map(|(_, text)| language.tr(text).to_owned()).collect();
+                        add(&mut lines, look.picker(ListLook::of(ui), language.tr(label), shown, chosen.clone(), PICKER_WIDE), PICKER);
+                    } else {
+                        for (value, (_, text)) in options.iter().enumerate() {
+                            add(&mut lines, look.choice(language.tr(text), value, chosen.clone()), ROW);
+                        }
                     }
                     choices.push((*key, options.clone(), chosen));
                 }
@@ -147,6 +168,7 @@ impl OwnForm {
             look,
             language,
             shown: (egui::ViewportId::ROOT, 0),
+            fields: shape(d),
         }
     }
 
@@ -183,7 +205,15 @@ impl OwnForm {
         if let Some(reveal) = &self.show_password {
             reveal.set(d.show_password);
         }
+        let listing = self.host.core().is_held();
         let shown = self.host.show(ui, egui::vec2(ui.available_width().max(self.width), self.height));
+        // Escape and Enter that open, work or close a list are the list's, not the dialog's.
+        if listing || self.host.core().is_held() {
+            ui.input_mut(|i| {
+                i.consume_key(egui::Modifiers::NONE, egui::Key::Escape);
+                i.consume_key(egui::Modifiers::NONE, egui::Key::Enter);
+            });
+        }
         let mut changed = false;
         // Only once a box has had the keyboard for two passes: the window may be left out of one
         // as it opens, and the form built again then has to ask for the keyboard again.
@@ -246,7 +276,10 @@ fn number(d: &Dialog, key: &str) -> f64 {
 pub(super) fn own_form(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
     let language = crate::i18n::current(ui.ctx());
     let look = Look::of(ui);
-    let kept = app.own_form.take().filter(|f| f.name == d.name && f.look == look && f.language == language && still_shown(ui, f.shown));
+    let kept = app
+        .own_form
+        .take()
+        .filter(|f| f.name == d.name && f.look == look && f.language == language && still_shown(ui, f.shown) && f.fields == shape(d));
     let mut form = kept.unwrap_or_else(|| Box::new(OwnForm::new(ui, look, language, d)));
     form.shown = this_pass(ui);
     form.show(ui, d);

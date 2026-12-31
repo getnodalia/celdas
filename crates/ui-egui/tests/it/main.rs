@@ -137,6 +137,7 @@ mod translated_interface;
 mod ui_clock;
 mod undo_while_grouping;
 mod validation_alert;
+mod validation_dialog;
 mod validation_input_message;
 mod vba_help_translated;
 mod wheel_zoom;
