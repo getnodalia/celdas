@@ -1,7 +1,7 @@
 use super::active_row::paint_active_row;
 use super::cell_paint::{
-    Look, MergedArea, NumberCase, NumberFit, cell_text_y, center_across_end, col32, digit_fit, display_text, galley_baseline_bounds, in_smaller_font,
-    look, merged_edges, number_font, paint_border, paint_cf_icon, painted_halign, rotated_text_pos, shrink_font, wrapped_cell_text_y,
+    Look, MergedArea, NumberCase, NumberFit, cell_text_y, center_across_end, col32, digit_fit, display_text, in_smaller_font, look, merged_edges,
+    number_font, paint_border, paint_cf_icon, painted_halign, rotated_text_pos, shrink_font, wrapped_cell_text_y,
 };
 use super::geo::Geo;
 use super::tables::{filter_button_rect, paint_filter_button};
@@ -10,6 +10,8 @@ use super::{
     Workbook, pos2, theme, vec2,
 };
 use crate::ink::{self, ink};
+use nodui_kit_core::scene::{Align, Paragraph};
+use nodui_kit_core::text::TextLayout;
 
 /// Mirror what the grid painted into `layer` (the shape indices in `range`) for a right-to-left
 /// sheet. Geometry is reflected; text and meshes (glyphs, pictures) keep their reading direction
@@ -74,21 +76,22 @@ fn mirror_shape(shape: &mut egui::Shape, axis: f32) {
 ///
 /// Preserve the cell and viewport clip when every line fits. Otherwise,
 /// exclude overflowing lines while retaining the visible fitting lines.
-fn wrapped_text_clip(p: &Painter, rect: Rect, galley: &egui::Galley, y: f32, valign: VAlign) -> Rect {
+fn wrapped_text_clip(p: &Painter, rect: Rect, text: &dyn TextLayout, y: f32, valign: VAlign) -> Rect {
     let mut clip = rect.intersect(p.clip_rect());
     if valign != VAlign::Top {
         return clip;
     }
 
-    let Some(last_row) = galley.rows.last() else {
+    let bottoms = text.row_bottoms();
+    let Some(last) = bottoms.last() else {
         return clip;
     };
 
-    if y + last_row.rect().bottom() <= rect.bottom() + 0.01 {
+    if y + last <= rect.bottom() + 0.01 {
         return clip;
     }
 
-    let last_full_bottom = galley.rows.iter().map(|row| y + row.rect().bottom()).rfind(|bottom| *bottom <= rect.bottom() + 0.01);
+    let last_full_bottom = bottoms.iter().map(|row| y + row).rfind(|bottom| *bottom <= rect.bottom() + 0.01);
 
     clip.max.y = last_full_bottom.map(|bottom| clip.bottom().min(bottom)).unwrap_or(clip.top()).max(clip.top());
 
@@ -369,6 +372,7 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
     }
     let color = ncolor.unwrap_or(lk.text_color);
     let direction = crate::text_direction::cell_direction(st.align.reading_order, &text);
+    let written = ink::direction(direction);
     let halign = match st.align.h {
         HAlign::General => match v {
             Value::Number(_) => HAlign::Right,
@@ -385,24 +389,23 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
     // Rotated text wraps along its own direction (below), not across the column width.
     if !rotated && (st.align.wrap || st.align.h == HAlign::Justify) {
         let wrap_w = (rect.width() - 2.0 * pad - indent).max(4.0);
-        let mut job = egui::text::LayoutJob::simple(text.clone(), font.clone(), color, wrap_w);
-        job.direction = direction;
-        job.halign_min_is_start = false;
-        job.halign = match painted_halign(halign, geo.rtl) {
-            HAlign::Center | HAlign::CenterAcross => egui::Align::Center,
-            HAlign::Right => egui::Align::RIGHT,
-            _ => egui::Align::LEFT,
+        let align = match painted_halign(halign, geo.rtl) {
+            HAlign::Center | HAlign::CenterAcross => Align::Center,
+            HAlign::Right => Align::End,
+            _ => Align::Start,
         };
-        let galley = p.layout_job(job);
+        let laid = ink::lay(p, &Paragraph { text: &text, size: font.size, face: ink::face(&font), wrap_width: wrap_w, align, direction: written });
+        let bounds = laid.bounds();
         let x = match halign {
-            HAlign::Center | HAlign::CenterAcross => rect.center().x - galley.rect.center().x,
-            HAlign::Right => rect.right() - pad - galley.rect.right(),
-            _ => text_left + pad + indent - galley.rect.left(),
+            HAlign::Center | HAlign::CenterAcross => rect.center().x - (bounds.min.x + bounds.max.x) / 2.0,
+            HAlign::Right => rect.right() - pad - bounds.max.x,
+            _ => text_left + pad + indent - bounds.min.x,
         };
-        let (text_top, text_bottom) = galley_baseline_bounds(&galley);
+        let (text_top, text_bottom) = laid.lines();
         let y = wrapped_cell_text_y(st.align.v, *rect, text_bottom - text_top, z) - text_top;
-        let text_clip = wrapped_text_clip(p, *rect, &galley, y, st.align.v);
-        p.with_clip_rect(text_clip).galley(pos2(x, y), galley, color);
+        let text_clip = wrapped_text_clip(p, *rect, laid.as_ref(), y, st.align.v);
+        let ink_color = ink::color(color);
+        ink(&p.with_clip_rect(text_clip), |p| p.laid(ink::point(pos2(x, y)), 0.0, laid, ink_color));
         return;
     }
     // Wrap Text off: Excel ignores the line breaks and draws the whole string on one line.
@@ -417,13 +420,12 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
     let shrunk = small.is_some();
     let mut font = small.unwrap_or(font);
     let layout_in = |text: String, font: &FontId| {
-        let mut job = egui::text::LayoutJob::simple(text, font.clone(), color, f32::INFINITY);
-        job.direction = direction;
-        job.halign_min_is_start = false;
-        p.layout_job(job)
+        let paragraph =
+            Paragraph { text: &text, size: font.size, face: ink::face(font), wrap_width: f32::INFINITY, align: Align::Start, direction: written };
+        ink::lay(p, &paragraph)
     };
     let mut galley = layout_in(first_line.clone(), &font);
-    let mut w = galley.size().x;
+    let mut w = galley.size().width;
     let room = avail_w - 2.0 * pad;
     let is_number = numeric || matches!(v, Value::Number(_));
     // Numbers and dates never overflow: they show #### when too narrow.
@@ -431,14 +433,14 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
     let (number, smaller) = number_font(p, &first_line, &font, (w, fit, room), case);
     let hashed = number == NumberFit::Hash;
     (font, galley) = in_smaller_font(smaller, font, galley, |font| layout_in(first_line.clone(), font));
-    w = galley.size().x;
+    w = galley.size().width;
     let layout = |text: String| layout_in(text, &font);
     if hashed {
         // Measured on `#` itself: it is wider than `0` in some fonts, and #### must fit its cell.
         let hash_w = p.layout_no_wrap("#".to_string(), font.clone(), color).size().x.max(1.0);
         let n = ((avail_w - 2.0 * pad) / hash_w).floor().max(1.0) as usize;
         galley = layout("#".repeat(n));
-        w = galley.size().x;
+        w = galley.size().width;
     }
     // Repeat fill (`*` in number formats) / Fill alignment. A number already shown as #### keeps
     // it: rebuilding it from the text would overflow and clip its leading digits.
@@ -455,7 +457,7 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
             s.insert_str(pos, &ch.to_string().repeat(n));
         }
         galley = layout(s);
-        w = galley.size().x;
+        w = galley.size().width;
     }
     // Center Across Selection: the text is centred over this cell and the empty cells to its right that also use it.
     let across_end = if halign == HAlign::CenterAcross && !rotated && in_merge(c).is_none() {
@@ -511,26 +513,27 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
         HAlign::Right => rect.right() - pad - w - indent,
         _ => text_left + pad + indent,
     };
-    let (text_top, text_bottom) = galley_baseline_bounds(&galley);
+    let (text_top, text_bottom) = galley.lines();
     let text_height = text_bottom - text_top;
     let y = cell_text_y(st.align.v, *rect, text_height, z) - text_top;
     let cp = p.with_clip_rect(clip.intersect(p.clip_rect()));
     if rotated {
         let angle = -(st.align.rotation as f32).to_radians();
         // Upright (±90°) wrapped text wraps to the row height: lines then stack across the column.
-        let galley = if st.align.wrap && st.align.rotation.abs() == 90 {
-            let mut job = egui::text::LayoutJob::simple(text.clone(), font.clone(), color, (rect.height() - 2.0 * pad).max(4.0));
-            job.direction = direction;
-            p.layout_job(job)
+        let turned = if st.align.wrap && st.align.rotation.abs() == 90 {
+            let wrap_width = (rect.height() - 2.0 * pad).max(4.0);
+            let paragraph = Paragraph { text: &text, size: font.size, face: ink::face(&font), wrap_width, align: Align::Start, direction: written };
+            ink::lay(p, &paragraph)
         } else {
             galley.clone()
         };
-        let pos = rotated_text_pos(*rect, galley.size(), angle, halign, st.align.v, pad, indent);
-        let mut shape = egui::epaint::TextShape::new(pos, galley, color);
-        shape.angle = angle;
-        cp.add(shape);
+        let size = turned.size();
+        let pos = rotated_text_pos(*rect, vec2(size.width, size.height), angle, halign, st.align.v, pad, indent);
+        let ink_color = ink::color(color);
+        ink(&cp, |p| p.laid(ink::point(pos), angle, turned, ink_color));
     } else {
-        cp.galley(pos2(x, y), galley.clone(), color);
+        let ink_color = ink::color(color);
+        ink(&cp, |p| p.laid(ink::point(pos2(x, y)), 0.0, galley, ink_color));
     }
     paint_text_decorations(
         &cp,
