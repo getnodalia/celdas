@@ -6,7 +6,7 @@ use std::sync::Arc;
 use celdas_chart::{HAlign, Prim, VAlign};
 use celdas_engine::model::{Anchor, ObjKind, ObjRef, ShapeKind, Sheet, Workbook};
 use egui::{Align2, Color32, FontId, Painter, Pos2, Rect, Stroke, StrokeKind, pos2, vec2};
-use nodui_kit_core::scene::{Align, Color, Direction, Paragraph, Stroke as Pen};
+use nodui_kit_core::scene::{Align, Color, Direction, Paragraph, Span, Stroke as Pen};
 
 use crate::SheetApp;
 use crate::grid::Geo;
@@ -198,6 +198,10 @@ fn area_mesh(v: &[Pos2], col: Color32) -> egui::Mesh {
     mesh
 }
 
+fn text_span<'a>(text: &'a str, font: &'a FontId, color: Color32, underline: bool, strike: bool) -> Span<'a> {
+    Span { text, size: font.size, face: ink::face(font), color: ink::color(color), underline, strike }
+}
+
 /// A shape's text with its formatting: size, bold/italic, typeface, colour, outline, horizontal
 /// alignment and vertical anchor. Shapes other than text boxes default to white text centred in
 /// the shape; text boxes to black text at the top left.
@@ -217,38 +221,41 @@ fn paint_shape_text(p: &Painter, wb: &Workbook, sp: &celdas_engine::model::Shape
     let [il, it, ir, ib] = f.insets.unwrap_or([7.2, 3.6, 7.2, 3.6]).map(|pt| pt * 96.0 / 72.0 * z);
     let width = (r.width() - il - ir).max(1.0);
     let base = FontId::new(size, family);
-    let mut job = egui::text::LayoutJob::simple(sp.text.clone(), base.clone(), color, width);
     // Runs that differ in formatting (an italic, underlined first word, a larger last one).
-    if !f.runs.is_empty() && f.runs.iter().map(|r| r.chars).sum::<usize>() == sp.text.chars().count() {
-        job.text.clear();
-        job.sections.clear();
-        let mut chars = sp.text.chars();
-        for run in &f.runs {
-            let piece: String = chars.by_ref().take(run.chars).collect();
-            let start = job.text.len();
-            job.text.push_str(&piece);
+    let runs = !f.runs.is_empty() && f.runs.iter().map(|r| r.chars).sum::<usize>() == sp.text.chars().count();
+    let fonts: Vec<FontId> = f
+        .runs
+        .iter()
+        .filter(|_| runs)
+        .map(|run| {
             let rsize = run.size.map_or(size, |pt| pt * 96.0 / 72.0 * z).clamp(1.0, 2000.0);
+            FontId::new(rsize, theme::cell_family(f.font.as_deref().unwrap_or(""), run.bold, run.italic))
+        })
+        .collect();
+    let mut rest = sp.text.as_str();
+    let mut spans: Vec<Span> = f
+        .runs
+        .iter()
+        .zip(&fonts)
+        .map(|(run, font)| {
+            let end = rest.char_indices().nth(run.chars).map_or(rest.len(), |(i, _)| i);
+            let (piece, tail) = rest.split_at(end);
+            rest = tail;
             let rc = run.color.and_then(|c| c.resolve(&wb.theme)).map(theme::color32).unwrap_or(color);
-            job.sections.push(egui::text::LayoutSection {
-                leading_space: 0.0,
-                byte_range: egui::text::ByteIndex(start)..egui::text::ByteIndex(job.text.len()),
-                format: egui::TextFormat {
-                    font_id: FontId::new(rsize, theme::cell_family(f.font.as_deref().unwrap_or(""), run.bold, run.italic)),
-                    color: rc,
-                    underline: if run.underline { egui::Stroke::new(1.0, rc) } else { egui::Stroke::NONE },
-                    strikethrough: if run.strike { egui::Stroke::new(1.0, rc) } else { egui::Stroke::NONE },
-                    ..Default::default()
-                },
-            });
-        }
-        job.wrap.max_width = width;
+            text_span(piece, font, rc, run.underline, run.strike)
+        })
+        .collect();
+    if spans.is_empty() {
+        spans.push(text_span(sp.text.as_str(), &base, color, false, false));
     }
-    job.halign = match align {
-        ShapeTextAlign::Left => egui::Align::LEFT,
-        ShapeTextAlign::Center => egui::Align::Center,
-        ShapeTextAlign::Right => egui::Align::RIGHT,
+    let halign = match align {
+        ShapeTextAlign::Left => Align::Start,
+        ShapeTextAlign::Center => Align::Center,
+        ShapeTextAlign::Right => Align::End,
     };
-    let g = p.layout_job(job);
+    let g = ink::lay_spans(p, &spans, width, halign);
+    // The galley's own height: `size()` is never less than a row, which would move centred text.
+    let height = g.bounds().height();
     let x = match align {
         ShapeTextAlign::Left => r.left() + il,
         ShapeTextAlign::Center => r.center().x + (il - ir) / 2.0,
@@ -256,15 +263,15 @@ fn paint_shape_text(p: &Painter, wb: &Workbook, sp: &celdas_engine::model::Shape
     };
     let y = match anchor {
         ShapeTextAnchor::Top => r.top() + it,
-        ShapeTextAnchor::Middle => r.center().y + (it - ib) / 2.0 - g.size().y / 2.0,
-        ShapeTextAnchor::Bottom => r.bottom() - ib - g.size().y,
+        ShapeTextAnchor::Middle => r.center().y + (it - ib) / 2.0 - height / 2.0,
+        ShapeTextAnchor::Bottom => r.bottom() - ib - height,
     };
     let pos = pos2(x, y);
     let clip = p.with_clip_rect(r.intersect(p.clip_rect()));
     // WordArt's drop shadow: the text again, offset down and right, under everything else.
     if let Some(sc) = f.text_shadow.and_then(|c| c.resolve(&wb.theme)).map(theme::color32) {
         let d = (size * 0.05).clamp(1.0, 24.0);
-        clip.galley_with_override_text_color(pos + vec2(d, d), g.clone(), sc);
+        ink(&clip, |k| k.recoloured(ink::point(pos + vec2(d, d)), g.clone(), ink::color(sc)));
     }
     // egui has no stroked text: the outline is the text drawn in the outline colour, offset in
     // eight directions by the outline width, under the filled text.
@@ -273,10 +280,10 @@ fn paint_shape_text(p: &Painter, wb: &Workbook, sp: &celdas_engine::model::Shape
     {
         let d = (w * 96.0 / 72.0 * z / 2.0).clamp(0.5, 20.0);
         for (dx, dy) in [(-1.0, -1.0), (0.0, -1.0), (1.0, -1.0), (-1.0, 0.0), (1.0, 0.0), (-1.0, 1.0), (0.0, 1.0), (1.0, 1.0)] {
-            clip.galley_with_override_text_color(pos + vec2(dx * d, dy * d), g.clone(), oc);
+            ink(&clip, |k| k.recoloured(ink::point(pos + vec2(dx * d, dy * d)), g.clone(), ink::color(oc)));
         }
     }
-    clip.galley(pos, g, color);
+    ink(&clip, |k| k.laid(ink::point(pos), 0.0, g, ink::color(color)));
 }
 
 /// A bevelled shape's lit edge (`a:sp3d/a:bevelT`): the top and left edges lighter, the bottom and
@@ -457,7 +464,7 @@ pub(crate) fn paint_objects(app: &SheetApp, p: &Painter, geo: &Geo, wb: &Arc<Wor
         if let Some(tex) = crate::floating_pictures::texture(p.ctx(), doc, im, r) {
             let [cl, ct, cr, cb] = im.crop.map(|v| v.clamp(0.0, 0.95));
             let uv = Rect::from_min_max(pos2(cl, ct), pos2((1.0 - cr).max(cl + 0.01), (1.0 - cb).max(ct + 0.01)));
-            p.image(tex.id(), r, uv, Color32::WHITE);
+            ink(p, |k| k.picture(ink::area(r), nodui_kit_egui::picture_of(tex.id()), ink::area(uv)));
         } else {
             p.ink_fill(r, 0.0, Tokens::get(p.ctx()).sheet_track);
         }

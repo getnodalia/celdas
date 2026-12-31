@@ -5,7 +5,7 @@ use std::rc::Rc;
 use egui::epaint::text::TextDirection;
 use egui::{Align2, Color32, Pos2, StrokeKind};
 use nodui_kit_core::geometry::{Point, Rect};
-use nodui_kit_core::scene::{Align, Color, Command, Direction, FixedMeasurer, Painter, Paragraph, Stroke, TextMeasurer};
+use nodui_kit_core::scene::{Align, Color, Command, Direction, FixedMeasurer, Painter, Paragraph, Span, Stroke, TextMeasurer};
 use nodui_kit_core::text::TextLayout;
 use nodui_kit_egui::Sketch;
 
@@ -125,6 +125,13 @@ impl Ink for egui::Painter {
         let at = anchor.anchor_size(pos, egui::vec2(bounds.max.x - bounds.min.x, bounds.max.y - bounds.min.y)).min;
         ink(self, |p| p.laid(point(at), 0.0, laid, color(c)));
     }
+}
+
+/// Lay out text in several faces, wrapped at `width`.
+pub(crate) fn lay_spans(painter: &egui::Painter, spans: &[Span<'_>], width: f32, align: Align) -> Rc<dyn TextLayout> {
+    let mut laid = None;
+    ink(painter, |p| laid = Some(p.lay_spans(spans, width, align, Direction::Auto)));
+    laid.unwrap_or_else(|| FixedMeasurer.lay_spans(spans, width, align, Direction::Auto))
 }
 
 /// Lay out text to draw it with [`Painter::laid`].
