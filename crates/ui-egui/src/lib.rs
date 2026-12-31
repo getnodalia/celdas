@@ -36,6 +36,7 @@ pub mod function_library;
 pub mod grid;
 pub mod i18n;
 pub mod icons;
+mod ink;
 pub mod keymap;
 pub mod keytips;
 pub mod macro_ask;
@@ -47,6 +48,7 @@ mod nodalia_fonts_policy;
 pub mod objects;
 pub mod opening;
 pub mod outline;
+mod own;
 pub mod panes;
 pub mod paper_view;
 pub mod pivot_pane;
@@ -303,6 +305,10 @@ pub struct SheetApp {
     pub editor: Option<editor::EditState>,
     pub text_box_editor: Option<text_box::EditState>,
     pub dialog: Option<dialogs::Dialog>,
+    /// The Zoom dialog's components, while it is open.
+    zoom_view: Option<Box<dialogs::ZoomView>>,
+    /// The components of an open form that has moved to Nodui's own.
+    own_form: Option<Box<dialogs::OwnForm>>,
     /// The File tab's Backstage view, when open (UI-only; replaces the ribbon, grid and tabs).
     pub backstage: Option<backstage::Backstage>,
     /// The Start screen shows because no workbook has been opened yet (see [`SheetApp::start`]).

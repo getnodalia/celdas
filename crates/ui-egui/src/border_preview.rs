@@ -1,5 +1,6 @@
 //! Original border diagrams, painted with the same strokes as worksheet cells.
 
+use crate::ink::ink;
 use celdas_engine::model::{BorderStyle, Borders, Theme};
 use egui::{Align2, Color32, Rect, Response, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 
@@ -42,7 +43,7 @@ pub(crate) fn preset_button(ui: &mut Ui, label: &str, preset: &str) -> Response 
         if style == None {
             ui.painter().extend(egui::Shape::dotted_line(&points, t.text_disabled, 3.0, 0.45));
         } else {
-            paint_border(ui.painter(), points, style, t.text);
+            ink(ui.painter(), |p| paint_border(p, points, style, t.text));
         }
     }
     ui.painter().text(pos2(response.rect.left() + 36.0, response.rect.center().y), Align2::LEFT_CENTER, label, theme::ui_font(12.5), t.text);
@@ -77,7 +78,7 @@ pub(crate) fn sample(ui: &mut Ui, borders: &Borders, theme: &Theme) {
     for (line, points) in edges {
         if !line.is_none() {
             let color = line.color.resolve(theme).map(theme::color32).unwrap_or(Color32::BLACK);
-            paint_border(ui.painter(), points, line.style, color);
+            ink(ui.painter(), |p| paint_border(p, points, line.style, color));
         }
     }
 }

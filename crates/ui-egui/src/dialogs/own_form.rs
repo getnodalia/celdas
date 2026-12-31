@@ -1,0 +1,165 @@
+//! Forms made of choices, ticks and lines of text, built from Nodui's own components.
+
+use nodui_kit_core::reactive::Signal;
+use nodui_kit_core::view::{Align, View, column_with, empty, sized};
+
+use super::{Dialog, Field, Json, json};
+use crate::SheetApp;
+use crate::own::{BOX, HEADING, Look, ROW, still_shown, this_pass};
+
+/// Space between the lines.
+const GAP: f32 = 2.0;
+
+/// The width of a box of text.
+const WIDE: f32 = 320.0;
+
+type Options = Vec<(&'static str, &'static str)>;
+
+/// The fields of such a form, kept while the dialog stays open.
+pub(crate) struct OwnForm {
+    host: nodui_kit_egui::Host,
+    choices: Vec<(&'static str, Options, Signal<usize>)>,
+    checks: Vec<(&'static str, Signal<bool>)>,
+    /// Each box with what it was last told or said, to tell typing from a change made elsewhere.
+    texts: Vec<(&'static str, Signal<String>, String)>,
+    height: f32,
+    name: String,
+    had_keyboard: bool,
+    look: Look,
+    language: crate::i18n::Language,
+    shown: (egui::ViewportId, u64),
+}
+
+/// Whether every field of the form has a component of Nodui's own. Data Validation's lists and
+/// Page Setup's picture of the page order do not yet.
+pub(super) fn fits(d: &Dialog) -> bool {
+    !d.fields.is_empty()
+        && d.name != "dataValidation"
+        && d.pick.is_none()
+        && d.fields.iter().all(|f| match f {
+            Field::Check { .. } => true,
+            Field::Choice { key, .. } => *key != "pageOrder",
+            // Comments and notes are many lines long.
+            Field::Text { key, .. } => *key != "text",
+            _ => false,
+        })
+}
+
+impl OwnForm {
+    fn new(look: Look, language: crate::i18n::Language, d: &Dialog) -> Self {
+        let (mut choices, mut checks, mut lines) = (Vec::new(), Vec::new(), Vec::new());
+        let mut height = 0.0;
+        let mut texts = Vec::new();
+        let mut add = |lines: &mut Vec<View>, line: View, tall: f32| {
+            height += tall + if lines.is_empty() { 0.0 } else { GAP };
+            lines.push(line);
+        };
+        for field in &d.fields {
+            // A little more air between one field and the next.
+            if !lines.is_empty() {
+                add(&mut lines, sized(Some(0.0), Some(0.0), empty()), 0.0);
+            }
+            match field {
+                Field::Choice { key, label, options } => {
+                    let chosen = Signal::new(usize::MAX);
+                    add(&mut lines, look.heading(language.tr(label)), HEADING);
+                    for (value, (_, text)) in options.iter().enumerate() {
+                        add(&mut lines, look.choice(language.tr(text), value, chosen.clone()), ROW);
+                    }
+                    choices.push((*key, options.clone(), chosen));
+                }
+                Field::Check { key, label } => {
+                    let checked = Signal::new(false);
+                    add(&mut lines, look.check(language.tr(label), checked.clone()), ROW);
+                    checks.push((*key, checked));
+                }
+                Field::Text { key, label } => {
+                    let shown = written(d, key);
+                    let text = Signal::new(shown.clone());
+                    let name = language.tr(label);
+                    add(&mut lines, look.caption(name), HEADING);
+                    add(&mut lines, look.line(name, text.clone(), WIDE, texts.is_empty() && d.focus_first_field), BOX);
+                    texts.push((*key, text, shown));
+                }
+                _ => {}
+            }
+        }
+        let host = nodui_kit_egui::Host::new(column_with(GAP, Align::Start, lines));
+        Self { host, choices, checks, texts, height, name: d.name.clone(), had_keyboard: false, look, language, shown: (egui::ViewportId::ROOT, 0) }
+    }
+
+    fn show(&mut self, ui: &mut egui::Ui, d: &mut Dialog) {
+        // The dialog's values are the truth: the control channel writes them too.
+        let before: Vec<usize> = self
+            .choices
+            .iter()
+            .map(|(key, options, chosen)| {
+                let held = d.values.get(*key).and_then(Json::as_str).unwrap_or("");
+                let at = options.iter().position(|(value, _)| *value == held).unwrap_or(usize::MAX);
+                chosen.set(at);
+                at
+            })
+            .collect();
+        let held = |d: &Dialog, key: &str| d.values.get(key).and_then(Json::as_bool).unwrap_or(false);
+        for (key, checked) in &self.checks {
+            checked.set(held(d, key));
+        }
+        for (key, text, seen) in &mut self.texts {
+            let held = written(d, key);
+            if held != *seen {
+                text.set(held.clone());
+                *seen = held;
+            }
+        }
+        let shown = self.host.show(ui, egui::vec2(ui.available_width().max(WIDE), self.height));
+        let mut changed = false;
+        // Only once a box has had the keyboard for two passes: the window may be left out of one
+        // as it opens, and the form built again then has to ask for the keyboard again.
+        if !self.texts.is_empty() && shown.has_focus() {
+            d.focus_first_field &= !self.had_keyboard;
+            self.had_keyboard = true;
+        }
+        for (key, text, seen) in &mut self.texts {
+            let typed = text.get();
+            if typed != *seen {
+                d.values.insert((*key).into(), json!(typed));
+                *seen = typed;
+                changed = true;
+            }
+        }
+        for ((key, options, chosen), before) in self.choices.iter().zip(before) {
+            if let Some((value, _)) = options.get(chosen.get()).filter(|_| chosen.get() != before) {
+                d.set_value(key, json!(value));
+                changed = true;
+            }
+        }
+        for (key, checked) in &self.checks {
+            if checked.get() != held(d, key) {
+                d.values.insert((*key).into(), json!(checked.get()));
+                changed = true;
+            }
+        }
+        if changed {
+            ui.ctx().request_repaint();
+        }
+    }
+}
+
+/// What a box shows for the value the dialog holds.
+fn written(d: &Dialog, key: &str) -> String {
+    d.values
+        .get(key)
+        .map(|v| v.as_str().map(str::to_string).unwrap_or_else(|| if v.is_null() { String::new() } else { v.to_string() }))
+        .unwrap_or_default()
+}
+
+/// Draws the fields of a form that [`fits`].
+pub(super) fn own_form(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
+    let language = crate::i18n::current(ui.ctx());
+    let look = Look::of(ui);
+    let kept = app.own_form.take().filter(|f| f.name == d.name && f.look == look && f.language == language && still_shown(ui, f.shown));
+    let mut form = kept.unwrap_or_else(|| Box::new(OwnForm::new(look, language, d)));
+    form.shown = this_pass(ui);
+    form.show(ui, d);
+    app.own_form = Some(form);
+}

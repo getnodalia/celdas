@@ -3,6 +3,7 @@
 use celdas_engine::Session;
 use celdas_ui_egui::SheetApp;
 use celdas_ui_egui::control::{Outcome, handle};
+use egui::accesskit::Role;
 use egui_kittest::kittest::Queryable;
 use serde_json::{Value as Json, json};
 
@@ -133,4 +134,29 @@ fn fit_selection_zooms_so_the_selected_cells_fill_the_grid() {
     let r = control(&mut h, "ui.dialog.confirm", json!({}));
     assert_eq!(r["ok"], json!(true), "{r}");
     assert_eq!(zoom(&h), 400);
+}
+
+#[test]
+fn typing_in_the_percentage_box_selects_custom_and_sets_that_zoom() {
+    let mut h = harness();
+    h.state_mut().open_dialog("zoom", json!({}));
+    h.run_steps(6);
+    h.get_by_role_and_label(Role::TextInput, "Custom").click();
+    h.run_steps(4);
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+    h.run_steps(2);
+    h.event(egui::Event::Text("150".into()));
+    h.run_steps(4);
+    let d = h.state().dialog.clone().unwrap();
+    assert_eq!(d.values["preset"], json!("custom"));
+    assert_eq!(d.values["percent"], json!(150));
+    h.get_by_label("   OK   ").click();
+    h.run_steps(6);
+    assert!(h.state().dialog.is_none());
+    assert_eq!(zoom(&h), 150);
+    // Opened again, the box shows the zoom in force, not what was typed before.
+    h.state_mut().run("view.zoom", json!({"percent": 90})).unwrap();
+    h.state_mut().open_dialog("zoom", json!({}));
+    h.run_steps(6);
+    assert_eq!(h.get_by_role_and_label(Role::TextInput, "Custom").value().as_deref(), Some("90"));
 }
