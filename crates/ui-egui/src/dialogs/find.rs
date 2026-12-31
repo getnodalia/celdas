@@ -1,11 +1,18 @@
 use super::show::ok_cancel;
 use super::{Dialog, Json, Key, SheetApp, json};
+use crate::grid::single;
 
 /// Draws the Find/Replace form with case, whole-cell and workbook options, requests field focus once, and runs find/replace with the current parameters.
 pub(super) fn find(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
+    let mut kept = std::mem::take(&mut app.pane_controls);
+    find_form(app, ui, d, &mut kept);
+    app.pane_controls = kept;
+}
+
+fn find_form(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, kept: &mut single::Controls) {
     ui.horizontal(|ui| {
         for tab in ["Find", "Replace"] {
-            if ui.selectable_label(d.tab == tab, crate::i18n::ui_tr(ui, tab)).clicked() {
+            if single::choice(kept, ui, ui.scope_id().with(("find_tab", tab)), crate::i18n::ui_tr(ui, tab), d.tab == tab) {
                 d.tab = tab.into();
             }
         }
@@ -14,27 +21,25 @@ pub(super) fn find(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
     let mut what = d.values.get("what").and_then(Json::as_str).unwrap_or("").to_string();
     let mut with = d.values.get("with").and_then(Json::as_str).unwrap_or("").to_string();
     ui.horizontal(|ui| {
-        let label = ui.label(crate::i18n::ui_tr(ui, "Find what:"));
-        let r = ui.add(egui::TextEdit::singleline(&mut what).desired_width(260.0)).labelled_by(label.id);
-        // Like Excel, the cursor starts in "Find what" - asked for once, so clicking another field still works.
-        if !d.values.contains_key("focused") {
-            r.request_focus();
-            d.values.insert("focused".into(), json!(true));
-        }
+        let name = crate::i18n::ui_tr(ui, "Find what:");
+        ui.label(name);
+        // Like Excel, the cursor starts in "Find what".
+        single::field(kept, ui, ui.scope_id().with("find_what"), name, &mut what, 260.0, true);
     });
     if d.tab == "Replace" {
         ui.horizontal(|ui| {
-            let label = ui.label(crate::i18n::ui_tr(ui, "Replace with:"));
-            ui.add(egui::TextEdit::singleline(&mut with).desired_width(244.0)).labelled_by(label.id);
+            let name = crate::i18n::ui_tr(ui, "Replace with:");
+            ui.label(name);
+            single::field(kept, ui, ui.scope_id().with("find_with"), name, &mut with, 244.0, false);
         });
     }
     let mut case = d.values.get("matchCase").and_then(Json::as_bool).unwrap_or(false);
     let mut whole = d.values.get("wholeCell").and_then(Json::as_bool).unwrap_or(false);
     let mut wb = d.values.get("within").and_then(Json::as_str) == Some("workbook");
     ui.horizontal(|ui| {
-        ui.checkbox(&mut case, crate::i18n::ui_tr(ui, "Match case"));
-        ui.checkbox(&mut whole, crate::i18n::ui_tr(ui, "Match entire cell contents"));
-        ui.checkbox(&mut wb, crate::i18n::ui_tr(ui, "Within workbook"));
+        single::tick(kept, ui, ui.scope_id().with("find_case"), crate::i18n::ui_tr(ui, "Match case"), &mut case, true);
+        single::tick(kept, ui, ui.scope_id().with("find_whole"), crate::i18n::ui_tr(ui, "Match entire cell contents"), &mut whole, true);
+        single::tick(kept, ui, ui.scope_id().with("find_wb"), crate::i18n::ui_tr(ui, "Within workbook"), &mut wb, true);
     });
     d.values.insert("what".into(), json!(what));
     d.values.insert("with".into(), json!(with));
@@ -59,7 +64,7 @@ pub(super) fn find(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
     floor.end(ui);
     ui.horizontal(|ui| {
         if d.tab == "Replace" {
-            if ui.button(crate::i18n::ui_tr(ui, "Replace All")).clicked() {
+            if single::button(kept, ui, ui.scope_id().with("replace_all"), crate::i18n::ui_tr(ui, "Replace All")) {
                 let mut p = base.clone();
                 p["with"] = json!(with);
                 p["all"] = json!(true);
@@ -68,7 +73,7 @@ pub(super) fn find(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
                     Err(e) => app.message = Some(("Find and Replace".into(), crate::clean_error(&e))),
                 }
             }
-            if ui.button(crate::i18n::ui_tr(ui, "Replace")).clicked() {
+            if single::button(kept, ui, ui.scope_id().with("replace_one"), crate::i18n::ui_tr(ui, "Replace")) {
                 let mut p = base.clone();
                 p["with"] = json!(with);
                 p["all"] = json!(false);
@@ -76,12 +81,12 @@ pub(super) fn find(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
                 let _ = app.run("edit.find", crate::regional::typed(base.clone()));
             }
         }
-        if ui.button(crate::i18n::ui_tr(ui, "Find All")).clicked() {
+        if single::button(kept, ui, ui.scope_id().with("find_all"), crate::i18n::ui_tr(ui, "Find All")) {
             let mut p = base.clone();
             p["all"] = json!(true);
             d.result = app.run("edit.find", crate::regional::typed(p)).ok();
         }
-        if ui.button(crate::i18n::ui_tr(ui, "Find Next")).clicked() || ui.input(|i| i.key_pressed(Key::Enter)) {
+        if single::button(kept, ui, ui.scope_id().with("find_next"), crate::i18n::ui_tr(ui, "Find Next")) || ui.input(|i| i.key_pressed(Key::Enter)) {
             if let Err(e) = app.run("edit.find", crate::regional::typed(base.clone())) {
                 app.message = Some(("Find and Replace".into(), crate::clean_error(&e)));
             }
@@ -94,14 +99,14 @@ pub(super) fn find(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
         ui.separator();
         ui.label(crate::i18n::ui_fill(ui, "{count} cell(s) found", &[("count", &list.len().to_string())]));
         egui::ScrollArea::vertical().max_height(180.0).show(ui, |ui| {
-            for item in list {
+            for (n, item) in list.iter().enumerate() {
                 let label = format!(
                     "{}  {}  {}",
                     item["sheet"].as_str().unwrap_or(""),
                     item["cell"].as_str().unwrap_or(""),
                     item["value"].as_str().unwrap_or("")
                 );
-                if ui.selectable_label(false, label).clicked() {
+                if single::choice(kept, ui, ui.scope_id().with(("found", n)), &label, false) {
                     if let Some(s) = item["sheet"].as_str() {
                         let _ = app.run("sheet.activate", json!({"sheet": s}));
                     }

@@ -210,7 +210,7 @@ impl Look {
                         opened
                     } else if state.pressed.get() {
                         active
-                    } else if state.hovered.get() || state.focused.get() {
+                    } else if state.hovered.get() || state.marked.get() {
                         hover
                     } else {
                         rest
@@ -261,7 +261,7 @@ impl Look {
                         let entry = canvas("", Size::new(inner, PICKER), move |painter, size| {
                             let [rest, hover, ..] = list.button;
                             let taken = now.get() == place;
-                            let lit = state.hovered.get() || state.focused.get();
+                            let lit = state.hovered.get() || state.marked.get();
                             let visuals = if lit { hover } else { rest };
                             let area = Rect::new(0.0, 0.0, size.width, size.height);
                             if taken || lit {
@@ -386,7 +386,7 @@ impl Look {
         let name: std::rc::Rc<str> = label.into();
         wrap(Box::new(move |state: PressState| {
             canvas("", size, move |painter, size| {
-                let (hovered, held) = (state.hovered.get(), state.pressed.get() || state.focused.get());
+                let (hovered, held) = (state.hovered.get(), state.pressed.get() || state.marked.get());
                 let on = on.get();
                 let visuals = self.mark(hovered, held);
                 let grow = visuals.expansion;
@@ -439,7 +439,7 @@ impl Look {
                 });
                 let bounds = words.bounds();
                 let top = (size.height - bounds.height()) / 2.0;
-                if state.hovered.get() || state.focused.get() {
+                if state.hovered.get() || state.marked.get() {
                     let under = top + bounds.height() - width / 2.0;
                     painter.fill(Rect::new(0.0, under - width / 2.0, bounds.width(), under + width / 2.0), 0.0, color(line));
                 }
@@ -542,6 +542,11 @@ impl Look {
         self.field_of(label, text, wide, false, None, 0, "", true)
     }
 
+    /// A [`pane_box`](Self::pane_box) that has the keyboard when it appears, if `first`.
+    pub fn dialog_box(self, label: &str, text: Signal<String>, wide: f32, first: bool) -> View {
+        self.field_of(label, text, wide, first, None, 0, "", true)
+    }
+
     /// What the boxes are made of. A `roomy` one is higher and holds its text further in.
     #[allow(clippy::too_many_arguments)]
     fn field_of(
@@ -577,7 +582,7 @@ impl Look {
         let field = field.view_with(move |state| {
             let style = Memo::new(move || FrameStyle {
                 fill: color(self.field),
-                stroke: if state.focused.get() { Stroke { width: 1.0, color: color(t.accent) } } else { Stroke::default() },
+                stroke: if state.marked.get() { Stroke { width: 1.0, color: color(t.accent) } } else { Stroke::default() },
                 radius: self.corner,
             });
             frame(Point::default(), style, empty())
@@ -612,7 +617,7 @@ impl Look {
         let field = field.view_with(move |state| {
             let style = Memo::new(move || {
                 let visuals = self.mark(state.hovered.get(), state.pressed.get());
-                let written = state.focused.get();
+                let written = state.marked.get();
                 FrameStyle {
                     fill: color(if written { self.field } else { visuals.weak_bg_fill }),
                     stroke: if written {
@@ -660,7 +665,7 @@ impl Look {
             .view_with(|state| {
                 let style = Memo::new(move || FrameStyle {
                     fill: color(t.input_bg),
-                    stroke: Stroke { width: 1.0, color: color(if state.focused.get() { t.accent } else { t.input_border }) },
+                    stroke: Stroke { width: 1.0, color: color(if state.marked.get() { t.accent } else { t.input_border }) },
                     radius: 6.0,
                 });
                 frame(Point::default(), style, empty())

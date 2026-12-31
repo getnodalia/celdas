@@ -98,7 +98,7 @@ pub(super) fn bare(name: &str, (hover, pressed): (egui::Color32, egui::Color32),
     let size = Size::new(BUTTON, BUTTON);
     let view = button(name, on_press, move |state| {
         canvas("", size, move |painter, size| {
-            let fill = if state.pressed.get() { Some(pressed) } else { (state.hovered.get() || state.focused.get()).then_some(hover) };
+            let fill = if state.pressed.get() { Some(pressed) } else { (state.hovered.get() || state.marked.get()).then_some(hover) };
             if let Some(fill) = fill {
                 let all = nodui_kit_core::geometry::Rect::new(0.0, 0.0, size.width, size.height);
                 painter.fill(all, 4.0, crate::ink::color(fill));

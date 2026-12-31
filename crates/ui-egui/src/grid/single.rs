@@ -172,7 +172,7 @@ pub(crate) fn ticked(
     let spacing = ui.spacing();
     let (mark, gap, tall) = (spacing.icon_width, spacing.icon_spacing, spacing.interact_size.y);
     let words = galley(ui, name, text);
-    let size = egui::vec2((mark + gap + words.x).ceil() + 1.0, tall.max(words.y));
+    let size = egui::vec2(mark + gap + words.x, tall.max(words.y));
     let mut look = Look::of(ui);
     look.size = text;
     let shape = Shape { name: name.to_string(), look, size, enabled: usable };
@@ -188,12 +188,17 @@ pub(crate) fn ticked(
     (switched, response)
 }
 
+/// How high egui draws a box of one line.
+fn field_height(ui: &egui::Ui) -> f32 {
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    (ui.fonts_mut(|f| f.row_height(&font)) + 4.0).max(ui.spacing().interact_size.y)
+}
+
 /// A box holding `current` that says what was written when the writing ends: on Enter or when the
 /// keyboard goes elsewhere, not on Escape. `name` is what it is for.
 pub(crate) fn committed(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, current: &str, width: Option<f32>, name: &str) -> Option<String> {
     let width = width.unwrap_or(ui.spacing().text_edit_width);
-    let font = egui::TextStyle::Body.resolve(ui.style());
-    let tall = (ui.fonts_mut(|f| f.row_height(&font)) + 4.0).max(ui.spacing().interact_size.y);
+    let tall = field_height(ui);
     let size = egui::vec2(width.min(ui.available_width()), tall);
     let look = Look::of(ui);
     let shape = Shape { name: name.to_string(), look, size, enabled: true };
@@ -212,4 +217,22 @@ pub(crate) fn committed(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, cu
     }
     let lost = had && !ui.memory(|m| m.has_focus(id));
     (lost && !ui.input(|i| i.key_pressed(egui::Key::Escape))).then(|| control.text.get())
+}
+
+/// A box on `value`, changed as it is typed in. One that is `first` has the keyboard when it appears.
+pub(crate) fn field(kept: &mut Controls, ui: &mut egui::Ui, id: egui::Id, name: &str, value: &mut String, width: f32, first: bool) {
+    let tall = field_height(ui);
+    let size = egui::vec2(width.min(ui.available_width()), tall);
+    let look = Look::of(ui);
+    let shape = Shape { name: name.to_string(), look, size, enabled: true };
+    let control = keep(kept, ui, id, shape, |_, _, text| {
+        // Filled before the field exists, so that all of it starts chosen.
+        text.set(value.clone());
+        look.dialog_box(name, text.clone(), size.x, first)
+    });
+    if control.text.get() != *value {
+        control.text.set(value.clone());
+    }
+    control.host.show_as(ui, id, size);
+    *value = control.text.get();
 }
