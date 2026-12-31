@@ -1,10 +1,11 @@
 //! The Nodalia look of the components of Nodui's own core, for the screens that have moved to it.
 
 use egui::Color32;
+use egui::style::WidgetVisuals;
 use nodui_kit_core::field::{FieldColors, TextField};
 use nodui_kit_core::geometry::{Point, Rect, Size};
 use nodui_kit_core::reactive::{Memo, Signal};
-use nodui_kit_core::scene::{Color, Stroke, TextStyle};
+use nodui_kit_core::scene::{Color, Painter, Stroke, TextStyle};
 use nodui_kit_core::view::{Align, FrameStyle, View, canvas, empty, frame, radio, row_with, sized, styled_text, toggle};
 
 use crate::theme::Tokens;
@@ -15,14 +16,25 @@ pub(crate) const ROW: f32 = 24.0;
 /// The width of a box for a short number.
 const NUMBER_WIDTH: f32 = 56.0;
 
+/// The height of the name of a group of choices.
+pub(crate) const HEADING: f32 = 21.0;
+
 /// The radius of the mark of a choice.
 const MARK: f32 = 7.0;
+
+/// The radius of the dot in the chosen one.
+const DOT: f32 = 2.7;
 
 /// The colours and text size of a form, taken from the theme in force.
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) struct Look {
     pub tokens: Tokens,
     pub size: f32,
+    /// The colour of the name of a group.
+    strong: Color32,
+    /// The marks at rest, under the pointer and held down: the same as the theme's, so that a form
+    /// looks as it did before it moved.
+    marks: [WidgetVisuals; 3],
 }
 
 fn color(c: Color32) -> Color {
@@ -31,6 +43,18 @@ fn color(c: Color32) -> Color {
 }
 
 impl Look {
+    /// The look in force where `ui` draws.
+    pub fn of(ui: &egui::Ui) -> Self {
+        let visuals = ui.visuals();
+        let w = &visuals.widgets;
+        Self {
+            tokens: Tokens::get(ui.ctx()),
+            size: egui::TextStyle::Body.resolve(ui.style()).size,
+            strong: visuals.strong_text_color(),
+            marks: [w.inactive, w.hovered, w.active],
+        }
+    }
+
     fn style(self) -> TextStyle {
         TextStyle::new(self.size).one_line()
     }
@@ -41,22 +65,42 @@ impl Look {
         sized(None, Some(ROW), row_with(0.0, Align::Center, [sized(Some(0.0), Some(ROW), empty()), words]))
     }
 
+    /// The bold name of a group of choices.
+    pub fn heading(self, text: &str) -> View {
+        let words = styled_text(text, self.style(), color(self.strong));
+        sized(None, Some(HEADING), row_with(0.0, Align::Center, [sized(Some(0.0), Some(HEADING), empty()), words]))
+    }
+
+    /// The look of a mark for how the pointer is on it.
+    fn mark(self, hovered: bool, pressed: bool) -> WidgetVisuals {
+        let [rest, hover, active] = self.marks;
+        if pressed {
+            active
+        } else if hovered {
+            hover
+        } else {
+            rest
+        }
+    }
+
     /// One of several choices that exclude each other, with its mark and its name.
     pub fn choice(self, label: &str, value: usize, chosen: Signal<usize>) -> View {
-        let t = self.tokens;
         radio(label, value, chosen, |state, on| {
-            let side = 2.0 * MARK;
-            let mark = canvas("", Size::new(side, ROW), move |painter, size| {
+            let mark = canvas("", Size::new(2.0 * MARK, ROW), move |painter, size| {
                 let middle = size.height / 2.0;
-                let disc = |painter: &mut nodui_kit_core::scene::Painter, radius: f32, fill: Color32| {
+                let visuals = self.mark(state.hovered.get(), state.pressed.get());
+                let disc = |painter: &mut Painter, radius: f32, fill: Color32| {
                     let area = Rect::new(MARK - radius, middle - radius, MARK + radius, middle + radius);
                     painter.fill(area, radius, color(fill));
                 };
-                let ring = if on.get() || state.hovered.get() { t.accent } else { t.input_border };
-                disc(painter, MARK, ring);
-                disc(painter, MARK - 1.5, if state.pressed.get() { t.pressed } else { t.input_bg });
+                let radius = MARK + visuals.expansion;
+                let edge = visuals.bg_stroke;
+                if edge.width > 0.0 {
+                    disc(painter, radius + edge.width / 2.0, edge.color);
+                }
+                disc(painter, radius - edge.width / 2.0, visuals.bg_fill);
                 if on.get() {
-                    disc(painter, MARK - 3.5, t.accent);
+                    disc(painter, DOT, visuals.fg_stroke.color);
                 }
             });
             self.marked(mark, label, state.focused.clone())
@@ -66,30 +110,31 @@ impl Look {
     /// A line with a mark before its name, and a ring around it while it has the keyboard.
     fn marked(self, mark: View, label: &str, focused: Signal<bool>) -> View {
         let accent = self.tokens.accent;
-        let line = row_with(8.0, Align::Start, [mark, self.text(label)]);
+        let line = row_with(4.0, Align::Start, [mark, self.text(label)]);
         let ring = Memo::new(move || FrameStyle {
             stroke: if focused.get() { Stroke { width: 1.0, color: color(accent) } } else { Stroke::default() },
             radius: 4.0,
             ..FrameStyle::default()
         });
-        frame(Point::new(2.0, 0.0), ring, line)
+        frame(Point::default(), ring, line)
     }
 
     /// An option that is on or off, with its box and its name.
     pub fn check(self, label: &str, checked: Signal<bool>) -> View {
-        let t = self.tokens;
         toggle(label, checked, |state, on| {
-            let side = 2.0 * MARK;
-            let mark = canvas("", Size::new(side, ROW), move |painter, size| {
+            let mark = canvas("", Size::new(2.0 * MARK, ROW), move |painter, size| {
                 let top = size.height / 2.0 - MARK;
-                let area = |inset: f32| Rect::new(inset, top + inset, side - inset, top + side - inset);
-                let edge = if on.get() || state.hovered.get() { t.accent } else { t.input_border };
-                painter.fill(area(0.0), 4.0, color(edge));
+                let visuals = self.mark(state.hovered.get(), state.pressed.get());
+                let grow = visuals.expansion;
+                let area = |inset: f32| Rect::new(inset - grow, top + inset - grow, 2.0 * MARK - inset + grow, top + 2.0 * MARK - inset + grow);
+                let edge = visuals.bg_stroke;
+                if edge.width > 0.0 {
+                    painter.fill(area(-edge.width / 2.0), 4.0, color(edge.color));
+                }
+                painter.fill(area(edge.width / 2.0), 4.0, color(visuals.bg_fill));
                 if on.get() {
-                    let tick = [Point::new(3.0, top + 7.5), Point::new(6.0, top + 10.0), Point::new(11.0, top + 4.5)];
-                    painter.line(tick.to_vec(), Stroke { width: 2.0, color: color(t.input_bg) });
-                } else {
-                    painter.fill(area(1.5), 3.0, color(if state.pressed.get() { t.pressed } else { t.input_bg }));
+                    let tick = [Point::new(3.0, top + 7.0), Point::new(7.0, top + 11.0), Point::new(11.0, top + 3.0)];
+                    painter.line(tick.to_vec(), Stroke { width: visuals.fg_stroke.width, color: color(visuals.fg_stroke.color) });
                 }
             });
             self.marked(mark, label, state.focused.clone())

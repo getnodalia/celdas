@@ -1,11 +1,11 @@
 //! Forms made only of choices and ticks, built from Nodui's own components.
 
 use nodui_kit_core::reactive::Signal;
-use nodui_kit_core::view::{Align, column_with};
+use nodui_kit_core::view::{Align, View, column_with, empty, sized};
 
 use super::{Dialog, Field, Json, json};
 use crate::SheetApp;
-use crate::own::{Look, ROW, still_shown, this_pass};
+use crate::own::{HEADING, Look, ROW, still_shown, this_pass};
 
 /// Space between the lines.
 const GAP: f32 = 2.0;
@@ -17,7 +17,7 @@ pub(crate) struct OwnForm {
     host: nodui_kit_egui::Host,
     choices: Vec<(&'static str, Options, Signal<usize>)>,
     checks: Vec<(&'static str, Signal<bool>)>,
-    lines: usize,
+    height: f32,
     name: String,
     look: Look,
     language: crate::i18n::Language,
@@ -35,27 +35,35 @@ pub(super) fn fits(d: &Dialog) -> bool {
 impl OwnForm {
     fn new(look: Look, language: crate::i18n::Language, d: &Dialog) -> Self {
         let (mut choices, mut checks, mut lines) = (Vec::new(), Vec::new(), Vec::new());
+        let mut height = 0.0;
+        let mut add = |lines: &mut Vec<View>, line: View, tall: f32| {
+            height += tall + if lines.is_empty() { 0.0 } else { GAP };
+            lines.push(line);
+        };
         for field in &d.fields {
+            // A little more air between one field and the next.
+            if !lines.is_empty() {
+                add(&mut lines, sized(Some(0.0), Some(0.0), empty()), 0.0);
+            }
             match field {
                 Field::Choice { key, label, options } => {
                     let chosen = Signal::new(usize::MAX);
-                    lines.push(look.text(language.tr(label)));
+                    add(&mut lines, look.heading(language.tr(label)), HEADING);
                     for (value, (_, text)) in options.iter().enumerate() {
-                        lines.push(look.choice(language.tr(text), value, chosen.clone()));
+                        add(&mut lines, look.choice(language.tr(text), value, chosen.clone()), ROW);
                     }
                     choices.push((*key, options.clone(), chosen));
                 }
                 Field::Check { key, label } => {
                     let checked = Signal::new(false);
-                    lines.push(look.check(language.tr(label), checked.clone()));
+                    add(&mut lines, look.check(language.tr(label), checked.clone()), ROW);
                     checks.push((*key, checked));
                 }
                 _ => {}
             }
         }
-        let count = lines.len();
         let host = nodui_kit_egui::Host::new(column_with(GAP, Align::Start, lines));
-        Self { host, choices, checks, lines: count, name: d.name.clone(), look, language, shown: (egui::ViewportId::ROOT, 0) }
+        Self { host, choices, checks, height, name: d.name.clone(), look, language, shown: (egui::ViewportId::ROOT, 0) }
     }
 
     fn show(&mut self, ui: &mut egui::Ui, d: &mut Dialog) {
@@ -74,8 +82,7 @@ impl OwnForm {
         for (key, checked) in &self.checks {
             checked.set(held(d, key));
         }
-        let lines = self.lines as f32;
-        self.host.show(ui, egui::vec2(ui.available_width(), lines * ROW + (lines - 1.0).max(0.0) * GAP));
+        self.host.show(ui, egui::vec2(ui.available_width(), self.height));
         let mut changed = false;
         for ((key, options, chosen), before) in self.choices.iter().zip(before) {
             if let Some((value, _)) = options.get(chosen.get()).filter(|_| chosen.get() != before) {
@@ -98,7 +105,7 @@ impl OwnForm {
 /// Draws the fields of a form that [`fits`].
 pub(super) fn own_form(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
     let language = crate::i18n::current(ui.ctx());
-    let look = Look { tokens: crate::theme::Tokens::get(ui.ctx()), size: egui::TextStyle::Body.resolve(ui.style()).size };
+    let look = Look::of(ui);
     let kept = app.own_form.take().filter(|f| f.name == d.name && f.look == look && f.language == language && still_shown(ui, f.shown));
     let mut form = kept.unwrap_or_else(|| Box::new(OwnForm::new(look, language, d)));
     form.shown = this_pass(ui);
