@@ -5,6 +5,7 @@ use egui::style::WidgetVisuals;
 use nodui_kit_core::field::{FieldColors, TextField};
 use nodui_kit_core::geometry::{Point, Rect, Size};
 use nodui_kit_core::reactive::{Memo, Signal};
+use nodui_kit_core::scene::TextStyle as KitStyle;
 use nodui_kit_core::scene::{Align as Aligned, Color, Direction, Painter, Paragraph, Stroke, TextStyle};
 use nodui_kit_core::view::{Align, FrameStyle, View, canvas, column_with, empty, frame, menu_item, radio, row_with, sized, styled_text, toggle};
 
@@ -154,6 +155,15 @@ impl Look {
 
     /// A one-line box of text `wide` across, shaped and coloured as the theme's own.
     pub fn line(self, label: &str, text: Signal<String>, wide: f32, first: bool) -> View {
+        self.boxed(label, text, wide, first, None)
+    }
+
+    /// A box for a password: dots, until `shown` is ticked.
+    pub fn password(self, label: &str, text: Signal<String>, wide: f32, shown: Signal<bool>) -> View {
+        self.boxed(label, text, wide, false, Some(shown))
+    }
+
+    fn boxed(self, label: &str, text: Signal<String>, wide: f32, first: bool, shown: Option<Signal<bool>>) -> View {
         let t = self.tokens;
         let field = TextField::new(text)
             .label(label)
@@ -167,6 +177,10 @@ impl Look {
             })
             .padding(Point::new(4.0, 2.0));
         let field = if first { field.autofocus() } else { field };
+        let field = match shown {
+            Some(shown) => field.masked(Memo::new(move || !shown.get())),
+            None => field,
+        };
         let field = field.view_with(move |state| {
             let style = Memo::new(move || FrameStyle {
                 fill: color(self.field),
@@ -176,6 +190,12 @@ impl Look {
             frame(Point::default(), style, empty())
         });
         sized(Some(wide), Some(BOX), field)
+    }
+
+    /// A remark in small letters.
+    pub fn note(self, text: &str, small: f32) -> View {
+        let words = styled_text(text, KitStyle { size: small, ..self.style() }, color(self.tokens.text));
+        sized(None, Some(ROW), row_with(0.0, Align::Center, [sized(Some(0.0), Some(ROW), empty()), words]))
     }
 
     /// The name over a box.

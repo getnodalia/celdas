@@ -1,4 +1,4 @@
-//! Forms made of choices, ticks and lines of text, built from Nodui's own components.
+//! Forms made of choices, ticks, lines of text, passwords and remarks, built from Nodui's own components.
 
 use nodui_kit_core::reactive::Signal;
 use nodui_kit_core::view::{Align, View, column_with, empty, sized};
@@ -22,7 +22,10 @@ pub(crate) struct OwnForm {
     checks: Vec<(&'static str, Signal<bool>)>,
     /// Each box with what it was last told or said, to tell typing from a change made elsewhere.
     texts: Vec<(&'static str, Signal<String>, String)>,
+    /// "Show password", if the form has a password.
+    show_password: Option<Signal<bool>>,
     height: f32,
+    width: f32,
     name: String,
     had_keyboard: bool,
     look: Look,
@@ -41,12 +44,17 @@ pub(super) fn fits(d: &Dialog) -> bool {
             Field::Choice { key, .. } => *key != "pageOrder",
             // Comments and notes are many lines long.
             Field::Text { key, .. } => *key != "text",
+            Field::Password { .. } => true,
+            Field::Note(text) => !text.contains('\n'),
             _ => false,
         })
 }
 
 impl OwnForm {
-    fn new(look: Look, language: crate::i18n::Language, d: &Dialog) -> Self {
+    fn new(ui: &egui::Ui, look: Look, language: crate::i18n::Language, d: &Dialog) -> Self {
+        let small = egui::TextStyle::Small.resolve(ui.style());
+        let mut width = WIDE;
+        let mut show_password = None;
         let (mut choices, mut checks, mut lines) = (Vec::new(), Vec::new(), Vec::new());
         let mut height = 0.0;
         let mut texts = Vec::new();
@@ -81,11 +89,44 @@ impl OwnForm {
                     add(&mut lines, look.line(name, text.clone(), WIDE, texts.is_empty() && d.focus_first_field), BOX);
                     texts.push((*key, text, shown));
                 }
+                Field::Password { key, label } => {
+                    let shown = written(d, key);
+                    let text = Signal::new(shown.clone());
+                    let reveal = show_password.get_or_insert_with(|| Signal::new(d.show_password)).clone();
+                    let name = language.tr(label);
+                    add(&mut lines, look.caption(name), HEADING);
+                    add(&mut lines, look.password(name, text.clone(), WIDE, reveal.clone()), BOX);
+                    add(&mut lines, sized(Some(0.0), Some(0.0), empty()), 0.0);
+                    add(&mut lines, look.check(language.tr("Show password"), reveal), ROW);
+                    texts.push((*key, text, shown));
+                }
+                Field::Note(note) => {
+                    // A note can carry user data (a URL, a file or sheet name); `tr` reads a `|` as a
+                    // context separator, so such a note is shown as it is.
+                    let shown =
+                        if note.contains('|') { note.clone() } else { language.tr_message(note).unwrap_or_else(|| language.tr(note).to_owned()) };
+                    let galley = ui.fonts_mut(|f| f.layout_no_wrap(shown.clone(), small.clone(), egui::Color32::WHITE));
+                    width = width.max(galley.size().x.ceil());
+                    add(&mut lines, look.note(&shown, small.size), ROW);
+                }
                 _ => {}
             }
         }
         let host = nodui_kit_egui::Host::new(column_with(GAP, Align::Start, lines));
-        Self { host, choices, checks, texts, height, name: d.name.clone(), had_keyboard: false, look, language, shown: (egui::ViewportId::ROOT, 0) }
+        Self {
+            host,
+            choices,
+            checks,
+            texts,
+            show_password,
+            height,
+            width,
+            name: d.name.clone(),
+            had_keyboard: false,
+            look,
+            language,
+            shown: (egui::ViewportId::ROOT, 0),
+        }
     }
 
     fn show(&mut self, ui: &mut egui::Ui, d: &mut Dialog) {
@@ -111,7 +152,10 @@ impl OwnForm {
                 *seen = held;
             }
         }
-        let shown = self.host.show(ui, egui::vec2(ui.available_width().max(WIDE), self.height));
+        if let Some(reveal) = &self.show_password {
+            reveal.set(d.show_password);
+        }
+        let shown = self.host.show(ui, egui::vec2(ui.available_width().max(self.width), self.height));
         let mut changed = false;
         // Only once a box has had the keyboard for two passes: the window may be left out of one
         // as it opens, and the form built again then has to ask for the keyboard again.
@@ -139,6 +183,10 @@ impl OwnForm {
                 changed = true;
             }
         }
+        if let Some(reveal) = self.show_password.as_ref().filter(|r| r.get() != d.show_password) {
+            d.show_password = reveal.get();
+            changed = true;
+        }
         if changed {
             ui.ctx().request_repaint();
         }
@@ -158,7 +206,7 @@ pub(super) fn own_form(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
     let language = crate::i18n::current(ui.ctx());
     let look = Look::of(ui);
     let kept = app.own_form.take().filter(|f| f.name == d.name && f.look == look && f.language == language && still_shown(ui, f.shown));
-    let mut form = kept.unwrap_or_else(|| Box::new(OwnForm::new(look, language, d)));
+    let mut form = kept.unwrap_or_else(|| Box::new(OwnForm::new(ui, look, language, d)));
     form.shown = this_pass(ui);
     form.show(ui, d);
     app.own_form = Some(form);
