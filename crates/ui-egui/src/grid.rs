@@ -24,6 +24,7 @@ type DetailsCache = ((u64, u64, usize, usize), Option<std::collections::HashSet<
 
 mod active_row;
 pub use active_row::active_row_band;
+pub(crate) mod button_strip;
 mod cell_paint;
 mod cursor;
 mod date_tree;

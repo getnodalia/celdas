@@ -1,3 +1,4 @@
+use super::button_strip;
 use super::date_tree;
 use super::editor::popup_dismissed;
 use super::filter_list;
@@ -184,6 +185,8 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
     let days_key = egui::Id::unique(("filter_days", col));
     let open_key = egui::Id::unique(("filter_open", col));
     let buttons_key = egui::Id::unique(("filter_buttons", col));
+    let sort_id = egui::Id::unique(("filter_sort", col));
+    let ok_id = egui::Id::unique(("filter_ok", col));
     // Enter is the menu's OK, as in Excel: taken before the search box (which would only drop its
     // focus) and the value checkboxes (which would toggle) see it. A focused button keeps it as its click.
     let buttons: Vec<egui::Id> = ui.ctx().data_mut(|d| d.get_temp(buttons_key)).unwrap_or_default();
@@ -194,14 +197,10 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
     let response = area.show(ui.ctx(), |ui| {
         egui::Frame::popup(ui.style()).show(ui, |ui| {
             ui.set_width(230.0);
-            let ascending = ui.button(crate::i18n::ui_tr(ui, "↑  Sort Ascending"));
-            if ascending.clicked() {
-                let _ = app.run("data.sortAscending", json!({"column": col_to_letters(col)}));
-                close = true;
-            }
-            let descending = ui.button(crate::i18n::ui_tr(ui, "↓  Sort Descending"));
-            if descending.clicked() {
-                let _ = app.run("data.sortDescending", json!({"column": col_to_letters(col)}));
+            let sorts = ["↑  Sort Ascending", "↓  Sort Descending"].map(|name| crate::i18n::ui_tr(ui, name).to_string());
+            if let Some(sort) = button_strip::show(&mut app.filter_sort, ui, sort_id, sorts.to_vec(), false) {
+                let command = if sort == 0 { "data.sortAscending" } else { "data.sortDescending" };
+                let _ = app.run(command, json!({"column": col_to_letters(col)}));
                 close = true;
             }
             ui.separator();
@@ -219,8 +218,9 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
                 ui.ctx().data_mut(|d| d.insert_temp(dates_key, open));
                 ui.separator();
                 if open {
-                    ui.ctx().data_mut(|d| d.insert_temp(buttons_key, vec![ascending.id, descending.id]));
-                    if period.is_some() && ui.button(crate::i18n::ui_tr(ui, "Clear Filter")).clicked() {
+                    ui.ctx().data_mut(|d| d.insert_temp(buttons_key, vec![sort_id, ok_id]));
+                    let clear = vec![crate::i18n::ui_tr(ui, "Clear Filter").to_string()];
+                    if period.is_some() && button_strip::show(&mut app.filter_ok, ui, ok_id, clear, true).is_some() {
                         let _ = app.run("data.filterBy", json!({"column": col_to_letters(col), "clear": true}));
                         close = true;
                     }
@@ -241,7 +241,7 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
                 ui.separator();
                 // Like the date periods, the rows take the place of the value list while open.
                 if open {
-                    ui.ctx().data_mut(|d| d.insert_temp(buttons_key, vec![ascending.id, descending.id]));
+                    ui.ctx().data_mut(|d| d.insert_temp(buttons_key, vec![sort_id]));
                     return;
                 }
             }
@@ -301,32 +301,30 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
             let checks: Vec<(String, bool)> = checks.iter().map(|(v, on)| (v.clone(), *on && matches(v))).collect();
             let days: Vec<FilterDay> = days.iter().map(|d| FilterDay { on: d.on && date_tree::matches(ui, d, &needle), ..d.clone() }).collect();
             ui.separator();
-            ui.horizontal(|ui| {
-                let clear = ui.button(crate::i18n::ui_tr(ui, "Clear Filter"));
-                if clear.clicked() {
-                    let _ = app.run("data.filterBy", json!({"column": col_to_letters(col), "clear": true}));
-                    close = true;
+            let names = ["Clear Filter", "Apply"].map(|name| crate::i18n::ui_tr(ui, name).to_string());
+            // Nothing checked would hide every row, so Enter (unlike a click on Apply) does nothing then.
+            let any = checks.iter().any(|(_, on)| *on) || days.iter().any(|d| d.on);
+            let ok = button_strip::show(&mut app.filter_ok, ui, ok_id, names.to_vec(), true);
+            ui.ctx().data_mut(|d| d.insert_temp(buttons_key, vec![sort_id, ok_id]));
+            if ok == Some(0) {
+                let _ = app.run("data.filterBy", json!({"column": col_to_letters(col), "clear": true}));
+                close = true;
+            }
+            if ok == Some(1) || (enter && any) {
+                let blanks = checks.iter().any(|(v, on)| v == "(Blanks)" && *on);
+                let vals: Vec<String> = checks.iter().filter(|(v, on)| *on && v != "(Blanks)").map(|(v, _)| v.clone()).collect();
+                let mut p = if checks.iter().all(|(_, b)| *b) && days.iter().all(|d| d.on) {
+                    json!({"column": col_to_letters(col), "clear": true})
+                } else {
+                    json!({"column": col_to_letters(col), "values": vals, "blanks": blanks})
+                };
+                let groups = celdas_engine::cmd::data::date_groups(&days);
+                if !groups.is_empty() && p.get("clear").is_none() {
+                    p["dates"] = json!(groups);
                 }
-                // Nothing checked would hide every row, so Enter (unlike a click on Apply) does nothing then.
-                let any = checks.iter().any(|(_, on)| *on) || days.iter().any(|d| d.on);
-                let apply = ui.button(crate::i18n::ui_tr(ui, "Apply"));
-                ui.ctx().data_mut(|d| d.insert_temp(buttons_key, vec![ascending.id, descending.id, clear.id, apply.id]));
-                if apply.clicked() || (enter && any) {
-                    let blanks = checks.iter().any(|(v, on)| v == "(Blanks)" && *on);
-                    let vals: Vec<String> = checks.iter().filter(|(v, on)| *on && v != "(Blanks)").map(|(v, _)| v.clone()).collect();
-                    let mut p = if checks.iter().all(|(_, b)| *b) && days.iter().all(|d| d.on) {
-                        json!({"column": col_to_letters(col), "clear": true})
-                    } else {
-                        json!({"column": col_to_letters(col), "values": vals, "blanks": blanks})
-                    };
-                    let groups = celdas_engine::cmd::data::date_groups(&days);
-                    if !groups.is_empty() && p.get("clear").is_none() {
-                        p["dates"] = json!(groups);
-                    }
-                    let _ = app.run("data.filterBy", p);
-                    close = true;
-                }
-            });
+                let _ = app.run("data.filterBy", p);
+                close = true;
+            }
         });
     });
     if close || popup_dismissed(&response.response, was_open) {

@@ -45,6 +45,8 @@ impl SheetApp {
             filter_list: None,
             filter_tree: None,
             filter_all: None,
+            filter_sort: None,
+            filter_ok: None,
             backstage: None,
             starting: false,
             ide: None,

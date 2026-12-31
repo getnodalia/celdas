@@ -346,6 +346,35 @@ impl Look {
         })
     }
 
+    /// A button, as egui draws it: `size` over, its name in the middle.
+    pub fn button(self, label: &str, size: Size, on_press: impl Fn() + 'static) -> View {
+        let name: std::rc::Rc<str> = label.into();
+        button(label, on_press, move |state| {
+            canvas("", size, move |painter, size| {
+                let visuals = self.mark(state.hovered.get(), state.pressed.get() || state.focused.get());
+                let grow = visuals.expansion;
+                let area = |inset: f32| Rect::new(inset - grow, inset - grow, size.width - inset + grow, size.height - inset + grow);
+                let round = f32::from(visuals.corner_radius.nw);
+                let edge = visuals.bg_stroke;
+                if edge.width > 0.0 {
+                    painter.fill(area(-edge.width / 2.0), round, color(edge.color));
+                }
+                painter.fill(area(edge.width / 2.0), round, color(visuals.weak_bg_fill));
+                let words = painter.lay(&Paragraph {
+                    text: &name,
+                    size: self.size,
+                    face: crate::ink::face(&egui::FontId::proportional(self.size)),
+                    wrap_width: f32::INFINITY,
+                    align: Aligned::Start,
+                    direction: Direction::Auto,
+                });
+                let bounds = words.bounds();
+                let at = Point::new((size.width - bounds.width()) / 2.0, (size.height - bounds.height()) / 2.0);
+                painter.laid(at, 0.0, words, color(visuals.fg_stroke.color));
+            })
+        })
+    }
+
     /// A tick box of a list, as egui draws it: `wide` across and `tall` high, its name on as many
     /// lines as it takes, with a dash while `mixed`.
     pub fn entry(self, label: &str, checked: Signal<bool>, mixed: Signal<bool>, wide: f32, tall: f32) -> View {
