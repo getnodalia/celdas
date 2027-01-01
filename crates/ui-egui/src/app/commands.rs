@@ -23,6 +23,10 @@ impl SheetApp {
         if id.starts_with("file.") || switches_window {
             self.settle_drafts()?;
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        if id == "file.save" && params.get("path").is_none() && backstage::cloud::live::request(self) {
+            return Ok(json!({"pending":true}));
+        }
         if matches!(id, "file.save" | "file.saveAs" | "file.saveBytes") {
             self.store_view_state();
         }

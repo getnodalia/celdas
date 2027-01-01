@@ -2,7 +2,10 @@
 //! Use the same byte commands, trust prompts and macro preservation checks as the file picker.
 use crate::SheetApp;
 use egui::Ui;
+use nodalia_cloud_ui::copies::excel::Source;
 use serde_json::json;
+
+pub(crate) mod live;
 
 fn read_copy(app: &mut SheetApp, name: &str, data: &[u8]) -> Result<(), String> {
     let params = json!({"name": name, "base64": celdas_engine::io::base64_encode(data)});
@@ -19,10 +22,14 @@ fn write_copy(app: &mut SheetApp) -> Result<Vec<u8>, String> {
 
 pub(super) fn open(app: &mut SheetApp, ui: &mut Ui) -> bool {
     let lang = app.ui.language.code();
-    nodalia_cloud_ui::copies::open_document(ui, "celdas", lang, "xlsx", |name, data, remote| {
+    nodalia_cloud_ui::copies::excel::open(ui, "celdas", lang, |name, data, source| {
         read_copy(app, name, data)?;
-        if let (Some(remote), Some(doc)) = (remote, app.session.active()) {
-            app.cloud_saves.bind(doc.uid, remote);
+        if let Some(doc) = app.session.active() {
+            match source {
+                Source::Microsoft(book) => app.microsoft.bind(doc, book),
+                Source::WebDav(remote) => app.cloud_saves.bind(doc.uid, remote),
+                Source::Copy => {}
+            }
         }
         Ok(())
     })
@@ -39,6 +46,7 @@ pub(super) fn save(app: &mut SheetApp, ui: &mut Ui) {
 }
 
 pub(crate) fn tick(app: &mut SheetApp, ctx: &egui::Context) {
+    live::tick(app, ctx);
     app.cloud_saves.retain(|key| app.session.documents().iter().any(|d| d.uid == key && d.path.is_none()));
     let Some(id) = app.session.active().map(|d| d.uid) else { return };
     let lang = app.ui.language.code();

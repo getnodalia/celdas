@@ -291,6 +291,8 @@ type AiAnswers = (std::sync::mpsc::Sender<(String, Result<String, String>)>, std
 pub struct SheetApp {
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) cloud_saves: nodalia_cloud_ui::copies::Saves,
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) microsoft: crate::backstage::cloud::live::Bindings,
     pub session: Session,
     pub ui: UiState,
     /// The desktop app on Linux and the BSDs, where Celdas can draw its own window controls.

@@ -3228,10 +3228,10 @@ source = "git+https://github.com/getnodalia/foundation?rev=57933793e2a2ef8904338
 [[package]]
 name = "nodalia-cloud"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=802dc12be6c42092635233774ec4d910a832b9a3#802dc12be6c42092635233774ec4d910a832b9a3"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=d1ad1a07a2f900d25754550d38058cdcaa53dd58#d1ad1a07a2f900d25754550d38058cdcaa53dd58"
 dependencies = [
  "keyring",
- "nodalia-secrets 0.1.0-alpha.1 (git+https://github.com/getnodalia/nodalia-design?rev=802dc12be6c42092635233774ec4d910a832b9a3)",
+ "nodalia-secrets 0.1.0-alpha.1 (git+https://github.com/getnodalia/nodalia-design?rev=d1ad1a07a2f900d25754550d38058cdcaa53dd58)",
  "quick-xml",
  "serde_json",
  "ureq",
@@ -3240,7 +3240,7 @@ dependencies = [
 [[package]]
 name = "nodalia-cloud-ui"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=802dc12be6c42092635233774ec4d910a832b9a3#802dc12be6c42092635233774ec4d910a832b9a3"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=d1ad1a07a2f900d25754550d38058cdcaa53dd58#d1ad1a07a2f900d25754550d38058cdcaa53dd58"
 dependencies = [
  "egui",
  "nodalia-cloud",
@@ -3313,7 +3313,7 @@ dependencies = [
 [[package]]
 name = "nodalia-microsoft"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=802dc12be6c42092635233774ec4d910a832b9a3#802dc12be6c42092635233774ec4d910a832b9a3"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=d1ad1a07a2f900d25754550d38058cdcaa53dd58#d1ad1a07a2f900d25754550d38058cdcaa53dd58"
 dependencies = [
  "base64 0.22.1",
  "getrandom 0.4.3",
@@ -3402,7 +3402,7 @@ dependencies = [
 [[package]]
 name = "nodalia-secrets"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=802dc12be6c42092635233774ec4d910a832b9a3#802dc12be6c42092635233774ec4d910a832b9a3"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=d1ad1a07a2f900d25754550d38058cdcaa53dd58#d1ad1a07a2f900d25754550d38058cdcaa53dd58"
 dependencies = [
  "security-framework",
 ]
