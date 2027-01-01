@@ -19,6 +19,13 @@ use std::{
     time::{Duration, Instant},
 };
 
+// This module is compiled only for the native File tab. Keep the clock out of WASM.
+#[cfg(not(target_arch = "wasm32"))]
+#[allow(clippy::disallowed_methods)]
+fn desktop_now() -> Instant {
+    Instant::now()
+}
+
 const QUIET: Duration = Duration::from_millis(1300);
 const REFRESH: Duration = Duration::from_secs(8);
 const MAX_CHANGES: usize = 32;
@@ -196,8 +203,8 @@ impl Bindings {
                 book,
                 base: doc.wb.clone(),
                 revision: doc.revision,
-                changed: Instant::now(),
-                next: Instant::now(),
+                changed: desktop_now(),
+                next: desktop_now(),
                 pending: None,
                 auto: true,
                 force: false,
@@ -233,7 +240,7 @@ impl Binding {
             Err(mpsc::TryRecvError::Disconnected) => Done::Failed(Error::Unconfirmed, 0, String::new()),
         };
         self.pending = None;
-        self.next = Instant::now() + REFRESH;
+        self.next = desktop_now() + REFRESH;
         match result {
             Done::Saved(snapshot) => {
                 // The user may already be editing the next revision.
@@ -257,7 +264,7 @@ impl Binding {
             Done::Failed(err, count, address) => {
                 self.blocked = writing;
                 if let Error::Busy(seconds) = err {
-                    self.next = Instant::now() + Duration::from_secs(seconds.clamp(8, 3600));
+                    self.next = desktop_now() + Duration::from_secs(seconds.clamp(8, 3600));
                 }
                 let reason = match err {
                     Error::Unsupported | Error::Value if writing => tr(
@@ -318,7 +325,7 @@ pub(super) fn tick(app: &mut SheetApp, ctx: &egui::Context) {
     b.poll(doc, es, ready);
     if b.revision != doc.revision {
         b.revision = doc.revision;
-        b.changed = Instant::now();
+        b.changed = desktop_now();
     }
     if !ready || b.blocked || b.pending.is_some() {
         return;
@@ -338,8 +345,8 @@ pub(super) fn tick(app: &mut SheetApp, ctx: &egui::Context) {
         b.force = false;
         b.start(ctx, true, move |book, stop| send(&book, &base, snapshot, &stop));
     } else {
-        if !b.force && b.next > Instant::now() {
-            ctx.request_repaint_after(b.next.saturating_duration_since(Instant::now()));
+        if !b.force && b.next > desktop_now() {
+            ctx.request_repaint_after(b.next.saturating_duration_since(desktop_now()));
             return;
         }
         b.force = false;
@@ -349,7 +356,7 @@ pub(super) fn tick(app: &mut SheetApp, ctx: &egui::Context) {
         };
         let Some(remote) = b.book.sheets().iter().position(|s| s.name() == sheet.name) else {
             b.note = excel::message(Error::Unsupported, es).into();
-            b.next = Instant::now() + REFRESH;
+            b.next = desktop_now() + REFRESH;
             ctx.request_repaint_after(REFRESH);
             return;
         };
