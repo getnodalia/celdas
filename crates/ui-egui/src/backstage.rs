@@ -717,23 +717,18 @@ fn save_as(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcom
 fn export(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
     let lang = app.ui.language;
     summary(app, ui);
-    if action_row(ui, "file-text", lang.tr("Create PDF"), lang.tr("Save the sheet as a PDF document that keeps its page layout.")).clicked()
-        && export_as(app, "pdf")
+    let t = Tokens::get(ui.ctx());
+    let formats = [
+        ("pdf", "file-text", "Create PDF", "Save the sheet as a PDF document that keeps its page layout."),
+        ("csv", "table", "CSV (Comma delimited)", "Save the active sheet as comma-separated text."),
+        ("html", "globe", "Web Page (.html)", "Save the workbook as a web page."),
+    ];
+    let choices = formats.map(|(_, icon, title, detail)| file::Action::new(icon, lang.tr(title), lang.tr(detail)));
+    if let Some(i) = file::choices(ui, &look(&t), &choices, None)
+        && export_as(app, formats[i].0)
     {
         out.close = true;
     }
-    ui.add_space(18.0);
-    group(ui, lang, "Change File Type", |ui| {
-        ui.spacing_mut().item_spacing.y = 8.0;
-        for (fmt, icon, title, detail) in [
-            ("csv", "table", "CSV (Comma delimited)", "Save the active sheet as comma-separated text."),
-            ("html", "globe", "Web Page (.html)", "Save the workbook as a web page."),
-        ] {
-            if action_row(ui, icon, lang.tr(title), lang.tr(detail)).clicked() && export_as(app, fmt) {
-                out.close = true;
-            }
-        }
-    });
 }
 
 /// Exports the active workbook as `pdf`, `csv` or `html`: through the save picker on the desktop,
