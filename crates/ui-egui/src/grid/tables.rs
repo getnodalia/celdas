@@ -1,5 +1,6 @@
 use super::geo::Geo;
 use super::{CellRef, Painter, Pos2, RangeRef, Rect, Sheet, Stroke, StrokeKind, Tokens, pos2, vec2};
+use crate::ink::Ink as _;
 
 pub fn filter_button_rect(geo: &Geo, sh: &Sheet, c: CellRef) -> Rect {
     let rect = geo.cell_rect(sh, c);
@@ -66,8 +67,8 @@ pub fn table_headings(geo: &Geo, sh: &Sheet, active: CellRef) -> Vec<TableHeadin
 
 pub(super) fn paint_filter_button(p: &Painter, r: Rect, filtered: bool) {
     let t = Tokens::get(p.ctx());
-    p.rect_filled(r, 2.0, t.sheet_control_bg);
-    p.rect_stroke(r, 2.0, Stroke::new(1.0, t.sheet_control_border), StrokeKind::Inside);
+    p.ink_fill(r, 2.0, t.sheet_control_bg);
+    p.ink_frame(r, 2.0, Stroke::new(1.0, t.sheet_control_border), StrokeKind::Inside);
     crate::icons::paint_on_sheet(
         p,
         r.shrink(1.5),

@@ -19,9 +19,10 @@ fn form_fields_are_translated() {
         h.run_steps(3);
         for english in labels {
             let translated = Language::PtBr.tr(english);
-            assert!(h.query_by_label_contains(translated).is_some(), "{dialog}: no {translated}");
+            // A field drawn by Nodui carries its name too, so a name can be there twice.
+            assert!(h.query_all_by_label_contains(translated).next().is_some(), "{dialog}: no {translated}");
             if translated != english {
-                assert!(h.query_by_label_contains(english).is_none(), "{dialog}: {english} is untranslated");
+                assert!(h.query_all_by_label_contains(english).next().is_none(), "{dialog}: {english} is untranslated");
             }
         }
     }

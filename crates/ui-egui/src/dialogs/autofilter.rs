@@ -219,7 +219,7 @@ fn field(ui: &mut egui::Ui, d: &mut Dialog, key: &str, width: f32, heading: egui
 }
 
 /// The two conditions of Custom AutoFilter, joined by And or Or.
-pub(super) fn custom(ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
+pub(super) fn custom(footer: &mut crate::grid::single::Controls, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
     let dates = d.values.get("kind").and_then(Json::as_str) == Some(KIND_DATE);
     let mut options: Vec<(&str, &str)> = OPERATORS.iter().map(|(id, l, date)| (*id, if dates { *date } else { *l })).collect();
     let heading = ui.label(crate::i18n::ui_tr(ui, "Show rows where:")).id;
@@ -241,16 +241,16 @@ pub(super) fn custom(ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open
     options.insert(0, ("", ""));
     row(ui, d, "2", &options);
     ui.label(egui::RichText::new(crate::i18n::ui_tr(ui, "Use ? for any one character and * for any run of characters.")).small());
-    ok_cancel(ui, confirm, open);
+    ok_cancel(footer, ui, confirm, open);
 }
 
 /// Top or bottom, how many, and whether they are items or a percentage.
-pub(super) fn top(ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
+pub(super) fn top(footer: &mut crate::grid::single::Controls, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
     let heading = ui.label(crate::i18n::ui_tr(ui, "Show")).id;
     ui.horizontal(|ui| {
         choice(ui, d, "end", 90.0, &[("top", "Top"), ("bottom", "Bottom")], heading);
         field(ui, d, "count", 60.0, heading);
         choice(ui, d, "unit", 90.0, &[("items", "Items"), ("percent", "Percent")], heading);
     });
-    ok_cancel(ui, confirm, open);
+    ok_cancel(footer, ui, confirm, open);
 }

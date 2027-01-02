@@ -110,3 +110,24 @@ fn a_field_menu_sorts_by_a_value_and_turns_its_subtotal_off() {
     pick(&mut h, "Report Layout", "Repeat All Item Labels");
     assert!(first(&h).3);
 }
+
+#[test]
+fn a_field_s_button_opens_its_menu_and_the_menu_moves_it() {
+    let mut session = Session::new();
+    session.new_workbook();
+    session.execute("range.setValues", json!({"range": "A1", "values": [["Region", "Sales"], ["East", 100], ["West", 80]]})).unwrap();
+    session
+        .execute("insert.pivotTable", json!({"source": "Sheet1!A1:B3", "destination": "Sheet1!D3", "rows": ["Region"], "values": ["Sales"]}))
+        .unwrap();
+    session.execute("selection.set", json!({"cell": "D3"})).unwrap();
+    let mut h = crate::support::harness(session, 6);
+
+    h.get_by_label("Region ▾").click();
+    h.run_steps(3);
+    h.get_by_label("Move to Column Labels").click();
+    h.run_steps(3);
+
+    let info = h.state_mut().session.run("pivot.fields", json!({"pivot": "PivotTable1"})).unwrap();
+    let region = info["fields"].as_array().unwrap().iter().find(|f| f["name"] == "Region").unwrap();
+    assert_eq!(region["areas"], json!(["columns"]));
+}

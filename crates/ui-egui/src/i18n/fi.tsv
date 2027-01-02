@@ -436,8 +436,6 @@ Version, website and licence	Versio, verkkosivusto ja lisenssi
 Blank workbook	Tyhjä työkirja
 Recent	Viimeisimmät
 No recent workbooks yet.	Ei vielä äskettäisiä työkirjoja.
-More templates	Lisää malleja
-More workbooks	Lisää työkirjoja
 Modified	Muokattu
 Not available	Ei saatavilla
 Just now	Juuri äsken
@@ -464,6 +462,7 @@ Keywords	Avainsanat
 Description	Kuvaus
 No workbook is open.	Mitään työkirjaa ei ole avattu.
 Save as type	Tallennusmuoto
+Celdas Workbook (*.cel)	Celdas-työkirja (*.cel)
 Excel Workbook (*.xlsx)	Excel-työkirja (*.xlsx)
 CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (pilkuilla erotettu) (*.csv)
 Web Page (*.html)	Verkkosivu (*.html)

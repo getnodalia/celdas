@@ -6,13 +6,17 @@
 //! Positions are logical (see `Geo::rtl`): on a right-to-left sheet a control moves as a whole
 //! but is not mirrored, so a point inside it is reflected back with [`inner`] first.
 
+use std::rc::Rc;
+
 use celdas_engine::model::{ControlKind, FormControl, ObjKind, ObjRef, Sheet};
-use egui::epaint::PathShape;
 use egui::{Painter, Pos2, Rect, Stroke, StrokeKind, pos2, vec2};
+use nodui_kit_core::scene::{Align, Direction, Paragraph};
+use nodui_kit_core::text::TextLayout;
 use serde_json::json;
 
 use crate::SheetApp;
 use crate::grid::Geo;
+use crate::ink::{self, Ink as _};
 use crate::theme::{self, Tokens};
 
 /// How long an arrow or the track waits before it repeats, and then between repeats (seconds).
@@ -145,45 +149,48 @@ pub fn paint(p: &Painter, r: Rect, c: &FormControl, z: f32, look: Look) {
     match c.kind {
         ControlKind::Button => {
             let fill = bg(Part::Button);
-            clip.rect_filled(r, 3.0 * z, fill);
-            clip.rect_stroke(r, 3.0 * z, border, StrokeKind::Inside);
+            clip.ink_fill(r, 3.0 * z, fill);
+            clip.ink_frame(r, 3.0 * z, border, StrokeKind::Inside);
             let shift = if look.pressed == Some(Part::Button) { vec2(0.0, 1.0) } else { vec2(0.0, 0.0) };
-            let g = clip.layout(c.text.clone(), theme::ui_font(12.0 * z), t.sheet_control_text, (r.width() - 8.0 * z).max(1.0));
-            clip.with_clip_rect(r.shrink(1.0).intersect(clip.clip_rect())).galley(r.center() - g.size() / 2.0 + shift, g, t.sheet_control_text);
+            let inside = clip.with_clip_rect(r.shrink(1.0).intersect(clip.clip_rect()));
+            let g = laid(&inside, &c.text, 12.0 * z, (r.width() - 8.0 * z).max(1.0));
+            let at = r.center() - vec2(g.size().width, g.size().height) / 2.0 + shift;
+            ink::ink(&inside, |k| k.laid(ink::point(at), 0.0, g, ink::color(t.sheet_control_text)));
         }
         ControlKind::Slider => {
-            clip.rect_filled(r, 2.0 * z, t.sheet_control_bg);
-            clip.rect_stroke(r, 2.0 * z, border, StrokeKind::Inside);
+            clip.ink_fill(r, 2.0 * z, t.sheet_control_bg);
+            clip.ink_frame(r, 2.0 * z, border, StrokeKind::Inside);
             let (track, thumb) = slider_parts(r, c, z);
-            clip.rect_filled(track, 2.0 * z, t.sheet_track);
+            clip.ink_fill(track, 2.0 * z, t.sheet_track);
             let filled = if c.horizontal {
                 Rect::from_min_max(track.min, pos2(thumb.center().x, track.max.y))
             } else {
                 Rect::from_min_max(track.min, pos2(track.max.x, thumb.center().y))
             };
-            clip.rect_filled(filled, 2.0 * z, t.sheet_fill);
+            clip.ink_fill(filled, 2.0 * z, t.sheet_fill);
             let knob = if look.pressed == Some(Part::Thumb) || look.hover == Some(Part::Thumb) { t.sheet_control_text } else { t.sheet_thumb };
-            clip.rect_filled(thumb, 3.0 * z, knob);
-            clip.rect_stroke(thumb, 3.0 * z, Stroke::new(1.0, t.sheet_control_bg), StrokeKind::Inside);
+            clip.ink_fill(thumb, 3.0 * z, knob);
+            clip.ink_frame(thumb, 3.0 * z, Stroke::new(1.0, t.sheet_control_bg), StrokeKind::Inside);
             if look.show_value {
-                let g = clip.layout_no_wrap(c.value.to_string(), theme::ui_font(11.0 * z), t.sheet_control_text);
+                let g = laid(&clip, &c.value.to_string(), 11.0 * z, f32::INFINITY);
+                let size = vec2(g.size().width, g.size().height);
                 let at = if c.horizontal {
-                    pos2(thumb.center().x - g.size().x / 2.0, r.top() - g.size().y - 4.0 * z)
+                    pos2(thumb.center().x - size.x / 2.0, r.top() - size.y - 4.0 * z)
                 } else {
-                    pos2(r.right() + 4.0 * z, thumb.center().y - g.size().y / 2.0)
+                    pos2(r.right() + 4.0 * z, thumb.center().y - size.y / 2.0)
                 };
-                let card = Rect::from_min_size(at, g.size()).expand(2.0 * z);
-                p.rect_filled(card, 2.0 * z, t.sheet_control_bg);
-                p.rect_stroke(card, 2.0 * z, border, StrokeKind::Inside);
-                p.galley(at, g, t.sheet_control_text);
+                let card = Rect::from_min_size(at, size).expand(2.0 * z);
+                p.ink_fill(card, 2.0 * z, t.sheet_control_bg);
+                p.ink_frame(card, 2.0 * z, border, StrokeKind::Inside);
+                ink::ink(p, |k| k.laid(ink::point(at), 0.0, g, ink::color(t.sheet_control_text)));
             }
         }
         ControlKind::Spin => {
             let (up, down) = spin_parts(r);
             let tall = r.height() >= r.width();
             for (half, part) in [(up, Part::Up), (down, Part::Down)] {
-                clip.rect_filled(half, 2.0 * z, bg(part));
-                clip.rect_stroke(half, 2.0 * z, border, StrokeKind::Inside);
+                clip.ink_fill(half, 2.0 * z, bg(part));
+                clip.ink_frame(half, 2.0 * z, border, StrokeKind::Inside);
                 let s = (half.width().min(half.height()) * 0.28).max(1.5);
                 let m = half.center();
                 let tri = match (tall, part) {
@@ -192,13 +199,19 @@ pub fn paint(p: &Painter, r: Rect, c: &FormControl, z: f32, look: Look) {
                     (false, Part::Up) => vec![pos2(m.x + s * 0.6, m.y), pos2(m.x - s * 0.5, m.y + s), pos2(m.x - s * 0.5, m.y - s)],
                     (false, _) => vec![pos2(m.x - s * 0.6, m.y), pos2(m.x + s * 0.5, m.y - s), pos2(m.x + s * 0.5, m.y + s)],
                 };
-                clip.add(PathShape::convex_polygon(tri, t.sheet_control_text, Stroke::NONE));
+                clip.ink_polygon(&tri, t.sheet_control_text);
             }
         }
     }
     if look.focused {
-        p.rect_stroke(r.expand(2.0), 3.0 * z, Stroke::new(2.0, t.sheet_focus), StrokeKind::Outside);
+        p.ink_frame(r.expand(2.0), 3.0 * z, Stroke::new(2.0, t.sheet_focus), StrokeKind::Outside);
     }
+}
+
+/// `text` in the sheet's interface face, `size` points high, wrapped at `width`.
+fn laid(p: &egui::Painter, text: &str, size: f32, width: f32) -> Rc<dyn TextLayout> {
+    let font = theme::ui_font(size);
+    ink::lay(p, &Paragraph { text, size, face: ink::face(&font), wrap_width: width, align: Align::Start, direction: Direction::Auto })
 }
 
 /// The control with `id` on `sh`.

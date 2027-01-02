@@ -2,7 +2,8 @@
 //! the theme's own colours, so a person choosing a template sees a budget, an invoice or a planner
 //! rather than eleven variations of one sheet.
 
-use egui::{Color32, Painter, Rect, Shape, Stroke, pos2, vec2};
+use egui::emath::TSTransform;
+use egui::{Color32, Painter, Pos2, Rect, Shape, Stroke, pos2, vec2};
 
 use crate::theme::Tokens;
 
@@ -29,6 +30,30 @@ pub(super) fn draw(p: &Painter, inner: Rect, t: &Tokens, id: Option<&str>) -> bo
         }
     }
     true
+}
+
+/// The thumbnail of the sample `id` as a miniature: the picture [`draw`] makes at the size of a tile
+/// on New, scaled down whole into `tile`, on white paper in either theme. Drawn straight at that size
+/// its bars and stubs would run into each other.
+pub(super) fn draw_small(p: &Painter, tile: Rect, id: &str) {
+    const FULL_WIDTH: f32 = 132.0;
+    let inner = tile.shrink(tile.width() * 0.08);
+    let scale = inner.width() / FULL_WIDTH;
+    if !(scale.is_finite() && scale > 0.0) {
+        return;
+    }
+    let small = TSTransform::new(inner.min.to_vec2(), scale);
+    let full = Rect::from_min_size(Pos2::ZERO, inner.size() / scale);
+    let layer = p.layer_id();
+    let start = p.ctx().graphics_mut(|g| g.entry(layer).next_idx());
+    let mut pen = p.clone();
+    pen.set_clip_rect(small.inverse() * p.clip_rect());
+    draw(&pen, full, &Tokens::light(), Some(id));
+    p.ctx().graphics_mut(|g| {
+        let list = g.entry(layer);
+        let end = list.next_idx();
+        list.transform_range(start, end, small);
+    });
 }
 
 /// Empty cells: `rows` by `cols` gridlines over `r`.
@@ -314,5 +339,29 @@ mod tests {
         }
         assert!(draw(&painter, rect, &t, None));
         assert!(!draw(&painter, rect, &t, Some("not-a-sample")));
+    }
+
+    /// Home's miniatures are the whole picture, scaled to fit the tile, and nothing else moves.
+    #[test]
+    fn a_miniature_is_the_whole_picture_inside_its_tile() {
+        let ctx = egui::Context::default();
+        let layer = egui::LayerId::background();
+        let painter = ctx.layer_painter(layer).with_clip_rect(Rect::from_min_size(Pos2::ZERO, vec2(800.0, 600.0)));
+        let before = Rect::from_min_size(pos2(5.0, 5.0), vec2(10.0, 10.0));
+        painter.rect_filled(before, 0.0, Color32::RED);
+        let tile = Rect::from_min_size(pos2(300.0, 200.0), vec2(60.0, 40.0));
+        for (id, _) in celdas_engine::sample::SAMPLES {
+            draw_small(&painter, tile, id);
+        }
+        ctx.graphics(|g| {
+            let shapes: Vec<_> = g.get(layer).unwrap().all_entries().map(|s| s.shape.visual_bounding_rect()).collect();
+            assert_eq!(shapes[0], before);
+            assert!(shapes.len() > 50);
+            // What shows is what shows of the tile, wherever on the page it is.
+            assert!(g.get(layer).unwrap().all_entries().skip(1).all(|s| s.clip_rect.expand(0.1).contains_rect(tile)));
+            for r in shapes.iter().skip(1).filter(|r| r.is_positive()) {
+                assert!(tile.contains_rect(*r), "{r:?}");
+            }
+        });
     }
 }

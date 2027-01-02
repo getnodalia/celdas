@@ -36,7 +36,8 @@ impl FileKind {
     pub fn from_path(path: &str) -> Option<FileKind> {
         let ext = std::path::Path::new(path).extension()?.to_str()?.to_ascii_lowercase();
         Some(match ext.as_str() {
-            "xlsx" | "xlsm" | "xltx" | "xltm" => FileKind::Xlsx,
+            // `.cel` is Celdas's own name for the same XLSX package.
+            "xlsx" | "xlsm" | "xltx" | "xltm" | "cel" => FileKind::Xlsx,
             "xls" | "xlt" => FileKind::Xls,
             "xlsb" => FileKind::Xlsb,
             "ods" => FileKind::Ods,
@@ -558,7 +559,7 @@ pub fn save_bytes(wb: &Workbook, path: &str) -> Result<Vec<u8>> {
     // a typo like `.cvs` would otherwise produce a file no other app recognises.
     let Some(kind) = FileKind::from_path(path) else {
         let name = std::path::Path::new(path).file_name().and_then(std::ffi::OsStr::to_str).unwrap_or(path);
-        return Err(EngineError::Other(format!("{name}: unknown file format. Save as .xlsx, .csv, .tsv, .json or .html.")));
+        return Err(EngineError::Other(format!("{name}: unknown file format. Save as .xlsx, .cel, .csv, .tsv, .json or .html.")));
     };
     save_bytes_as(wb, path, kind)
 }

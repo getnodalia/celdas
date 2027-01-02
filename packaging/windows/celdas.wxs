@@ -170,6 +170,7 @@
 
         <!-- "Open with": Windows reads only the value names under OpenWithProgids; the data is
              ignored (WiX rejects an empty Value, so it repeats the ProgId). -->
+        <RegistryValue Root="HKMU" Key="Software\Classes\.cel\OpenWithProgids" Name="Celdas.Workbook" Value="Celdas.Workbook" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\.xlsx\OpenWithProgids" Name="Celdas.Workbook" Value="Celdas.Workbook" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\.xlsm\OpenWithProgids" Name="Celdas.Workbook" Value="Celdas.Workbook" Type="string" />
         <!-- .xlsb and .ods are imported (data only) into a new workbook that saves as .xlsx. -->
@@ -181,6 +182,7 @@
         <!-- Settings > Default apps: lets the user pick Celdas for these types. -->
         <RegistryValue Root="HKMU" Key="Software\Celdas\Capabilities" Name="ApplicationName" Value="Celdas" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Celdas\Capabilities" Name="ApplicationDescription" Value="Open-source spreadsheet for .xlsx, CSV and TSV files" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Celdas\Capabilities\FileAssociations" Name=".cel" Value="Celdas.Workbook" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Celdas\Capabilities\FileAssociations" Name=".xlsx" Value="Celdas.Workbook" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Celdas\Capabilities\FileAssociations" Name=".xlsm" Value="Celdas.Workbook" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Celdas\Capabilities\FileAssociations" Name=".csv" Value="Celdas.TextData" Type="string" />

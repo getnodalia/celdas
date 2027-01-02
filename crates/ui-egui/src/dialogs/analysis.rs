@@ -1,4 +1,4 @@
-use super::ref_edit::{RefLabel, SHEET_DELETED, current_area_ref, end_pick, home_sheet_deleted, ref_edit};
+use super::ref_edit::{SHEET_DELETED, current_area_ref, end_pick, home_sheet_deleted, ref_edit};
 use super::show::{build_params, form_fields, ok_cancel};
 use super::{Dialog, Field, Json, Map, SheetApp, json, vec2};
 
@@ -6,8 +6,8 @@ use super::{Dialog, Field, Json, Map, SheetApp, json, vec2};
 /// the shared buttons do, so cancelling is never taken for a confirmation.
 pub(super) fn goal_seek(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
     egui::Grid::new("gs").show(ui, |ui| {
-        let l = ui.label(crate::i18n::ui_tr(ui, "Set cell:"));
-        ref_edit(app, ui, d, "set", RefLabel::By(l.id), 200.0);
+        ui.label(crate::i18n::ui_tr(ui, "Set cell:"));
+        ref_edit(app, ui, d, "set", "Set cell:", 200.0);
         ui.end_row();
         let l = ui.label(crate::i18n::ui_tr(ui, "To value:"));
         let mut to = d.values.get("to").and_then(Json::as_str).unwrap_or("").to_string();
@@ -15,13 +15,13 @@ pub(super) fn goal_seek(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, c
             d.values.insert("to".into(), json!(to));
         }
         ui.end_row();
-        let l = ui.label(crate::i18n::ui_tr(ui, "By changing cell:"));
-        ref_edit(app, ui, d, "changing", RefLabel::By(l.id), 200.0);
+        ui.label(crate::i18n::ui_tr(ui, "By changing cell:"));
+        ref_edit(app, ui, d, "changing", "By changing cell:", 200.0);
         ui.end_row();
     });
     let get = |k: &str| d.values.get(k).and_then(Json::as_str).unwrap_or("").to_string();
     let (set, to, changing) = (get("set"), get("to"), get("changing"));
-    ok_cancel(ui, confirm, open);
+    ok_cancel(&mut app.dialog_footer, ui, confirm, open);
     if *confirm && home_sheet_deleted(app, d) {
         app.message = Some((d.title.clone(), SHEET_DELETED.into()));
         *confirm = false;
@@ -261,7 +261,7 @@ pub(super) fn analysis_toolpak(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Di
             }
         });
         let mut ok = false;
-        ok_cancel(ui, &mut ok, open);
+        ok_cancel(&mut app.dialog_footer, ui, &mut ok, open);
         let pick = d.values.get("pick").and_then(Json::as_str).unwrap_or("").to_string();
         if (ok || chosen) && TOOLS.iter().any(|(id, _)| *id == pick) {
             // The selection becomes the input range, with its sheet's name when another sheet
@@ -294,7 +294,7 @@ pub(super) fn analysis_toolpak(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Di
             if key == "output" {
                 let before = d.values.get(key).cloned();
                 let was_target = d.refs.target.as_deref() == Some(key);
-                ref_edit(app, ui, d, key, RefLabel::By(r.id), 190.0);
+                ref_edit(app, ui, d, key, text_label, 190.0);
                 // Clicking into the box, typing or picking an output range chooses it; only a
                 // change does, so an option chosen later stays chosen.
                 if d.refs.target.as_deref() == Some(key) && (!was_target || d.values.get(key) != before.as_ref()) {
@@ -309,7 +309,7 @@ pub(super) fn analysis_toolpak(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Di
             }
         });
     }
-    ok_cancel(ui, confirm, open);
+    ok_cancel(&mut app.dialog_footer, ui, confirm, open);
 }
 
 /// The Solver Options fields: (key, label, default).
@@ -460,8 +460,8 @@ pub(super) fn solver(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, conf
         return;
     }
     ui.horizontal(|ui| {
-        let l = ui.label(crate::i18n::ui_tr(ui, "Set Objective:"));
-        ref_edit(app, ui, d, "objective", RefLabel::By(l.id), 230.0);
+        ui.label(crate::i18n::ui_tr(ui, "Set Objective:"));
+        ref_edit(app, ui, d, "objective", "Set Objective:", 230.0);
     });
     let goal = text(d, "goal");
     ui.horizontal(|ui| {
@@ -473,8 +473,8 @@ pub(super) fn solver(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, conf
         }
         edit(ui, d, "value", 80.0, "Value Of:");
     });
-    let l = ui.label(crate::i18n::ui_tr(ui, "By Changing Variable Cells:"));
-    ref_edit(app, ui, d, "variables", RefLabel::By(l.id), 420.0);
+    ui.label(crate::i18n::ui_tr(ui, "By Changing Variable Cells:"));
+    ref_edit(app, ui, d, "variables", "By Changing Variable Cells:", 420.0);
     ui.label(crate::i18n::ui_tr(ui, "Subject to the Constraints:"));
     let list: Vec<String> = d
         .values
@@ -493,7 +493,7 @@ pub(super) fn solver(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, conf
         });
     });
     ui.horizontal(|ui| {
-        ref_edit(app, ui, d, "newLhs", RefLabel::Named("Constraint Cell Reference"), 130.0);
+        ref_edit(app, ui, d, "newLhs", "Constraint Cell Reference", 130.0);
         let op = text(d, "newOp");
         nodalia_ui::ComboBox::from_id_salt("solverOp")
             .selected_text(op.clone())
@@ -508,7 +508,7 @@ pub(super) fn solver(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, conf
             .response
             .accessible_name(lang.tr("Constraint Operator"));
         if !matches!(op.as_str(), "int" | "bin") {
-            ref_edit(app, ui, d, "newRhs", RefLabel::Named("Constraint Value"), 130.0);
+            ref_edit(app, ui, d, "newRhs", "Constraint Value", 130.0);
         }
         if ui.button(crate::i18n::ui_tr(ui, "Add")).clicked() {
             let lhs = text(d, "newLhs");
@@ -603,8 +603,8 @@ pub(super) fn solver(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, conf
     });
     if d.values.get("modelArea").and_then(Json::as_bool) == Some(true) {
         ui.horizontal(|ui| {
-            let l = ui.label(crate::i18n::ui_tr(ui, "Model Range:"));
-            ref_edit(app, ui, d, "modelRange", RefLabel::By(l.id), 170.0);
+            ui.label(crate::i18n::ui_tr(ui, "Model Range:"));
+            ref_edit(app, ui, d, "modelRange", "Model Range:", 170.0);
             let range = text(d, "modelRange");
             let ready = !range.trim().is_empty();
             if ui.add_enabled(ready, egui::Button::new(crate::i18n::ui_tr(ui, "Load"))).clicked() && at_home(app, d) {
@@ -714,7 +714,7 @@ pub(super) fn solver_results(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dial
         }
     }
     let mut confirm = false;
-    ok_cancel(ui, &mut confirm, open);
+    ok_cancel(&mut app.dialog_footer, ui, &mut confirm, open);
     if confirm {
         // The solution (and the saved model) is one undo step.
         if changed && restore {

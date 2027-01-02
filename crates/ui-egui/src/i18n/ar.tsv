@@ -436,8 +436,6 @@ Version, website and licence	الإصدار والموقع الإلكتروني 
 Blank workbook	مصنف فارغ
 Recent	الأخيرة
 No recent workbooks yet.	لا توجد مصنفات حديثة بعد.
-More templates	قوالب أخرى
-More workbooks	مصنفات أخرى
 Modified	تاريخ التعديل
 Not available	غير متاح
 Just now	الآن
@@ -464,6 +462,7 @@ Keywords	الكلمات المفتاحية
 Description	الوصف
 No workbook is open.	لا يوجد مصنف مفتوح.
 Save as type	حفظ بنوع
+Celdas Workbook (*.cel)	مصنف Celdas (*.cel)
 Excel Workbook (*.xlsx)	مصنف Excel (*.xlsx)
 CSV UTF-8 (Comma delimited) (*.csv)	CSV بترميز UTF-8 (مفصول بفاصلة) (*.csv)
 Web Page (*.html)	صفحة ويب (*.html)

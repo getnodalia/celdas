@@ -436,8 +436,6 @@ Version, website and licence	Versjon, nettsted og lisens
 Blank workbook	Tom arbeidsbok
 Recent	Nylige
 No recent workbooks yet.	Ingen nylige arbeidsbøker ennå.
-More templates	Flere maler
-More workbooks	Flere arbeidsbøker
 Modified	Endret
 Not available	Ikke tilgjengelig
 Just now	Akkurat nå
@@ -464,6 +462,7 @@ Keywords	Nøkkelord
 Description	Beskrivelse
 No workbook is open.	Ingen arbeidsbok er åpen.
 Save as type	Lagre som type
+Celdas Workbook (*.cel)	Celdas-arbeidsbok (*.cel)
 Excel Workbook (*.xlsx)	Excel-arbeidsbok (*.xlsx)
 CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (kommaseparert) (*.csv)
 Web Page (*.html)	Nettside (*.html)

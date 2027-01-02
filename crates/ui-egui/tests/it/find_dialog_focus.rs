@@ -58,3 +58,20 @@ fn find_all_with_a_range_selected_searches_only_the_range() {
         assert_eq!(count, Some(json!(expected)), "{range} selected");
     }
 }
+
+/// Enter in "Find what" finds the next match, and the box keeps what was typed.
+#[test]
+fn enter_in_find_what_goes_to_the_next_match() {
+    let mut h = harness();
+    h.state_mut().session.execute("range.setValues", json!({"range": "B3", "values": [["pear"]]})).unwrap();
+    h.run_steps(2);
+    h.input_mut().events.push(Event::Key { key: Key::F, physical_key: Some(Key::F), pressed: true, repeat: false, modifiers: CTRL });
+    h.input_mut().events.push(Event::Key { key: Key::F, physical_key: Some(Key::F), pressed: false, repeat: false, modifiers: CTRL });
+    h.run_steps(6);
+    h.input_mut().events.push(Event::Text("pear".into()));
+    h.run_steps(4);
+    h.key_press(Key::Enter);
+    h.run_steps(4);
+    let active = h.state().session.active().unwrap().selection.active;
+    assert_eq!((active.row, active.col), (2, 1), "B3 is found");
+}

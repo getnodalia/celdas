@@ -9,11 +9,11 @@ use super::format_cells::format_cells;
 use super::insert_function::insert_function;
 use super::names::{name_manager, paste_name};
 use super::paste::{paste_special, paste_special_shortcuts};
-use super::ref_edit::{RefLabel, SHEET_DELETED, end_pick, home_sheet_deleted, place_window, ref_edit, window_shown};
+use super::ref_edit::{SHEET_DELETED, end_pick, home_sheet_deleted, place_window, ref_edit, window_shown};
 use super::spelling::spelling;
 use super::zoom::zoom;
 use super::{Dialog, Field, Json, Key, Map, RefPick, SheetApp, json, vec2};
-use celdas_engine::model::PageOrder;
+use crate::grid::single::{self, Controls};
 
 /// Builds the command params from form values for dialogs that need translation.
 /// The parameters OK sends to the dialog's command: its field values, reshaped per dialog.
@@ -187,7 +187,7 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
             dialog_header(ui, app.ui.language.tr(&d.title), app.ui.language.tr("Close"), &mut win_open);
             if let Some(key) = &collapsed {
                 let title = d.title.clone();
-                ref_edit(app, ui, &mut d, key, RefLabel::Named(&title), (width - 40.0).min(380.0));
+                ref_edit(app, ui, &mut d, key, &title, (width - 40.0).min(380.0));
                 return;
             }
             ui.set_min_width(width - 20.0);
@@ -206,8 +206,8 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                 "recommendedCharts" => recommended_charts(app, ui, &mut d, &mut confirm, &mut open),
                 "selectData" => select_data(app, ui, &mut d, &mut confirm, &mut open),
                 "commandSearch" => command_search(app, ui, &mut d, &mut confirm),
-                "customAutoFilter" => super::autofilter::custom(ui, &mut d, &mut confirm, &mut open),
-                "top10Filter" => super::autofilter::top(ui, &mut d, &mut confirm, &mut open),
+                "customAutoFilter" => super::autofilter::custom(&mut app.dialog_footer, ui, &mut d, &mut confirm, &mut open),
+                "top10Filter" => super::autofilter::top(&mut app.dialog_footer, ui, &mut d, &mut confirm, &mut open),
                 "goalSeek" => goal_seek(app, ui, &mut d, &mut confirm, &mut open),
                 "equation" => crate::equation::editor(app, ui, &mut d, &mut confirm, &mut open),
                 "pasteSpecial" => paste_special(app, ui, &mut d, &mut confirm, &mut open),
@@ -295,7 +295,7 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                     if d.values.get("placement").and_then(Json::as_str) == Some("cell") {
                         ui.label(egui::RichText::new(crate::i18n::ui_tr(ui, "Fits inside the selected cell and moves with its content.")).small());
                     }
-                    ok_cancel(ui, &mut confirm, &mut open);
+                    ok_cancel(&mut app.dialog_footer, ui, &mut confirm, &mut open);
                 }
                 "pickList" => {
                     let items: Vec<String> = app
@@ -326,7 +326,7 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                     let mut path = d.values.get("path").and_then(Json::as_str).unwrap_or("").to_string();
                     ui.text_edit_singleline(&mut path);
                     d.values.insert("path".into(), json!(path.clone()));
-                    ok_cancel(ui, &mut confirm, &mut open);
+                    ok_cancel(&mut app.dialog_footer, ui, &mut confirm, &mut open);
                     if confirm {
                         // A bare name has no folder: written as typed it would land in the
                         // process's working directory (`/` from the Finder, the install folder on
@@ -516,7 +516,7 @@ pub(super) fn open_confirmed_link(app: &mut SheetApp, d: &Dialog) -> Result<(), 
     r
 }
 
-pub(super) fn ok_cancel(ui: &mut egui::Ui, confirm: &mut bool, open: &mut bool) {
+pub(super) fn ok_cancel(footer: &mut Controls, ui: &mut egui::Ui, confirm: &mut bool, open: &mut bool) {
     ui.add_space(8.0);
     // A row as tall as the buttons: a right-to-left layout straight in the window takes all the
     // height it is offered, which stretched every form dialog to the screen's height.
@@ -525,24 +525,26 @@ pub(super) fn ok_cancel(ui: &mut egui::Ui, confirm: &mut bool, open: &mut bool) 
             let lang = crate::i18n::current(ui.ctx());
             let pal = crate::theme::palette_of(&crate::theme::Tokens::get(ui.ctx()));
             nodalia_theme::office_chrome::footer_style(ui, &pal);
-            let ok = ui.add(nodalia_theme::office_chrome::primary_button(&pal, format!("   {}   ", lang.tr("OK"))));
-            if ok.clicked() || ui.input(|i| i.key_pressed(Key::Enter)) {
+            let id = ui.scope_id();
+            let wide = nodalia_theme::office_chrome::BUTTON_MIN_WIDTH;
+            let ok = single::accented(footer, ui, id.with("ok"), &format!("   {}   ", lang.tr("OK")), wide);
+            if ok || ui.input(|i| i.key_pressed(Key::Enter)) {
                 *confirm = true;
             }
-            if ui.button(format!(" {} ", lang.tr("Cancel"))).clicked() {
+            if single::button(footer, ui, id.with("cancel"), &format!(" {} ", lang.tr("Cancel"))) {
                 *open = false;
             }
         })
     });
 }
 
-fn form(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
+pub(super) fn form(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
     if super::own_form::fits(d) {
         super::own_form::own_form(app, ui, d);
     } else {
         form_fields(app, ui, d);
     }
-    ok_cancel(ui, confirm, open);
+    ok_cancel(&mut app.dialog_footer, ui, confirm, open);
 }
 
 /// Gives keyboard focus to the first text or number field the first time a form is drawn. A
@@ -618,8 +620,8 @@ pub(super) fn form_fields(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
                 }
                 Field::Ref { key, label } => {
                     ui.vertical(|ui| {
-                        let l = ui.label(lang.tr(label));
-                        ref_edit(app, ui, d, key, RefLabel::By(l.id), 320.0);
+                        ui.label(lang.tr(label));
+                        ref_edit(app, ui, d, key, label, 320.0);
                     });
                 }
                 Field::Password { key, label } => {
@@ -649,39 +651,11 @@ pub(super) fn form_fields(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
                 }
                 Field::Choice { key, label, options } => {
                     ui.vertical(|ui| {
-                        let field_label = ui.label(egui::RichText::new(lang.tr(label)).strong());
+                        ui.label(egui::RichText::new(lang.tr(label)).strong());
                         let cur = d.values.get(key).and_then(Json::as_str).unwrap_or("").to_string();
-                        if d.name == "dataValidation" {
-                            let selected = options.iter().find(|(val, _)| *val == cur).map(|(_, text)| lang.tr(text)).unwrap_or("");
-                            nodalia_ui::ComboBox::from_id_salt(("dataValidation", key))
-                                .selected_text(selected)
-                                .width(300.0)
-                                .show_ui(ui, |ui| {
-                                    for (val, text) in options {
-                                        if ui.selectable_label(cur == val, lang.tr(text)).clicked() {
-                                            d.set_value(key, json!(val));
-                                        }
-                                    }
-                                })
-                                .response
-                                .labelled_by(field_label.id);
-                        } else {
-                            let radios = |ui: &mut egui::Ui, d: &mut Dialog| {
-                                for (val, text) in &options {
-                                    if ui.radio(cur == *val, lang.tr(text)).clicked() {
-                                        d.set_value(key, json!(val));
-                                    }
-                                }
-                            };
-                            if key == "pageOrder" {
-                                // Page Setup pictures the order beside its choices.
-                                ui.horizontal(|ui| {
-                                    ui.vertical(|ui| radios(ui, d));
-                                    ui.add_space(24.0);
-                                    page_order_preview(ui, PageOrder::parse(&cur).unwrap_or_default());
-                                });
-                            } else {
-                                radios(ui, d);
+                        for (val, text) in &options {
+                            if ui.radio(cur == *val, lang.tr(text)).clicked() {
+                                d.set_value(key, json!(val));
                             }
                         }
                     });
@@ -702,33 +676,6 @@ pub(super) fn form_fields(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
             ui.end_row();
         }
     });
-}
-
-/// Page Setup's picture of a page order: four pages, two tall and two wide, numbered in the
-/// order they print, with a line through them from the first to the last.
-fn page_order_preview(ui: &mut egui::Ui, order: PageOrder) {
-    let t = crate::theme::Tokens::get(ui.ctx());
-    let (page, gap) = (vec2(22.0, 28.0), 8.0);
-    let (rect, _) = ui.allocate_exact_size(vec2(page.x * 2.0 + gap, page.y * 2.0 + gap), egui::Sense::hover());
-    let p = ui.painter();
-    let mut path = [egui::Pos2::ZERO; 4];
-    for (row, col) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
-        let r = egui::Rect::from_min_size(rect.min + vec2(col as f32 * (page.x + gap), row as f32 * (page.y + gap)), page);
-        p.rect_filled(r, 1.0, t.paper);
-        p.rect_stroke(r, 1.0, egui::Stroke::new(1.0, t.text_dim), egui::StrokeKind::Inside);
-        let n = order.index(row, col, 2, 2);
-        p.text(r.left_top() + vec2(4.0, 2.0), egui::Align2::LEFT_TOP, (n + 1).to_string(), crate::theme::ui_font(9.0), t.text);
-        if let Some(at) = path.get_mut(n) {
-            *at = r.center() + vec2(2.0, 3.0);
-        }
-    }
-    let stroke = egui::Stroke::new(1.5, t.accent);
-    p.add(egui::Shape::line(path.to_vec(), stroke));
-    // An arrowhead on the last page.
-    let (from, to) = (path[2], path[3]);
-    let d = (to - from).normalized();
-    let n = vec2(-d.y, d.x);
-    p.add(egui::Shape::convex_polygon(vec![to, to - d * 6.0 + n * 3.5, to - d * 6.0 - n * 3.5], t.accent, egui::Stroke::NONE));
 }
 
 /// Every command with a keyboard shortcut on this platform, with its keys (the main menu's

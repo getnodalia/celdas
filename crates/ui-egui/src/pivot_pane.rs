@@ -6,6 +6,7 @@ use egui::{Ui, vec2};
 use serde_json::{Value as Json, json};
 
 use crate::SheetApp;
+use crate::grid::single;
 use crate::i18n;
 use crate::theme::{self, Tokens};
 
@@ -32,6 +33,7 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
     }
     let Some((_, info)) = app.grid.pivot_fields.clone() else { return };
     let panel = egui::Panel::right("pivot_pane").default_size(300.0).resizable(true).show_separator_line(false);
+    let mut kept = std::mem::take(&mut app.pane_controls);
     panel.frame(crate::panes::frame(app, &t)).show(ui, |ui| {
         ui.label(egui::RichText::new(lang.tr("PivotTable Fields")).font(theme::ui_bold(15.0)));
         ui.label(egui::RichText::new(lang.tr("Choose fields to add to report:")).small().color(t.text_dim));
@@ -44,8 +46,8 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
                     f["areas"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect()).unwrap_or_default();
                 let mut on = !areas.is_empty();
                 let numeric = f["numeric"].as_bool().unwrap_or(false);
-                let r = ui.checkbox(&mut on, egui::RichText::new(&fname).font(theme::ui_font(13.0)));
-                if r.changed() {
+                let (switched, r) = single::ticked(&mut kept, ui, ui.scope_id().with(("pv_field", &fname)), &fname, &mut on, true, 13.0);
+                if switched {
                     let res = if on {
                         app.run("pivot.addField", json!({"pivot": name, "field": fname, "area": if numeric { "values" } else { "rows" }}))
                     } else {
@@ -93,12 +95,10 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
                     ui.set_min_size(vec2(ui.available_width(), 60.0));
                     for f in area_with_values(key) {
                         let is_values = f == VALUES_FIELD;
-                        let b = ui.add(
-                            egui::Button::new(egui::RichText::new(format!("{f} ▾")).font(theme::ui_font(12.0)))
-                                .fill(t.ribbon)
-                                .min_size(vec2(ui.available_width(), 20.0)),
-                        );
-                        egui::Popup::menu(&b).show(|ui| {
+                        let at = ui.scope_id().with(("pv_area", key, &f));
+                        let width = ui.available_width();
+                        let (pressed, b) = single::opener(&mut kept, ui, at, &format!("{f} ▾"), 12.0, t.ribbon, width);
+                        egui::Popup::menu(&b).open_memory(pressed.then_some(egui::SetOpenCommand::Toggle)).show(|ui| {
                             for (to, l) in [
                                 ("rows", "Move to Row Labels"),
                                 ("columns", "Move to Column Labels"),
@@ -168,10 +168,10 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
         });
         ui.separator();
         ui.horizontal(|ui| {
-            if ui.button(lang.tr("Refresh")).clicked() {
+            if single::button(&mut kept, ui, ui.scope_id().with("pv_refresh"), lang.tr("Refresh")) {
                 app.run_or_alert("pivot.refresh", json!({"pivot": name}));
             }
-            if ui.button(lang.tr("Calculated Field…")).clicked() {
+            if single::button(&mut kept, ui, ui.scope_id().with("pv_calculated"), lang.tr("Calculated Field…")) {
                 app.run_or_alert("pivot.calculatedField", json!({"pivot": name}));
             }
             nodalia_ui::ComboBox::from_id_salt("pv_layout")
@@ -190,8 +190,8 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
                 .response
                 .accessible_name(lang.tr("Report Layout"));
         });
-        let _: Option<Json> = None;
     });
+    app.pane_controls = kept;
 }
 
 /// The menu items that order a field's items by each value of the report.

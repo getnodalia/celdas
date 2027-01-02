@@ -1,9 +1,16 @@
 use super::{Dialog, Field, Json, Key, SheetApp, Stroke, json, theme, vec2};
+use crate::grid::single::{self, Controls};
 
 /// Paste Special as Excel lays it out: Paste and Operation each in two columns of options, Skip
 /// blanks and Transpose side by side, and Paste Link as a button that pastes at once. The options
 /// come from the dialog's `fields`, so the letter shortcuts and the control channel see the same.
 pub(super) fn paste_special(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
+    let mut kept = std::mem::take(&mut app.pane_controls);
+    form(app, &mut kept, ui, d, confirm, open);
+    app.pane_controls = kept;
+}
+
+fn form(app: &mut SheetApp, kept: &mut Controls, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
     let lang = app.ui.language;
     // L, the Paste Link button's access key, pastes at once as the button does.
     let link_now = d.values.remove(PASTE_LINK_NOW).is_some_and(|v| v == json!(true));
@@ -29,7 +36,7 @@ pub(super) fn paste_special(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialo
                 for r in 0..rows {
                     for c in 0..2 {
                         if let Some((value, text)) = options.get(c * rows + r) {
-                            if ui.radio(cur == *value, lang.tr(text)).clicked() {
+                            if single::radio(kept, ui, ui.scope_id().with(("paste special", key, *value)), lang.tr(text), cur == *value) {
                                 d.set_value(key, json!(value));
                             }
                         } else {
@@ -47,7 +54,7 @@ pub(super) fn paste_special(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialo
         egui::Grid::new("paste_special_checks").num_columns(2).min_col_width(200.0).spacing(vec2(16.0, 4.0)).show(ui, |ui| {
             for (key, label) in [("skipBlanks", "Skip blanks"), ("transpose", "Transpose (E)")] {
                 let mut b = d.values.get(key).and_then(Json::as_bool).unwrap_or(false);
-                if ui.checkbox(&mut b, lang.tr(label)).changed() {
+                if single::tick(kept, ui, ui.scope_id().with(("paste special", key)), lang.tr(label), &mut b, true) {
                     d.values.insert(key.into(), json!(b));
                 }
             }
@@ -58,18 +65,28 @@ pub(super) fn paste_special(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialo
     ui.separator();
     ui.horizontal(|ui| {
         // Excel's Paste Link pastes references to the copied cells straight away.
-        if ui.button(lang.tr("Paste Link")).on_hover_text(lang.tr("Paste formulas that refer to the copied cells")).clicked() || link_now {
+        let link = single::opener(
+            kept,
+            ui,
+            ui.scope_id().with(("paste special", "link")),
+            lang.tr("Paste Link"),
+            egui::TextStyle::Button.resolve(ui.style()).size,
+            ui.visuals().widgets.inactive.weak_bg_fill,
+            0.0,
+        );
+        link.1.on_hover_text(lang.tr("Paste formulas that refer to the copied cells"));
+        if link.0 || link_now {
             d.values.insert("what".into(), json!("all"));
             d.values.insert("operation".into(), json!("none"));
             d.values.insert("link".into(), json!(true));
             *confirm = true;
         }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            let ok = ui.add(egui::Button::new(egui::RichText::new(format!("   {}   ", lang.tr("OK"))).color(t.on_accent)).fill(t.accent));
-            if ok.clicked() || ui.input(|i| i.key_pressed(Key::Enter)) {
+            let ok = single::accented(kept, ui, ui.scope_id().with(("paste special", "ok")), &format!("   {}   ", lang.tr("OK")), 0.0);
+            if ok || ui.input(|i| i.key_pressed(Key::Enter)) {
                 *confirm = true;
             }
-            if ui.button(format!(" {} ", lang.tr("Cancel"))).clicked() {
+            if single::button(kept, ui, ui.scope_id().with(("paste special", "cancel")), &format!(" {} ", lang.tr("Cancel"))) {
                 *open = false;
             }
         });

@@ -1,14 +1,18 @@
 use super::active_row::paint_active_row;
 use super::cell_paint::{
-    Look, MergedArea, NumberCase, NumberFit, cell_text_y, center_across_end, col32, digit_fit, display_text, galley_baseline_bounds, in_smaller_font,
-    look, merged_edges, number_font, paint_border, paint_cf_icon, painted_halign, rotated_text_pos, shrink_font, wrapped_cell_text_y,
+    Look, MergedArea, NumberCase, NumberFit, cell_text_y, center_across_end, col32, digit_fit, display_text, in_smaller_font, look, merged_edges,
+    number_font, paint_border, paint_cf_icon, painted_halign, rotated_text_pos, shrink_font, wrapped_cell_text_y,
 };
 use super::geo::Geo;
 use super::tables::{filter_button_rect, paint_filter_button};
 use super::{
-    CellRef, CfCache, CfLook, Color32, FontId, HAlign, MAX_COLS, Painter, Pos2, RangeRef, Rect, Sheet, Stroke, StrokeKind, Tokens, Underline, VAlign,
-    Value, Workbook, pos2, theme, vec2,
+    CellRef, CfCache, CfLook, Color32, FontId, HAlign, MAX_COLS, Painter, Pos2, RangeRef, Rect, Sheet, Stroke, Tokens, Underline, VAlign, Value,
+    Workbook, pos2, theme, vec2,
 };
+use crate::ink::Ink as _;
+use crate::ink::{self, ink};
+use nodui_kit_core::scene::{Align, Paragraph};
+use nodui_kit_core::text::TextLayout;
 
 /// Mirror what the grid painted into `layer` (the shape indices in `range`) for a right-to-left
 /// sheet. Geometry is reflected; text and meshes (glyphs, pictures) keep their reading direction
@@ -73,21 +77,22 @@ fn mirror_shape(shape: &mut egui::Shape, axis: f32) {
 ///
 /// Preserve the cell and viewport clip when every line fits. Otherwise,
 /// exclude overflowing lines while retaining the visible fitting lines.
-fn wrapped_text_clip(p: &Painter, rect: Rect, galley: &egui::Galley, y: f32, valign: VAlign) -> Rect {
+fn wrapped_text_clip(p: &Painter, rect: Rect, text: &dyn TextLayout, y: f32, valign: VAlign) -> Rect {
     let mut clip = rect.intersect(p.clip_rect());
     if valign != VAlign::Top {
         return clip;
     }
 
-    let Some(last_row) = galley.rows.last() else {
+    let bottoms = text.row_bottoms();
+    let Some(last) = bottoms.last() else {
         return clip;
     };
 
-    if y + last_row.rect().bottom() <= rect.bottom() + 0.01 {
+    if y + last <= rect.bottom() + 0.01 {
         return clip;
     }
 
-    let last_full_bottom = galley.rows.iter().map(|row| y + row.rect().bottom()).rfind(|bottom| *bottom <= rect.bottom() + 0.01);
+    let last_full_bottom = bottoms.iter().map(|row| y + row).rfind(|bottom| *bottom <= rect.bottom() + 0.01);
 
     clip.max.y = last_full_bottom.map(|bottom| clip.bottom().min(bottom)).unwrap_or(clip.top()).max(clip.top());
 
@@ -144,8 +149,10 @@ fn paint_gridlines(q: &QuadrantPaint<'_>) {
     let (r0, r1) = q.rows;
     let (c0, c1) = q.cols;
     // Gridlines.
-    if sh.show_gridlines {
-        let stroke = Stroke::new(1.0, t.gridline);
+    if !sh.show_gridlines {
+        return;
+    }
+    ink(p, |p| {
         let top = geo.y(sh, r0);
         let bottom = geo.y_end(sh, r1);
         let left = geo.x(sh, c0);
@@ -153,14 +160,14 @@ fn paint_gridlines(q: &QuadrantPaint<'_>) {
         let xs = geo.shown_cols(c0, c1).map(|c| geo.x(sh, c)).chain([right]);
         for x in xs {
             let x = x.round() - 0.5;
-            p.line_segment([pos2(x, top), pos2(x, bottom)], stroke);
+            ink::line(p, [pos2(x, top), pos2(x, bottom)], 1.0, t.gridline);
         }
         let ys = geo.shown_rows(r0, r1).map(|r| geo.y(sh, r)).chain([bottom]);
         for y in ys {
             let y = y.round() - 0.5;
-            p.line_segment([pos2(left, y), pos2(right, y)], stroke);
+            ink::line(p, [pos2(left, y), pos2(right, y)], 1.0, t.gridline);
         }
-    }
+    });
 }
 
 fn visible_cells(q: &QuadrantPaint<'_>) -> Vec<CellRef> {
@@ -188,20 +195,22 @@ fn paint_backgrounds(q: &mut QuadrantPaint<'_>, cells: &[CellRef], merges: &[Ran
     let in_merge = |c: CellRef| merges.iter().find(|m| m.contains(c)).copied();
     // Backgrounds.
     let mut looks: Vec<(CellRef, Rect, Look, Option<CfLook>)> = Vec::with_capacity(cells.len().min(20_000));
-    for &c in cells {
-        let (rect, anchor) = match in_merge(c) {
-            Some(m) if m.start != c && !(c.row == r0.max(m.start.row) && c.col == c0.max(m.start.col)) => continue,
-            Some(m) => (geo.range_rect(sh, m), m.start),
-            None => (geo.cell_rect(sh, c), c),
-        };
-        let (lk, cfl) = look(wb, si, sh, anchor, cf);
-        if let Some(f) = lk.fill {
-            p.rect_filled(rect.expand(0.0), 0.0, f);
-        } else if in_merge(c).is_some() {
-            p.rect_filled(rect.shrink(0.5), 0.0, Color32::WHITE);
+    ink(p, |p| {
+        for &c in cells {
+            let (rect, anchor) = match in_merge(c) {
+                Some(m) if m.start != c && !(c.row == r0.max(m.start.row) && c.col == c0.max(m.start.col)) => continue,
+                Some(m) => (geo.range_rect(sh, m), m.start),
+                None => (geo.cell_rect(sh, c), c),
+            };
+            let (lk, cfl) = look(wb, si, sh, anchor, cf);
+            if let Some(f) = lk.fill {
+                p.fill(ink::area(rect), 0.0, ink::color(f));
+            } else if in_merge(c).is_some() {
+                p.fill(ink::area(rect.shrink(0.5)), 0.0, ink::color(Color32::WHITE));
+            }
+            looks.push((anchor, rect, lk, cfl));
         }
-        looks.push((anchor, rect, lk, cfl));
-    }
+    });
     looks
 }
 
@@ -259,7 +268,7 @@ fn paint_cell_decorations(q: &QuadrantPaint<'_>, c: CellRef, rect: Rect, lk: &Lo
         && let Some((set, idx)) = &l.icon
     {
         let r = Rect::from_min_size(pos2(rect.left() + 2.0, rect.center().y - 6.0 * z), vec2(12.0 * z, 12.0 * z));
-        paint_cf_icon(p, r, set, *idx);
+        ink(p, |p| paint_cf_icon(p, r, set, *idx));
     }
     if lk.style.num_fmt.as_str() == "checkbox" && matches!(v, Value::Bool(_) | Value::Empty) {
         paint_checkbox(p, rect, z, v == Value::Bool(true));
@@ -274,29 +283,27 @@ const MAX_FILL_REPEATS: usize = 8192;
 fn paint_data_bar(p: &egui::Painter, rect: Rect, frac: f32, rgb: [u8; 3], gradient: bool) {
     let bar = Rect::from_min_size(pos2(rect.left() + 2.0, rect.top() + 2.0), vec2((rect.width() - 4.0) * frac, rect.height() - 4.0));
     let col = theme::color32(rgb);
-    if gradient {
-        let mut mesh = egui::Mesh::default();
+    ink(p, |p| {
+        if !gradient {
+            ink::fill(p, bar, 0.0, col);
+            return;
+        }
         let light =
             Color32::from_rgb(((rgb[0] as u16 + 255 * 3) / 4) as u8, ((rgb[1] as u16 + 255 * 3) / 4) as u8, ((rgb[2] as u16 + 255 * 3) / 4) as u8);
-        let i = mesh.vertices.len() as u32;
-        for (pt, cc) in [(bar.left_top(), col), (bar.right_top(), light), (bar.right_bottom(), light), (bar.left_bottom(), col)] {
-            mesh.colored_vertex(pt, cc);
-        }
-        mesh.add_triangle(i, i + 1, i + 2);
-        mesh.add_triangle(i, i + 2, i + 3);
-        p.add(mesh);
-        p.rect_stroke(bar, 0.0, Stroke::new(1.0, col), StrokeKind::Inside);
-    } else {
-        p.rect_filled(bar, 0.0, col);
-    }
+        p.gradient(ink::area(bar), ink::color(col), ink::color(light));
+        // The line stays inside the bar.
+        ink::border(p, bar, 0.0, 1.0, col);
+    });
 }
 
 fn paint_checkbox(p: &egui::Painter, rect: Rect, z: f32, on: bool) {
     let s = (11.0 * z * 1.2).clamp(8.0, 24.0);
     let b = Rect::from_center_size(rect.center(), vec2(s, s));
     let color = if on { Color32::from_rgb(0x10, 0x7C, 0x41) } else { Color32::WHITE };
-    p.rect_filled(b, 2.0, color);
-    p.rect_stroke(b, 2.0, Stroke::new(1.0, if on { color } else { Color32::from_gray(110) }), StrokeKind::Inside);
+    ink(p, |p| {
+        ink::fill(p, b, 2.0, color);
+        ink::border(p, b, 2.0, 1.0, if on { color } else { Color32::from_gray(110) });
+    });
     if on {
         crate::icons::paint_on_sheet(p, b.shrink(1.5), crate::icons::Icon::Check, Color32::WHITE);
     }
@@ -338,7 +345,7 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
         && let Some((set, idx)) = &l.icon
     {
         let r = Rect::from_min_size(pos2(rect.left() + 2.0, rect.center().y - 6.0 * z), vec2(12.0 * z, 12.0 * z));
-        paint_cf_icon(p, r, set, *idx);
+        ink(p, |p| paint_cf_icon(p, r, set, *idx));
         text_left += 15.0 * z;
     }
     if cfl.as_ref().is_some_and(|l| l.hide_value) || v.is_empty() {
@@ -366,6 +373,7 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
     }
     let color = ncolor.unwrap_or(lk.text_color);
     let direction = crate::text_direction::cell_direction(st.align.reading_order, &text);
+    let written = ink::direction(direction);
     let halign = match st.align.h {
         HAlign::General => match v {
             Value::Number(_) => HAlign::Right,
@@ -382,24 +390,23 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
     // Rotated text wraps along its own direction (below), not across the column width.
     if !rotated && (st.align.wrap || st.align.h == HAlign::Justify) {
         let wrap_w = (rect.width() - 2.0 * pad - indent).max(4.0);
-        let mut job = egui::text::LayoutJob::simple(text.clone(), font.clone(), color, wrap_w);
-        job.direction = direction;
-        job.halign_min_is_start = false;
-        job.halign = match painted_halign(halign, geo.rtl) {
-            HAlign::Center | HAlign::CenterAcross => egui::Align::Center,
-            HAlign::Right => egui::Align::RIGHT,
-            _ => egui::Align::LEFT,
+        let align = match painted_halign(halign, geo.rtl) {
+            HAlign::Center | HAlign::CenterAcross => Align::Center,
+            HAlign::Right => Align::End,
+            _ => Align::Start,
         };
-        let galley = p.layout_job(job);
+        let laid = ink::lay(p, &Paragraph { text: &text, size: font.size, face: ink::face(&font), wrap_width: wrap_w, align, direction: written });
+        let bounds = laid.bounds();
         let x = match halign {
-            HAlign::Center | HAlign::CenterAcross => rect.center().x - galley.rect.center().x,
-            HAlign::Right => rect.right() - pad - galley.rect.right(),
-            _ => text_left + pad + indent - galley.rect.left(),
+            HAlign::Center | HAlign::CenterAcross => rect.center().x - (bounds.min.x + bounds.max.x) / 2.0,
+            HAlign::Right => rect.right() - pad - bounds.max.x,
+            _ => text_left + pad + indent - bounds.min.x,
         };
-        let (text_top, text_bottom) = galley_baseline_bounds(&galley);
+        let (text_top, text_bottom) = laid.lines();
         let y = wrapped_cell_text_y(st.align.v, *rect, text_bottom - text_top, z) - text_top;
-        let text_clip = wrapped_text_clip(p, *rect, &galley, y, st.align.v);
-        p.with_clip_rect(text_clip).galley(pos2(x, y), galley, color);
+        let text_clip = wrapped_text_clip(p, *rect, laid.as_ref(), y, st.align.v);
+        let ink_color = ink::color(color);
+        ink(&p.with_clip_rect(text_clip), |p| p.laid(ink::point(pos2(x, y)), 0.0, laid, ink_color));
         return;
     }
     // Wrap Text off: Excel ignores the line breaks and draws the whole string on one line.
@@ -414,13 +421,12 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
     let shrunk = small.is_some();
     let mut font = small.unwrap_or(font);
     let layout_in = |text: String, font: &FontId| {
-        let mut job = egui::text::LayoutJob::simple(text, font.clone(), color, f32::INFINITY);
-        job.direction = direction;
-        job.halign_min_is_start = false;
-        p.layout_job(job)
+        let paragraph =
+            Paragraph { text: &text, size: font.size, face: ink::face(font), wrap_width: f32::INFINITY, align: Align::Start, direction: written };
+        ink::lay(p, &paragraph)
     };
     let mut galley = layout_in(first_line.clone(), &font);
-    let mut w = galley.size().x;
+    let mut w = galley.size().width;
     let room = avail_w - 2.0 * pad;
     let is_number = numeric || matches!(v, Value::Number(_));
     // Numbers and dates never overflow: they show #### when too narrow.
@@ -428,14 +434,14 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
     let (number, smaller) = number_font(p, &first_line, &font, (w, fit, room), case);
     let hashed = number == NumberFit::Hash;
     (font, galley) = in_smaller_font(smaller, font, galley, |font| layout_in(first_line.clone(), font));
-    w = galley.size().x;
+    w = galley.size().width;
     let layout = |text: String| layout_in(text, &font);
     if hashed {
         // Measured on `#` itself: it is wider than `0` in some fonts, and #### must fit its cell.
         let hash_w = p.layout_no_wrap("#".to_string(), font.clone(), color).size().x.max(1.0);
         let n = ((avail_w - 2.0 * pad) / hash_w).floor().max(1.0) as usize;
         galley = layout("#".repeat(n));
-        w = galley.size().x;
+        w = galley.size().width;
     }
     // Repeat fill (`*` in number formats) / Fill alignment. A number already shown as #### keeps
     // it: rebuilding it from the text would overflow and clip its leading digits.
@@ -452,7 +458,7 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
             s.insert_str(pos, &ch.to_string().repeat(n));
         }
         galley = layout(s);
-        w = galley.size().x;
+        w = galley.size().width;
     }
     // Center Across Selection: the text is centred over this cell and the empty cells to its right that also use it.
     let across_end = if halign == HAlign::CenterAcross && !rotated && in_merge(c).is_none() {
@@ -493,11 +499,11 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
             let extra_l = Rect::from_min_max(inner.min, pos2(rect.left() + 1.0, inner.bottom()));
             let extra_r = Rect::from_min_max(pos2(rect.right() - 1.0, inner.top()), inner.max);
             if extra_l.width() > 0.0 {
-                p.rect_filled(extra_l, 0.0, t.grid_bg);
+                p.ink_fill(extra_l, 0.0, t.grid_bg);
                 paint_active_row(q, Some(extra_l));
             }
             if extra_r.width() > 0.0 {
-                p.rect_filled(extra_r, 0.0, t.grid_bg);
+                p.ink_fill(extra_r, 0.0, t.grid_bg);
                 paint_active_row(q, Some(extra_r));
             }
         }
@@ -508,26 +514,27 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
         HAlign::Right => rect.right() - pad - w - indent,
         _ => text_left + pad + indent,
     };
-    let (text_top, text_bottom) = galley_baseline_bounds(&galley);
+    let (text_top, text_bottom) = galley.lines();
     let text_height = text_bottom - text_top;
     let y = cell_text_y(st.align.v, *rect, text_height, z) - text_top;
     let cp = p.with_clip_rect(clip.intersect(p.clip_rect()));
     if rotated {
         let angle = -(st.align.rotation as f32).to_radians();
         // Upright (±90°) wrapped text wraps to the row height: lines then stack across the column.
-        let galley = if st.align.wrap && st.align.rotation.abs() == 90 {
-            let mut job = egui::text::LayoutJob::simple(text.clone(), font.clone(), color, (rect.height() - 2.0 * pad).max(4.0));
-            job.direction = direction;
-            p.layout_job(job)
+        let turned = if st.align.wrap && st.align.rotation.abs() == 90 {
+            let wrap_width = (rect.height() - 2.0 * pad).max(4.0);
+            let paragraph = Paragraph { text: &text, size: font.size, face: ink::face(&font), wrap_width, align: Align::Start, direction: written };
+            ink::lay(p, &paragraph)
         } else {
             galley.clone()
         };
-        let pos = rotated_text_pos(*rect, galley.size(), angle, halign, st.align.v, pad, indent);
-        let mut shape = egui::epaint::TextShape::new(pos, galley, color);
-        shape.angle = angle;
-        cp.add(shape);
+        let size = turned.size();
+        let pos = rotated_text_pos(*rect, vec2(size.width, size.height), angle, halign, st.align.v, pad, indent);
+        let ink_color = ink::color(color);
+        ink(&cp, |p| p.laid(ink::point(pos), angle, turned, ink_color));
     } else {
-        cp.galley(pos2(x, y), galley.clone(), color);
+        let ink_color = ink::color(color);
+        ink(&cp, |p| p.laid(ink::point(pos2(x, y)), 0.0, galley, ink_color));
     }
     paint_text_decorations(
         &cp,
@@ -551,15 +558,15 @@ fn paint_text_decorations(p: &Painter, decoration: TextDecoration) {
     match underline {
         Underline::None => {}
         Underline::Double | Underline::DoubleAccounting => {
-            p.line_segment([pos2(x, baseline + 1.0), pos2(x + width, baseline + 1.0)], Stroke::new(1.0, color));
-            p.line_segment([pos2(x, baseline + 3.0), pos2(x + width, baseline + 3.0)], Stroke::new(1.0, color));
+            p.ink_line([pos2(x, baseline + 1.0), pos2(x + width, baseline + 1.0)], Stroke::new(1.0, color));
+            p.ink_line([pos2(x, baseline + 3.0), pos2(x + width, baseline + 3.0)], Stroke::new(1.0, color));
         }
         _ => {
-            p.line_segment([pos2(x, baseline + 1.0), pos2(x + width, baseline + 1.0)], Stroke::new(1.0, color));
+            p.ink_line([pos2(x, baseline + 1.0), pos2(x + width, baseline + 1.0)], Stroke::new(1.0, color));
         }
     }
     if strike {
-        p.line_segment([pos2(x, y + height * 0.55), pos2(x + width, y + height * 0.55)], Stroke::new(1.0, color));
+        p.ink_line([pos2(x, y + height * 0.55), pos2(x + width, y + height * 0.55)], Stroke::new(1.0, color));
     }
 }
 
@@ -575,54 +582,50 @@ fn paint_borders(q: &mut QuadrantPaint<'_>, looks: &[(CellRef, Rect, Look, Optio
     let (r0, r1) = q.rows;
     let (c0, c1) = q.cols;
     // Borders (over fills and text).
-    for (c, rect, lk, _) in looks {
-        let b = &lk.style.borders;
-        let merge = merges.iter().find(|m| m.start == *c);
-        let edges = match merge {
-            // A merged area's outline lives on the cells along each of its edges (Excel writes the
-            // right edge on the last column's cells and the bottom edge on the last row's), so each
-            // edge is drawn cell by cell from the cell it belongs to.
-            Some(m) => merged_edges(wb, si, sh, geo, MergedArea { m: *m, rect: *rect, rows: (r0, r1), cols: (c0, c1) }, cf),
-            None => vec![
-                (b.top, [rect.left_top(), rect.right_top()]),
-                (b.bottom, [rect.left_bottom(), rect.right_bottom()]),
-                (b.left, [rect.left_top(), rect.left_bottom()]),
-                (b.right, [rect.right_top(), rect.right_bottom()]),
-            ],
-        };
-        for (line, pts) in edges {
-            if line.is_none() {
-                continue;
+    ink(p, |p| {
+        for (c, rect, lk, _) in looks {
+            let b = &lk.style.borders;
+            let merge = merges.iter().find(|m| m.start == *c);
+            let edges = match merge {
+                // A merged area's outline lives on the cells along each of its edges (Excel writes the
+                // right edge on the last column's cells and the bottom edge on the last row's), so each
+                // edge is drawn cell by cell from the cell it belongs to.
+                Some(m) => merged_edges(wb, si, sh, geo, MergedArea { m: *m, rect: *rect, rows: (r0, r1), cols: (c0, c1) }, cf),
+                None => vec![
+                    (b.top, [rect.left_top(), rect.right_top()]),
+                    (b.bottom, [rect.left_bottom(), rect.right_bottom()]),
+                    (b.left, [rect.left_top(), rect.left_bottom()]),
+                    (b.right, [rect.right_top(), rect.right_bottom()]),
+                ],
+            };
+            for (line, pts) in edges {
+                if line.is_none() {
+                    continue;
+                }
+                let col = col32(line.color, wb, Color32::BLACK);
+                paint_border(p, pts, line.style, col);
             }
-            let col = col32(line.color, wb, Color32::BLACK);
-            paint_border(p, pts, line.style, col);
+            if !b.diag_down.is_none() {
+                paint_border(p, [rect.left_top(), rect.right_bottom()], b.diag_down.style, col32(b.diag_down.color, wb, Color32::BLACK));
+            }
+            if !b.diag_up.is_none() {
+                paint_border(p, [rect.left_bottom(), rect.right_top()], b.diag_up.style, col32(b.diag_up.color, wb, Color32::BLACK));
+            }
+            // Comment / note indicator.
+            if let Some(cm) = sh.comments.get(c) {
+                let tri_col = if cm.threaded { Color32::from_rgb(0x88, 0x55, 0xC8) } else { Color32::from_rgb(0xD0, 0x2E, 0x2E) };
+                let s = 6.0 * z.max(0.7);
+                let corners = [rect.right_top(), pos2(rect.right(), rect.top() + s), pos2(rect.right() - s, rect.top())];
+                p.polygon(corners.map(ink::point), ink::color(tri_col));
+            }
+            // Background error checking: a number stored as text gets Excel's green corner (#1994).
+            if !sh.show_formulas && sh.cell(*c).and_then(celdas_engine::cmd::formulas::number_stored_as_text).is_some() {
+                let s = 6.0 * z.max(0.7);
+                let corners = [rect.left_top(), pos2(rect.left() + s, rect.top()), pos2(rect.left(), rect.top() + s)];
+                p.polygon(corners.map(ink::point), ink::color(t.error_check_green));
+            }
         }
-        if !b.diag_down.is_none() {
-            paint_border(p, [rect.left_top(), rect.right_bottom()], b.diag_down.style, col32(b.diag_down.color, wb, Color32::BLACK));
-        }
-        if !b.diag_up.is_none() {
-            paint_border(p, [rect.left_bottom(), rect.right_top()], b.diag_up.style, col32(b.diag_up.color, wb, Color32::BLACK));
-        }
-        // Comment / note indicator.
-        if let Some(cm) = sh.comments.get(c) {
-            let tri_col = if cm.threaded { Color32::from_rgb(0x88, 0x55, 0xC8) } else { Color32::from_rgb(0xD0, 0x2E, 0x2E) };
-            let s = 6.0 * z.max(0.7);
-            p.add(egui::Shape::convex_polygon(
-                vec![rect.right_top(), pos2(rect.right(), rect.top() + s), pos2(rect.right() - s, rect.top())],
-                tri_col,
-                Stroke::NONE,
-            ));
-        }
-        // Background error checking: a number stored as text gets Excel's green corner (#1994).
-        if !sh.show_formulas && sh.cell(*c).and_then(celdas_engine::cmd::formulas::number_stored_as_text).is_some() {
-            let s = 6.0 * z.max(0.7);
-            p.add(egui::Shape::convex_polygon(
-                vec![rect.left_top(), pos2(rect.left() + s, rect.top()), pos2(rect.left(), rect.top() + s)],
-                t.error_check_green,
-                Stroke::NONE,
-            ));
-        }
-    }
+    });
 }
 
 fn paint_sparklines(q: &QuadrantPaint<'_>, range: RangeRef) {

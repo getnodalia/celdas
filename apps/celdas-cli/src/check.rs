@@ -339,7 +339,11 @@ fn walk(dir: &Path, depth: usize, mut rescan: bool, out: &mut Discovery, seen: &
             if !walk(&p, depth + 1, rescan, out, seen) {
                 return false;
             }
-        } else if p.extension().and_then(std::ffi::OsStr::to_str).is_some_and(|e| e.eq_ignore_ascii_case("xlsx") || e.eq_ignore_ascii_case("xlsm")) {
+        } else if p
+            .extension()
+            .and_then(std::ffi::OsStr::to_str)
+            .is_some_and(|e| e.eq_ignore_ascii_case("xlsx") || e.eq_ignore_ascii_case("xlsm") || e.eq_ignore_ascii_case("cel"))
+        {
             #[cfg(unix)]
             {
                 use std::os::unix::fs::MetadataExt as _;

@@ -57,6 +57,12 @@
     ],
     [
       "-1",
+      "Software\\Classes\\.cel\\OpenWithProgids",
+      "Celdas.Workbook",
+      "Celdas.Workbook"
+    ],
+    [
+      "-1",
       "Software\\Classes\\.xlsx\\OpenWithProgids",
       "Celdas.Workbook",
       "Celdas.Workbook"
@@ -102,6 +108,12 @@
       "Software\\Celdas\\Capabilities",
       "ApplicationDescription",
       "Open-source spreadsheet for .xlsx, CSV and TSV files"
+    ],
+    [
+      "-1",
+      "Software\\Celdas\\Capabilities\\FileAssociations",
+      ".cel",
+      "Celdas.Workbook"
     ],
     [
       "-1",

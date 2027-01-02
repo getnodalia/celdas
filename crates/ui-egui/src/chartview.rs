@@ -5,11 +5,12 @@ use std::sync::Arc;
 
 use celdas_chart::{HAlign, Prim, VAlign};
 use celdas_engine::model::{Anchor, ObjKind, ObjRef, ShapeKind, Sheet, Workbook};
-use egui::epaint::{PathShape, PathStroke};
 use egui::{Align2, Color32, FontId, Painter, Pos2, Rect, Stroke, StrokeKind, pos2, vec2};
+use nodui_kit_core::scene::{Align, Color, Direction, Paragraph, Span, Stroke as Pen};
 
 use crate::SheetApp;
 use crate::grid::Geo;
+use crate::ink::{self, Ink as _, ink};
 use crate::theme::{self, Tokens};
 
 fn rgba(c: [u8; 4]) -> Color32 {
@@ -45,108 +46,111 @@ pub fn paint_chart(p: &Painter, rect: Rect, wb: &Workbook, sheet: usize, chart: 
 
 /// Paints chart primitives at `origin`, scaled by `z`.
 pub fn paint_prims(p: &Painter, origin: Pos2, prims: &[Prim], z: f32) {
+    ink(p, |k| {
+        for prim in prims {
+            paint_prim(k, origin, prim, z);
+        }
+    });
+}
+
+fn paint_prim(k: &mut nodui_kit_core::scene::Painter, origin: Pos2, prim: &Prim, z: f32) {
     let pt = |x: f32, y: f32| pos2(origin.x + x * z, origin.y + y * z);
-    for prim in prims {
-        match prim {
-            Prim::Rect { x, y, w, h, fill, stroke, radius } => {
-                let r = Rect::from_min_size(pt(*x, *y), vec2(w * z, h * z));
-                if let Some(f) = fill {
-                    p.rect_filled(r, radius * z, rgba(*f));
-                }
-                if let Some((c, wd)) = stroke {
-                    p.rect_stroke(r, radius * z, Stroke::new(wd * z.max(0.5), rgba(*c)), StrokeKind::Inside);
-                }
+    let points = |v: &[Pos2]| v.iter().copied().map(ink::point).collect::<Vec<_>>();
+    let pen = |width: f32, c: [u8; 4]| Pen { width: width * z.max(0.5), color: ink::color(rgba(c)) };
+    let none = Color::TRANSPARENT;
+    match prim {
+        Prim::Rect { x, y, w, h, fill, stroke, radius } => {
+            let r = Rect::from_min_size(pt(*x, *y), vec2(w * z, h * z));
+            if let Some(f) = fill {
+                ink::fill(k, r, radius * z, rgba(*f));
             }
-            Prim::Line { pts, color, width, dash } => {
-                let v: Vec<Pos2> = pts.iter().map(|q| pt(q[0], q[1])).collect();
-                if v.len() < 2 {
-                    continue;
-                }
-                if *dash {
-                    p.extend(egui::Shape::dashed_line(&v, Stroke::new(width * z.max(0.5), rgba(*color)), 4.0 * z, 3.0 * z));
+            if let Some((c, wd)) = stroke {
+                k.border(ink::area(r), radius * z, pen(*wd, *c));
+            }
+        }
+        Prim::Line { pts, color, width, dash } => {
+            let v: Vec<Pos2> = pts.iter().map(|q| pt(q[0], q[1])).collect();
+            if v.len() < 2 {
+                return;
+            }
+            if *dash {
+                k.dashed_path(&points(&v), pen(*width, *color), 4.0 * z, 3.0 * z, 0.0);
+            } else {
+                k.path(points(&v), false, none, pen(*width, *color));
+            }
+        }
+        Prim::Polygon { pts, fill, stroke } => {
+            let v: Vec<Pos2> = pts.iter().map(|q| pt(q[0], q[1])).collect();
+            if v.len() < 3 {
+                return;
+            }
+            // Polygons may be concave (areas): filled as they are when convex, else as triangles.
+            if is_convex(&v) {
+                k.path(points(&v), true, ink::color(rgba(*fill)), Pen::default());
+            } else {
+                let mesh = area_mesh(&v, rgba(*fill));
+                let vertices: Vec<Pos2> = mesh.vertices.iter().map(|q| q.pos).collect();
+                let corners: Vec<[u32; 3]> = mesh.indices.as_chunks::<3>().0.to_vec();
+                k.triangles(points(&vertices), corners, ink::color(rgba(*fill)));
+            }
+            if let Some((c, w)) = stroke {
+                k.path(points(&v), true, none, pen(*w, *c));
+            }
+        }
+        Prim::Wedge { cx, cy, r_outer, r_inner, a0, a1, fill, stroke } => {
+            let c = pt(*cx, *cy);
+            let steps = (((a1 - a0).abs() / 0.05).ceil() as usize).clamp(2, 400);
+            let at = |a: f32, r: f32| pos2(c.x + r * z * a.sin(), c.y - r * z * a.cos());
+            let angle = |i: usize| a0 + (a1 - a0) * i as f32 / steps as f32;
+            let vertices: Vec<Pos2> =
+                (0..=steps).flat_map(|i| [at(angle(i), *r_outer), if *r_inner > 0.0 { at(angle(i), *r_inner) } else { c }]).collect();
+            let corners: Vec<[u32; 3]> = (0..steps as u32).flat_map(|i| [[i * 2, i * 2 + 1, i * 2 + 2], [i * 2 + 1, i * 2 + 3, i * 2 + 2]]).collect();
+            k.triangles(points(&vertices), corners, ink::color(rgba(*fill)));
+            if let Some((sc, w)) = stroke {
+                let mut outline: Vec<Pos2> = (0..=steps).map(|i| at(angle(i), *r_outer)).collect();
+                if *r_inner > 0.0 {
+                    outline.extend((0..=steps).rev().map(|i| at(angle(i), *r_inner)));
                 } else {
-                    p.add(PathShape::line(v, PathStroke::new(width * z.max(0.5), rgba(*color))));
+                    outline.push(c);
                 }
+                k.path(points(&outline), true, none, pen(*w, *sc));
             }
-            Prim::Polygon { pts, fill, stroke } => {
-                let v: Vec<Pos2> = pts.iter().map(|q| pt(q[0], q[1])).collect();
-                if v.len() < 3 {
-                    continue;
-                }
-                // Polygons may be concave (areas): triangulate as a fan from the first point
-                // when convex, else draw through a mesh of the closed path.
-                let shape = PathShape { points: v.clone(), closed: true, fill: rgba(*fill), stroke: PathStroke::NONE };
-                if is_convex(&v) {
-                    p.add(shape);
-                } else {
-                    p.add(egui::Shape::mesh(area_mesh(&v, rgba(*fill))));
-                }
-                if let Some((c, w)) = stroke {
-                    p.add(PathShape::closed_line(v, PathStroke::new(w * z.max(0.5), rgba(*c))));
-                }
+        }
+        Prim::Circle { cx, cy, r, fill, stroke } => {
+            if let Some(f) = fill {
+                k.circle(ink::point(pt(*cx, *cy)), r * z, ink::color(rgba(*f)));
             }
-            Prim::Wedge { cx, cy, r_outer, r_inner, a0, a1, fill, stroke } => {
-                let c = pt(*cx, *cy);
-                let steps = (((a1 - a0).abs() / 0.05).ceil() as usize).clamp(2, 400);
-                let at = |a: f32, r: f32| pos2(c.x + r * z * a.sin(), c.y - r * z * a.cos());
-                let mut mesh = egui::Mesh::default();
-                let col = rgba(*fill);
-                for i in 0..=steps {
-                    let a = a0 + (a1 - a0) * i as f32 / steps as f32;
-                    mesh.colored_vertex(at(a, *r_outer), col);
-                    mesh.colored_vertex(if *r_inner > 0.0 { at(a, *r_inner) } else { c }, col);
-                }
-                for i in 0..steps as u32 {
-                    let b = i * 2;
-                    mesh.add_triangle(b, b + 1, b + 2);
-                    mesh.add_triangle(b + 1, b + 3, b + 2);
-                }
-                p.add(egui::Shape::mesh(mesh));
-                if let Some((sc, w)) = stroke {
-                    let mut outline: Vec<Pos2> = (0..=steps).map(|i| at(a0 + (a1 - a0) * i as f32 / steps as f32, *r_outer)).collect();
-                    if *r_inner > 0.0 {
-                        outline.extend((0..=steps).rev().map(|i| at(a0 + (a1 - a0) * i as f32 / steps as f32, *r_inner)));
-                    } else {
-                        outline.push(c);
-                    }
-                    p.add(PathShape::closed_line(outline, PathStroke::new(w * z.max(0.5), rgba(*sc))));
-                }
+            if let Some((c, w)) = stroke {
+                k.ring(ink::point(pt(*cx, *cy)), r * z, pen(*w, *c));
             }
-            Prim::Circle { cx, cy, r, fill, stroke } => {
-                if let Some(f) = fill {
-                    p.circle_filled(pt(*cx, *cy), r * z, rgba(*f));
-                }
-                if let Some((c, w)) = stroke {
-                    p.circle_stroke(pt(*cx, *cy), r * z, Stroke::new(w * z.max(0.5), rgba(*c)));
-                }
-            }
-            Prim::Text { x, y, text, size, color, bold, align, valign, rotation } => {
-                let font: FontId = if *bold { theme::ui_bold(size * z) } else { theme::ui_font(size * z) };
-                let galley = p.layout_no_wrap(text.clone(), font, rgba(*color));
-                let sz = galley.size();
-                let ax = match align {
-                    HAlign::Left => 0.0,
-                    HAlign::Center => 0.5,
-                    HAlign::Right => 1.0,
-                };
-                let ay = match valign {
-                    VAlign::Top => 0.0,
-                    VAlign::Middle => 0.5,
-                    VAlign::Bottom => 1.0,
-                };
-                let anchor = pt(*x, *y);
-                if *rotation == 0.0 {
-                    p.galley(pos2(anchor.x - sz.x * ax, anchor.y - sz.y * ay), galley, rgba(*color));
-                } else {
-                    // Rotate about the anchor: offset the galley origin by the rotated alignment.
-                    let (s, c) = rotation.sin_cos();
-                    let off = vec2(-sz.x * ax, -sz.y * ay);
-                    let rot = vec2(off.x * c - off.y * s, off.x * s + off.y * c);
-                    let mut shape = egui::epaint::TextShape::new(anchor + rot, galley, rgba(*color));
-                    shape.angle = *rotation;
-                    p.add(shape);
-                }
-            }
+        }
+        Prim::Text { x, y, text, size, color, bold, align, valign, rotation } => {
+            let font: FontId = if *bold { theme::ui_bold(size * z) } else { theme::ui_font(size * z) };
+            let laid = k.lay(&Paragraph {
+                text,
+                size: font.size,
+                face: ink::face(&font),
+                wrap_width: f32::INFINITY,
+                align: Align::Start,
+                direction: Direction::Auto,
+            });
+            let bounds = laid.bounds();
+            let sz = vec2(bounds.max.x - bounds.min.x, bounds.max.y - bounds.min.y);
+            let ax = match align {
+                HAlign::Left => 0.0,
+                HAlign::Center => 0.5,
+                HAlign::Right => 1.0,
+            };
+            let ay = match valign {
+                VAlign::Top => 0.0,
+                VAlign::Middle => 0.5,
+                VAlign::Bottom => 1.0,
+            };
+            // Rotate about the anchor: offset the text's origin by the rotated alignment.
+            let (s, c) = rotation.sin_cos();
+            let off = vec2(-sz.x * ax, -sz.y * ay);
+            let rot = if *rotation == 0.0 { off } else { vec2(off.x * c - off.y * s, off.x * s + off.y * c) };
+            k.laid(ink::point(pt(*x, *y) + rot), *rotation, laid, ink::color(rgba(*color)));
         }
     }
 }
@@ -194,6 +198,10 @@ fn area_mesh(v: &[Pos2], col: Color32) -> egui::Mesh {
     mesh
 }
 
+fn text_span<'a>(text: &'a str, font: &'a FontId, color: Color32, underline: bool, strike: bool) -> Span<'a> {
+    Span { text, size: font.size, face: ink::face(font), color: ink::color(color), underline, strike }
+}
+
 /// A shape's text with its formatting: size, bold/italic, typeface, colour, outline, horizontal
 /// alignment and vertical anchor. Shapes other than text boxes default to white text centred in
 /// the shape; text boxes to black text at the top left.
@@ -213,38 +221,41 @@ fn paint_shape_text(p: &Painter, wb: &Workbook, sp: &celdas_engine::model::Shape
     let [il, it, ir, ib] = f.insets.unwrap_or([7.2, 3.6, 7.2, 3.6]).map(|pt| pt * 96.0 / 72.0 * z);
     let width = (r.width() - il - ir).max(1.0);
     let base = FontId::new(size, family);
-    let mut job = egui::text::LayoutJob::simple(sp.text.clone(), base.clone(), color, width);
     // Runs that differ in formatting (an italic, underlined first word, a larger last one).
-    if !f.runs.is_empty() && f.runs.iter().map(|r| r.chars).sum::<usize>() == sp.text.chars().count() {
-        job.text.clear();
-        job.sections.clear();
-        let mut chars = sp.text.chars();
-        for run in &f.runs {
-            let piece: String = chars.by_ref().take(run.chars).collect();
-            let start = job.text.len();
-            job.text.push_str(&piece);
+    let runs = !f.runs.is_empty() && f.runs.iter().map(|r| r.chars).sum::<usize>() == sp.text.chars().count();
+    let fonts: Vec<FontId> = f
+        .runs
+        .iter()
+        .filter(|_| runs)
+        .map(|run| {
             let rsize = run.size.map_or(size, |pt| pt * 96.0 / 72.0 * z).clamp(1.0, 2000.0);
+            FontId::new(rsize, theme::cell_family(f.font.as_deref().unwrap_or(""), run.bold, run.italic))
+        })
+        .collect();
+    let mut rest = sp.text.as_str();
+    let mut spans: Vec<Span> = f
+        .runs
+        .iter()
+        .zip(&fonts)
+        .map(|(run, font)| {
+            let end = rest.char_indices().nth(run.chars).map_or(rest.len(), |(i, _)| i);
+            let (piece, tail) = rest.split_at(end);
+            rest = tail;
             let rc = run.color.and_then(|c| c.resolve(&wb.theme)).map(theme::color32).unwrap_or(color);
-            job.sections.push(egui::text::LayoutSection {
-                leading_space: 0.0,
-                byte_range: egui::text::ByteIndex(start)..egui::text::ByteIndex(job.text.len()),
-                format: egui::TextFormat {
-                    font_id: FontId::new(rsize, theme::cell_family(f.font.as_deref().unwrap_or(""), run.bold, run.italic)),
-                    color: rc,
-                    underline: if run.underline { egui::Stroke::new(1.0, rc) } else { egui::Stroke::NONE },
-                    strikethrough: if run.strike { egui::Stroke::new(1.0, rc) } else { egui::Stroke::NONE },
-                    ..Default::default()
-                },
-            });
-        }
-        job.wrap.max_width = width;
+            text_span(piece, font, rc, run.underline, run.strike)
+        })
+        .collect();
+    if spans.is_empty() {
+        spans.push(text_span(sp.text.as_str(), &base, color, false, false));
     }
-    job.halign = match align {
-        ShapeTextAlign::Left => egui::Align::LEFT,
-        ShapeTextAlign::Center => egui::Align::Center,
-        ShapeTextAlign::Right => egui::Align::RIGHT,
+    let halign = match align {
+        ShapeTextAlign::Left => Align::Start,
+        ShapeTextAlign::Center => Align::Center,
+        ShapeTextAlign::Right => Align::End,
     };
-    let g = p.layout_job(job);
+    let g = ink::lay_spans(p, &spans, width, halign);
+    // The galley's own height: `size()` is never less than a row, which would move centred text.
+    let height = g.bounds().height();
     let x = match align {
         ShapeTextAlign::Left => r.left() + il,
         ShapeTextAlign::Center => r.center().x + (il - ir) / 2.0,
@@ -252,15 +263,15 @@ fn paint_shape_text(p: &Painter, wb: &Workbook, sp: &celdas_engine::model::Shape
     };
     let y = match anchor {
         ShapeTextAnchor::Top => r.top() + it,
-        ShapeTextAnchor::Middle => r.center().y + (it - ib) / 2.0 - g.size().y / 2.0,
-        ShapeTextAnchor::Bottom => r.bottom() - ib - g.size().y,
+        ShapeTextAnchor::Middle => r.center().y + (it - ib) / 2.0 - height / 2.0,
+        ShapeTextAnchor::Bottom => r.bottom() - ib - height,
     };
     let pos = pos2(x, y);
     let clip = p.with_clip_rect(r.intersect(p.clip_rect()));
     // WordArt's drop shadow: the text again, offset down and right, under everything else.
     if let Some(sc) = f.text_shadow.and_then(|c| c.resolve(&wb.theme)).map(theme::color32) {
         let d = (size * 0.05).clamp(1.0, 24.0);
-        clip.galley_with_override_text_color(pos + vec2(d, d), g.clone(), sc);
+        ink(&clip, |k| k.recoloured(ink::point(pos + vec2(d, d)), g.clone(), ink::color(sc)));
     }
     // egui has no stroked text: the outline is the text drawn in the outline colour, offset in
     // eight directions by the outline width, under the filled text.
@@ -269,10 +280,10 @@ fn paint_shape_text(p: &Painter, wb: &Workbook, sp: &celdas_engine::model::Shape
     {
         let d = (w * 96.0 / 72.0 * z / 2.0).clamp(0.5, 20.0);
         for (dx, dy) in [(-1.0, -1.0), (0.0, -1.0), (1.0, -1.0), (-1.0, 0.0), (1.0, 0.0), (-1.0, 1.0), (0.0, 1.0), (1.0, 1.0)] {
-            clip.galley_with_override_text_color(pos + vec2(dx * d, dy * d), g.clone(), oc);
+            ink(&clip, |k| k.recoloured(ink::point(pos + vec2(dx * d, dy * d)), g.clone(), ink::color(oc)));
         }
     }
-    clip.galley(pos, g, color);
+    ink(&clip, |k| k.laid(ink::point(pos), 0.0, g, ink::color(color)));
 }
 
 /// A bevelled shape's lit edge (`a:sp3d/a:bevelT`): the top and left edges lighter, the bottom and
@@ -290,8 +301,8 @@ fn paint_bevel(p: &Painter, r: Rect, depth: f32) {
         let light = Stroke::new(depth / steps as f32 + 0.5, Color32::from_white_alpha((70.0 * fade) as u8));
         let dark = Stroke::new(depth / steps as f32 + 0.5, Color32::from_black_alpha((55.0 * fade) as u8));
         let (l, t, rr, b) = (r.left() + inset, r.top() + inset, r.right() - inset, r.bottom() - inset);
-        clip.add(PathShape::line(vec![pos2(l, b), pos2(l, t), pos2(rr, t)], PathStroke::new(light.width, light.color)));
-        clip.add(PathShape::line(vec![pos2(rr, t), pos2(rr, b), pos2(l, b)], PathStroke::new(dark.width, dark.color)));
+        clip.ink_path(&[pos2(l, b), pos2(l, t), pos2(rr, t)], false, Color32::TRANSPARENT, light);
+        clip.ink_path(&[pos2(rr, t), pos2(rr, b), pos2(l, b)], false, Color32::TRANSPARENT, dark);
     }
 }
 
@@ -356,7 +367,7 @@ pub(crate) fn paint_objects(app: &SheetApp, p: &Painter, geo: &Geo, wb: &Arc<Wor
                 let color = Tokens::get(p.ctx()).ref_color(0, true);
                 for pane in geo.range_panes(rf.range()) {
                     let pp = p.with_clip_rect(pane.intersect(p.clip_rect()));
-                    pp.rect_stroke(rr, 0.0, Stroke::new(1.5, color), StrokeKind::Inside);
+                    pp.ink_frame(rr, 0.0, Stroke::new(1.5, color), StrokeKind::Inside);
                 }
             }
         }
@@ -381,20 +392,20 @@ pub(crate) fn paint_objects(app: &SheetApp, p: &Painter, geo: &Geo, wb: &Arc<Wor
             // WordArt is only its text (no fill or outline of its own).
             ShapeKind::WordArt => {}
             ShapeKind::Rectangle | ShapeKind::TextBox => {
-                p.rect_filled(r, 0.0, fill);
+                p.ink_fill(r, 0.0, fill);
                 if let Some(b) = bevel.filter(|_| fill != Color32::TRANSPARENT) {
                     paint_bevel(p, r, b);
                 }
-                p.rect_stroke(r, 0.0, Stroke::new(lw, line), StrokeKind::Inside);
+                p.ink_frame(r, 0.0, Stroke::new(lw, line), StrokeKind::Inside);
             }
             ShapeKind::RoundedRectangle => {
                 // `roundRect`'s default corner is a sixth of the shorter side.
                 let radius = r.width().min(r.height()) / 6.0;
-                p.rect_filled(r, radius, fill);
+                p.ink_fill(r, radius, fill);
                 if let Some(b) = bevel.filter(|_| fill != Color32::TRANSPARENT) {
                     paint_bevel(p, r.shrink(radius * 0.29), b);
                 }
-                p.rect_stroke(r, radius, Stroke::new(lw, line), StrokeKind::Inside);
+                p.ink_frame(r, radius, Stroke::new(lw, line), StrokeKind::Inside);
             }
             ShapeKind::Ellipse => {
                 let pts: Vec<Pos2> = (0..64)
@@ -403,10 +414,10 @@ pub(crate) fn paint_objects(app: &SheetApp, p: &Painter, geo: &Geo, wb: &Arc<Wor
                         pos2(r.center().x + r.width() / 2.0 * a.cos(), r.center().y + r.height() / 2.0 * a.sin())
                     })
                     .collect();
-                p.add(PathShape::convex_polygon(pts, fill, Stroke::new(lw, line)));
+                p.ink_path(&pts, true, fill, Stroke::new(lw, line));
             }
             ShapeKind::Triangle => {
-                p.add(PathShape::convex_polygon(vec![pos2(r.center().x, r.top()), r.right_bottom(), r.left_bottom()], fill, Stroke::new(lw, line)));
+                p.ink_path(&[pos2(r.center().x, r.top()), r.right_bottom(), r.left_bottom()], true, fill, Stroke::new(lw, line));
             }
             ShapeKind::Ink => {
                 let pt = celdas_engine::cmd::draw::ink_width(sp);
@@ -430,12 +441,12 @@ pub(crate) fn paint_objects(app: &SheetApp, p: &Painter, geo: &Geo, wb: &Arc<Wor
                 label = false;
             }
             ShapeKind::Line | ShapeKind::Arrow => {
-                p.line_segment([r.left_top(), r.right_bottom()], Stroke::new(2.0, line));
+                p.ink_line([r.left_top(), r.right_bottom()], Stroke::new(2.0, line));
                 if sp.kind == ShapeKind::Arrow {
                     let d = (r.right_bottom() - r.left_top()).normalized();
                     let n = vec2(-d.y, d.x);
                     let tip = r.right_bottom();
-                    p.add(PathShape::convex_polygon(vec![tip, tip - d * 10.0 + n * 5.0, tip - d * 10.0 - n * 5.0], line, Stroke::NONE));
+                    p.ink_polygon(&[tip, tip - d * 10.0 + n * 5.0, tip - d * 10.0 - n * 5.0], line);
                 }
             }
         }
@@ -453,9 +464,9 @@ pub(crate) fn paint_objects(app: &SheetApp, p: &Painter, geo: &Geo, wb: &Arc<Wor
         if let Some(tex) = crate::floating_pictures::texture(p.ctx(), doc, im, r) {
             let [cl, ct, cr, cb] = im.crop.map(|v| v.clamp(0.0, 0.95));
             let uv = Rect::from_min_max(pos2(cl, ct), pos2((1.0 - cr).max(cl + 0.01), (1.0 - cb).max(ct + 0.01)));
-            p.image(tex.id(), r, uv, Color32::WHITE);
+            ink(p, |k| k.picture(ink::area(r), nodui_kit_egui::picture_of(tex.id()), ink::area(uv)));
         } else {
-            p.rect_filled(r, 0.0, Tokens::get(p.ctx()).sheet_track);
+            p.ink_fill(r, 0.0, Tokens::get(p.ctx()).sheet_track);
         }
         done(start, r);
     }
@@ -466,8 +477,8 @@ pub(crate) fn paint_objects(app: &SheetApp, p: &Painter, geo: &Geo, wb: &Arc<Wor
         }
         let start = p.add(egui::Shape::Noop);
         // Soft shadow + white card.
-        p.rect_filled(r.translate(vec2(0.0, 1.5)), 2.0, Color32::from_black_alpha(18));
-        p.rect_filled(r, 0.0, Tokens::get(p.ctx()).grid_bg);
+        p.ink_fill(r.translate(vec2(0.0, 1.5)), 2.0, Color32::from_black_alpha(18));
+        p.ink_fill(r, 0.0, Tokens::get(p.ctx()).grid_bg);
         let prims = chart_prims(app, p, geo.z, wb, si, ci, ch);
         paint_prims(&p.with_clip_rect(r.intersect(p.clip_rect())), r.min, &prims, geo.z);
         done(start, r);
@@ -541,14 +552,14 @@ fn paint_slicers(p: &Painter, geo: &Geo, wb: &Workbook, si: usize, sh: &Sheet) {
         let lay = slicer_layout(r, geo.z, items.len(), sl.columns);
         let radius = 4.0 * geo.z;
         // Card + soft shadow.
-        p.rect_filled(r.translate(vec2(0.0, 1.5)), radius, Color32::from_black_alpha(18));
-        p.rect_filled(r, radius, tk.window);
-        p.rect_stroke(r, radius, Stroke::new(1.0, tk.separator), StrokeKind::Inside);
+        p.ink_fill(r.translate(vec2(0.0, 1.5)), radius, Color32::from_black_alpha(18));
+        p.ink_fill(r, radius, tk.window);
+        p.ink_frame(r, radius, Stroke::new(1.0, tk.separator), StrokeKind::Inside);
         // Header.
-        p.rect_filled(lay.header, radius, tk.accent_soft);
-        p.rect_filled(Rect::from_min_max(pos2(lay.header.left(), lay.header.bottom() - radius), lay.header.max), 0.0, tk.accent_soft);
+        p.ink_fill(lay.header, radius, tk.accent_soft);
+        p.ink_fill(Rect::from_min_max(pos2(lay.header.left(), lay.header.bottom() - radius), lay.header.max), 0.0, tk.accent_soft);
         let cap = if sl.caption.is_empty() { sl.column.clone() } else { sl.caption.clone() };
-        p.text(lay.header.left_center() + vec2(8.0 * geo.z, 0.0), Align2::LEFT_CENTER, cap, theme::ui_bold(12.5 * geo.z), tk.accent_dark);
+        p.ink_text(lay.header.left_center() + vec2(8.0 * geo.z, 0.0), Align2::LEFT_CENTER, cap, theme::ui_bold(12.5 * geo.z), tk.accent_dark);
         // Clear-filter button (tinted when a filter is active).
         let filtered = sl.selected.is_some();
         if let Some(icon) = crate::icons::from_name("filter") {
@@ -560,9 +571,9 @@ fn paint_slicers(p: &Painter, geo: &Geo, wb: &Workbook, si: usize, sh: &Sheet) {
                 continue; // overflowed the card; skip (no scroll yet)
             }
             let (fill, fg) = if *on { (tk.accent, tk.on_accent) } else { (tk.hover, tk.text_dim) };
-            p.rect_filled(*tr, 3.0 * geo.z, fill);
+            p.ink_fill(*tr, 3.0 * geo.z, fill);
             let cp = p.with_clip_rect(tr.intersect(p.clip_rect()));
-            cp.text(tr.left_center() + vec2(6.0 * geo.z, 0.0), Align2::LEFT_CENTER, val, theme::ui_font(12.0 * geo.z), fg);
+            cp.ink_text(tr.left_center() + vec2(6.0 * geo.z, 0.0), Align2::LEFT_CENTER, val, theme::ui_font(12.0 * geo.z), fg);
         }
     }
 }
@@ -601,11 +612,11 @@ pub fn slicer_click(geo: &Geo, sh: &Sheet, wb: &Workbook, si: usize, p: Pos2) ->
 
 fn selection_frame(p: &Painter, r: Rect) {
     let t = Tokens::get(p.ctx());
-    p.rect_stroke(r, 0.0, Stroke::new(1.0, t.sheet_control_border), StrokeKind::Outside);
+    p.ink_frame(r, 0.0, Stroke::new(1.0, t.sheet_control_border), StrokeKind::Outside);
     for h in crate::objects::Handle::ALL {
         let c = h.pos(r);
-        p.circle_filled(c, 4.0, t.sheet_control_bg);
-        p.circle_stroke(c, 4.0, Stroke::new(1.0, t.sheet_control_border));
+        p.ink_circle(c, 4.0, t.sheet_control_bg);
+        ink::ink(p, |k| ink::ring(k, c, 4.0, 1.0, t.sheet_control_border));
     }
 }
 
@@ -673,7 +684,8 @@ pub fn hit(app: &SheetApp, geo: &Geo, sh: &Sheet, p: Pos2) -> Option<(ObjRef, Re
 pub(crate) fn paint_ink(p: &egui::Painter, pts: &[(Pos2, f32)], w: f32, color: Color32) {
     if color.a() < 255 || pts.iter().all(|(_, pressure)| *pressure >= 1.0) {
         if pts.len() >= 2 {
-            p.add(PathShape::line(pts.iter().map(|(q, _)| *q).collect(), PathStroke::new(w, color)));
+            let line: Vec<Pos2> = pts.iter().map(|(q, _)| *q).collect();
+            p.ink_path(&line, false, Color32::TRANSPARENT, Stroke::new(w, color));
         }
         return;
     }
@@ -681,8 +693,8 @@ pub(crate) fn paint_ink(p: &egui::Painter, pts: &[(Pos2, f32)], w: f32, color: C
     let width = |pressure: f32| w * (0.2 + 0.8 * pressure);
     for pair in pts.windows(2) {
         let [(a, pa), (b, pb)] = pair else { continue };
-        p.line_segment([*a, *b], Stroke::new((width(*pa) + width(*pb)) / 2.0, color));
-        p.circle_filled(*b, width(*pb) / 2.0, color);
+        p.ink_line([*a, *b], Stroke::new((width(*pa) + width(*pb)) / 2.0, color));
+        p.ink_circle(*b, width(*pb) / 2.0, color);
     }
 }
 

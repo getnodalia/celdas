@@ -234,7 +234,7 @@ fn galley_baseline_bounds_preserves_empty_edge_rows() {
     for text in ["\nHello", "Hello\n", "\n\nHello\n\n", "\n\n"] {
         let galley = ctx.fonts_mut(|fonts| fonts.layout(text.to_string(), egui::FontId::proportional(16.0), Color32::BLACK, 200.0));
         assert_eq!(galley.rows.len(), text.matches('\n').count() + 1);
-        let (top, bottom) = super::cell_paint::galley_baseline_bounds(&galley);
+        let (top, bottom) = nodui_kit_egui::lines_of(&galley);
         let first = galley.rows.first().expect("layout has a first row");
         let last = galley.rows.last().expect("layout has a last row");
         if first.glyphs.is_empty() {
@@ -257,7 +257,7 @@ fn galley_baseline_bounds_ignores_centered_fallback_glyphs() {
             galley.rows.iter().flat_map(|row| &row.glyphs).find(|glyph| matches!(glyph.chr, '\u{e618}' | '😀')).expect("fallback is laid out");
         assert_eq!(fallback.font_face_align, egui::epaint::text::FallbackAlign::Center);
         assert_ne!(fallback.font_face_ascent, fallback.font_ascent, "test must exercise a fallback with different metrics");
-        let (top, bottom) = super::cell_paint::galley_baseline_bounds(&galley);
+        let (top, bottom) = nodui_kit_egui::lines_of(&galley);
         for (row, bound, lower) in [(galley.rows.first().unwrap(), top, false), (galley.rows.last().unwrap(), bottom, true)] {
             let primary = row.glyphs.iter().find(|glyph| glyph.chr == 'H').expect("primary-font text is present");
             let expected = row.pos.y + primary.pos.y - primary.font_ascent + if lower { primary.font_height } else { 0.0 };
@@ -273,7 +273,7 @@ fn galley_baseline_bounds_keeps_centered_only_rows() {
     output.textures_delta.clear();
     for text in ["\u{e618}", "\u{e618}\n\u{e618}", "😀", "😀\n😀"] {
         let galley = ctx.fonts_mut(|fonts| fonts.layout(text.to_string(), egui::FontId::monospace(16.0), Color32::BLACK, 200.0));
-        let (top, bottom) = super::cell_paint::galley_baseline_bounds(&galley);
+        let (top, bottom) = nodui_kit_egui::lines_of(&galley);
         assert_eq!(top, galley.rows.first().unwrap().rect().top(), "centered-only rows keep their logical top");
         assert_eq!(bottom, galley.rows.last().unwrap().rect().bottom(), "centered-only rows keep their logical bottom");
     }

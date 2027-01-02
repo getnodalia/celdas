@@ -1,6 +1,6 @@
 #[cfg(test)]
 use super::show::build_params;
-use super::show::{form_fields, ok_cancel};
+use super::show::{form, form_fields, ok_cancel};
 use super::{Dialog, Field, Json, SheetApp, json, vec2};
 
 /// Initial values of the Data Validation form: the rule stored on the active cell, so OK without
@@ -150,15 +150,14 @@ pub(super) fn data_validation_fields(kind: &str, operator: &str) -> Vec<Field> {
     fields
 }
 
-pub(super) fn data_validation_form(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
+pub(super) fn data_validation_form(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
     let kind = d.values.get("type").and_then(Json::as_str).unwrap_or("any");
     let operator = d.values.get("operator").and_then(Json::as_str).unwrap_or("between");
     d.fields = data_validation_fields(kind, operator);
-    form_fields(app, ui, d);
-    ok_cancel(ui, confirm, open);
+    form(app, ui, d, confirm, open);
 }
 
-pub(super) fn advanced_filter_form(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
+pub(super) fn advanced_filter_form(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
     use Field::*;
     let copy = d.values.get("action").and_then(Json::as_str) == Some("copy");
     d.fields = vec![
@@ -177,7 +176,7 @@ pub(super) fn advanced_filter_form(app: &SheetApp, ui: &mut egui::Ui, d: &mut Di
     form_fields(app, ui, d);
     // Constrain the button row: the shared right-to-left layout otherwise
     // consumes the window's remaining height instead of fitting the buttons.
-    ui.allocate_ui(vec2(ui.available_width(), ui.spacing().interact_size.y + 8.0), |ui| ok_cancel(ui, confirm, open));
+    ui.allocate_ui(vec2(ui.available_width(), ui.spacing().interact_size.y + 8.0), |ui| ok_cancel(&mut app.dialog_footer, ui, confirm, open));
 }
 
 // Custom Sort lives in its own module; `show` reaches it from here.

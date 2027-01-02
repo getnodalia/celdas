@@ -36,6 +36,7 @@ pub mod function_library;
 pub mod grid;
 pub mod i18n;
 pub mod icons;
+mod ink;
 pub mod keymap;
 pub mod keytips;
 pub mod macro_ask;
@@ -308,6 +309,22 @@ pub struct SheetApp {
     zoom_view: Option<Box<dialogs::ZoomView>>,
     /// The components of an open form that has moved to Nodui's own.
     own_form: Option<Box<dialogs::OwnForm>>,
+    /// The filter menu's lists: its values, its date tree and "Select All".
+    filter_list: Option<Box<grid::filter_list::FilterList>>,
+    filter_tree: Option<Box<grid::filter_list::FilterList>>,
+    filter_all: Option<Box<grid::filter_list::FilterList>>,
+    /// The filter menu's buttons: sorting above, clearing and applying below.
+    filter_sort: Option<Box<grid::button_strip::ButtonStrip>>,
+    filter_ok: Option<Box<grid::button_strip::ButtonStrip>>,
+    filter_presets: grid::menus::PresetLists,
+    filter_search: Option<Box<grid::search_box::SearchBox>>,
+    object_list: Option<Box<panes::object_list::ObjectList>>,
+    watch_add: Option<Box<grid::button_strip::ButtonStrip>>,
+    comment_cards: std::collections::HashMap<String, panes::CommentCard>,
+    pane_controls: grid::single::Controls,
+    /// The buttons that close the dialog in front.
+    dialog_footer: grid::single::Controls,
+    watch_table: Option<Box<panes::watch_table::WatchTable>>,
     /// The File tab's Backstage view, when open (UI-only; replaces the ribbon, grid and tabs).
     pub backstage: Option<backstage::Backstage>,
     /// The Start screen shows because no workbook has been opened yet (see [`SheetApp::start`]).

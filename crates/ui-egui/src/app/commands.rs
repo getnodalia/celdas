@@ -525,14 +525,19 @@ impl SheetApp {
                 }
             }
             "saveAs" => {
-                let suggested = self.session.active().map(|d| d.display_title()).unwrap_or_else(|| "Book1".into());
+                // The chosen workbook type: Excel's `.xlsx` unless Celdas's own `.cel` was picked.
+                let format = if params.get("format").and_then(Json::as_str) == Some("cel") { "cel" } else { "xlsx" };
+                let mut suggested = self.session.active().map(|d| d.display_title()).unwrap_or_else(|| "Book1".into());
+                if format == "cel" {
+                    suggested = std::path::Path::new(&suggested).with_extension(format).to_string_lossy().into_owned();
+                }
                 if let Some(pick) = &self.services.pick_save {
                     if let Some(path) = pick(&suggested) {
-                        let path = if std::path::Path::new(&path).extension().is_none() { format!("{path}.xlsx") } else { path };
+                        let path = if std::path::Path::new(&path).extension().is_none() { format!("{path}.{format}") } else { path };
                         self.run_or_alert("file.save", json!({"path": path}));
                     }
                 } else if self.services.download.is_some()
-                    && let Ok(r) = self.run("file.saveBytes", json!({"format": "xlsx"}))
+                    && let Ok(r) = self.run("file.saveBytes", json!({"format": format}))
                     && let Some(dl) = &self.services.download
                     && let Some(b) = r.get("base64").and_then(Json::as_str).and_then(celdas_engine::io::base64_decode)
                 {

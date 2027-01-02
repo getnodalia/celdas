@@ -4,6 +4,7 @@ use super::interact::{hidden_col_edge, hidden_row_edge};
 #[cfg(test)]
 use super::show::hidden_around;
 use super::{CellRef, Color32, Painter, RangeRef, Rect, Sheet, SheetApp, Stroke, StrokeKind, Tokens, json, pos2, vec2};
+use crate::ink::Ink as _;
 
 /// Where the active cell is on screen: the whole merged cell when it is part of one.
 fn active_rect(geo: &Geo, sh: &Sheet, sel: &celdas_engine::Selection) -> Rect {
@@ -94,7 +95,7 @@ pub(crate) fn paint_selection(input: SelectionPaintInput<'_>) {
     let SelectionPaintInput { painter: p, geo, sheet: sh, selection: sel, outline, tokens: t, app, rows, cols } = input;
     // Fill all areas except the active cell.
     for rect in selection_fill_where(geo, sh, sel, outline, |r| range_in_pane(*r, rows, cols)) {
-        p.rect_filled(rect, 0.0, t.sel_fill);
+        p.ink_fill(rect, 0.0, t.sel_fill);
     }
     let active_range = sh.merge_at(sel.active).unwrap_or_else(|| RangeRef::cell(sel.active));
     let active = active_rect(geo, sh, sel);
@@ -115,50 +116,51 @@ pub(crate) fn paint_selection(input: SelectionPaintInput<'_>) {
             }
             let rr = geo.range_rect(sh, r);
             let col = Tokens::get(p.ctx()).ref_color(idx, true);
-            p.rect_filled(rr, 0.0, col.gamma_multiply(0.12));
-            p.rect_stroke(rr, 0.0, Stroke::new(1.5, col), StrokeKind::Inside);
+            p.ink_fill(rr, 0.0, col.gamma_multiply(0.12));
+            p.ink_frame(rr, 0.0, Stroke::new(1.5, col), StrokeKind::Inside);
             for corner in [rr.left_top(), rr.right_top(), rr.left_bottom(), rr.right_bottom()] {
-                p.rect_filled(Rect::from_center_size(corner, vec2(4.0, 4.0)), 0.0, col);
+                p.ink_fill(Rect::from_center_size(corner, vec2(4.0, 4.0)), 0.0, col);
             }
         }
     }
     if cur_here {
         for side in outline_bands(outline.expand(0.5), 2.0, p.clip_rect()) {
-            p.rect_filled(side, 0.0, t.sel_border);
+            p.ink_fill(side, 0.0, t.sel_border);
         }
     }
     if active_here && sel.ranges.len() > 1 {
-        p.rect_stroke(active, 0.0, Stroke::new(1.0, t.sel_border), StrokeKind::Inside);
+        p.ink_frame(active, 0.0, Stroke::new(1.0, t.sel_border), StrokeKind::Inside);
     }
     // Fill handle (bottom-right of the current area).
     if app.editor.is_none() && range_in_pane(RangeRef::cell(sel.current().end), rows, cols) {
         let h = Rect::from_center_size(outline.right_bottom(), vec2(6.0, 6.0));
-        p.rect_filled(h.expand(1.0), 0.0, Color32::WHITE);
-        p.rect_filled(h, 0.0, t.sel_border);
+        p.ink_fill(h.expand(1.0), 0.0, Color32::WHITE);
+        p.ink_fill(h, 0.0, t.sel_border);
     }
     // Fill-handle drag preview.
     if let crate::grid::Drag::Fill { target: Some(tr), .. } = &app.grid.drag
         && range_in_pane(*tr, rows, cols)
     {
         let rr = geo.range_rect(sh, *tr);
-        p.extend(egui::Shape::dashed_line(
+        p.ink_dashes(
             &[rr.left_top(), rr.right_top(), rr.right_bottom(), rr.left_bottom(), rr.left_top()],
             Stroke::new(1.5, Color32::from_gray(90)),
             4.0,
             3.0,
-        ));
+            0.0,
+        );
     }
     if let crate::grid::Drag::Move { to: Some(to), .. } = &app.grid.drag {
         let r = sel.current();
         let moved = RangeRef::new(*to, to.offset_clamped(r.height() as i64 - 1, r.width() as i64 - 1));
         if range_in_pane(moved, rows, cols) {
             let rr = geo.range_rect(sh, moved);
-            p.rect_stroke(rr, 0.0, Stroke::new(2.0, Color32::from_gray(110)), StrokeKind::Middle);
+            p.ink_frame(rr, 0.0, Stroke::new(2.0, Color32::from_gray(110)), StrokeKind::Middle);
         }
     }
     if let crate::grid::Drag::MoveCols { before: Some(before), .. } = &app.grid.drag {
         let x = geo.x(sh, *before);
-        p.line_segment([pos2(x, geo.rect.top()), pos2(x, geo.rect.bottom())], Stroke::new(3.0, t.accent));
+        p.ink_line([pos2(x, geo.rect.top()), pos2(x, geo.rect.bottom())], Stroke::new(3.0, t.accent));
     }
     // Marching ants around the copied range.
     if let Some(clip) = &app.session.clipboard
@@ -171,7 +173,7 @@ pub(crate) fn paint_selection(input: SelectionPaintInput<'_>) {
             let rr = geo.range_rect(sh, *area).expand(0.5);
             let phase = app.grid.marching_phase;
             let pts = [rr.left_top(), rr.right_top(), rr.right_bottom(), rr.left_bottom(), rr.left_top()];
-            p.extend(egui::Shape::dashed_line_with_offset(&pts, Stroke::new(2.0, t.sel_border), &[4.0], &[4.0], phase));
+            p.ink_dashes(&pts, Stroke::new(2.0, t.sel_border), 4.0, 4.0, phase);
         }
     }
 }

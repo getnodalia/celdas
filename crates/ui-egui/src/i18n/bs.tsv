@@ -436,8 +436,6 @@ Version, website and licence	Verzija, web stranica i licenca
 Blank workbook	Prazna radna knjiga
 Recent	Nedavno
 No recent workbooks yet.	Još nema nedavnih radnih knjiga.
-More templates	Više šablona
-More workbooks	Više radnih knjiga
 Modified	Izmijenjeno
 Not available	Nije dostupno
 Just now	Upravo sada
@@ -464,6 +462,7 @@ Keywords	Ključne riječi
 Description	Opis
 No workbook is open.	Nijedna radna knjiga nije otvorena.
 Save as type	Sačuvaj kao tip
+Celdas Workbook (*.cel)	Celdas radna knjiga (*.cel)
 Excel Workbook (*.xlsx)	Excel radna knjiga (*.xlsx)
 CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (zarezom odvojen) (*.csv)
 Web Page (*.html)	Web stranica (*.html)

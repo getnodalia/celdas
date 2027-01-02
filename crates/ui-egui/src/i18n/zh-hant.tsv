@@ -436,8 +436,6 @@ Version, website and licence	版本、網站與授權條款
 Blank workbook	空白活頁簿
 Recent	最近使用
 No recent workbooks yet.	尚無最近使用的活頁簿。
-More templates	更多範本
-More workbooks	更多活頁簿
 Modified	已修改
 Not available	無法使用
 Just now	剛剛
@@ -464,6 +462,7 @@ Keywords	關鍵字
 Description	描述
 No workbook is open.	沒有開啟任何活頁簿。
 Save as type	存檔類型
+Celdas Workbook (*.cel)	Celdas 活頁簿 (*.cel)
 Excel Workbook (*.xlsx)	Excel 活頁簿 (*.xlsx)
 CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8（逗號分隔）(*.csv)
 Web Page (*.html)	網頁 (*.html)

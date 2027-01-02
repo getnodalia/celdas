@@ -24,18 +24,22 @@ type DetailsCache = ((u64, u64, usize, usize), Option<std::collections::HashSet<
 
 mod active_row;
 pub use active_row::active_row_band;
+pub(crate) mod button_strip;
 mod cell_paint;
 mod cursor;
 mod date_tree;
 mod editor;
+pub(crate) mod filter_list;
 mod geo;
 mod interact;
 mod keyboard;
-mod menus;
+pub(crate) mod menus;
 mod preview;
 mod quadrant;
+pub(crate) mod search_box;
 mod selection;
 mod show;
+pub(crate) mod single;
 mod tables;
 
 pub(crate) use cell_paint::paint_border;
@@ -279,6 +283,8 @@ pub struct GridState {
     pub context_menu: Option<Pos2>,
     /// The frame a right-click opened `context_menu` in: that click's own press doesn't close it.
     pub context_menu_frame: u64,
+    /// The entries of the menu that is open, as Nodui draws them.
+    pub(crate) own_menu: Option<crate::own::OwnMenu>,
     /// After a right-drag of the fill handle: the source, the dragged range and where to open the menu.
     pub fill_menu: Option<(RangeRef, RangeRef, Pos2)>,
     /// After a left-drag of the fill handle: the Auto Fill Options button beside the filled cells.

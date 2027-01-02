@@ -436,8 +436,6 @@ Version, website and licence	Verzió, webhely és licenc
 Blank workbook	Üres munkafüzet
 Recent	Legutóbbiak
 No recent workbooks yet.	Még nincsenek legutóbbi munkafüzetek.
-More templates	További sablonok
-More workbooks	További munkafüzetek
 Modified	Módosítva
 Not available	Nem elérhető
 Just now	Az imént
@@ -464,6 +462,7 @@ Keywords	Kulcsszavak
 Description	Leírás
 No workbook is open.	Nincs megnyitott munkafüzet.
 Save as type	Mentés típusa
+Celdas Workbook (*.cel)	Celdas-munkafüzet (*.cel)
 Excel Workbook (*.xlsx)	Excel-munkafüzet (*.xlsx)
 CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (vesszővel tagolt) (*.csv)
 Web Page (*.html)	Webhely (*.html)

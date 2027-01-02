@@ -264,7 +264,7 @@ pub(super) fn sort(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confir
     d.list_index = selected;
     d.values.insert("levels".into(), Json::Array(levels.clone()));
     let mut open = true;
-    ok_cancel(ui, confirm, &mut open);
+    ok_cancel(&mut app.dialog_footer, ui, confirm, &mut open);
     if *confirm && !levels.is_empty() {
         let mut p = json!({"header": header, "keys": levels});
         if let Some(r) = d.values.get("range").and_then(Json::as_str) {

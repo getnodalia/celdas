@@ -11,7 +11,7 @@ use celdas_engine::io::FileKind;
 use serde_json::json;
 
 /// What a double-click in the file manager is meant to open.
-const ASSOCIATED: &[&str] = &["xlsx", "xlsm", "xlsb", "ods", "csv", "tsv"];
+const ASSOCIATED: &[&str] = &["cel", "xlsx", "xlsm", "xlsb", "ods", "csv", "tsv"];
 
 fn packaging(path: &str) -> String {
     let full = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packaging").join(path);
@@ -65,4 +65,24 @@ fn every_associated_format_celdas_writes_opens_again_with_its_data() {
         assert_eq!(reopened.execute("cell.get", json!({"cell": "A1"})).unwrap()["text"], "42", "{ext} A1");
         assert_eq!(reopened.execute("cell.get", json!({"cell": "B1"})).unwrap()["text"], "words", "{ext} B1");
     }
+}
+
+/// `.cel` is Celdas's own extension for the XLSX package: Save As writes it, and it opens again.
+#[test]
+fn cel_workbooks_save_and_reopen() {
+    let dir = std::env::temp_dir().join(format!("celdas-cel-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("book.cel").to_string_lossy().into_owned();
+    let mut s = Session::new();
+    s.execute("file.new", json!({})).unwrap();
+    s.execute("cell.set", json!({"cell": "A1", "input": "=2+3"})).unwrap();
+    s.execute("file.save", json!({"path": path})).unwrap();
+    assert!(std::fs::read(&path).unwrap().starts_with(b"PK"), "the .xlsx package");
+    assert_eq!(FileKind::from_path(&path), Some(FileKind::Xlsx));
+
+    let mut t = Session::new();
+    t.execute("file.open", json!({"path": path})).unwrap();
+    let cell = t.execute("cell.get", json!({"cell": "A1"})).unwrap();
+    assert_eq!(cell["value"], json!(5.0), "{cell}");
+    std::fs::remove_dir_all(&dir).unwrap();
 }

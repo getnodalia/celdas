@@ -1,8 +1,13 @@
+use std::rc::Rc;
+
+use nodui_kit_core::text::TextLayout;
+
 use super::geo::Geo;
 use super::{
     BorderLine, BorderStyle, CellRef, CfCache, CfLook, Color, Color32, FontId, HAlign, MAX_COLS, Painter, PatternType, Pos2, RangeRef, Rect, Sheet,
-    Stroke, Style, Underline, VAlign, Value, Workbook, pos2, theme, vec2,
+    Style, Underline, VAlign, Value, Workbook, pos2, theme, vec2,
 };
+use crate::ink;
 
 /// Resolved look of a cell for painting.
 pub(super) struct Look {
@@ -144,26 +149,6 @@ pub(crate) fn wrapped_cell_text_y(valign: VAlign, rect: Rect, gh: f32, z: f32) -
     }
 }
 
-/// Bounds of the primary font's line boxes, excluding extra row height added only for fallbacks.
-/// Centered fallbacks do not identify that baseline; empty or centered-only rows use their layout bounds.
-pub(crate) fn galley_baseline_bounds(galley: &egui::Galley) -> (f32, f32) {
-    let row_bounds = |row: &egui::epaint::text::PlacedRow| {
-        row.glyphs
-            .iter()
-            .find(|glyph| {
-                glyph.font_face_align == egui::epaint::text::FallbackAlign::Baseline
-                    || (glyph.font_face_ascent == glyph.font_ascent && glyph.font_face_height == glyph.font_height)
-            })
-            .map_or((row.rect().top(), row.rect().bottom()), |glyph| {
-                let top = row.pos.y + glyph.pos.y - glyph.font_ascent;
-                (top, top + glyph.font_height)
-            })
-    };
-    let first = galley.rows.first().map(|row| row_bounds(row).0);
-    let last = galley.rows.last().map(|row| row_bounds(row).1);
-    first.zip(last).unwrap_or((0.0, galley.size().y))
-}
-
 pub(crate) fn cell_text_y(valign: VAlign, rect: Rect, gh: f32, z: f32) -> f32 {
     let y_top = wrapped_cell_text_y(VAlign::Top, rect, gh, z);
     wrapped_cell_text_y(valign, rect, gh, z).max(y_top)
@@ -300,9 +285,9 @@ pub(super) fn number_font(
 pub(super) fn in_smaller_font(
     smaller: Option<FontId>,
     font: FontId,
-    galley: std::sync::Arc<egui::Galley>,
-    layout: impl FnOnce(&FontId) -> std::sync::Arc<egui::Galley>,
-) -> (FontId, std::sync::Arc<egui::Galley>) {
+    galley: Rc<dyn TextLayout>,
+    layout: impl FnOnce(&FontId) -> Rc<dyn TextLayout>,
+) -> (FontId, Rc<dyn TextLayout>) {
     match smaller {
         Some(font) => {
             let galley = layout(&font);
@@ -323,15 +308,15 @@ pub(super) fn shrink_font(p: &Painter, text: &str, font: &FontId, room: f32) -> 
     Some(FontId::new(size, font.family.clone()))
 }
 
-pub(crate) fn paint_border(p: &Painter, pts: [Pos2; 2], style: BorderStyle, col: Color32) {
+pub(crate) fn paint_border(p: &mut nodui_kit_core::scene::Painter, pts: [Pos2; 2], style: BorderStyle, col: Color32) {
     let w = style.width();
     let (a, b) = (pts[0], pts[1]);
     match style {
         BorderStyle::Double => {
             let horiz = (a.y - b.y).abs() < 0.5;
             let off = if horiz { vec2(0.0, 1.5) } else { vec2(1.5, 0.0) };
-            p.line_segment([a - off, b - off], Stroke::new(1.0, col));
-            p.line_segment([a + off, b + off], Stroke::new(1.0, col));
+            ink::line(p, [a - off, b - off], 1.0, col);
+            ink::line(p, [a + off, b + off], 1.0, col);
         }
         BorderStyle::Dashed
         | BorderStyle::MediumDashed
@@ -340,18 +325,15 @@ pub(crate) fn paint_border(p: &Painter, pts: [Pos2; 2], style: BorderStyle, col:
         | BorderStyle::DashDotDot
         | BorderStyle::MediumDashDotDot
         | BorderStyle::SlantDashDot => {
-            p.extend(egui::Shape::dashed_line(&[a, b], Stroke::new(w, col), 4.0, 2.0));
+            let stroke = nodui_kit_core::scene::Stroke { width: w, color: ink::color(col) };
+            p.dashed_line(ink::point(a), ink::point(b), stroke, 4.0, 2.0);
         }
-        BorderStyle::Dotted | BorderStyle::Hair => {
-            p.extend(egui::Shape::dotted_line(&[a, b], col, 2.0, w * 0.5));
-        }
-        _ => {
-            p.line_segment([a, b], Stroke::new(w, col));
-        }
+        BorderStyle::Dotted | BorderStyle::Hair => ink::dotted(p, [a, b], 2.0, w * 0.5, col),
+        _ => ink::line(p, [a, b], w, col),
     }
 }
 
-pub(super) fn paint_cf_icon(p: &Painter, r: Rect, set: &str, idx: usize) {
+pub(super) fn paint_cf_icon(p: &mut nodui_kit_core::scene::Painter, r: Rect, set: &str, idx: usize) {
     let n = celdas_engine::cf::icon_count(set);
     let palette3 = [Color32::from_rgb(0xD1, 0x3B, 0x2F), Color32::from_rgb(0xF2, 0xB8, 0x2E), Color32::from_rgb(0x2E, 0x9E, 0x4F)];
     let col = if n <= 3 {
@@ -375,17 +357,16 @@ pub(super) fn paint_cf_icon(p: &Painter, r: Rect, set: &str, idx: usize) {
         } else {
             vec![pos2(c.x + s, c.y), pos2(c.x - 0.1 * s, c.y - s), pos2(c.x - 0.1 * s, c.y + s)]
         };
-        p.add(egui::Shape::convex_polygon(pts, col, Stroke::NONE));
+        let corners: Vec<_> = pts.into_iter().map(ink::point).collect();
+        p.polygon(corners, ink::color(col));
     } else if lower.contains("rating") || lower.contains("quarter") {
-        p.circle_stroke(r.center(), r.width() / 2.0 - 0.5, Stroke::new(1.0, Color32::GRAY));
+        ink::ring(p, r.center(), r.width() / 2.0 - 0.5, 1.0, Color32::GRAY);
         let frac = idx as f32 / (n - 1).max(1) as f32;
-        p.rect_filled(
-            Rect::from_min_size(pos2(r.left() + 2.0, r.bottom() - 2.0 - (r.height() - 4.0) * frac), vec2(r.width() - 4.0, (r.height() - 4.0) * frac)),
-            1.0,
-            Color32::from_rgb(0x2B, 0x7C, 0xD3),
-        );
+        let height = (r.height() - 4.0) * frac;
+        let level = Rect::from_min_size(pos2(r.left() + 2.0, r.bottom() - 2.0 - height), vec2(r.width() - 4.0, height));
+        ink::fill(p, level, 1.0, Color32::from_rgb(0x2B, 0x7C, 0xD3));
     } else {
-        p.circle_filled(r.center(), r.width() / 2.0 - 0.5, col);
+        p.circle(ink::point(r.center()), r.width() / 2.0 - 0.5, ink::color(col));
     }
 }
 

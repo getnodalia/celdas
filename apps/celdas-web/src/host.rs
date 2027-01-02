@@ -35,7 +35,7 @@ use crate::hostmode::open_name;
 const APP: &str = "celdas";
 
 /// Saved files that count as a workbook: the document is then clean under the name it was saved as.
-const WORKBOOK_EXTS: &[&str] = &["xlsx"];
+const WORKBOOK_EXTS: &[&str] = &["xlsx", "cel"];
 
 /// The largest workbook taken from the host page, refused before it is copied.
 const MAX_OPEN_BYTES: u64 = 512 << 20;

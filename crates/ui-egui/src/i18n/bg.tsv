@@ -436,8 +436,6 @@ Version, website and licence	Версия, уебсайт и лиценз
 Blank workbook	Празна работна книга
 Recent	Скорошни
 No recent workbooks yet.	Още няма скорошни работни книги.
-More templates	Още шаблони
-More workbooks	Още работни книги
 Modified	Модифицирано
 Not available	Не е налично
 Just now	Току-що
@@ -464,6 +462,7 @@ Keywords	Ключови думи
 Description	Описание
 No workbook is open.	Няма отворена работна книга.
 Save as type	Запазване като тип
+Celdas Workbook (*.cel)	Работна книга на Celdas (*.cel)
 Excel Workbook (*.xlsx)	Работна книга на Excel (*.xlsx)
 CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (разделен със запетая) (*.csv)
 Web Page (*.html)	Уеб страница (*.html)

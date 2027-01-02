@@ -19,7 +19,7 @@ use crate::SheetApp;
 use crate::i18n::{self, Language};
 use crate::icons::{self, Icon};
 use crate::theme::{self, Tokens};
-use nodalia_theme::{office, office_file as file};
+use nodalia_theme::{office, office_file as file, office_home};
 
 mod options;
 mod print;
@@ -85,17 +85,18 @@ impl Page {
         }
     }
 
-    fn icon(self) -> Icon {
+    /// The page's suite icon, the same one in Letra and Lámina.
+    fn icon(self) -> &'static str {
         match self {
-            Page::Home => Icon::Home,
-            Page::New => Icon::NewFile,
-            Page::Open => Icon::OpenFolder,
-            Page::Info => Icon::Info,
-            Page::SaveAs => Icon::Save,
-            Page::Print => Icon::Print,
-            Page::Export => Icon::Share,
-            Page::Options => Icon::Settings,
-            Page::Account => Icon::Info,
+            Page::Home => "home",
+            Page::New => "new",
+            Page::Open => "open",
+            Page::Info => "info",
+            Page::SaveAs => "save-as",
+            Page::Print => "print",
+            Page::Export => "export",
+            Page::Options => "settings",
+            Page::Account => "user",
         }
     }
 }
@@ -128,7 +129,9 @@ pub struct Backstage {
     preview: Option<((u64, u64, bool, bool), Json)>,
     /// Save As: the chosen file type (an extension from [`SAVE_TYPES`]).
     pub save_format: &'static str,
-    /// Home and Open: when the recent workbooks were last changed.
+    /// Home: the filter, the search and what is known of the recent files.
+    home: office_home::State,
+    /// Open: when the recent workbooks were last changed.
     recent: RecentFiles,
     /// Preferences: the pane being shown (an id from [`options::PANES`]).
     options_pane: &'static str,
@@ -136,8 +139,13 @@ pub struct Backstage {
 
 /// Save As file types: (extension, label). The first is the workbook itself; the others are
 /// exports that leave the workbook's own file and unsaved state alone.
-pub const SAVE_TYPES: [(&str, &str); 4] =
-    [("xlsx", "Excel Workbook (*.xlsx)"), ("csv", "CSV UTF-8 (Comma delimited) (*.csv)"), ("html", "Web Page (*.html)"), ("pdf", "PDF (*.pdf)")];
+pub const SAVE_TYPES: [(&str, &str); 5] = [
+    ("xlsx", "Excel Workbook (*.xlsx)"),
+    ("cel", "Celdas Workbook (*.cel)"),
+    ("csv", "CSV UTF-8 (Comma delimited) (*.csv)"),
+    ("html", "Web Page (*.html)"),
+    ("pdf", "PDF (*.pdf)"),
+];
 
 impl Backstage {
     pub fn new(page: Page) -> Backstage {
@@ -150,6 +158,7 @@ impl Backstage {
             preview_page: 0,
             preview: None,
             save_format: "xlsx",
+            home: office_home::State::default(),
             recent: RecentFiles::default(),
             options_pane: options::PANES[0].0,
         }
@@ -190,7 +199,7 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
     let look = look(&t);
     let lang = app.ui.language;
     let mut out = Outcome::default();
-    let item = |page: Page| office::Entry::item(page.id(), lang.tr(page.label()), icons::ndl_name(page.icon()));
+    let item = |page: Page| office::Entry::item(page.id(), lang.tr(page.label()), page.icon());
     // The Start screen has no workbook behind it: nothing to go back to, and only the pages that
     // open or create one, as in Lámina.
     let has_doc = app.session.active().is_some();
@@ -202,11 +211,11 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
         top.extend([
             office::Entry::Separator,
             item(Page::Info),
-            office::Entry::item(SAVE, lang.tr("Save"), icons::ndl_name(Icon::Save)),
+            office::Entry::item(SAVE, lang.tr("Save"), "save"),
             item(Page::SaveAs),
             item(Page::Print),
             item(Page::Export),
-            office::Entry::item(CLOSE, lang.tr("Close"), icons::ndl_name(Icon::Close)),
+            office::Entry::item(CLOSE, lang.tr("Close"), "close-file"),
         ]);
     }
     let nav = office::Nav {
@@ -217,8 +226,13 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
         selected: Some(bs.page.id()),
     };
     let picked = office::file_view(ui, &look, &nav, |ui| {
+        // Home opens with the last workbook instead of a title, and uses the whole island.
+        if bs.page == Page::Home {
+            home(app, ui, &mut bs, &mut out);
+            return;
+        }
         office::page(ui, &look, lang.tr(bs.page.label()), |ui| match bs.page {
-            Page::Home => home(app, ui, &mut bs, &mut out),
+            Page::Home => {}
             Page::New => new_page(app, ui, &mut out),
             Page::Open => open_page(app, ui, &mut bs, &mut out),
             Page::Info => info(app, ui, &mut bs),
@@ -323,9 +337,21 @@ fn sample_lang(lang: Language) -> celdas_engine::sample::Lang {
     if lang == Language::Es { celdas_engine::sample::Lang::Es } else { celdas_engine::sample::Lang::En }
 }
 
-/// Blank workbook and the built-in samples: all of them, or with `row` only those that fit in
-/// one row, then a tile that leads to the New page.
-fn new_tiles(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome, row: bool) {
+/// Starts a workbook from the built-in sample `name`, or a blank one, and closes the view.
+fn start_from(app: &mut SheetApp, out: &mut Outcome, name: Option<&str>) {
+    let params = match name {
+        None => json!({"reuseBlank": true}),
+        Some(name) => {
+            let spanish = sample_lang(app.ui.language) == celdas_engine::sample::Lang::Es;
+            json!({"sample": name, "lang": if spanish { "es" } else { "en" }})
+        }
+    };
+    app.run_or_alert("file.new", params);
+    out.close = true;
+}
+
+/// Blank workbook and the built-in samples.
+fn new_tiles(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
     let lang = app.ui.language;
     let t = Tokens::get(ui.ctx());
     let samples = celdas_engine::sample::SAMPLES;
@@ -341,30 +367,11 @@ fn new_tiles(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome, row: bool) {
     let sample_titles: Vec<String> = samples.iter().map(|(name, _)| celdas_engine::sample::title_in(name, sample_lang)).collect();
     let names: Vec<&str> = std::iter::once(lang.tr("Blank workbook")).chain(sample_titles.iter().map(String::as_str)).collect();
     let list: Vec<office::Template> = names.iter().zip(&draws).map(|(name, draw)| office::Template { name, draw }).collect();
-    let picked = if row {
-        match file::templates_row(ui, &look(&t), &list, Some(lang.tr("More templates"))) {
-            Some(file::Pick::Template(i)) => Some(i),
-            Some(file::Pick::More) => {
-                out.page = Some(Page::New);
-                None
-            }
-            None => None,
-        }
-    } else {
-        office::templates(ui, &look(&t), &list)
-    };
-    match picked {
-        Some(0) => {
-            app.run_or_alert("file.new", json!({"reuseBlank": true}));
-            out.close = true;
-        }
+    match office::templates(ui, &look(&t), &list) {
+        Some(0) => start_from(app, out, None),
         Some(i) => {
             if let Some((name, _)) = samples.get(i - 1) {
-                app.run_or_alert(
-                    "file.new",
-                    json!({"sample": name, "lang": if sample_lang == celdas_engine::sample::Lang::Es { "es" } else { "en" }}),
-                );
-                out.close = true;
+                start_from(app, out, Some(name));
             }
         }
         None => {}
@@ -381,10 +388,10 @@ fn split_path(path: &str) -> (String, String) {
 
 /// Recent workbooks, newest first, each with when it was last changed. Opening one is the user's
 /// explicit choice.
-fn recent_list(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcome, limit: usize) {
+fn recent_list(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcome) {
     let t = Tokens::get(ui.ctx());
     let lang = app.ui.language;
-    let paths: Vec<String> = app.ui.recent.iter().take(limit).cloned().collect();
+    let paths = app.ui.recent.clone();
     // What the file system has said so far; the rest arrives in later frames (see `RecentFiles`).
     let known = if paths.is_empty() { HashMap::new() } else { bs.recent.known(ui.ctx(), &app.ui.recent) };
     let now = crate::now_ms() / 1000.0;
@@ -417,10 +424,14 @@ fn recent_list(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Ou
         app.ui.recent_thumbnails && !cfg!(target_arch = "wasm32"),
     );
     if let Some(path) = picked.and_then(|i| paths.get(i)) {
-        app.open_path_in_background(path);
-        if app.session.active().and_then(|d| d.path.as_deref()) == Some(path.as_str()) {
-            out.close = true;
-        }
+        open_recent(app, out, path);
+    }
+}
+
+fn open_recent(app: &mut SheetApp, out: &mut Outcome, path: &str) {
+    app.open_path_in_background(path);
+    if app.session.active().and_then(|d| d.path.as_deref()) == Some(path) {
+        out.close = true;
     }
 }
 
@@ -518,27 +529,59 @@ fn age(lang: Language, seconds: f64) -> String {
 
 // ---------------------------------------------------------------- pages
 
-/// Home: one row to start a workbook from (the rest are on New), then the latest workbooks
-/// (all of them are on Open).
+/// The samples Home offers after the blank workbook (the rest are on New).
+const HOME_SAMPLES: [&str; 4] = ["budget", "sales", "planner", "savings"];
+
+/// Home: the last workbook, large, to carry on with; a few ways to start a new one; the recent
+/// workbooks as a table with a search field (`nodalia_theme::office_home`, the page the Nodalia
+/// office apps share).
 fn home(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcome) {
     let lang = app.ui.language;
-    group(ui, lang, "New", |ui| new_tiles(app, ui, out, true));
-    group(ui, lang, "Recent", |ui| {
-        recent_list(app, ui, bs, out, HOME_RECENT);
-        if app.ui.recent.len() > HOME_RECENT {
-            ui.add_space(6.0);
-            if ui.link(lang.tr("More workbooks")).clicked() {
-                out.page = Some(Page::Open);
+    let t = Tokens::get(ui.ctx());
+    // Celdas writes Serbian in Latin letters.
+    let words = office_home::words(if lang == Language::Sr { "sr-latn" } else { lang.code() });
+    let titles = HOME_SAMPLES.map(|name| celdas_engine::sample::title_in(name, sample_lang(lang)));
+    let draws = HOME_SAMPLES.map(|name| move |p: &egui::Painter, r: Rect| thumbs::draw_small(p, r, name));
+    let details = [words.budget, words.sales, words.planner, words.savings];
+    let mut starts = vec![office_home::Start { name: lang.tr("Blank workbook"), detail: words.blank, draw: None }];
+    for ((name, detail), draw) in titles.iter().zip(details).zip(&draws) {
+        starts.push(office_home::Start { name, detail, draw: Some(draw) });
+    }
+    let recent = app.ui.recent.clone();
+    let home = office_home::Home { starts: &starts, recent: &recent, ..office_home::Home::new(words, office_home::Shape::Sheet) };
+    app.recent_thumbs.begin(ui.ctx(), app.ui.recent_thumbnails);
+    let pictures = &mut app.recent_thumbs;
+    let shown = office_home::home(ui, &look(&t), &home, &mut bs.home, &mut |ctx, path, large| {
+        if large { pictures.large(ctx, path) } else { pictures.get(ctx, path) }
+    });
+    match shown.act {
+        Some(office_home::Act::Open(i)) => {
+            if let Some(path) = recent.get(i) {
+                open_recent(app, out, path);
             }
         }
-    });
+        Some(office_home::Act::OpenCopy(i)) => {
+            if let Some(path) = recent.get(i) {
+                let before = app.session.active().map(|d| d.uid);
+                app.open_copy_in_background(path);
+                if app.session.active().map(|d| d.uid) != before {
+                    out.close = true;
+                }
+            }
+        }
+        Some(office_home::Act::Remove(i)) => {
+            if let Some(path) = recent.get(i) {
+                app.ui.recent.retain(|p| p != path);
+            }
+        }
+        Some(office_home::Act::Start(i)) => start_from(app, out, i.checked_sub(1).and_then(|i| HOME_SAMPLES.get(i)).copied()),
+        Some(office_home::Act::Templates) => out.page = Some(Page::New),
+        None => {}
+    }
 }
 
-/// How many recent workbooks Home lists before "More workbooks".
-const HOME_RECENT: usize = 6;
-
 fn new_page(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
-    new_tiles(app, ui, out, false);
+    new_tiles(app, ui, out);
 }
 
 fn open_page(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcome) {
@@ -552,7 +595,7 @@ fn open_page(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outc
         }
     }
     ui.add_space(22.0);
-    group(ui, lang, "Recent", |ui| recent_list(app, ui, bs, out, usize::MAX));
+    group(ui, lang, "Recent", |ui| recent_list(app, ui, bs, out));
 }
 
 /// Review › Protect Workbook and File › Info › Protect Workbook: the protect dialog (with an
@@ -656,9 +699,9 @@ fn save_as(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcom
     let label = if web { format!("{} (.{fmt})", lang.tr("Download")) } else { lang.tr("Browse…").to_string() };
     let icon = if web { Icon::Save } else { Icon::OpenFolder };
     if primary(ui, icon, &label, true).clicked() && app.commit_edit(0, 0, false, false) {
-        if fmt == "xlsx" {
+        if fmt == "xlsx" || fmt == "cel" {
             let before = app.session.active().map(|d| (d.path.clone(), d.is_dirty()));
-            app.open_dialog("saveAs", json!({}));
+            app.open_dialog("saveAs", json!({"format": fmt}));
             let after = app.session.active().map(|d| (d.path.clone(), d.is_dirty()));
             if after != before || app.services.pick_save.is_none() {
                 out.close = true;

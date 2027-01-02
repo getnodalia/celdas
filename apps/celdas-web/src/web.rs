@@ -198,7 +198,7 @@ fn services(inbox: Inbox, ctx: egui::Context) -> Services {
             let ctx = ctx.clone();
             wasm_bindgen_futures::spawn_local(async move {
                 let Some(file) = rfd::AsyncFileDialog::new()
-                    .add_filter("Spreadsheets", &["xlsx", "xlsm", "xls", "xlsb", "ods", "csv", "tsv", "txt", "slk", "json"])
+                    .add_filter("Spreadsheets", &["xlsx", "cel", "xlsm", "xls", "xlsb", "ods", "csv", "tsv", "txt", "slk", "json"])
                     .pick_file()
                     .await
                 else {
@@ -349,7 +349,7 @@ fn print_loaded_pdf(iframe: &web_sys::HtmlIFrameElement, url: &str) -> Result<()
 
 fn mime_for(name: &str) -> &'static str {
     match name.rsplit('.').next().map(str::to_ascii_lowercase).as_deref() {
-        Some("xlsx") => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        Some("xlsx" | "cel") => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         Some("xlsm") => "application/vnd.ms-excel.sheet.macroEnabled.12",
         Some("xlsb") => "application/vnd.ms-excel.sheet.binary.macroEnabled.12",
         Some("ods") => "application/vnd.oasis.opendocument.spreadsheet",
@@ -384,6 +384,7 @@ fn download(name: &str, bytes: &[u8]) -> Result<(), String> {
 
         let type_desc = match ext.as_str() {
             "xlsx" => "Excel Workbook (*.xlsx)",
+            "cel" => "Celdas Workbook (*.cel)",
             "xlsm" => "Excel Macro-Enabled Workbook (*.xlsm)",
             "xlsb" => "Excel Binary Workbook (*.xlsb)",
             "ods" => "OpenDocument Spreadsheet (*.ods)",

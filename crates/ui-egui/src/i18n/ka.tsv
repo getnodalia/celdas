@@ -436,8 +436,6 @@ Version, website and licence	ვერსია, ვებსაიტი და
 Blank workbook	ცარიელი სამუშაო წიგნი
 Recent	ბოლოდროინდელი
 No recent workbooks yet.	ბოლო სამუშაო წიგნები ჯერ არ არის.
-More templates	მეტი შაბლონი
-More workbooks	მეტი სამუშაო წიგნი
 Modified	შეცვლილია
 Not available	მიუწვდომელია
 Just now	ახლახან
@@ -464,6 +462,7 @@ Keywords	საკვანძო სიტყვები
 Description	აღწერა
 No workbook is open.	სამუშაო წიგნი არ არის გახსნილი.
 Save as type	ფაილის ტიპი
+Celdas Workbook (*.cel)	Celdas-ის სამუშაო წიგნი (*.cel)
 Excel Workbook (*.xlsx)	Excel-ის სამუშაო წიგნი (*.xlsx)
 CSV UTF-8 (Comma delimited) (*.csv)	CSV UTF-8 (მძიმით გამოყოფილი) (*.csv)
 Web Page (*.html)	ვებგვერდი (*.html)
