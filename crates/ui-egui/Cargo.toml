@@ -11,7 +11,7 @@ workspace = true
 [dependencies]
 # The shared capture slot (`nodalia_ui::capture`) comes from the one nodalia-libs revision every
 # nodalia-libs dependency uses (see the root Cargo.toml).
-nodalia-ui = { git = "https://github.com/getnodalia/foundation", rev = "db3e01a9e0d8bade0b5c10c141d4591fa9876498" }
+nodalia-ui = { git = "https://github.com/getnodalia/foundation", rev = "e511df343e346e5fba29d2f6377e296996760975" }
 celdas-engine = { workspace = true }
 celdas-chart = { workspace = true }
 # `monochrome_emoji_fonts` restores the Noto Emoji and emoji-icon faces that 0.37 moved behind
@@ -37,7 +37,7 @@ web-time = { workspace = true }
 # `desktop_theme.rs`). Already in the tree, with these features, through egui's own
 # accessibility bus; pinned to one version so nothing is built twice.
 [target.'cfg(target_os = "linux")'.dependencies]
-zbus = "=5.19.2"
+zbus = "=5.19.3"
 
 [dev-dependencies]
 egui_kittest = { workspace = true, features = ["wgpu", "snapshot"] }

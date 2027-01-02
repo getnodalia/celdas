@@ -29,16 +29,16 @@ celdas-pdf = { path = "crates/pdf" }
 celdas-math = { path = "crates/math" }
 # Foundation 1.0 provides the web bridge and VBA code pages independently of nodalia/libs.
 # The system's regional formats: decimal separator, grouping, dates and money.
-nodalia-region = { git = "https://github.com/getnodalia/nodalia-design", rev = "52cb30424ba9668129deaf54a210c6ba4ea83802" }
+nodalia-region = { git = "https://github.com/getnodalia/nodalia-design", rev = "8a73124fb071dad5104d72cfd7806f88438901b2" }
 # In-app updates from this app's GitHub releases, with the update windows for egui.
-nodalia-caption = { git = "https://github.com/getnodalia/nodalia-design", rev = "e862fd8e6151bde3903a45d0f659fd0087652011" }
-nodalia-open = { git = "https://github.com/getnodalia/nodalia-design", rev = "69d8d90ee236f9a7bdad4b472ad7b3cae3358442" }
-nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00", features = ["egui"] }
-nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "c70ef8286770f70fdeedc88be6c1c963cdd7652a", features = ["egui"] }
+nodalia-caption = { git = "https://github.com/getnodalia/nodalia-design", rev = "8a73124fb071dad5104d72cfd7806f88438901b2" }
+nodalia-open = { git = "https://github.com/getnodalia/nodalia-design", rev = "8a73124fb071dad5104d72cfd7806f88438901b2" }
+nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "8a73124fb071dad5104d72cfd7806f88438901b2", features = ["egui"] }
+nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "8a73124fb071dad5104d72cfd7806f88438901b2", features = ["egui"] }
 # Nodalia Design for egui: the palette, Celdas's accent, the icon set and the window controls.
-nodalia-app-icon = { git = "https://github.com/getnodalia/nodalia-design", rev = "39bd314b7a2cb09b6634251e7f200e9ddbad7ec3", features = ["egui"] }
-nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "c70ef8286770f70fdeedc88be6c1c963cdd7652a", features = ["egui", "creator"] }
-nodalia-arco = { git = "https://github.com/getnodalia/nodalia-design", rev = "9b0cbafc101ee15a931d1e24282c58ba44459e0b" }
+nodalia-app-icon = { git = "https://github.com/getnodalia/nodalia-design", rev = "8a73124fb071dad5104d72cfd7806f88438901b2", features = ["egui"] }
+nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "8a73124fb071dad5104d72cfd7806f88438901b2", features = ["egui", "creator"] }
+nodalia-arco = { git = "https://github.com/getnodalia/nodalia-design", rev = "8a73124fb071dad5104d72cfd7806f88438901b2" }
 # PDF RunLength encoding; this revision also fixes the vendored JBIG2 dependency for Git consumers.
 nodalia-pdf = { git = "https://github.com/getnodalia/foundation", rev = "a2a0bb63def6bf4bbb74562dc7462983f3aa13df", version = "0.1.0", default-features = false }
 nodalia-stream-codecs = { git = "https://github.com/getnodalia/foundation", rev = "2fb829b020925c63593aec1ac1b0880c55b3f96a", version = "0.1.0" }
@@ -79,27 +79,27 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg"]
 
 # equations: RaTeX (MIT) lays LaTeX out as positioned glyphs, rules and paths. Exact pins: it is
 # young (0.1.x), and the gate recorded in docs/decisions.md vetted this release.
-ratex-parser = "=0.1.14"
-ratex-layout = "=0.1.14"
-ratex-types = "=0.1.14"
-ratex-font = "=0.1.14"
+ratex-parser = "=0.1.16"
+ratex-layout = "=0.1.16"
+ratex-types = "=0.1.16"
+ratex-font = "=0.1.16"
 
 # ui
-egui = "0.37"
+egui = "0.38"
 nodui-kit-core = { git = "https://github.com/getnodalia/nodui", rev = "f9cd7bb8d6f46bb3f76a1aff75eb9dbf2adb7ae4" }
 nodui-kit-egui = { git = "https://github.com/getnodalia/nodui", rev = "f9cd7bb8d6f46bb3f76a1aff75eb9dbf2adb7ae4" }
-egui_extras = { version = "0.37", default-features = false }
-eframe = { version = "0.37", default-features = false }
-egui_kittest = "0.37"
-rfd = "0.17"
+egui_extras = { version = "0.38", default-features = false }
+eframe = { version = "0.38", default-features = false }
+egui_kittest = "0.38"
+rfd = "0.18"
 arboard = { version = "3.6", default-features = false }
 # The desktop's preferred language, for the first-run interface language (native only).
 sys-locale = "0.3"
 # Font parser egui's epaint uses; the UI validates system font files with it before handing them
 # to egui, which panics on a file it can't parse. Same version as epaint's, so no second copy.
-skrifa = { version = "0.44", default-features = false, features = ["std"] }
+skrifa = { version = "0.50", default-features = false, features = ["std"] }
 # Real font bytes for tests (Ubuntu Light, compiled into epaint).
-epaint_default_fonts = "0.37"
+epaint_default_fonts = "0.38"
 # One native window per workbook: the window list, Window menu titles and the immediate-viewport
 # driver. Same nodalia-libs revision as the other nodalia-libs crates.
 nodalia-window = { version = "0.1.0", git = "https://github.com/getnodalia/foundation", rev = "57933793e2a2ef8904338640547fdfd673cbc0f9", default-features = false, features = ["egui"] }
