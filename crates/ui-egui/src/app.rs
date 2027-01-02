@@ -48,6 +48,8 @@ impl SheetApp {
             notice: None,
             #[cfg(not(target_arch = "wasm32"))]
             cloud_saves: Default::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            microsoft: Default::default(),
             services,
             printing: Default::default(),
             print_feedback_seen: None,
@@ -268,6 +270,8 @@ impl SheetApp {
             vba_ide::show(self, ui);
         } else {
             ribbon::show(self, ui);
+            #[cfg(not(target_arch = "wasm32"))]
+            crate::backstage::cloud::live::bar(self, ui);
             widgets::notice_bar(self, ui);
             // Python mode edits only in the formula bar: it shows while a Python edit is open,
             // also when the preference hides it.

@@ -273,6 +273,11 @@ fn save(app: &mut SheetApp, out: &mut Outcome) {
     if !app.commit_edit(0, 0, false, false) {
         return;
     }
+    #[cfg(not(target_arch = "wasm32"))]
+    if cloud::live::request(app) {
+        out.close = true;
+        return;
+    }
     if app.session.active().is_some_and(|d| d.path.is_some()) {
         app.run_or_alert("file.save", json!({}));
         out.close = true;
